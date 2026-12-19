@@ -1,14 +1,35 @@
 /**
- * Marketing copy in the two languages Trady sells in.
+ * Marketing copy in the two languages Trady is written in.
  *
- * Only the signed-out site is translated. The app itself stays in English for
- * now, and that is a decision rather than an omission: a half-translated
- * workspace — English status words beside Indonesian labels — reads worse than
- * an English one, and the strings there are still moving.
+ * The whole text of the site is in this one file, typed so that both languages
+ * have the same keys. Every number, address and file name a sentence states
+ * comes from ./cli-facts, which pins each of them to the command line's source;
+ * none is typed into a sentence by hand.
  *
- * Numbers never live here. Every measured figure comes from the episode
- * fixture, so a translation cannot quietly change what the page claims.
+ * What the site says is what the command line does today (CHECKED_COMMIT in
+ * ./cli-facts). It does not describe a hosted service, an account or a price:
+ * none of those exist.
  */
+
+import {
+  AGENT_ENV,
+  BREW_COMMAND,
+  CLIP_NAME_CHARS,
+  DEFAULT_MODEL_FILE,
+  LARGER_MODELS,
+  LATEST_RELEASE,
+  LICENSE_NAME,
+  MAX_CLIP_SECONDS,
+  MAX_MOMENTS,
+  MIN_CLIP_SECONDS,
+  MIN_MOMENTS,
+  MODEL_DIR,
+  MODEL_ENV,
+  MODEL_SIZE_MB,
+  NETWORK_LINE,
+  SECONDS_PER_MOMENT,
+  STORE_CIPHER,
+} from './cli-facts'
 
 export const LOCALES = ['en', 'id'] as const
 export type Locale = (typeof LOCALES)[number]
@@ -59,23 +80,37 @@ export function isLocale(value: string | undefined | null): value is Locale {
   return value === 'en' || value === 'id'
 }
 
-/** The request header the middleware uses to tell the render its language. */
-export const LOCALE_HEADER = 'x-locale'
+/** The four kinds of moment the command line labels (internal/media/score.go:18). */
+export const MOMENT_CATEGORIES = ['hot_take', 'informational', 'story', 'quotable'] as const
+export type MomentCategory = (typeof MOMENT_CATEGORIES)[number]
+
+/** One step of the page: a title, a sentence or two, and the commands to run. */
+export interface CommandRow {
+  title: string
+  body: string
+  commands: readonly string[]
+}
 
 /**
- * The language a request is in, from the `x-locale` header the middleware sets
- * for anything under /en or /id.
- *
- * The root layout is shared by every route and hardcoded "en", so an
- * Indonesian page shipped `<html lang="en">`: screen readers read Indonesian
- * text with English phonetics and search engines indexed it as English. The
- * layout has no params to read, so the header is the only signal it gets on
- * the first server response. English is the fallback because everything
- * outside the two language subtrees (the app, /signin, the unprefixed legal
- * pages kept for old links) is still English.
+ * Every word the selection figure shows or reads out. The figure is a client
+ * component, so this is plain strings with `{tokens}`, never functions.
  */
-export function localeFromHeader(value: string | undefined | null): Locale {
-  return isLocale(value) ? value : 'en'
+export interface TimelineCopy {
+  /** Heading on the figure. It says the recording is made up. */
+  label: string
+  previous: string
+  next: string
+  /** The readout at rest. `{minutes}`. */
+  idle: string
+  /** Accessible name of the list of moments. `{count}`. */
+  list: string
+  /** What a screen reader hears on one moment. `{n} {count} {title} {category} {start} {duration} {score}`. */
+  item: string
+  /** The words between the values of the readout line. */
+  readout: { duration: string; score: string }
+  categories: Record<MomentCategory, string>
+  /** The figure's caption. `{minutes} {count} {shortest} {longest}`. */
+  summary: string
 }
 
 export interface Dictionary {
@@ -83,13 +118,12 @@ export interface Dictionary {
   /** The skip link, the first thing a keyboard user reaches on every page. */
   skipToContent: string
   nav: {
-    features: string
-    how: string
-    pricing: string
-    signIn: string
-    signUp: string
-    signUpShort: string
-    open: string
+    /** Accessible name of the header's links. */
+    label: string
+    whatItDoes: string
+    install: string
+    yourData: string
+    github: string
   }
   hero: {
     eyebrow: string
@@ -99,95 +133,80 @@ export interface Dictionary {
      *
      * Data rather than a function on purpose: this dictionary is handed to
      * client components, and React cannot serialise a function across that
-     * boundary — the build failed on exactly that.
-     *
-     * No measured number lives in the headline. The selection figure below it
-     * is an illustrative fixture, and a headline that states its numbers as a
-     * run Trady did would be claiming a result nobody measured.
+     * boundary.
      */
     headline: Array<{ text: string; box?: boolean }>
     lede: string
     ctaPrimary: string
     ctaSecondary: string
     chips: string[]
-    /** Label on the selection figure, which says plainly that it is an example. */
-    figureLabel: string
-    /** The figure's step buttons, the finger-sized way to move between moments. */
-    previousMoment: string
-    nextMoment: string
   }
-  stack: { title: string; lede: string }
-  find: { title: string; body: string; figure: string }
-  captions: { title: string; body: string; figure: string }
-  reframe: { title: string; body: string }
-  how: {
-    eyebrow: string
+  /** The light and dark switch in the header. `{theme}` is the name of the theme now shown. */
+  theme: { aria: string; title: string; light: string; dark: string }
+  /** What search results and share cards say about the landing page. */
+  meta: {
     title: string
-    steps: Array<{ time: string; title: string; body: string }>
+    description: string
+    /** Alt text of the social card. */
+    imageAlt: string
+    /** The two lines on the social card. */
+    card: { line: string; foot: string }
   }
-  faq: { eyebrow: string; title: string; items: Array<{ question: string; answer: string }> }
-  close: { title: string; body: string; cta: string }
-  /**
-   * The pricing page's own copy.
-   *
-   * It used to be hardcoded English inside PricingScreen, so /id/pricing served
-   * Indonesian navigation wrapped around an English page. The plan names and
-   * prices still come from the API; only the sentences around them live here.
-   */
-  pricing: {
+  timeline: TimelineCopy
+  what: {
     title: string
     lede: string
-    /** Shown in place of the plans when the API cannot be reached. */
-    unavailable: string
-    /** Feature keys the API stores, as sentences a buyer can read. */
-    features: Record<string, string>
-    /**
-     * Badge for a listed feature that is not shippable yet, so it is never read
-     * as something the plan buys today. See UNSHIPPED_FEATURES in
-     * lib/unshipped-features.ts for which keys carry it and why.
-     */
-    comingSoon: string
-    /**
-     * A paid plan's minutes. `{minutes}` is substituted. Billing is a single
-     * payment that credits the minutes once, so this must never say monthly.
-     */
-    creditsOnce: string
-    /** The free plan's minutes, granted once when the workspace is created. */
-    creditsOnSignup: string
-    /** How buying a plan works: one payment, no renewal. Shown under the plans. */
-    billingNote: string
-    /** Shown while seed-plans.ts prices are provisional; remove when committed. */
-    provisionalNote: string
-    startFree: string
-    faqTitle: string
-    faq: Array<{ question: string; answer: string }>
+    /** The name of the step list in the page's structured data. */
+    howTo: string
+    rows: CommandRow[]
   }
-  /** `{year}` is substituted at render; see the note above about functions. */
+  install: {
+    title: string
+    lede: string
+    macLinux: { title: string; body: string }
+    windows: { title: string; body: string; link: string }
+    check: { title: string; body: string; commands: readonly string[] }
+    fromSource: { body: string; link: string }
+  }
+  needs: {
+    title: string
+    lede: string
+    columns: { tool: string; job: string; without: string }
+    rows: Array<{ tool: string; job: string; without: string }>
+    get: {
+      title: string
+      mac: string
+      linux: { title: string; body: string }
+      windows: { title: string; body: string }
+      model: { title: string; body: string; link: string }
+    }
+  }
+  data: {
+    eyebrow: string
+    title: string
+    lede: string
+    items: Array<{ title: string; body: string; quote?: string }>
+  }
+  limits: { eyebrow: string; title: string; items: string[] }
+  faq: { eyebrow: string; title: string; items: Array<{ question: string; answer: string }> }
+  close: { title: string; body: string; cta: string }
   footer: {
     tagline: string
     product: string
     legal: string
-    pricing: string
     privacy: string
     terms: string
+    license: string
     rights: string
     madeIn: string
   }
   languageName: string
   switchTo: string
   /**
-   * The sign-in hand-off screen. It has no form: Efolusi products share one
-   * sign-in page, so this is only the few seconds before the redirect. Short,
-   * but it is still the first thing a signed-out visitor reads.
+   * The page for an address that matches nothing. It sits under no language, so
+   * it is one English document with the Indonesian line beside it.
    */
-  signInScreen: {
-    title: string
-    redirecting: string
-    unreachable: string
-    retry: string
-    signedOut: string
-    signIn: string
-  }
+  notFound: { documentTitle: string; eyebrow: string; title: string; body: string; home: string }
   /**
    * The two legal documents, and the chrome around them.
    *
@@ -200,6 +219,13 @@ export interface Dictionary {
   legal: {
     lastUpdated: string
     governingNote: string
+    /**
+     * The note on top of both documents: the hosted service they describe is
+     * not available. `{email}`. `retiredShort` is the same fact as one
+     * sentence for the search description.
+     */
+    retired: string
+    retiredShort: string
     /** The link text for {privacyLink}, used inside the terms. */
     privacyLinkLabel: string
     privacy: LegalDoc
@@ -207,17 +233,17 @@ export interface Dictionary {
   }
 }
 
+const MINUTES_PER_MOMENT = SECONDS_PER_MOMENT / 60
+
 const en: Dictionary = {
   htmlLang: 'en',
   skipToContent: 'Skip to content',
   nav: {
-    features: 'Features',
-    how: 'How it works',
-    pricing: 'Pricing',
-    signIn: 'Sign in',
-    signUp: 'Start free',
-    signUpShort: 'Sign up',
-    open: 'Open Trady',
+    label: 'Site',
+    whatItDoes: 'What it does',
+    install: 'Install',
+    yourData: 'Your data',
+    github: 'GitHub',
   },
   hero: {
     eyebrow: 'Transcribe · Score · Caption',
@@ -230,54 +256,160 @@ const en: Dictionary = {
       { text: 'captioned', box: true },
       { text: 'clips.' },
     ],
-    lede: 'Give Trady one podcast, interview or webinar and get back vertical clips with word-timed captions, each with its score and timecode.',
-    ctaPrimary: 'Start free',
-    ctaSecondary: 'See how it works',
-    chips: ['Word-timed captions', '9:16 vertical', 'Scored picks', 'MP4 · SRT · VTT'],
-    figureLabel: 'Example selection · illustrative episode',
-    previousMoment: 'Previous moment',
-    nextMoment: 'Next moment',
+    lede: 'Trady is a free, open-source command line. Give it a long recording: it ranks the moments most likely to be worth sharing, cuts each one with ffmpeg and burns in captions made on your machine.',
+    ctaPrimary: 'Install Trady',
+    ctaSecondary: 'View on GitHub',
+    chips: ['Runs on your machine', 'No account', LICENSE_NAME, 'Text for you, JSON for agents'],
   },
-  stack: {
-    title: 'Real clips, not a mockup.',
-    // Says what is on the rail and nothing more. The rail holds clips from two
-    // different recordings, all spoken in Indonesian; copy that miscounts what
-    // the reader can see is the fastest way to lose them.
-    lede: 'Every clip below came out of Trady, in the language it was spoken in. Play one and judge the captions and framing yourself.',
+  theme: { aria: 'Colour theme: {theme}. Change it.', title: 'Theme: {theme}', light: 'Light', dark: 'Dark' },
+  meta: {
+    title: 'Trady · Turn long recordings into short, captioned clips',
+    description:
+      'Trady is a free, open-source command line. It ranks the best moments of a long recording, cuts them with ffmpeg and burns in captions made on your machine.',
+    imageAlt: 'Trady: a free command line that turns long recordings into short, captioned clips',
+    card: {
+      line: 'A long recording in, short captioned clips out.',
+      foot: 'Free and open source · Runs on your machine',
+    },
   },
-  find: {
-    title: 'Every pick comes with a score.',
-    body: 'Trady reads the whole transcript, scores each candidate from 0 to 99 and tags what kind of moment it is. You review the shortlist with timecodes before you post anything.',
-    figure: 'Example shortlist, top five by score.',
+  timeline: {
+    label: 'Example output · made-up recording',
+    previous: 'Previous moment',
+    next: 'Next moment',
+    idle: 'Made-up interview, {minutes} minutes. Hover or tap the band.',
+    list: '{count} moments in this example, in order. Use the arrow keys to move between them.',
+    item: 'Moment {n} of {count}. {title} Category: {category}. Starts at {start}, runs {duration}. Score {score} out of 99.',
+    readout: { duration: 'for', score: 'score' },
+    categories: {
+      hot_take: 'Hot take',
+      informational: 'Informational',
+      story: 'Story',
+      quotable: 'Quotable',
+    },
+    summary: '{minutes} minutes in, {count} moments picked, {shortest} to {longest} seconds each',
   },
-  captions: {
-    title: 'Captions land on the word.',
-    body: 'Transcription keeps the timing of every word, so each caption appears as it is said. The same timing exports as SRT and VTT.',
-    figure: 'A real clip, cut and captioned by Trady. The lit word is the one being said.',
-  },
-  reframe: {
-    title: 'Wide in, vertical out.',
-    body: 'On Pro and Business, the 9:16 crop follows the movement in frame, so the person talking stays in shot instead of the middle of the room. Other plans crop from the centre. Cuts fall where the moment starts and ends, not on a round number of seconds.',
-  },
-  how: {
-    eyebrow: 'How it works',
-    title: 'Three steps from upload to clip.',
-    steps: [
+  what: {
+    title: 'What it does today',
+    howTo: 'How to turn a long recording into short clips with Trady',
+    lede: 'Each step is one command, and its result is kept on your machine. The transcript step is optional: running the project makes the transcript when none is saved and whisper.cpp and a model are installed.',
+    rows: [
       {
-        time: 'Step 1',
-        title: 'Add one long video',
-        body: 'Paste a video URL or upload a file: a podcast, interview, stream or webinar.',
+        title: 'Add a recording',
+        body: 'Trady keeps the path of the file and, when ffprobe is installed, its length and picture size. It does not copy the recording.',
+        commands: ['trady source add ./episode.mp4 --name ep1'],
       },
       {
-        time: 'Step 2',
-        title: 'Trady finds the moments',
-        body: 'It transcribes with word-level timing, scores every candidate moment and renders the ones worth keeping.',
+        title: 'Write the transcript on your machine',
+        body: 'whisper.cpp turns the speech into timed text and finds the spoken language by itself. The second command prints the transcript.',
+        commands: ['trady source transcribe ep1', 'trady source transcript ep1'],
       },
       {
-        time: 'Step 3',
-        title: 'Review, then download',
-        body: 'Every clip shows its score, category and timecode. Download the MP4 with matching SRT and VTT files.',
+        title: 'Pick the moments and cut the clips',
+        body: `A project looks at windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds that end on a sentence. It scores them by cue words, questions, numbers and how fast the speech is, keeps the best ones that do not overlap, and looks for one moment for every ${MINUTES_PER_MOMENT} minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}. ffmpeg cuts each moment to an MP4 and burns in the captions, one for each spoken segment.`,
+        commands: ['trady project create ep1 --name ep1-cuts', 'trady project run ep1-cuts --out ./exports'],
       },
+      {
+        title: 'See what it picked',
+        body: 'Each moment has a score, a category, start and end times and a title taken from its first sentence. Each clip says whether it was rendered, skipped or failed, and where the file is.',
+        commands: ['trady moment list ep1-cuts', 'trady clip list ep1-cuts'],
+      },
+      {
+        title: 'Let an AI agent run it',
+        body: `Set \`${AGENT_ENV}\` so it never stops to ask, and add \`-o json\` to get one JSON result for each command. \`trady guide\` prints instructions an agent can follow, and \`trady guide install\` saves them as a Cursor skill.`,
+        commands: [`${AGENT_ENV} trady moment list ep1-cuts -o json`, 'trady guide', 'trady guide install'],
+      },
+    ],
+  },
+  install: {
+    title: 'Install',
+    lede: `The newest release is ${LATEST_RELEASE}, and it has every command on this page. A newer release is being prepared.`,
+    macLinux: {
+      title: 'macOS and Linux',
+      body: 'The installer downloads the newest release from GitHub and installs it only when the checksum matches.',
+    },
+    windows: {
+      title: 'Windows',
+      body: 'Download `trady_windows_amd64.zip` (or the arm64 file) from the releases page and put `trady.exe` in a folder on your `PATH`.',
+      link: 'Releases on GitHub',
+    },
+    check: {
+      title: 'Check that it works',
+      body: '`trady doctor` lists each tool it found and the model it will use.',
+      commands: ['trady version', 'trady doctor'],
+    },
+    fromSource: { body: 'Building from source is described in the install guide.', link: 'Install guide on GitHub' },
+  },
+  needs: {
+    title: 'What it needs on your machine',
+    lede: 'Trady is one file with nothing else inside. The programs it runs are yours to install: it downloads none of them.',
+    columns: { tool: 'Program', job: 'What it does for Trady', without: 'Without it' },
+    rows: [
+      {
+        tool: 'ffmpeg and ffprobe',
+        job: 'Read the recording and cut the clips.',
+        without: 'Clips are marked skipped and no file is made. The moments are still saved.',
+      },
+      {
+        tool: 'whisper-cli (whisper.cpp)',
+        job: 'Turns speech into timed text.',
+        without: 'There is no transcript, so the moments are evenly spaced windows and the clips have no captions.',
+      },
+      {
+        tool: 'A whisper model file',
+        job: 'The speech model whisper-cli uses.',
+        without: 'The same as without whisper-cli.',
+      },
+    ],
+    get: {
+      title: 'Get them',
+      mac: BREW_COMMAND,
+      linux: {
+        title: 'Linux (Debian, Ubuntu)',
+        body: 'Install ffmpeg with apt, then build whisper.cpp from its repository.',
+      },
+      windows: {
+        title: 'Windows',
+        body: 'Put ffmpeg and whisper-cli in a folder on your `PATH`.',
+      },
+      model: {
+        title: 'Get a model',
+        body: `Download the base model (about ${MODEL_SIZE_MB} MB) into \`${MODEL_DIR}\`. To use another file, point \`${MODEL_ENV}\` at it. \`${LARGER_MODELS[0]}\` and \`${LARGER_MODELS[1]}\` are more accurate and slower than \`${DEFAULT_MODEL_FILE}\`.`,
+        link: 'Captions guide on GitHub',
+      },
+    },
+  },
+  data: {
+    eyebrow: 'Your data',
+    title: 'Your recordings stay on your machine.',
+    lede: 'There is no server behind Trady. Each line below is in the command line’s code or its tests.',
+    items: [
+      {
+        title: 'It makes no network calls.',
+        body: 'A test in the command line’s repository keeps network code out of the program. `trady doctor` prints the rule:',
+        quote: NETWORK_LINE,
+      },
+      {
+        title: 'Audio and text stay local.',
+        body: 'ffmpeg and whisper.cpp read files on your disk. No audio, transcript or usage data is sent anywhere, and no model provider or cloud service is involved.',
+      },
+      {
+        title: 'Its records are encrypted.',
+        body: `Sources, transcripts, moments and jobs are sealed with ${STORE_CIPHER} in \`~/.trady\`. The clips are ordinary MP4 files in the folder you give \`--out\`, or under \`~/.trady/exports\`.`,
+      },
+      {
+        title: 'The only downloads are the ones you run.',
+        body: 'The installer downloads the release from GitHub, and the model command above downloads from Hugging Face. Trady does neither on its own.',
+      },
+    ],
+  },
+  limits: {
+    eyebrow: 'Limits',
+    title: 'What it does not do yet',
+    items: [
+      'The ranking is simple rules, not an AI judge. The cue words are English. In other languages, questions, numbers and speech pace still count, but the cue words do not match and every moment is labelled story.',
+      'Captions are one line for each spoken segment, not word by word.',
+      'Clips are not cropped to 9:16. They keep the picture size of the recording.',
+      'A new run replaces the moments and clips of the last run of that project.',
     ],
   },
   faq: {
@@ -285,114 +417,55 @@ const en: Dictionary = {
     title: 'What people ask first.',
     items: [
       {
-        question: 'What does Trady do?',
-        answer:
-          'Trady takes one long video and returns short vertical clips with word-by-word captions. It reads the transcript, picks the moments worth cutting and renders each one ready to post.',
+        question: 'Which languages does it work with?',
+        answer: `whisper.cpp picks the spoken language by itself, so a recording in Indonesian or English is transcribed the same way. How well depends on the model: \`${DEFAULT_MODEL_FILE}\` is small, and larger models are more accurate. The moment ranking is the part that favours English, as the limits above say.`,
       },
       {
-        question: 'What can I give it?',
-        answer:
-          'A podcast, interview, stream, webinar or talk, as a file you upload or a video URL you paste. It works from the audio and the transcript, so a recording of people talking is its best case.',
+        question: 'Where do the clips go?',
+        answer: `Into the folder you give \`--out\`, one MP4 for each moment, named after the first ${CLIP_NAME_CHARS} characters of the moment’s id. Without \`--out\` they go under \`~/.trady/exports\`. \`trady clip list\` shows the path of each one.`,
       },
       {
-        question: 'Does it understand Indonesian?',
+        question: 'Why does a clip have no captions?',
         answer:
-          'Yes. Transcription and moment selection both run on Indonesian audio, and clip titles come back in the language the video is spoken in.',
+          'Captions need a transcript, and trady makes one only with whisper.cpp and a model installed. The \`captions\` field in the result of \`project run\` says what happened, and \`trady doctor\` shows what is missing.',
       },
       {
-        question: 'How long does a video take?',
-        answer:
-          'It depends on the length of the source. Transcription and scoring are the quick part; most of the wait is rendering each clip with its captions burned in. The project page shows each stage as it runs.',
-      },
-      {
-        question: 'How is Trady priced?',
-        answer:
-          'Per minute of source video, not per clip. An episode costs the same whether Trady finds thirty moments in it or four, and a run that finds nothing worth clipping is never billed. Minutes come from a plan you buy once, not a subscription.',
-      },
-      {
-        question: 'What do I get back?',
-        answer:
-          'Each clip exports as a vertical 9:16 MP4 with captions burned in, plus matching SRT and VTT subtitle files. Every clip carries its score, category and timecode.',
+        question: 'Does it cost anything, or need an account?',
+        answer: `No account and no price. Trady is open source under ${LICENSE_NAME}. A commercial licence exists for use that ${LICENSE_NAME} does not allow: see \`COMMERCIAL-LICENSE.md\` in the repository.`,
       },
     ],
   },
   close: {
     title: 'Point it at your last episode.',
-    body: 'You see every moment it picked, with its score and timecode, before you post anything.',
-    cta: 'Start free',
-  },
-  pricing: {
-    title: 'Pricing',
-    lede: 'Every plan does the same thing: long video in, vertical captioned clips out. You are charged per minute of source video, and a run that finds nothing worth clipping is never billed.',
-    unavailable: 'Plans and prices could not be loaded just now. Please try again in a few minutes.',
-    features: {
-      url_ingest: 'Paste a video URL to start',
-      manual_upload: 'Upload video files directly',
-      captions: 'Word-by-word captions',
-      face_tracking: 'Vertical reframing that follows the speaker',
-      social_publishing: 'Publish straight to your channels (coming soon)',
-    },
-    comingSoon: 'Coming soon',
-    creditsOnce: '{minutes} minutes of source video, paid once',
-    creditsOnSignup: '{minutes} minutes of source video when you sign up',
-    billingNote:
-      'Plans are not subscriptions. Buying one is a single payment that adds its minutes to your balance and moves your workspace onto that plan. Nothing renews, and you are not charged again unless you buy again.',
-    provisionalNote:
-      'Paid plan prices are introductory and may change. Checkout is offered only when Efolusi Pay is enabled for this environment.',
-    startFree: 'Start free',
-    faqTitle: 'Questions',
-    faq: [
-      {
-        question: 'What does Trady do?',
-        answer:
-          'Trady takes one long video and returns short vertical clips with word-by-word captions. It reads the transcript, picks the moments worth cutting, and renders each one ready to post.',
-      },
-      {
-        question: 'How is Trady priced?',
-        answer:
-          'You are charged per minute of source video, not per clip. Minutes come from a plan you buy once: there is no subscription and nothing renews. A run that finds nothing worth clipping is never billed, and if a run fails on our side the credits return to your balance automatically.',
-      },
-      {
-        question: 'What do I get to download?',
-        answer:
-          'Each clip exports as a vertical MP4, with matching SRT and VTT caption files so you can re-caption or translate it elsewhere.',
-      },
-      {
-        question: 'What aspect ratio are the clips?',
-        answer:
-          'Clips are rendered vertically at 9:16, the format TikTok, Instagram Reels and YouTube Shorts expect.',
-      },
-      {
-        question: 'Is my video kept private?',
-        answer:
-          'Each workspace is isolated by Postgres row-level security and the site is served over HTTPS, and your videos are never used to train any model of ours. To build the transcript, your audio and the words in it are sent to OpenRouter; the privacy page lists exactly what leaves the server.',
-      },
-    ],
+    body: 'Read what it picked with `trady moment list` before you share anything.',
+    cta: 'View on GitHub',
   },
   footer: {
-    tagline: 'Turn long recordings into short, captioned clips. Built by Efolusi.',
+    tagline: 'Turn long recordings into short, captioned clips. Free and open source. Built by Efolusi.',
     product: 'Product',
     legal: 'Legal',
-    pricing: 'Pricing',
     privacy: 'Privacy',
     terms: 'Terms',
+    license: `Licence (${LICENSE_NAME})`,
     rights: '© {year} PT Efolusi Dunia Teknologi. All rights reserved.',
     madeIn: 'Made in Indonesia',
   },
   languageName: 'English',
   switchTo: 'Ganti ke Bahasa Indonesia',
-  signInScreen: {
-    title: 'Sign in',
-    redirecting: 'Taking you to your Efolusi account…',
-    unreachable: 'Could not reach the sign-in service.',
-    retry: 'Try again',
-    signedOut: 'You are signed out of Trady.',
-    signIn: 'Sign in again',
+  notFound: {
+    documentTitle: 'Trady · page not found',
+    eyebrow: 'Error 404',
+    title: 'This page does not exist.',
+    body: 'The link may be old, or the address may have a typo. The home page is one click away.',
+    home: 'Go to the home page',
   },
   legal: {
     lastUpdated: 'Last updated',
     governingNote:
       'This is a translation. If it disagrees with the English version, the English version governs.',
+    retired:
+      'Notice: the hosted service this document describes is not available. Trady is a free command line that runs on your machine, with no account, sign-in or hosted service. The text below is kept as it was written and does not describe the command line. Questions go to {email}.',
+    retiredShort: 'Describes a hosted service that is not available. Trady is now a command line.',
     privacyLinkLabel: 'privacy page',
     /**
      * Every claim on this page is a claim about code that exists.
@@ -698,13 +771,11 @@ const id: Dictionary = {
   htmlLang: 'id',
   skipToContent: 'Langsung ke konten',
   nav: {
-    features: 'Fitur',
-    how: 'Cara kerja',
-    pricing: 'Harga',
-    signIn: 'Masuk',
-    signUp: 'Mulai gratis',
-    signUpShort: 'Daftar',
-    open: 'Buka Trady',
+    label: 'Situs',
+    whatItDoes: 'Fungsinya',
+    install: 'Instal',
+    yourData: 'Data Anda',
+    github: 'GitHub',
   },
   hero: {
     eyebrow: 'Transkripsi · Skor · Caption',
@@ -717,52 +788,160 @@ const id: Dictionary = {
       { text: 'pendek' },
       { text: 'ber-caption.', box: true },
     ],
-    lede: 'Berikan satu podcast, wawancara, atau webinar, lalu terima klip vertikal dengan caption per kata, lengkap dengan skor dan timecode-nya.',
-    ctaPrimary: 'Mulai gratis',
-    ctaSecondary: 'Lihat cara kerjanya',
-    chips: ['Caption per kata', 'Vertikal 9:16', 'Pilihan berskor', 'MP4 · SRT · VTT'],
-    figureLabel: 'Contoh pilihan · episode ilustrasi',
-    previousMoment: 'Momen sebelumnya',
-    nextMoment: 'Momen berikutnya',
+    lede: 'Trady adalah program baris perintah yang gratis dan bersumber terbuka. Beri satu rekaman panjang: Trady menilai momen yang paling layak dibagikan, memotong tiap momen dengan ffmpeg, lalu menyematkan caption yang dibuat di komputer.',
+    ctaPrimary: 'Instal Trady',
+    ctaSecondary: 'Lihat di GitHub',
+    chips: ['Berjalan di komputer', 'Tanpa akun', LICENSE_NAME, 'Teks untuk manusia, JSON untuk agen AI'],
   },
-  stack: {
-    title: 'Klip sungguhan, bukan mockup.',
-    lede: 'Semua klip di bawah ini keluar dari Trady, dalam bahasa yang diucapkan di videonya. Putar satu, lalu nilai sendiri caption dan framing-nya.',
+  theme: { aria: 'Tema warna: {theme}. Ubah.', title: 'Tema: {theme}', light: 'Terang', dark: 'Gelap' },
+  meta: {
+    title: 'Trady · Ubah rekaman panjang jadi klip pendek ber-caption',
+    description:
+      'Trady adalah program baris perintah yang gratis dan bersumber terbuka. Trady menilai momen terbaik dari rekaman panjang, memotongnya dengan ffmpeg, dan menyematkan caption yang dibuat di komputer.',
+    imageAlt: 'Trady: program baris perintah gratis yang mengubah rekaman panjang jadi klip pendek ber-caption',
+    card: {
+      line: 'Rekaman panjang masuk, klip pendek ber-caption keluar.',
+      foot: 'Gratis dan bersumber terbuka · Berjalan di komputer',
+    },
   },
-  find: {
-    title: 'Setiap pilihan punya skor.',
-    body: 'Trady membaca seluruh transkrip, memberi skor 0 sampai 99 pada setiap kandidat, dan menandai jenis momennya. Anda meninjau daftar pendeknya lengkap dengan timecode sebelum mengunggah apa pun.',
-    figure: 'Contoh daftar pendek, lima skor tertinggi.',
+  timeline: {
+    label: 'Contoh keluaran · rekaman rekaan',
+    previous: 'Momen sebelumnya',
+    next: 'Momen berikutnya',
+    idle: 'Wawancara rekaan, {minutes} menit. Arahkan kursor atau ketuk pita.',
+    list: '{count} momen dalam contoh ini, berurutan. Gunakan tombol panah untuk berpindah.',
+    item: 'Momen {n} dari {count}. {title} Kategori: {category}. Mulai pada {start}, berdurasi {duration}. Skor {score} dari 99.',
+    readout: { duration: 'selama', score: 'skor' },
+    categories: {
+      hot_take: 'Opini tajam',
+      informational: 'Informatif',
+      story: 'Cerita',
+      quotable: 'Kutipan',
+    },
+    summary: '{minutes} menit rekaman, {count} momen terpilih, masing-masing {shortest} sampai {longest} detik',
   },
-  captions: {
-    title: 'Caption jatuh tepat di katanya.',
-    body: 'Transkripsi menyimpan waktu setiap kata, jadi caption muncul persis saat kata itu diucapkan. Waktu yang sama diekspor sebagai SRT dan VTT.',
-    figure:
-      'Klip asli, dipotong dan diberi caption oleh Trady. Kata yang menyala adalah kata yang sedang diucapkan.',
-  },
-  reframe: {
-    title: 'Masuk lebar, keluar vertikal.',
-    body: 'Di paket Pro dan Business, potongan 9:16 mengikuti gerakan di dalam bingkai, jadi orang yang berbicara tetap terlihat, bukan tengah ruangan. Paket lain memotong dari tengah. Klip dipotong di awal dan akhir momennya, bukan di detik bulat.',
-  },
-  how: {
-    eyebrow: 'Cara kerja',
-    title: 'Tiga langkah dari unggah ke klip.',
-    steps: [
+  what: {
+    title: 'Yang dilakukannya hari ini',
+    howTo: 'Cara mengubah rekaman panjang menjadi klip pendek dengan Trady',
+    lede: 'Setiap langkah adalah satu perintah, dan hasilnya disimpan di komputer. Langkah transkrip bersifat opsional: menjalankan proyek akan membuat transkrip jika belum ada yang tersimpan dan whisper.cpp serta sebuah model sudah terpasang.',
+    rows: [
       {
-        time: 'Langkah 1',
-        title: 'Tambahkan satu video panjang',
-        body: 'Tempel URL video atau unggah file: podcast, wawancara, siaran langsung, atau webinar.',
+        title: 'Tambah rekaman',
+        body: 'Trady menyimpan lokasi berkas dan, jika ffprobe terpasang, durasi serta ukuran gambarnya. Rekaman tidak disalin.',
+        commands: ['trady source add ./episode.mp4 --name ep1'],
       },
       {
-        time: 'Langkah 2',
-        title: 'Trady menemukan momennya',
-        body: 'Trady mentranskrip dengan waktu per kata, memberi skor setiap kandidat momen, lalu merender yang layak disimpan.',
+        title: 'Tulis transkrip di komputer',
+        body: 'whisper.cpp mengubah ucapan menjadi teks berpenanda waktu dan mengenali sendiri bahasa yang diucapkan. Perintah kedua menampilkan transkripnya.',
+        commands: ['trady source transcribe ep1', 'trady source transcript ep1'],
       },
       {
-        time: 'Langkah 3',
-        title: 'Tinjau, lalu unduh',
-        body: 'Setiap klip menampilkan skor, kategori, dan timecode-nya. Unduh MP4 beserta berkas SRT dan VTT.',
+        title: 'Pilih momen dan potong klip',
+        body: `Sebuah proyek memeriksa jendela waktu ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik yang berakhir di akhir kalimat. Tiap jendela dinilai dari kata kunci, pertanyaan, angka, dan kecepatan bicara. Trady mengambil yang terbaik dan tidak saling tumpang tindih, dengan satu momen untuk setiap ${MINUTES_PER_MOMENT} menit rekaman, antara ${MIN_MOMENTS} dan ${MAX_MOMENTS}. ffmpeg memotong tiap momen menjadi MP4 dan menyematkan caption, satu caption untuk tiap segmen ucapan.`,
+        commands: ['trady project create ep1 --name ep1-cuts', 'trady project run ep1-cuts --out ./exports'],
       },
+      {
+        title: 'Lihat yang terpilih',
+        body: 'Setiap momen punya skor, kategori, waktu mulai dan selesai, serta judul dari kalimat pertamanya. Setiap klip menyebut apakah sudah dirender, dilewati, atau gagal, dan di mana berkasnya.',
+        commands: ['trady moment list ep1-cuts', 'trady clip list ep1-cuts'],
+      },
+      {
+        title: 'Biarkan agen AI menjalankannya',
+        body: `Setel \`${AGENT_ENV}\` agar Trady tidak pernah berhenti untuk bertanya, dan tambahkan \`-o json\` untuk mendapat satu hasil JSON per perintah. \`trady guide\` mencetak petunjuk yang bisa diikuti agen, dan \`trady guide install\` menyimpannya sebagai skill Cursor.`,
+        commands: [`${AGENT_ENV} trady moment list ep1-cuts -o json`, 'trady guide', 'trady guide install'],
+      },
+    ],
+  },
+  install: {
+    title: 'Instal',
+    lede: `Rilis terbaru adalah ${LATEST_RELEASE}, dan rilis itu sudah memiliki semua perintah di halaman ini. Rilis yang lebih baru sedang disiapkan.`,
+    macLinux: {
+      title: 'macOS dan Linux',
+      body: 'Penginstal mengunduh rilis terbaru dari GitHub dan memasangnya hanya jika checksum-nya cocok.',
+    },
+    windows: {
+      title: 'Windows',
+      body: 'Unduh `trady_windows_amd64.zip` (atau berkas arm64) dari halaman rilis, lalu taruh `trady.exe` di map yang termasuk dalam `PATH`.',
+      link: 'Rilis di GitHub',
+    },
+    check: {
+      title: 'Periksa apakah sudah berfungsi',
+      body: '`trady doctor` menampilkan tiap program yang ditemukan dan model yang akan dipakai.',
+      commands: ['trady version', 'trady doctor'],
+    },
+    fromSource: { body: 'Cara membangun dari kode sumber ada di panduan instalasi.', link: 'Panduan instalasi di GitHub' },
+  },
+  needs: {
+    title: 'Yang dibutuhkan di komputer',
+    lede: 'Trady berupa satu berkas tanpa isi lain. Program yang dijalankannya Anda pasang sendiri: Trady tidak mengunduh satu pun.',
+    columns: { tool: 'Program', job: 'Fungsinya bagi Trady', without: 'Jika tidak ada' },
+    rows: [
+      {
+        tool: 'ffmpeg dan ffprobe',
+        job: 'Membaca rekaman dan memotong klip.',
+        without: 'Klip ditandai dilewati dan tidak ada berkas. Momennya tetap tersimpan.',
+      },
+      {
+        tool: 'whisper-cli (whisper.cpp)',
+        job: 'Mengubah ucapan menjadi teks berpenanda waktu.',
+        without: 'Tidak ada transkrip, sehingga momennya berupa jendela waktu berjarak sama dan klipnya tanpa caption.',
+      },
+      {
+        tool: 'Berkas model whisper',
+        job: 'Model ucapan yang dipakai whisper-cli.',
+        without: 'Sama seperti tanpa whisper-cli.',
+      },
+    ],
+    get: {
+      title: 'Cara mendapatkannya',
+      mac: BREW_COMMAND,
+      linux: {
+        title: 'Linux (Debian, Ubuntu)',
+        body: 'Instal ffmpeg dengan apt, lalu bangun whisper.cpp dari repositorinya.',
+      },
+      windows: {
+        title: 'Windows',
+        body: 'Taruh ffmpeg dan whisper-cli di map yang termasuk dalam `PATH`.',
+      },
+      model: {
+        title: 'Ambil sebuah model',
+        body: `Unduh model dasar (sekitar ${MODEL_SIZE_MB} MB) ke \`${MODEL_DIR}\`. Untuk memakai berkas lain, arahkan \`${MODEL_ENV}\` ke berkas itu. \`${LARGER_MODELS[0]}\` dan \`${LARGER_MODELS[1]}\` lebih akurat dan lebih lambat daripada \`${DEFAULT_MODEL_FILE}\`.`,
+        link: 'Panduan caption di GitHub',
+      },
+    },
+  },
+  data: {
+    eyebrow: 'Data Anda',
+    title: 'Rekaman Anda tetap di komputer Anda.',
+    lede: 'Tidak ada peladen di balik Trady. Setiap baris di bawah ada di kode program baris perintahnya atau di pengujiannya.',
+    items: [
+      {
+        title: 'Trady tidak melakukan panggilan jaringan.',
+        body: 'Sebuah pengujian di repositori program baris perintahnya menjaga kode jaringan tetap di luar program. `trady doctor` mencetak aturannya:',
+        quote: NETWORK_LINE,
+      },
+      {
+        title: 'Audio dan teks tetap lokal.',
+        body: 'ffmpeg dan whisper.cpp membaca berkas di penyimpanan Anda. Tidak ada audio, transkrip, atau data penggunaan yang dikirim ke mana pun, dan tidak ada penyedia model atau layanan cloud yang terlibat.',
+      },
+      {
+        title: 'Catatannya terenkripsi.',
+        body: `Sumber, transkrip, momen, dan pekerjaan disegel dengan ${STORE_CIPHER} di \`~/.trady\`. Klip adalah berkas MP4 biasa di map yang Anda berikan pada \`--out\`, atau di bawah \`~/.trady/exports\`.`,
+      },
+      {
+        title: 'Satu-satunya unduhan adalah yang Anda jalankan sendiri.',
+        body: 'Penginstal mengunduh rilis dari GitHub, dan perintah model di atas mengunduh dari Hugging Face. Trady tidak melakukan keduanya sendiri.',
+      },
+    ],
+  },
+  limits: {
+    eyebrow: 'Batasan',
+    title: 'Yang belum bisa dilakukannya',
+    items: [
+      'Penilaian memakai aturan sederhana, bukan juri AI. Kata kuncinya berbahasa Inggris. Pada bahasa lain, pertanyaan, angka, dan kecepatan bicara tetap dihitung, tetapi kata kuncinya tidak cocok dan setiap momen diberi label cerita.',
+      'Caption berupa satu baris untuk tiap segmen ucapan, bukan kata demi kata.',
+      'Klip tidak dipotong menjadi 9:16. Ukuran gambarnya sama dengan rekaman.',
+      'Setiap kali dijalankan, proyek menggantikan momen dan klip dari proses sebelumnya.',
     ],
   },
   faq: {
@@ -770,114 +949,55 @@ const id: Dictionary = {
     title: 'Yang paling sering ditanyakan.',
     items: [
       {
-        question: 'Trady itu apa?',
-        answer:
-          'Trady menerima satu video panjang dan mengembalikan klip vertikal pendek dengan caption per kata. Trady membaca transkrip, memilih momen yang layak dipotong, dan merender setiap klip siap unggah.',
+        question: 'Bahasa apa saja yang bisa dipakai?',
+        answer: `whisper.cpp memilih sendiri bahasa ucapan, jadi rekaman berbahasa Indonesia atau Inggris ditranskripsi dengan cara yang sama. Hasilnya bergantung pada model: \`${DEFAULT_MODEL_FILE}\` berukuran kecil, dan model yang lebih besar lebih akurat. Bagian yang condong ke bahasa Inggris adalah penilaian momen, seperti dijelaskan pada batasan di atas.`,
       },
       {
-        question: 'Video seperti apa yang bisa diproses?',
-        answer:
-          'Podcast, wawancara, siaran langsung, webinar, atau ceramah, sebagai file yang Anda unggah atau URL video yang Anda tempel. Trady bekerja dari audio dan transkrip, jadi rekaman orang berbicara adalah kasus terbaiknya.',
+        question: 'Ke mana klip disimpan?',
+        answer: `Ke map yang Anda berikan pada \`--out\`, satu MP4 untuk tiap momen, dinamai dengan ${CLIP_NAME_CHARS} karakter pertama id momennya. Tanpa \`--out\`, klip masuk ke \`~/.trady/exports\`. \`trady clip list\` menampilkan lokasi tiap klip.`,
       },
       {
-        question: 'Apakah Trady mengerti bahasa Indonesia?',
+        question: 'Mengapa klip tidak punya caption?',
         answer:
-          'Ya. Transkripsi dan pemilihan momen berjalan pada audio berbahasa Indonesia, dan judul klip kembali dalam bahasa yang diucapkan di video tersebut.',
+          'Caption butuh transkrip, dan Trady hanya membuatnya jika whisper.cpp dan sebuah model terpasang. Kolom `captions` pada hasil `project run` menjelaskan apa yang terjadi, dan `trady doctor` menunjukkan apa yang kurang.',
       },
       {
-        question: 'Berapa lama prosesnya?',
-        answer:
-          'Tergantung panjang videonya. Transkripsi dan penilaian adalah bagian yang cepat; sebagian besar waktu tunggu dipakai untuk merender setiap klip dengan caption yang menyatu. Halaman proyek menampilkan setiap tahap saat berjalan.',
-      },
-      {
-        question: 'Bagaimana harganya dihitung?',
-        answer:
-          'Per menit video sumber, bukan per klip. Satu episode berbiaya sama entah Trady menemukan tiga puluh momen atau empat, dan proses yang tidak menemukan apa pun tidak pernah ditagih. Menitnya berasal dari paket sekali bayar, bukan langganan.',
-      },
-      {
-        question: 'Apa yang saya dapat?',
-        answer:
-          'Setiap klip diekspor sebagai MP4 vertikal 9:16 dengan caption yang sudah menyatu, ditambah berkas subtitle SRT dan VTT. Setiap klip membawa skor, kategori, serta timecode-nya.',
+        question: 'Apakah berbayar atau perlu akun?',
+        answer: `Tanpa akun dan tanpa biaya. Trady bersumber terbuka di bawah ${LICENSE_NAME}. Ada lisensi komersial untuk penggunaan yang tidak diizinkan ${LICENSE_NAME}: lihat \`COMMERCIAL-LICENSE.md\` di repositori.`,
       },
     ],
   },
   close: {
-    title: 'Coba dengan episode terakhir Anda.',
-    body: 'Anda melihat setiap momen yang dipilih, lengkap dengan skor dan timecode-nya, sebelum mengunggah apa pun.',
-    cta: 'Mulai gratis',
-  },
-  pricing: {
-    title: 'Harga',
-    lede: 'Semua paket melakukan hal yang sama: video panjang masuk, klip vertikal ber-caption keluar. Tagihannya per menit video sumber, dan proses yang tidak menemukan apa pun tidak pernah ditagih.',
-    unavailable: 'Paket dan harga belum bisa dimuat saat ini. Silakan coba lagi beberapa menit lagi.',
-    features: {
-      url_ingest: 'Tempel URL video untuk mulai',
-      manual_upload: 'Unggah file video langsung',
-      captions: 'Caption per kata',
-      face_tracking: 'Bingkai vertikal yang mengikuti pembicara',
-      social_publishing: 'Terbitkan langsung ke kanal Anda (segera hadir)',
-    },
-    comingSoon: 'Segera hadir',
-    creditsOnce: '{minutes} menit video sumber, sekali bayar',
-    creditsOnSignup: '{minutes} menit video sumber saat mendaftar',
-    billingNote:
-      'Paket bukan langganan. Membeli paket adalah satu kali pembayaran yang menambahkan menitnya ke saldo Anda dan memindahkan workspace Anda ke paket itu. Paket tidak diperpanjang otomatis, dan Anda tidak ditagih lagi kecuali membeli lagi.',
-    provisionalNote:
-      'Harga paket berbayar adalah harga perkenalan dan dapat berubah. Checkout hanya ditawarkan saat Efolusi Pay aktif di lingkungan ini.',
-    startFree: 'Mulai gratis',
-    faqTitle: 'Pertanyaan',
-    faq: [
-      {
-        question: 'Trady itu apa?',
-        answer:
-          'Trady menerima satu video panjang dan mengembalikan klip vertikal pendek dengan caption per kata. Ia membaca transkrip, memilih momen yang layak dipotong, lalu merender tiap klip siap unggah.',
-      },
-      {
-        question: 'Bagaimana harganya dihitung?',
-        answer:
-          'Tagihannya per menit video sumber, bukan per klip. Menitnya berasal dari paket sekali bayar: bukan langganan dan tidak diperpanjang otomatis. Proses yang tidak menemukan momen layak potong tidak pernah ditagih, dan kalau prosesnya gagal di sisi kami, kreditnya kembali ke saldo Anda secara otomatis.',
-      },
-      {
-        question: 'Apa yang bisa diunduh?',
-        answer:
-          'Tiap klip diekspor sebagai MP4 vertikal, lengkap dengan berkas caption SRT dan VTT supaya Anda bisa mengubah caption atau menerjemahkannya di tempat lain.',
-      },
-      {
-        question: 'Klipnya rasio berapa?',
-        answer:
-          'Klip dirender vertikal 9:16, format yang diharapkan TikTok, Instagram Reels, dan YouTube Shorts.',
-      },
-      {
-        question: 'Apakah video saya aman?',
-        answer:
-          'Tiap workspace dipisahkan dengan row-level security Postgres dan situs ini disajikan lewat HTTPS, dan video Anda tidak pernah dipakai melatih model apa pun milik kami. Untuk membuat transkrip, audio dan kata-kata di dalamnya dikirim ke OpenRouter; halaman privasi merinci persis apa yang keluar dari server.',
-      },
-    ],
+    title: 'Arahkan ke episode terakhir Anda.',
+    body: 'Baca pilihannya dengan `trady moment list` sebelum membagikan apa pun.',
+    cta: 'Lihat di GitHub',
   },
   footer: {
-    tagline: 'Ubah rekaman panjang jadi klip pendek ber-caption. Dibuat oleh Efolusi.',
+    tagline: 'Ubah rekaman panjang jadi klip pendek ber-caption. Gratis dan bersumber terbuka. Dibuat oleh Efolusi.',
     product: 'Produk',
     legal: 'Legal',
-    pricing: 'Harga',
     privacy: 'Privasi',
     terms: 'Ketentuan',
+    license: `Lisensi (${LICENSE_NAME})`,
     rights: '© {year} PT Efolusi Dunia Teknologi. Hak cipta dilindungi.',
     madeIn: 'Dibuat di Indonesia',
   },
   languageName: 'Bahasa Indonesia',
   switchTo: 'Switch to English',
-  signInScreen: {
-    title: 'Masuk',
-    redirecting: 'Mengantar Anda ke akun Efolusi…',
-    unreachable: 'Layanan masuk tidak dapat dihubungi.',
-    retry: 'Coba lagi',
-    signedOut: 'Anda sudah keluar dari Trady.',
-    signIn: 'Masuk lagi',
+  notFound: {
+    documentTitle: 'Trady · halaman tidak ditemukan',
+    eyebrow: 'Galat 404',
+    title: 'Halaman ini tidak ada.',
+    body: 'Tautannya mungkin sudah lama, atau alamatnya salah ketik. Halaman utama hanya sekali klik.',
+    home: 'Ke halaman utama',
   },
   legal: {
     lastUpdated: 'Terakhir diperbarui',
     governingNote:
       'Halaman ini adalah terjemahan. Jika isinya berbeda dengan versi bahasa Inggris, versi bahasa Inggris yang berlaku.',
+    retired:
+      'Pemberitahuan: layanan daring yang dijelaskan dokumen ini tidak tersedia. Trady kini berupa program baris perintah gratis yang berjalan di komputer Anda, tanpa akun, tanpa fitur masuk, dan tanpa layanan daring. Teks di bawah dipertahankan seperti semula dan tidak menjelaskan program baris perintah itu. Pertanyaan silakan kirim ke {email}.',
+    retiredShort: 'Menjelaskan layanan daring yang tidak tersedia. Trady kini berupa program baris perintah.',
     privacyLinkLabel: 'halaman privasi',
     privacy: {
       metaTitle: 'Privasi',

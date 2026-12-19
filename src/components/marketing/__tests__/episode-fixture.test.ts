@@ -1,58 +1,68 @@
 import { describe, expect, it } from 'vitest'
 import {
-  EPISODE_DURATION_SECONDS,
-  SELECTED_MOMENTS,
-  SELECTION_SUMMARY,
-  SELECTION_SUMMARY_LINE,
-} from '../episode-fixture'
+  MAX_CLIP_SECONDS,
+  MAX_MOMENTS,
+  MIN_CLIP_SECONDS,
+  momentCount,
+} from '@/lib/cli-facts'
+import { MOMENT_CATEGORIES } from '@/lib/i18n'
+import { EPISODE_DURATION_SECONDS, SELECTED_MOMENTS, SELECTION_SUMMARY } from '../episode-fixture'
 
 /**
- * The fixture is marketing copy and a figure at the same time, which is exactly
- * the kind of thing that rots: someone adds a moment, the picture changes, and
- * the sentence beside it still says 32. These tests are the reason it cannot.
- *
- * They also pin the fixture to the product's real rules, so the landing page
- * cannot advertise a selection the pipeline would never produce.
+ * The example recording is marketing and a figure at the same time, which is
+ * exactly the kind of thing that rots: someone adds a moment, the picture
+ * changes, and the sentence beside it still says the old number. These tests
+ * pin the fixture to the command line's real rules (see cli-facts.ts), so the
+ * landing page cannot show a selection trady would never produce.
  */
 describe('episode fixture', () => {
-  it('claims the episode length the design was built around', () => {
-    expect(EPISODE_DURATION_SECONDS).toBe(4404)
-    expect(SELECTION_SUMMARY.episodeTimecode).toBe('1:13:24')
+  it('is a 16 minute recording', () => {
+    expect(EPISODE_DURATION_SECONDS).toBe(960)
+    expect(SELECTION_SUMMARY.minutes).toBe(16)
   })
 
-  it('is the 32 moments the copy promises', () => {
-    expect(SELECTED_MOMENTS).toHaveLength(32)
-    expect(SELECTION_SUMMARY.clipCount).toBe(32)
+  it('holds the number of moments the program looks for in a recording that long', () => {
+    // One for every two minutes of recording, between one and eight.
+    expect(momentCount(EPISODE_DURATION_SECONDS)).toBe(8)
+    expect(SELECTED_MOMENTS).toHaveLength(momentCount(EPISODE_DURATION_SECONDS))
+    expect(SELECTION_SUMMARY.clipCount).toBe(SELECTION_SUMMARY.expectedCount)
   })
 
-  it('has a median clip of one minute four seconds', () => {
-    expect(SELECTION_SUMMARY.medianClipSeconds).toBe(64)
-    expect(SELECTION_SUMMARY.medianClipTimecode).toBe('1:04')
+  it('never holds more moments than the program ever picks', () => {
+    expect(SELECTED_MOMENTS.length).toBeLessThanOrEqual(MAX_MOMENTS)
   })
 
-  it('spells the summary the way the direction words it', () => {
-    expect(SELECTION_SUMMARY_LINE).toBe(
-      '73 minutes watched, 32 clips found, median 1 minute 4 seconds',
-    )
-  })
-
-  // MIN_CLIP_SECONDS / MAX_CLIP_SECONDS in packages/pipeline/src/analysis/analyze.ts.
-  it('respects the product rule that a clip runs 30 to 180 seconds', () => {
+  it('runs every moment between the shortest and the longest window the scorer builds', () => {
     for (const moment of SELECTED_MOMENTS) {
-      expect(moment.durationSeconds).toBeGreaterThanOrEqual(30)
-      expect(moment.durationSeconds).toBeLessThanOrEqual(180)
+      expect(moment.durationSeconds).toBeGreaterThanOrEqual(MIN_CLIP_SECONDS)
+      expect(moment.durationSeconds).toBeLessThanOrEqual(MAX_CLIP_SECONDS)
     }
   })
 
-  it('scores every moment on the 0 to 99 scale the API returns', () => {
+  it('scores every moment with a whole number from 1 to 99', () => {
     for (const moment of SELECTED_MOMENTS) {
       expect(Number.isInteger(moment.score)).toBe(true)
-      expect(moment.score).toBeGreaterThanOrEqual(0)
+      expect(moment.score).toBeGreaterThanOrEqual(1)
       expect(moment.score).toBeLessThanOrEqual(99)
     }
   })
 
-  it('runs in order, without overlaps, inside the episode', () => {
+  it('uses only the four categories the scorer labels, and more than one of them', () => {
+    const used = new Set(SELECTED_MOMENTS.map((moment) => moment.category))
+    for (const category of used) expect(MOMENT_CATEGORIES).toContain(category)
+    expect(used.size).toBeGreaterThanOrEqual(3)
+  })
+
+  it('titles a moment with the first sentence of it, at most 60 characters', () => {
+    for (const moment of SELECTED_MOMENTS) {
+      expect([...moment.title].length, moment.title).toBeLessThanOrEqual(60)
+      // One sentence: it ends with its punctuation and holds no other.
+      expect(moment.title, moment.title).toMatch(/[.?!]$/)
+      expect(moment.title.slice(0, -1), moment.title).not.toMatch(/[.?!]/)
+    }
+  })
+
+  it('runs in order, without overlaps, inside the recording', () => {
     let previousEnd = 0
     for (const moment of SELECTED_MOMENTS) {
       expect(moment.startSeconds).toBeGreaterThanOrEqual(previousEnd)
@@ -66,18 +76,9 @@ describe('episode fixture', () => {
     expect(ids.size).toBe(SELECTED_MOMENTS.length)
   })
 
-  // Not decoration: a run of one category would make the band look sorted when
-  // the point of the figure is that selection is spread across the episode.
-  it('covers the whole episode and more than one category', () => {
-    const categories = new Set(SELECTED_MOMENTS.map((moment) => moment.category))
-    expect(categories.size).toBeGreaterThanOrEqual(4)
-
-    const first = SELECTED_MOMENTS[0]
-    const last = SELECTED_MOMENTS[SELECTED_MOMENTS.length - 1]
-    if (!first || !last) throw new Error('fixture is empty')
-    expect(first.startSeconds).toBeLessThan(EPISODE_DURATION_SECONDS * 0.05)
-    expect(last.startSeconds + last.durationSeconds).toBeGreaterThan(
-      EPISODE_DURATION_SECONDS * 0.95,
-    )
+  it('derives the numbers of its caption from the moments, not from a second copy', () => {
+    const durations = SELECTED_MOMENTS.map((moment) => moment.durationSeconds)
+    expect(SELECTION_SUMMARY.shortestSeconds).toBe(Math.min(...durations))
+    expect(SELECTION_SUMMARY.longestSeconds).toBe(Math.max(...durations))
   })
 })

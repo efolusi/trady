@@ -1900,3 +1900,19 @@ html:has(.mk-site) {
   width: 25.24px;
   height: 15.85px;
 }
+
+/* --- Phones: buttons of the command line site ------------------------------- */
+
+/* Below 641px the buttons in the page are as wide as their column and their
+   label wraps inside, so a longer Indonesian label is never cut off. The
+   header's links fold away below 900px (the rule above); the footer carries the
+   same links. */
+@media (max-width: 640px) {
+  .mk-site main .mk-btn {
+    white-space: normal;
+    height: auto;
+    min-height: var(--control-h-lg);
+    padding-block: 8px;
+    text-align: center;
+  }
+}

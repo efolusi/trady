@@ -14,7 +14,6 @@ import { MarketingHeader } from '../MarketingHeader'
  * plain anchor forces a full document load, so the server sets the attribute
  * again.
  */
-vi.mock('../HeaderSession', () => ({ HeaderSession: () => null }))
 vi.mock('../ThemeCycle', () => ({ ThemeCycle: () => null }))
 vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
 

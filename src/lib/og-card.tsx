@@ -4,27 +4,23 @@ import {
   BRAND_MARK_TRANSFORM,
   BRAND_MARK_VIEWBOX,
 } from '@/components/brand-mark-path'
+import { dictionaries, type Locale } from './i18n'
 
 /**
- * The social-share card, generated rather than hand-drawn.
+ * The social-share card of one language, generated rather than hand-drawn.
  *
- * Next renders this once per deploy and serves it as a static PNG, so every
- * page that does not set its own `openGraph.images` gets a real branded card
- * instead of a link with no preview. Kept to ImageResponse's flexbox subset and
- * its built-in font: fetching a web font here would make the card a network
- * round trip that fails closed to a blank image the first time the font host is
- * slow.
+ * Next renders it once at build time and serves it as a static PNG. Kept to
+ * ImageResponse's flexbox subset and its built-in font: fetching a web font
+ * here would make the card a network round trip that fails closed to a blank
+ * image the first time the font host is slow.
  */
-
-export const runtime = 'nodejs'
-export const alt = 'Trady: turn one long video into vertical, captioned clips'
-export const size = { width: 1200, height: 630 }
-export const contentType = 'image/png'
+export const CARD_SIZE = { width: 1200, height: 630 } as const
 
 const BRAND = '#7c4a1e'
 const INK = '#f6efe6'
 
-export default function OpengraphImage(): ImageResponse {
+export function cardResponse(locale: Locale): ImageResponse {
+  const { card } = dictionaries[locale].meta
   return new ImageResponse(
     <div
       style={{
@@ -53,14 +49,12 @@ export default function OpengraphImage(): ImageResponse {
             Trady
           </div>
         </div>
-        <div style={{ display: 'flex', fontSize: 52, fontWeight: 500, maxWidth: 900 }}>
-          One long video in, vertical clips with word-by-word captions out.
+        <div style={{ display: 'flex', fontSize: 52, fontWeight: 500, maxWidth: 960 }}>
+          {card.line}
         </div>
       </div>
-      <div style={{ display: 'flex', fontSize: 34, opacity: 0.85 }}>
-        Charged per source minute · a run that finds nothing is never billed
-      </div>
+      <div style={{ display: 'flex', fontSize: 34, opacity: 0.85 }}>{card.foot}</div>
     </div>,
-    { ...size },
+    { ...CARD_SIZE },
   )
 }

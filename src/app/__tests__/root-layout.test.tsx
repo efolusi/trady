@@ -1,0 +1,68 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+
+/**
+ * `<html lang>` per language, and nothing read from the request.
+ *
+ * The bug this pins: one root layout wrapped both languages and hardcoded
+ * `lang="en"`, so every page under /id went out as English: a screen reader
+ * pronounced Indonesian copy with English phonetics, and search engines
+ * indexed it as English. Each language now has its own root layout, so the
+ * attribute is fixed by the folder. Asserted on the SERVER markup on purpose:
+ * patching the attribute after hydration would leave the first response, which
+ * is what a crawler reads, still wrong.
+ */
+
+// The layouts import the app's stylesheets; nothing here renders them.
+vi.mock('@efolusi/meridian/styles.css', () => ({}))
+vi.mock('@/app/globals.css', () => ({}))
+vi.mock('next/navigation', () => ({ usePathname: () => '/zz' }))
+vi.mock('@/components/marketing/ThemeCycle', () => ({ ThemeCycle: () => null }))
+vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
+
+const { default: EnglishLayout, metadata: enMetadata } = await import('../en/layout')
+const { default: IndonesianLayout, metadata: idMetadata } = await import('../id/layout')
+const { default: GlobalNotFound } = await import('../global-not-found')
+
+function langOf(markup: string): string | undefined {
+  return /<html[^>]*\slang="([^"]*)"/.exec(markup)?.[1]
+}
+
+describe('root layouts', () => {
+  it('declare Indonesian for the Indonesian site', () => {
+    expect(langOf(renderToStaticMarkup(<IndonesianLayout>{null}</IndonesianLayout>))).toBe('id')
+  })
+
+  it('declare English for the English site', () => {
+    expect(langOf(renderToStaticMarkup(<EnglishLayout>{null}</EnglishLayout>))).toBe('en')
+  })
+
+  it('do not need the request: they are plain functions of their language', () => {
+    expect(EnglishLayout.length).toBeLessThanOrEqual(1)
+    // A server component that read headers would be async and return a promise.
+    expect(renderToStaticMarkup(<EnglishLayout>{null}</EnglishLayout>)).toContain('<body>')
+  })
+
+  it('carry the theme script before first paint, with no nonce to mint', () => {
+    const html = renderToStaticMarkup(<EnglishLayout>{null}</EnglishLayout>)
+    expect(html).toMatch(/<head><script>\(function\(\)\{try\{/)
+    expect(html).toContain('trady-theme')
+    expect(html).not.toContain('nonce')
+  })
+
+  it('keep the base address and the title suffix of each language', () => {
+    for (const metadata of [enMetadata, idMetadata]) {
+      expect(String(metadata.metadataBase)).toBe('https://trady.efolusi.com/')
+      expect(metadata.title).toEqual({ default: 'Trady', template: '%s · Trady' })
+    }
+  })
+
+  it('give the 404 a whole English document of its own, with no index', () => {
+    const html = renderToStaticMarkup(<GlobalNotFound />)
+    expect(langOf(html)).toBe('en')
+    expect(html).toContain('<main id="main"')
+    expect(html).toContain('This page does not exist.')
+    expect(html).toContain('lang="id"')
+    expect(html).toContain('Halaman ini tidak ada.')
+  })
+})

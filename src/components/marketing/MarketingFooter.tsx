@@ -1,32 +1,31 @@
-import { appUrl } from '@/lib/site'
 import Link from 'next/link'
 import { BrandMark } from '@/components/BrandMark'
+import { LICENSE_URL, REPO_URL } from '@/lib/cli-facts'
 import type { Dictionary, Locale } from '@/lib/i18n'
 import { Container } from './Container'
 
 /**
- * The footer for the signed-out site, and the only place the legal pages are
- * linked from. The app's own frame has no footer and does not want one.
+ * The footer for the site, and the only place the legal pages are linked from.
  *
  * Laid out the way efolusi.com's is: brand and one line on the left, short
  * link columns on the right, and the legal entity on its own row. The entity
  * and its punctuation match the efolusi.com footer exactly.
  *
- * The routes below are owned by the pages workstream. They are listed here
- * rather than passed in because a footer whose links are configurable is a
- * footer that can ship with none.
+ * The links are listed here rather than passed in because a footer whose links
+ * are configurable is a footer that can ship with none.
  */
 export function MarketingFooter({ t, locale }: { t: Dictionary; locale: Locale }) {
   const home = `/${locale}`
   const product = [
-    { href: `${home}#features`, label: t.nav.features },
-    { href: `${home}#how-it-works`, label: t.nav.how },
-    { href: `${home}/pricing`, label: t.footer.pricing },
-    { href: appUrl('/signin'), label: t.nav.signIn },
+    { href: `${home}#what-it-does`, label: t.nav.whatItDoes, external: false },
+    { href: `${home}#install`, label: t.nav.install, external: false },
+    { href: `${home}#your-data`, label: t.nav.yourData, external: false },
+    { href: REPO_URL, label: t.nav.github, external: true },
   ]
   const legal = [
-    { href: `${home}/privacy`, label: t.footer.privacy },
-    { href: `${home}/terms`, label: t.footer.terms },
+    { href: `${home}/privacy`, label: t.footer.privacy, external: false },
+    { href: `${home}/terms`, label: t.footer.terms, external: false },
+    { href: LICENSE_URL, label: t.footer.license, external: true },
   ]
   const year = new Date().getFullYear()
 
@@ -46,7 +45,7 @@ export function MarketingFooter({ t, locale }: { t: Dictionary; locale: Locale }
             <ul>
               {product.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href}>{link.label}</Link>
+                  {link.external ? <a href={link.href}>{link.label}</a> : <Link href={link.href}>{link.label}</Link>}
                 </li>
               ))}
             </ul>
@@ -56,7 +55,7 @@ export function MarketingFooter({ t, locale }: { t: Dictionary; locale: Locale }
             <ul>
               {legal.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href}>{link.label}</Link>
+                  {link.external ? <a href={link.href}>{link.label}</a> : <Link href={link.href}>{link.label}</Link>}
                 </li>
               ))}
             </ul>

@@ -1,26 +1,22 @@
 import Link from 'next/link'
 import { BrandMark } from '@/components/BrandMark'
+import { REPO_URL } from '@/lib/cli-facts'
 import type { Dictionary, Locale } from '@/lib/i18n'
 import { Container } from './Container'
-import { HeaderSession } from './HeaderSession'
 import { ThemeCycle } from './ThemeCycle'
 
 /**
- * The header a stranger sees.
+ * The header a visitor sees.
  *
  * This is NOT Meridian's TopNav, and it must not become it. TopNav is the
- * signed-in app frame in components/AppShell.tsx: it carries the credit balance,
- * the tenant badge, sign out and the theme control. A visitor who has never
- * signed in has none of those, and showing an empty version of the app chrome is
- * exactly the working-skeleton impression this redesign exists to remove.
+ * signed-in app frame: it carries the credit balance, the tenant badge, sign out
+ * and the theme control. There is no app and no sign-in any more, so the header
+ * holds the wordmark, three links that each jump to a section of the landing
+ * page, the language and theme switches, and the site's one primary action,
+ * which is to install.
  *
- * Three things live here and nothing else: the wordmark, one way in for people
- * who already have an account, and the site's one primary call to action. Both
- * actions navigate, so both are anchors rather than Meridian Buttons; see
+ * Both actions navigate, so both are anchors rather than Meridian Buttons; see
  * `.mk-btn` in globals.css for why.
- *
- * The actions depend on the session, which lives in an HttpOnly cookie, so
- * that half is a client component (HeaderSession) and the rest stays static.
  */
 export function MarketingHeader({ t, locale }: { t: Dictionary; locale: Locale }) {
   const home = `/${locale}`
@@ -33,38 +29,35 @@ export function MarketingHeader({ t, locale }: { t: Dictionary; locale: Locale }
             <BrandMark size={24} />
             Trady
           </Link>
-          <nav className="mk-header__nav" aria-label="Site">
-            <Link href={`${home}#features`}>{t.nav.features}</Link>
-            <Link href={`${home}#how-it-works`}>{t.nav.how}</Link>
-            <Link href={`${home}/pricing`}>{t.nav.pricing}</Link>
+          <nav className="mk-header__nav" aria-label={t.nav.label}>
+            {/* Every item is a section of the landing page, from any page. */}
+            <a href={`${home}#what-it-does`}>{t.nav.whatItDoes}</a>
+            <a href={`${home}#install`}>{t.nav.install}</a>
+            <a href={`${home}#your-data`}>{t.nav.yourData}</a>
           </nav>
           <div className="mk-header__actions">
             {/* The other language, named in ITS own language: a reader who
                 cannot read this page can still recognise the way out.
 
                 A plain <a>, never next/link: `<html lang>` lives in the root
-                layout, which does not re-render on a client-side navigation,
-                so a <Link> here swapped the copy to Indonesian while the
-                document still said lang="en" (and, with the shared layout,
-                left the address bar on the old prefix). Crossing languages has
-                to be a full document load. Same-language links stay <Link>. */}
+                layout of each language, so crossing languages has to be a full
+                document load. */}
             <a
               className="mk-header__lang"
               href={other}
               hrefLang={other.slice(1)}
+              lang={other.slice(1)}
               aria-label={t.switchTo}
             >
               {locale === 'id' ? 'EN' : 'ID'}
             </a>
-            <ThemeCycle />
-            <HeaderSession
-              labels={{
-                open: t.nav.open,
-                signIn: t.nav.signIn,
-                signUp: t.nav.signUp,
-                signUpShort: t.nav.signUpShort,
-              }}
-            />
+            <ThemeCycle labels={t.theme} />
+            <a href={REPO_URL} className="mk-btn mk-btn--quiet hide-xs">
+              {t.nav.github}
+            </a>
+            <a href={`${home}#install`} className="mk-btn mk-btn--primary">
+              {t.nav.install}
+            </a>
           </div>
         </div>
       </Container>

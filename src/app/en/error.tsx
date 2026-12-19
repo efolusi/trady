@@ -3,9 +3,9 @@
 import { ErrorScreen } from '@/components/ErrorScreen'
 
 /**
- * The boundary Next renders when a page below the root layout throws. The
- * layout, and with it the app frame or the bare signed-out chrome, stays in
- * place; only the page is swapped for this.
+ * The boundary Next renders when a page of the English site throws. The layout
+ * stays in place; only the page is swapped for this. Each language has its own,
+ * because there is no layout above the two root layouts to hold a shared one.
  */
 export default function ErrorBoundary({
   error,

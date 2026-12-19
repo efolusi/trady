@@ -19,7 +19,6 @@ import { dictionaries } from '@/lib/i18n'
  * <textarea> or element with a non-negative tabindex.
  */
 vi.mock('next/navigation', () => ({ usePathname: () => '/projects' }))
-vi.mock('@/components/marketing/HeaderSession', () => ({ HeaderSession: () => null }))
 vi.mock('@/components/marketing/ThemeCycle', () => ({ ThemeCycle: () => null }))
 vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
 

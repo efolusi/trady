@@ -34,19 +34,6 @@ describe('dictionaries', () => {
     expect(id).toEqual(en)
   })
 
-  it('translates the sign-in hand-off rather than leaving it English', () => {
-    // Called out by name because it is the newest section and the one most
-    // likely to be added on the English side only: it lives outside the
-    // /en and /id routes, so a missed translation is invisible on the pages
-    // people actually browse.
-    const en = dictionaries.en.signInScreen
-    const id = dictionaries.id.signInScreen
-    for (const key of ['title', 'redirecting', 'unreachable', 'retry'] as const) {
-      expect(id[key], `signInScreen.${key} is still English`).not.toBe(en[key])
-      expect(id[key].trim().length).toBeGreaterThan(0)
-    }
-  })
-
   it('leaves almost nothing untranslated overall', () => {
     // Not zero: some strings are legitimately identical across languages
     // (brand names, "Efolusi", short labels like "EN"). The threshold catches

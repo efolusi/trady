@@ -1,0 +1,132 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+import config, { CONTENT_SECURITY_POLICY } from '../../next.config'
+
+/**
+ * The routes the site has and the ones it no longer has.
+ *
+ * Pricing sold a hosted plan that does not exist, so it is gone: the address
+ * answers with a redirect to the landing page of the same language, and no page
+ * of it is left in the tree. Both are pinned here, because a pricing page that
+ * quietly came back would be a price list for a service nobody can buy.
+ */
+const ROOT = process.cwd()
+
+function walk(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name)
+    return statSync(path).isDirectory() ? [path, ...walk(path)] : [path]
+  })
+}
+
+describe('redirects', async () => {
+  const redirects = await (config.redirects?.() ?? [])
+  const find = (source: string) => redirects.find((r) => r.source === source)
+
+  it.each([
+    ['/pricing', '/en'],
+    ['/en/pricing', '/en'],
+    ['/id/pricing', '/id'],
+  ])('sends %s to the landing page %s, temporarily', (source, destination) => {
+    expect(find(source)).toMatchObject({ destination, permanent: false })
+  })
+
+  it('keeps the old unprefixed legal addresses working', () => {
+    expect(find('/terms')).toMatchObject({ destination: '/en/terms', permanent: false })
+    expect(find('/privacy')).toMatchObject({ destination: '/en/privacy', permanent: false })
+  })
+
+  it('redirects nothing to a host outside the site', () => {
+    for (const r of redirects) expect(r.destination, r.source).toMatch(/^\//)
+  })
+})
+
+describe('pages', () => {
+  const files = walk(join(ROOT, 'src/app'))
+
+  it('has no pricing page, no sign-in page and no app route left in the tree', () => {
+    expect(files.filter((f) => /pricing|signin|\/projects|\/clips|\/usage|\/editor|\/social/.test(f))).toEqual([])
+  })
+
+  it('has a root layout and a landing page for each language, and none above them', () => {
+    for (const language of ['en', 'id']) {
+      for (const file of ['layout.tsx', 'page.tsx', 'privacy/page.tsx', 'terms/page.tsx', 'error.tsx']) {
+        expect(existsSync(join(ROOT, 'src/app', language, file)), `${language}/${file}`).toBe(true)
+      }
+    }
+    expect(existsSync(join(ROOT, 'src/app/layout.tsx'))).toBe(false)
+    expect(existsSync(join(ROOT, 'src/app/page.tsx'))).toBe(false)
+  })
+
+  it('reads nothing from the request in any page or layout, so every page is prerendered', () => {
+    const source = walk(join(ROOT, 'src'))
+      .filter((f) => /\.(ts|tsx)$/.test(f) && !f.includes('__tests__') && !f.endsWith('middleware.ts'))
+      .map((f) => [f, readFileSync(f, 'utf8')] as const)
+    for (const [file, text] of source) {
+      expect(text, file).not.toMatch(/from 'next\/headers'|searchParams|x-locale|x-nonce/)
+    }
+  })
+
+  it('has the 404 as a whole document, and turns on the option it needs', () => {
+    expect(existsSync(join(ROOT, 'src/app/global-not-found.tsx'))).toBe(true)
+    expect(config.experimental).toMatchObject({ globalNotFound: true })
+  })
+})
+
+describe('the domain binding', () => {
+  // wrangler.jsonc has comments; they are whole lines, so dropping those lines leaves JSON.
+  const wrangler = JSON.parse(
+    readFileSync(join(ROOT, 'wrangler.jsonc'), 'utf8')
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('//'))
+      .join('\n'),
+  ) as { name: string; routes: unknown[]; workers_dev: boolean; preview_urls: boolean }
+
+  it('is the one custom domain, where the deploy makes the DNS record, as the other product sites have it', () => {
+    expect(wrangler.routes).toEqual([{ pattern: 'trady.efolusi.com', custom_domain: true }])
+  })
+
+  it('serves nothing on a workers.dev address or a preview address', () => {
+    expect(wrangler.name).toBe('trady')
+    expect(wrangler.workers_dev).toBe(false)
+    expect(wrangler.preview_urls).toBe(false)
+  })
+})
+
+describe('headers', () => {
+  it('sends the same security headers on every path', async () => {
+    const rules = (await config.headers?.()) ?? []
+    expect(rules).toHaveLength(1)
+    expect(rules[0]?.source).toBe('/:path*')
+    const keys = (rules[0]?.headers ?? []).map((h) => h.key)
+    for (const key of [
+      'Content-Security-Policy',
+      'X-Content-Type-Options',
+      'X-Frame-Options',
+      'Referrer-Policy',
+      'Permissions-Policy',
+      'Strict-Transport-Security',
+    ]) {
+      expect(keys).toContain(key)
+    }
+  })
+
+  it('closes everything the site does not use', () => {
+    const directives = Object.fromEntries(
+      CONTENT_SECURITY_POLICY.split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1).join(' ')]),
+    )
+    expect(directives['default-src']).toBe("'self'")
+    expect(directives['frame-ancestors']).toBe("'none'")
+    expect(directives['object-src']).toBe("'none'")
+    expect(directives['base-uri']).toBe("'self'")
+    expect(directives['form-action']).toBe("'self'")
+    // Scripts: itself, the inline scripts of a prerendered page, and the analytics beacon, nothing else.
+    expect(directives['script-src']).toBe("'self' 'unsafe-inline' https://static.cloudflareinsights.com")
+    expect(CONTENT_SECURITY_POLICY).not.toContain('unsafe-eval')
+    // The site has no API: the page talks to itself and to the analytics host only.
+    expect(directives['connect-src']).toBe("'self' https://cloudflareinsights.com")
+    expect(CONTENT_SECURITY_POLICY).not.toMatch(/trady-api|https:(?!\/\/)|\*/)
+  })
+})

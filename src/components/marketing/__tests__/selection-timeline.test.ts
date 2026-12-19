@@ -48,18 +48,17 @@ describe('nearestMomentIndex', () => {
 })
 
 /**
- * Why the blocks are not tap targets, as a number. If the fixture or the
- * layout ever spreads the moments out enough for a 24px target each without
- * overlap, this fails and the per block targets can come back.
+ * Why the blocks are not tap targets, as a number. At a phone's band width the
+ * shortest moment is a block narrower than a 24px target, so a per block target
+ * would be smaller than the finger it is for. If the fixture or the layout ever
+ * makes every block at least 24px wide on a phone, this fails and the per block
+ * targets can come back.
  */
-describe('block spacing', () => {
-  it('is too tight for a 24px target per block at tablet width', () => {
-    // The band is about 660px wide at a 768px viewport.
-    const bandWidth = 660
-    const centres = SELECTED_MOMENTS.map(
-      (m) => ((m.startSeconds + m.durationSeconds / 2) / EPISODE_DURATION_SECONDS) * bandWidth,
-    )
-    const pitches = centres.slice(1).map((c, i) => c - (centres[i] ?? 0))
-    expect(Math.min(...pitches)).toBeLessThan(24)
+describe('block width', () => {
+  it('is under 24px for the shortest moment on a 320px phone', () => {
+    // The band is about 272px wide at a 320px viewport (24px gutters).
+    const bandWidth = 272
+    const widths = SELECTED_MOMENTS.map((m) => (m.durationSeconds / EPISODE_DURATION_SECONDS) * bandWidth)
+    expect(Math.min(...widths)).toBeLessThan(24)
   })
 })

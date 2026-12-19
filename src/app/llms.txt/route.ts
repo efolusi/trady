@@ -1,52 +1,65 @@
+import {
+  AGENT_ENV,
+  CHECKED_COMMIT,
+  DEFAULT_MODEL_FILE,
+  INSTALL_COMMAND,
+  LATEST_RELEASE,
+  LICENSE_NAME,
+  MAX_CLIP_SECONDS,
+  MAX_MOMENTS,
+  MIN_CLIP_SECONDS,
+  MIN_MOMENTS,
+  NETWORK_LINE,
+  REPO_URL,
+  SECONDS_PER_MOMENT,
+} from '@/lib/cli-facts'
 import { siteUrl } from '@/lib/site'
 
 /**
- * /llms.txt — a plain-text brief for AI answer engines.
+ * /llms.txt: a plain-text brief for AI answer engines.
  *
- * Same intent as the FAQPage and Product structured data: give a model the
- * facts in a form it can quote without scraping the layout. Every line here is
- * a claim about what the product does (per-source-minute charging, the
- * no-clips-no-charge release, the download formats, the single-server privacy
- * posture), not marketing, because a model will repeat it verbatim.
- *
- * A route handler rather than a public file so the origin comes from the same
- * siteUrl() the sitemap and robots use, and the links never drift to a wrong
- * host in a preview deploy.
+ * Every line is a claim about what the command line does at CHECKED_COMMIT, built
+ * from the same constants as the landing page, because a model will repeat it
+ * verbatim. A route handler rather than a public file so the origin comes from
+ * the same siteUrl() the sitemap and robots use. Prerendered at build time.
  */
+export const dynamic = 'force-static'
+
 export function GET(): Response {
   const base = siteUrl()
   const body = `# Trady
 
-> Trady turns one long video into short vertical clips with word-by-word
-> captions. It transcribes the video, scores and selects the moments worth
-> cutting, and renders each one at 9:16 ready to post.
+> Trady is a free, open-source command line (${LICENSE_NAME}) that turns a long
+> recording into short captioned clips on your own machine. It has no account
+> and no hosted service, and it costs nothing.
 
 ## What it does
-- Input: one long video, by URL or direct upload.
-- Output: vertical (9:16) clips with word-by-word captions, each exportable as
-  MP4 plus matching SRT and VTT caption files.
-- The moments are chosen from the transcript by a language model and scored, not
-  cut on a fixed interval.
+- It keeps the path of a recording and makes a transcript with whisper.cpp on
+  your machine.
+- It finds moments with simple local rules: windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds that end
+  on a sentence, scored by cue words, questions, numbers and speech pace, about
+  one for every ${SECONDS_PER_MOMENT / 60} minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}.
+- ffmpeg cuts each moment to an MP4 with captions burned in, one caption for
+  each spoken segment. Clips keep the picture size of the recording.
+- The ranking is not an AI judge and its cue words are English.
+- Text output for people; JSON for AI agents (${AGENT_ENV} and -o json).
 
-## Pricing
-- Charged per minute of SOURCE video, not per clip produced.
-- A run that finds nothing worth clipping is never billed.
-- A run that fails on Trady's side returns the credits to the balance
-  automatically.
-- Plans and live prices: ${base}/pricing
+## What it needs
+- ffmpeg and ffprobe to read and cut. whisper-cli (whisper.cpp) and a model
+  file (${DEFAULT_MODEL_FILE}) for the transcript and the captions. Trady installs none of them.
 
 ## Privacy
-- Each workspace is isolated by Postgres row-level security; the site is served
-  over HTTPS.
-- To build the transcript, a video's audio and its words are sent to OpenRouter.
-- Videos, transcripts and clips are never used to train Trady's own models.
-- Full detail: ${base}/privacy
+- ${NETWORK_LINE}
+- No audio, transcript or usage data is sent anywhere, and no model provider is involved.
+
+## Install
+- Newest release: ${LATEST_RELEASE}. macOS and Linux: ${INSTALL_COMMAND}
+- Checked against commit ${CHECKED_COMMIT} of ${REPO_URL}
 
 ## Links
-- Home: ${base}/
-- Pricing: ${base}/pricing
-- Terms: ${base}/terms
-- Privacy: ${base}/privacy
+- English: ${base}/en
+- Indonesian: ${base}/id
+- Source: ${REPO_URL}
 `
   return new Response(body, {
     headers: {
