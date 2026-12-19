@@ -5,20 +5,17 @@ import styles from './landing.module.css'
 import { Section } from './Section'
 
 /**
- * The questions a reader asks of a command line, answered from what it does.
+ * The questions a reader asks first, answered from what the command line does and from its plan.
  *
  * Native <details>, not a JS accordion: it opens without hydration, it is
  * findable by the browser's own in-page search, and it needs no ARIA. Every
- * answer is a claim about the command line's code, checked by cli-facts.test.ts.
+ * answer about the command line is a claim about its code, checked by cli-facts.test.ts.
  */
 export function FaqSection({ t }: { t: Dictionary }) {
   return (
-    <Section id="faq" tone="rule">
+    <Section id="faq" tone="rule" className={styles.anchored}>
       <Container width="text">
-        <div className={styles.head}>
-          <span className="mk-eyebrow">{t.faq.eyebrow}</span>
-          <h2 className="mk-display-lg">{t.faq.title}</h2>
-        </div>
+        <h2 className={styles.title}>{t.faq.title}</h2>
         <div className={styles.faq}>
           {t.faq.items.map((item) => (
             <details key={item.question} className={styles.faqItem}>

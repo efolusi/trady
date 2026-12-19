@@ -1,19 +1,18 @@
-import { Words } from './Inline'
 import styles from './landing.module.css'
 
 /**
- * A box of commands, one command to a block.
+ * A box of commands, one command to a line.
  *
- * Every line is its own block with a hanging indent, so a command that wraps on
- * a phone is not read as a second command. The `$` is the prompt of the hero
- * board's form: it is hidden from screen readers and not selectable, so a
- * copied command has no `$` in it. There is no `aria-label` on the box: it is
- * plain text, and a label on a non-interactive block is read out and says
- * nothing the text does not.
+ * A line longer than the box wraps under a hanging indent, so no part of it is hidden and the
+ * rest of it never reads as a second command: each command starts at the `$`, and what wraps
+ * starts further in. The wrap is soft, so a copied command is still one line. Nothing scrolls,
+ * so the box is not a Tab stop.
+ *
+ * The `$` is hidden from screen readers and cannot be selected, so a copied command has no `$`.
  */
-export function Commands({ lines }: { lines: readonly string[] }) {
+export function Commands({ lines, label }: { lines: readonly string[]; label: string }) {
   return (
-    <div className={styles.cmd}>
+    <div className={styles.cmd} role="group" aria-label={label}>
       {lines.map((line, index) => (
         // The place is the key: two equal lines in one box must not share one.
         // biome-ignore lint/suspicious/noArrayIndexKey: the lines are in a fixed order and may repeat
@@ -21,10 +20,29 @@ export function Commands({ lines }: { lines: readonly string[] }) {
           <span className={styles.prompt} aria-hidden="true">
             $
           </span>
-          <code>
-            <Words text={line} />
-          </code>
+          <code>{line}</code>
         </div>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * What a command printed, with no prompt, set apart from the commands above it.
+ *
+ * Same rule as a command box: a long line wraps under a hanging indent.
+ */
+export function Output({ lines, label }: { lines: readonly string[]; label: string }) {
+  return (
+    <div className={styles.output} role="group" aria-label={label}>
+      <span className={styles.outputLabel} aria-hidden="true">
+        {label}
+      </span>
+      {lines.map((line, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the lines are in a fixed order and may repeat
+        <code className={styles.outputLine} key={index}>
+          {line}
+        </code>
       ))}
     </div>
   )

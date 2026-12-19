@@ -31,9 +31,9 @@ export function MarketingHeader({ t, locale }: { t: Dictionary; locale: Locale }
           </Link>
           <nav className="mk-header__nav" aria-label={t.nav.label}>
             {/* Every item is a section of the landing page, from any page. */}
-            <a href={`${home}#what-it-does`}>{t.nav.whatItDoes}</a>
+            <a href={`${home}#what-it-makes`}>{t.nav.makes}</a>
+            <a href={`${home}#run`}>{t.nav.run}</a>
             <a href={`${home}#install`}>{t.nav.install}</a>
-            <a href={`${home}#your-data`}>{t.nav.yourData}</a>
           </nav>
           <div className="mk-header__actions">
             {/* The other language, named in ITS own language: a reader who

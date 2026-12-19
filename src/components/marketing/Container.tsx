@@ -12,7 +12,7 @@ export function Container({
 }: {
   /** 'text' is Meridian's --container-text, the reading measure. @default 'wide' */
   width?: 'wide' | 'text'
-  className?: string
+  className?: string | undefined
   children: React.ReactNode
 }) {
   const classes = ['mk-container']

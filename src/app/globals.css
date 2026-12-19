@@ -530,7 +530,7 @@ main[tabindex="-1"]:focus {
 
 .mk-btn--outline {
   color: var(--text-primary);
-  border-color: var(--border-strong);
+  border-color: var(--text-muted);
 }
 
 .mk-btn--outline:hover {
@@ -697,35 +697,6 @@ main[tabindex="-1"]:focus {
   outline: none;
   box-shadow: var(--focus-ring);
   border-radius: var(--radius-sm);
-}
-
-.mk-footer {
-  border-top: 1px solid var(--border-default);
-  background: var(--surface-page);
-  padding-block: var(--space-12);
-}
-
-.mk-footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-8);
-}
-
-.mk-footer__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.mk-footer__note {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  margin: 0;
 }
 
 /* --- Efolusi flagship conformance (signed-out site only) ------------------ */
@@ -900,7 +871,8 @@ html:has(.mk-site) {
 .mk-site a.mk-btn--outline,
 .mk-site .mk-btn--outline {
   background: transparent;
-  border-color: var(--border-strong);
+  /* --text-muted, as on the quiet button: the edge is what shows the control (WCAG 1.4.11). */
+  border-color: var(--text-muted);
   color: var(--text-primary);
 }
 
@@ -910,11 +882,12 @@ html:has(.mk-site) {
   color: var(--text-primary);
 }
 
-/* Sign in: a card-coloured pill with a hairline. */
+/* The quiet button: a card-coloured pill whose edge is --text-muted, 5.07:1 on the light page and
+   5.91:1 on the dark one, so the control can be found (WCAG 1.4.11 asks 3:1). */
 .mk-site a.mk-btn--quiet,
 .mk-site .mk-btn--quiet {
   background: var(--surface-card);
-  border-color: var(--border-default);
+  border-color: var(--text-muted);
   color: var(--text-primary);
 }
 
@@ -1187,23 +1160,26 @@ html:has(.mk-site) {
 
 /* --- Footer ----------------------------------------------------------------- */
 
+/* The last frame of the page: name and one line, then every link in one row, then the entity.
+   One row of links instead of labelled columns, so it reads as Trady's and not as the family's. */
 .mk-site .mk-footer {
   border-top: 1px solid var(--border-default);
   background: var(--surface-subtle);
-  padding-block: 56px 32px;
+  padding-block: 40px 28px;
 }
 
-.mk-footer__top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 24px clamp(40px, 6vw, 88px);
+.mk-footer__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 48px;
 }
 
 .mk-footer__brand {
   display: grid;
-  gap: 12px;
-  align-content: start;
-  max-width: 360px;
+  gap: 8px;
+  max-width: 420px;
 }
 
 .mk-footer__tagline {
@@ -1213,34 +1189,21 @@ html:has(.mk-site) {
   line-height: 21px;
 }
 
-.mk-footer__col {
-  display: grid;
-  gap: 12px;
-  align-content: start;
-}
-
-.mk-footer__col h2 {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: var(--weight-semibold);
-  line-height: 15px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.mk-footer__col ul {
-  display: grid;
-  gap: 12px;
+.mk-footer__links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.mk-site .mk-footer__col a {
+.mk-site .mk-footer__links a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
   border-radius: 4px;
   color: var(--text-secondary);
   font-size: 14px;
@@ -1248,239 +1211,31 @@ html:has(.mk-site) {
   text-decoration: none;
 }
 
-.mk-site .mk-footer__col a:hover {
+.mk-site .mk-footer__links a:hover {
   color: var(--text-primary);
-  text-decoration: none;
-}
-
-.mk-footer__bottom {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
-  margin-top: 48px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border-default);
-  color: var(--text-muted);
-  font-size: 13px;
-  line-height: 19.5px;
-}
-
-.mk-footer__bottom p {
-  margin: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 640px) {
-  .mk-footer__top {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+  .mk-site .mk-footer {
+    padding-block: 28px 20px;
   }
 
-  /* A 21px text link is not a finger target; the row is 44px tall on a phone. */
-  .mk-site .mk-footer__col a {
-    min-height: 44px;
+  .mk-footer__end {
+    gap: 12px;
   }
 
-  .mk-footer__col ul {
-    gap: 0;
+  .mk-footer__links ul {
+    gap: 0 18px;
   }
 }
 
-/* --- Selection timeline --------------------------------------------------- */
-
-/* The signature element. Structure: a white band, a rule along its bottom edge
-   standing for the whole episode, and one block per selected moment sitting on
-   that rule. Width is duration to scale, height is the score. */
-.mk-timeline {
-  margin: 0;
-  background: var(--surface-card);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: clamp(var(--space-4), 3vw, var(--space-8));
-  display: grid;
-  gap: var(--space-4);
-}
-
-.mk-timeline__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-}
-
-/* The hover and focus readout. It always says something, so revealing a moment
-   swaps text rather than inserting it and the band never shifts. Hidden from
-   assistive technology on purpose: the moment's own button already announces
-   every value in here, and a live region would say all of it twice. */
-.mk-timeline__readout {
-  flex-basis: 100%;
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  min-height: var(--space-5);
-}
-
-/* Two step buttons, the finger-sized way to move between moments: the blocks
-   below are too close together to each carry a 24px target without
-   overlapping (12px apart at the tightest, on a 768px screen). Drawn at the
-   control height, which Meridian raises to 44px on a coarse pointer, and drawn
-   square so both axes grow, with the 8px gap kept between them. */
-.mk-timeline__steps {
-  display: flex;
-  gap: var(--space-2);
-  margin-inline-start: auto;
-}
-
-.mk-timeline__step {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: var(--control-h-md);
-  height: var(--control-h-md);
-  padding: 0;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-full);
-  background: var(--surface-card);
-  color: var(--text-primary);
-  font-size: 18px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background var(--dur-fast) var(--ease-out);
-}
-
-.mk-timeline__step:hover {
-  background: var(--surface-sunken);
-}
-
-.mk-timeline__step:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.mk-timeline__step[aria-disabled="true"] {
+.mk-footer__entity {
+  margin: 12px 0 0;
   color: var(--text-muted);
-  cursor: default;
-}
-
-@media (pointer: coarse) {
-  .mk-timeline__step {
-    width: var(--tap-min);
-    height: var(--tap-min);
-  }
-}
-
-.mk-timeline__readout b {
-  font-weight: var(--weight-semibold);
-  color: var(--text-primary);
-}
-
-.mk-timeline__band {
-  position: relative;
-  height: clamp(96px, 14vw, 144px);
-}
-
-/* The whole episode. --border-strong resolves to sand-300 in light, and remaps
-   in dark rather than staying a bright line on a dark page. */
-.mk-timeline__rule {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--border-strong);
-}
-
-.mk-timeline__track {
-  position: absolute;
-  inset: 0;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.mk-timeline__slot {
-  position: absolute;
-  bottom: 0;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-  min-width: 3px;
-}
-
-/* --brand-500 on --surface-card measures 3.0:1, which is the WCAG floor for a
-   graphical object. It is also not the only channel: every value a block encodes
-   is in the readout, in the button's own label, and in the caption. */
-.mk-timeline__moment {
-  position: relative;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 2px 2px 0 0;
-  background: var(--brand-500);
-  cursor: pointer;
-  transform-origin: bottom center;
-  transition: background var(--dur-fast) var(--ease-out);
-  animation: mk-timeline-rise 170ms var(--ease-out) backwards;
-  animation-delay: calc(var(--mk-index, 0) * 7ms);
-  /* Not a pointer target. A block is 4 to 22px wide and its neighbour can be
-     12px away, so no per block target can reach 24px without landing on the
-     next one. The band takes every tap and hover and maps it by time
-     (SelectionTimeline.tsx), and the step buttons above are the full size
-     control. Keyboard focus still lands on the blocks. */
-  pointer-events: none;
-}
-
-.mk-timeline__moment--active,
-.mk-timeline__moment:focus-visible {
-  background: var(--brand-700);
-}
-
-/* The ramp is fixed, so the semantic tokens cannot do this one: --brand-700 is
-   a step DOWN, which reads as emphasis on the light page and as a block fading
-   into the card on the dark one (2.4:1 against --surface-card, measured). The
-   dark theme moves the same distance up the ramp instead. */
-[data-theme="dark"] .mk-timeline__moment--active,
-[data-theme="dark"] .mk-timeline__moment:focus-visible {
-  background: var(--brand-300);
-}
-
-.mk-timeline__moment:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  /* Lifts the ring over the neighbours that would otherwise clip it. */
-  z-index: 1;
-}
-
-/* 32 blocks x 7ms plus the 170ms each one takes is a 394ms sweep: the episode
-   scrubbing past once, left to right. It is the only orchestrated motion on the
-   site. */
-@keyframes mk-timeline-rise {
-  from {
-    transform: scaleY(0);
-    opacity: 0;
-  }
-}
-
-/* Meridian's base sheet already collapses animation durations under this query.
-   Stated again here because the reveal is the one piece of motion this design
-   has, and it should not depend on another file's blanket rule to be safe. */
-@media (prefers-reduced-motion: reduce) {
-  .mk-timeline__moment {
-    animation: none;
-  }
-}
-
-.mk-timeline__ends {
-  display: flex;
-  justify-content: space-between;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-}
-
-.mk-timeline__caption {
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+  font-size: 13px;
+  line-height: 19.5px;
 }
 
 /* ==========================================================================

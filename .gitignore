@@ -48,3 +48,6 @@ packages/render-templates/public/*.mp4
 .open-next/
 .wrangler/
 .dev.vars
+
+# Local working files of a session: builds of the command line, screenshots, sample runs
+.scratch/

@@ -118,10 +118,11 @@ describe('what a crawler is told', () => {
     ])
   })
 
-  it('allows the production origin, and only that, and no longer hides an app', async () => {
+  it('allows the production origin, and only that, except the framework error page', async () => {
+    // Next answers /_global-error with a page of its own; it is not a page of the site.
     const { default: robots } = await import('../robots')
     const rules = robots()
-    expect(rules.rules).toEqual({ userAgent: '*', allow: '/' })
+    expect(rules.rules).toEqual({ userAgent: '*', allow: '/', disallow: '/_global-error' })
     expect(rules.sitemap).toBe('https://trady.efolusi.com/sitemap.xml')
   })
 
@@ -135,7 +136,15 @@ describe('what a crawler is told', () => {
     expect(text).toContain('windows of 15 to 60 seconds')
     expect(text).toContain('between 1 and 8')
     expect(text).toContain('it costs nothing')
-    expect(text).not.toMatch(/Pricing|price|sign-in|Sign in|OpenRouter|credits|9:16 clips|word-by-word/)
+    // Homebrew's ffmpeg has no libass, so its clips with captions fail; an agent setting up a Mac must know.
+    expect(text).toContain('burning in captions needs an ffmpeg built with libass')
+    expect(text).toContain("Homebrew's ffmpeg formula has no libass")
+    expect(text).not.toMatch(/Pricing|price|sign-in|Sign in|OpenRouter|credits/)
+    // What is not built is named only under its own heading, which says it is not built.
+    const [today, planned = ''] = text.split('## Planned, not built yet')
+    expect(today).not.toMatch(/9:16|word by word|MCP|app for|hosted service renders/)
+    expect(planned).toMatch(/9:16/)
+    expect(planned).toContain('None of it is available, and nothing is for sale.')
     expect(text).not.toMatch(/\u2014|\u2013/)
   })
 })

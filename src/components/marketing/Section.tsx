@@ -18,7 +18,7 @@ export function Section({
   /** @default 'page' */
   tone?: 'page' | 'rule' | 'brand'
   id?: string
-  className?: string
+  className?: string | undefined
   children: React.ReactNode
 }) {
   const classes = ['mk-section']
