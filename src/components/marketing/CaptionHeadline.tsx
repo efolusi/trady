@@ -4,9 +4,9 @@ import { Fragment, useEffect, useState } from 'react'
 import styles from './caption-headline.module.css'
 
 /**
- * The headline set the way Trady sets captions: word by word, each one
- * arriving on its own beat, with the measured numbers held in caption boxes.
- * This is the product doing its one trick on its own name — not decoration.
+ * The headline arrives word by word, each one on its own beat, with one word
+ * held in a caption box. That is the page's own styling: Trady's captions are
+ * one line for each spoken segment, not word by word.
  *
  * One orchestrated page-load moment; nothing else on the page animates.
  * prefers-reduced-motion gets the finished frame with no sequence.
@@ -14,7 +14,7 @@ import styles from './caption-headline.module.css'
 export function CaptionHeadline({
   words,
 }: {
-  /** The headline, one entry per caption beat. `box` marks a measured value. */
+  /** The headline, one entry per word. `box` marks the one word held in a caption box. */
   words: ReadonlyArray<{ text: string; box?: boolean }>
 }) {
   // Rendered static on the server (every word visible) so the headline exists

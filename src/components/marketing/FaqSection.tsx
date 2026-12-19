@@ -1,15 +1,15 @@
 import type { Dictionary } from '@/lib/i18n'
 import { Container } from './Container'
+import { Inline } from './Inline'
 import styles from './landing.module.css'
 import { Section } from './Section'
 
 /**
- * The questions a buyer actually asks, answered from what the product does.
+ * The questions a reader asks of a command line, answered from what it does.
  *
  * Native <details>, not a JS accordion: it opens without hydration, it is
  * findable by the browser's own in-page search, and it needs no ARIA. Every
- * answer is a claim about code or the legal pages, because this same text is
- * emitted as FAQPage structured data and an answer engine quotes it verbatim.
+ * answer is a claim about the command line's code, checked by cli-facts.test.ts.
  */
 export function FaqSection({ t }: { t: Dictionary }) {
   return (
@@ -23,7 +23,9 @@ export function FaqSection({ t }: { t: Dictionary }) {
           {t.faq.items.map((item) => (
             <details key={item.question} className={styles.faqItem}>
               <summary className={styles.faqQuestion}>{item.question}</summary>
-              <p className={styles.faqAnswer}>{item.answer}</p>
+              <p className={styles.faqAnswer}>
+                <Inline text={item.answer} />
+              </p>
             </details>
           ))}
         </div>

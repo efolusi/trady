@@ -9,11 +9,14 @@ let pathname = '/usage'
 vi.mock('next/navigation', () => ({ usePathname: () => pathname }))
 
 const { ErrorScreen, errorLocale } = await import('../ErrorScreen')
-const { default: ErrorBoundary } = await import('../../app/error')
+const { default: ErrorBoundary } = await import('../../app/en/error')
+const { default: IndonesianErrorBoundary } = await import('../../app/id/error')
 
+/** Each language has its own boundary file, since no layout sits above the two root layouts. */
 function render(path: string, error: Error & { digest?: string }): string {
   pathname = path
-  return renderToStaticMarkup(<ErrorBoundary error={error} reset={() => {}} />)
+  const Boundary = path.startsWith('/id') ? IndonesianErrorBoundary : ErrorBoundary
+  return renderToStaticMarkup(<Boundary error={error} reset={() => {}} />)
 }
 
 describe('error boundary', () => {
@@ -26,19 +29,20 @@ describe('error boundary', () => {
   })
 
   it('offers a retry and a way home', () => {
-    const html = render('/projects/abc', new Error('x'))
+    const html = render('/en/terms', new Error('x'))
     expect(html).toContain('Try again')
-    expect(html).toContain('href="/"')
+    // `/` has no page of its own, so home is the landing page of the language.
+    expect(html).toContain('href="/en"')
   })
 
   it('speaks Indonesian under /id', () => {
-    const html = render('/id/pricing', new Error('x'))
+    const html = render('/id/terms', new Error('x'))
     expect(html).toContain('Coba lagi')
     expect(html).toContain('href="/id"')
   })
 
   it('brings its own landmark', () => {
-    pathname = '/en/pricing'
+    pathname = '/en/terms'
     expect(renderToStaticMarkup(<ErrorScreen onRetry={() => {}} />)).toContain(
       '<main id="main" tabindex="-1">',
     )

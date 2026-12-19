@@ -50,9 +50,8 @@ export function ErrorScreen({
   const pathname = usePathname()
   const locale = errorLocale(pathname)
   const copy = COPY[locale]
-  // '/' is the dashboard for a signed-in reader and the landing page for
-  // everyone else, so it is the right "home" from the app too.
-  const home = locale === 'id' ? '/id' : '/'
+  // `/` has no page of its own, so home is the landing page of the language.
+  const home = `/${locale}`
 
   const content = (
     <div className="mk-container">

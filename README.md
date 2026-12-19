@@ -1,15 +1,38 @@
 # Trady site
 
-The website of Trady: the landing page, pricing, privacy and terms, in English and Indonesian.
-It is a Next.js site built with OpenNext and served by the Cloudflare Worker `trady` (`wrangler.jsonc`).
+The website of Trady, in English and Indonesian: a landing page that presents the open-source command line
+([sgnd/trady](https://github.com/sgnd/trady)), and the privacy and terms pages.
+It is a Next.js site built with OpenNext and served by the Cloudflare Worker `trady` (`wrangler.jsonc`) on its own
+custom domain.
 
-The app (projects, editor, clips, usage, sign-in) lives on its own host (`NEXT_PUBLIC_APP_URL`, default
-`https://app.trady.efolusi.com`). Old links to app routes on this site get a 308 to the same path there.
-Pricing reads the plan catalogue from the Trady API (`NEXT_PUBLIC_API_ORIGIN`) and says so when it cannot.
+The site says what the command line does today and nothing else. There is no sign-in, no plan and no price: the hosted
+service the older text described does not exist. The privacy and terms pages keep that older text and open with a note
+that says so. `/pricing` redirects to the landing page of the language.
 
-- `src/app/`: the pages.
-- `src/lib/contracts/`: the API contract types and schemas, copied from the Trady contracts package.
-- `public/brand/`: the clip videos the landing page plays.
+- `src/app/en`, `src/app/id`: one root layout and one set of pages for each language, so `<html lang>` is fixed by the
+  folder and every page is prerendered. `/` has no page: `src/middleware.ts` sends it to `/en` or `/id`.
+- `src/lib/i18n.ts`: all the text of the site, typed so both languages have the same keys.
+- `src/lib/cli-facts.ts`: every number, address and file name a sentence states about the command line, each with the
+  file and line of the Go source it was read from.
+- `src/components/marketing/episode-fixture.ts`: the made-up recording of the example figure, which obeys the command
+  line's own rules.
+
+## What the page was checked against
+
+The page describes the command line at the commit named by `CHECKED_COMMIT` in `src/lib/cli-facts.ts`, and its newest
+release (`LATEST_RELEASE`). The tests check it two ways: every command and flag against the usage lines of the command
+line, and, when `TRADY_CLI_DIR` names a checkout of it, every constant against its file and line in the Go source.
+
+```bash
+git clone https://github.com/sgnd/trady.git ../trady-cli
+git -C ../trady-cli checkout <commit>
+TRADY_CLI_DIR=$PWD/../trady-cli pnpm test
+```
+
+CI does this at the commit in `.github/workflows/ci.yml`; it is required there and skipped on a laptop without a
+checkout. To move the page to a newer command line: check out that commit, run the tests with `TRADY_CLI_DIR` set, fix
+what fails, then set `CHECKED_COMMIT` (and `LATEST_RELEASE` when a release is out) in `cli-facts.ts` and the commit in
+`ci.yml`.
 
 ## Develop
 
@@ -19,6 +42,7 @@ Node 26.13.1 and pnpm 11.24.0 (`npm install -g pnpm@11.24.0`).
 pnpm install
 pnpm dev        # http://localhost:3000
 pnpm test
+pnpm typecheck
 pnpm preview    # builds with OpenNext and serves it with wrangler, the way Cloudflare runs it
 ```
 
@@ -26,3 +50,4 @@ pnpm preview    # builds with OpenNext and serves it with wrangler, the way Clou
 
 `.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the
 `CLOUDFLARE_ACCOUNT_ID` variable of the `production` environment. Every change reaches `main` through a pull request.
+The Worker is bound to `trady.efolusi.com` as a custom domain, so the deploy creates the DNS record itself.

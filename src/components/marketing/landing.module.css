@@ -804,3 +804,249 @@
   line-height: 1.65;
   max-width: 62ch;
 }
+
+/* --- The command line: steps, command boxes, install, needs, data, limits --- */
+
+/* The five steps are rows of copy and a command box, the .capability form the
+   page already had. The list is an <ol>: the order is the order to run them in. */
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A word of a command. One unbreakable piece, so a line wraps between words and
+   never inside `--out` or at the hyphen of `-o`. */
+.word {
+  white-space: nowrap;
+}
+
+/* A word wider than any box at 320px (the installer's address) may break inside
+   itself, because the alternative is a box that scrolls sideways. */
+.wordLong {
+  overflow-wrap: anywhere;
+}
+
+/* A code span inside a sentence. */
+.code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+}
+
+/* A box of commands, one command to a line. */
+.cmd {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+/* The hanging indent: a command that wraps is not read as a second command. */
+.cmdLine {
+  display: block;
+  min-width: 0;
+  padding-left: 2ch;
+  text-indent: -2ch;
+}
+
+.cmdLine code {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* The prompt of the hero board's form. It is not selectable, so a copied
+   command has no `$` in it, and it is hidden from screen readers in the markup. */
+.prompt {
+  display: inline-block;
+  width: 2ch;
+  text-indent: 0;
+  color: var(--text-muted);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (max-width: 640px) {
+  .cmd {
+    padding: 14px 16px;
+    font-size: 13px;
+  }
+}
+
+/* Blocks of the install and needs sections: a title, a sentence, a command box.
+   Plain columns with no frame of their own: the command box is the only box. */
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  align-items: start;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 960px) {
+  .blocks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+
+.block {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.block > * {
+  max-width: 100%;
+}
+
+.block .cmd {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.blockTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: clamp(19px, 2vw, 22px);
+  line-height: 1.25;
+  letter-spacing: var(--tracking-display);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.blockSub {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.getTitle {
+  margin-top: 56px;
+  margin-bottom: 24px;
+}
+
+.after {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-md);
+}
+
+/* What it needs: a real table on a desktop, a stack of labelled rows on a phone. */
+.needs {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+}
+
+.needs th,
+.needs td {
+  padding: 14px 16px 14px 0;
+  text-align: start;
+  vertical-align: top;
+  border-top: 1px solid var(--border-default);
+  color: var(--text-secondary);
+}
+
+.needs thead th {
+  border-top: 0;
+  padding-top: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.needs tbody th {
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .needs,
+  .needs tbody,
+  .needs tr,
+  .needs th,
+  .needs td {
+    display: block;
+  }
+
+  .needs thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .needs tr {
+    padding: 14px 0;
+    border-top: 1px solid var(--border-default);
+  }
+
+  .needs th,
+  .needs td {
+    border-top: 0;
+    padding: 2px 0;
+  }
+
+  .needs tbody th {
+    white-space: normal;
+  }
+
+  .needs td::before {
+    content: attr(data-label) ': ';
+    color: var(--text-muted);
+  }
+}
+
+/* The facts about the data: plain text blocks in two columns, a hairline above
+   each. No card around them. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 48px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 860px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+
+.fact {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-default);
+}
+
+/* The limits: a plain list in the reading measure. */
+.limits {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--text-secondary);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+}

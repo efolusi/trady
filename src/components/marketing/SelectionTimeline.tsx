@@ -1,57 +1,52 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { formatCategory, formatDuration } from '@/lib/format'
+import { fill } from '@/lib/fill'
+import { formatDuration } from '@/lib/format'
+import type { TimelineCopy } from '@/lib/i18n'
 import {
   EPISODE_DURATION_SECONDS,
   SELECTED_MOMENTS,
   SELECTION_SUMMARY,
-  SELECTION_SUMMARY_LINE,
   type SelectedMoment,
 } from './episode-fixture'
 
 /**
- * One episode rendered as a band of time: a thin rule for the whole 1:13:24, and
- * the moments Trady selected sitting on it. Block width is the clip's duration
- * to scale; block height is its score.
+ * One made-up recording rendered as a band of time: a thin rule for the whole
+ * 16 minutes, and the moments trady would pick sitting on it. Block width is
+ * the clip's duration to scale; block height is its score.
  *
- * It is here because the buyer's real question is "will it pick the right
- * moments", and a band of actual picks answers that faster than a sentence can.
- * It is also honest about what is being sold, which is selection rather than
- * editing. The numbers come from ./episode-fixture, which every piece of copy on
- * the page reads too, so the figure and the prose cannot drift apart.
+ * It is here because the reader's real question is "what will it pick", and a
+ * band of picks answers that faster than a sentence can. The numbers come from
+ * ./episode-fixture, which obeys the command line's own rules and says on the
+ * figure that the recording is made up.
  *
  * Accessibility is built in rather than bolted on:
  *   - it is a <figure> with a real <figcaption>, so the summary is the figure's
  *     accessible name
  *   - the blocks are an ordered list of buttons, each labelled with its title,
  *     category, position, length and score, so a screen reader reads the
- *     selection as a list of 32 moments instead of finding an unlabelled bar
+ *     selection as a list of moments instead of finding an unlabelled bar
  *   - roving tabindex: the band is one tab stop and the arrow keys move along
- *     it, because 32 consecutive tab stops in a hero is a keyboard trap in
+ *     it, because a tab stop for every moment in a hero is a keyboard trap in
  *     everything but name
  *   - the reveal honours prefers-reduced-motion (see globals.css)
  *   - a tap anywhere on the band picks the moment nearest that point in time,
- *     so the touch target is the whole band rather than a 5px block
+ *     so the touch target is the whole band rather than a 4px block
  *   - the blocks themselves take no pointer events, and two step buttons sized
- *     like every other control (44px on a finger) move between moments. 32
- *     targets at their true positions cannot each be 24px wide: at 768px the
- *     band is about 660px and the closest two moments sit 12px apart, so any
- *     per block target would overlap its neighbour. The steps are the
- *     equivalent control WCAG 2.5.8 allows instead.
+ *     like every other control (44px on a finger) move between moments. The
+ *     narrowest block is 15 seconds of 16 minutes, under 5px on a phone, so a
+ *     per block target cannot be 24px wide without overlapping its neighbour's
+ *     reach in the band; the steps are the equivalent control WCAG 2.5.8
+ *     allows instead.
+ *   - every word it shows or reads out comes from `copy`, in the page's language
  */
 export function SelectionTimeline({
   className,
-  label,
-  previousLabel,
-  nextLabel,
+  copy,
 }: {
   className?: string
-  /** Heading on the figure. It must say the episode is an example: the fixture is illustrative. */
-  label: string
-  /** Accessible names of the step buttons, in the page's language. */
-  previousLabel: string
-  nextLabel: string
+  copy: TimelineCopy
 }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   // Which moment the arrow keys will land on next. Independent of `activeIndex`,
@@ -131,7 +126,7 @@ export function SelectionTimeline({
      its full height, its full width, no gesture, no drag threshold, and no
      touch-action change that could fight the page's vertical scroll.
 
-     Mapping is by TIME, not by even spacing - the 32 moments sit at irregular
+     Mapping is by TIME, not by even spacing - the moments sit at irregular
      offsets, so `index = round(fraction * (n - 1))` would land on the wrong one
      wherever the picks bunch up. */
   function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
@@ -153,12 +148,12 @@ export function SelectionTimeline({
   return (
     <figure className={className ? `mk-timeline ${className}` : 'mk-timeline'}>
       <div className="mk-timeline__head">
-        <span className="mk-eyebrow">{label}</span>
+        <span className="mk-eyebrow">{copy.label}</span>
         <div className="mk-timeline__steps">
           <button
             type="button"
             className="mk-timeline__step"
-            aria-label={previousLabel}
+            aria-label={copy.previous}
             // aria-disabled, not disabled: a disabled button drops the focus
             // of the finger or key that just pressed it to <body>.
             aria-disabled={activeIndex === 0}
@@ -169,7 +164,7 @@ export function SelectionTimeline({
           <button
             type="button"
             className="mk-timeline__step"
-            aria-label={nextLabel}
+            aria-label={copy.next}
             aria-disabled={activeIndex === last}
             onClick={() => step(1)}
           >
@@ -177,12 +172,16 @@ export function SelectionTimeline({
           </button>
         </div>
         <p className="mk-timeline__readout" aria-hidden="true">
-          {active ? <MomentReadout moment={active} /> : 'Founder interview, one hour thirteen'}
+          {active ? (
+            <MomentReadout moment={active} copy={copy} />
+          ) : (
+            fill(copy.idle, { minutes: SELECTION_SUMMARY.minutes })
+          )}
         </p>
         <span className="sr-only" aria-live="polite">
-          {stepped === null
-            ? ''
-            : momentLabel(SELECTED_MOMENTS[stepped] as SelectedMoment, stepped)}
+          {stepped === null ? null : (
+            <MomentLabel moment={SELECTED_MOMENTS[stepped] as SelectedMoment} index={stepped} copy={copy} />
+          )}
         </span>
       </div>
 
@@ -201,7 +200,7 @@ export function SelectionTimeline({
             focus and no role, and only listens. */}
         <ol
           className="mk-timeline__track"
-          aria-label={`${SELECTION_SUMMARY.clipCount} moments Trady selected, in order. Use the arrow keys to move between them.`}
+          aria-label={fill(copy.list, { count: SELECTION_SUMMARY.clipCount })}
           onKeyDown={onKeyDown}
         >
           {SELECTED_MOMENTS.map((moment, index) => (
@@ -228,8 +227,8 @@ export function SelectionTimeline({
                     ? 'mk-timeline__moment mk-timeline__moment--active'
                     : 'mk-timeline__moment'
                 }
-                // Height is the score against the full 0-99 scale, not against
-                // the range these 32 happen to cover. A stretched axis would
+                // Height is the score against the full 1-99 scale, not against
+                // the range these few happen to cover. A stretched axis would
                 // make an average pick look like a great one.
                 style={{ height: `${percent(moment.score / 99)}%` }}
                 tabIndex={index === tabIndex ? 0 : -1}
@@ -239,7 +238,9 @@ export function SelectionTimeline({
                 }}
                 onBlur={() => setActiveIndex(null)}
               >
-                <span className="sr-only">{momentLabel(moment, index)}</span>
+                <span className="sr-only">
+                  <MomentLabel moment={moment} index={index} copy={copy} />
+                </span>
               </button>
             </li>
           ))}
@@ -248,17 +249,24 @@ export function SelectionTimeline({
 
       <div className="mk-timeline__ends" aria-hidden="true">
         <span className="mk-measured">0:00</span>
-        <span className="mk-measured">{SELECTION_SUMMARY.episodeTimecode}</span>
+        <span className="mk-measured">{formatDuration(EPISODE_DURATION_SECONDS)}</span>
       </div>
 
-      <figcaption className="mk-timeline__caption mk-measured">{SELECTION_SUMMARY_LINE}</figcaption>
+      <figcaption className="mk-timeline__caption mk-measured">
+        {fill(copy.summary, {
+          minutes: SELECTION_SUMMARY.minutes,
+          count: SELECTION_SUMMARY.clipCount,
+          shortest: SELECTION_SUMMARY.shortestSeconds,
+          longest: SELECTION_SUMMARY.longestSeconds,
+        })}
+      </figcaption>
     </figure>
   )
 }
 
 /**
- * The moment nearest a point in the episode, by TIME rather than by even
- * spacing: the 32 picks sit at irregular offsets, so
+ * The moment nearest a point in the recording, by TIME rather than by even
+ * spacing: the picks sit at irregular offsets, so
  * `round(fraction * (n - 1))` would land on the wrong one wherever they bunch
  * up. A point inside a moment scores zero, so it always wins; otherwise the
  * gap to the nearer edge decides, and the earlier moment wins a tie because
@@ -283,17 +291,18 @@ export function nearestMomentIndex(seconds: number): number {
 }
 
 /** The hover and focus line. Mono on the values, sentence case on the words. */
-function MomentReadout({ moment }: { moment: SelectedMoment }) {
+function MomentReadout({ moment, copy }: { moment: SelectedMoment; copy: TimelineCopy }) {
   return (
     <>
-      <b>{moment.title}</b>
-      {'. '}
-      {formatCategory(moment.category)}
+      <b>
+        <MomentTitle title={moment.title} />
+      </b>{' '}
+      {copy.categories[moment.category]}
       {', '}
       <span className="mk-measured">{formatDuration(moment.startSeconds)}</span>
-      {' for '}
+      {` ${copy.readout.duration} `}
       <span className="mk-measured">{formatDuration(moment.durationSeconds)}</span>
-      {', scored '}
+      {`, ${copy.readout.score} `}
       <span className="mk-measured">{moment.score}</span>
     </>
   )
@@ -303,19 +312,36 @@ function MomentReadout({ moment }: { moment: SelectedMoment }) {
  * What a screen reader hears on each moment. Everything the block encodes
  * visually is in here, in the order it matters: which one, what it is, where it
  * sits, how long it runs, how it scored.
+ *
+ * The title is a sentence from the made-up recording, which is in English on
+ * both pages, so it carries `lang="en"`: on the Indonesian page a screen reader
+ * then says it in English instead of reading it with Indonesian rules.
  */
-function momentLabel(moment: SelectedMoment, index: number): string {
-  return [
-    `Moment ${index + 1} of ${SELECTION_SUMMARY.clipCount}.`,
-    `${moment.title}.`,
-    `${formatCategory(moment.category)}.`,
-    `Starts at ${formatDuration(moment.startSeconds)},`,
-    `runs ${formatDuration(moment.durationSeconds)}.`,
-    `Scored ${moment.score} out of 99.`,
-  ].join(' ')
+function MomentLabel({ moment, index, copy }: { moment: SelectedMoment; index: number; copy: TimelineCopy }) {
+  const values = {
+    n: index + 1,
+    count: SELECTION_SUMMARY.clipCount,
+    category: copy.categories[moment.category],
+    start: formatDuration(moment.startSeconds),
+    duration: formatDuration(moment.durationSeconds),
+    score: moment.score,
+  }
+  const [before = '', after = ''] = copy.item.split('{title}')
+  return (
+    <>
+      {fill(before, values)}
+      <MomentTitle title={moment.title} />
+      {fill(after, values)}
+    </>
+  )
 }
 
-/** Four decimals: 60 seconds of 4404 is 1.3624%, and rounding it flattens the band. */
+/** A moment's title: English text, so it says so. */
+function MomentTitle({ title }: { title: string }) {
+  return <span lang="en">{title}</span>
+}
+
+/** Four decimals: 15 seconds of 960 is 1.5625%, and rounding it flattens the band. */
 function percent(fraction: number): number {
   return Number((fraction * 100).toFixed(4))
 }

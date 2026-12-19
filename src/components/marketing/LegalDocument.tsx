@@ -6,11 +6,15 @@ import { LegalList, LegalPage, LegalSection, LegalSubheading } from './LegalPage
 /**
  * Renders one legal document, in one language, from the dictionary.
  *
- * The prose used to be JSX inside src/app/privacy and src/app/terms, which is
- * why those two pages were the last English-only pages on the site: a second
+ * The prose used to be JSX inside the privacy and terms pages, which is why
+ * those two pages were the last English-only pages on the site: a second
  * language meant a second copy of the markup, and two copies of a legal
  * document is how they end up saying different things. The sentences live in
  * lib/i18n.ts now and this file is the only thing that knows how to draw them.
+ *
+ * Both documents describe a hosted service that is not available, and their
+ * bodies are kept as they were written. Each opens with `legal.retired`, which
+ * says so.
  *
  * Still a server component, so neither document ships a byte of JavaScript.
  */
@@ -100,6 +104,12 @@ export function LegalDocument({ doc, locale }: { doc: LegalDoc; locale: Locale }
       locale={locale}
       note={
         <>
+          {/* First, before anything else: the service this document describes is
+              not available, so a reader never takes it for the terms of the
+              command line. */}
+          <p>
+            <strong>{inline(t.legal.retired, locale)}</strong>
+          </p>
           {doc.note.map((paragraph) => (
             <p key={paragraph}>{inline(paragraph, locale)}</p>
           ))}

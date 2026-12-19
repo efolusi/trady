@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { fill } from '@/lib/fill'
 import {
   isThemePreference,
   resolveTheme,
@@ -56,7 +57,6 @@ function SunIcon() {
     </svg>
   )
 }
-const LABEL: Record<'light' | 'dark', string> = { light: 'Light', dark: 'Dark' }
 
 /**
  * One button that flips between light and dark, sized for the marketing
@@ -67,8 +67,26 @@ const LABEL: Record<'light' | 'dark', string> = { light: 'Light', dark: 'Dark' }
  * deliberately dark in BOTH themes: that band is the editor's room, not a
  * surface that follows the page.
  */
-export function ThemeCycle() {
+export function ThemeCycle({
+  labels,
+}: {
+  /** In the page's language; plain strings, because this is a client component. */
+  labels: { aria: string; title: string; light: string; dark: string }
+}) {
   const [preference, setPreference] = useState<ThemePreference>('system')
+  // What the device prefers. Read after mount, never during render: the server
+  // cannot know it, so reading it in render made the first client render differ
+  // from the server's and React reported a hydration mismatch (#418) for every
+  // reader whose device prefers dark.
+  const [systemDark, setSystemDark] = useState(false)
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const read = () => setSystemDark(media.matches)
+    read()
+    media.addEventListener('change', read)
+    return () => media.removeEventListener('change', read)
+  }, [])
 
   useEffect(() => {
     const stored = localStorage.getItem(THEME_STORAGE_KEY)
@@ -107,19 +125,16 @@ export function ThemeCycle() {
   // 'system' still resolves to one of the two for display, so the button
   // never shows a state the reader cannot act on.
   const shown: 'light' | 'dark' =
-    preference === 'system'
-      ? typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light'
-      : preference
+    preference === 'system' ? (systemDark ? 'dark' : 'light') : preference
+  const name = labels[shown]
 
   return (
     <button
       type="button"
       className="theme-cycle"
       onClick={cycle}
-      aria-label={`Colour theme: ${LABEL[shown]}. Change it.`}
-      title={`Theme: ${LABEL[shown]}`}
+      aria-label={fill(labels.aria, { theme: name })}
+      title={fill(labels.title, { theme: name })}
     >
       {shown === 'dark' ? <MoonIcon /> : <SunIcon />}
     </button>

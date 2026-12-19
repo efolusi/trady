@@ -1,88 +1,55 @@
-import Link from 'next/link'
-import { formatDuration } from '@/lib/format'
+import {
+  BREW_COMMAND,
+  DOCS_CAPTIONS_URL,
+  DOCS_INSTALL_URL,
+  INSTALL_COMMAND,
+  MODEL_COMMANDS,
+  REPO_URL,
+  RELEASES_URL,
+} from '@/lib/cli-facts'
 import type { Dictionary, Locale } from '@/lib/i18n'
-import { SSO_SIGN_UP_URL } from '../../lib/sso'
 import { CaptionHeadline } from './CaptionHeadline'
-import { ClipPreview } from './ClipPreview'
-import { ClipStack } from './ClipStack'
+import { Commands } from './Commands'
 import { Container } from './Container'
 import { cx } from './cx'
-import { SELECTED_MOMENTS } from './episode-fixture'
 import { FaqSection } from './FaqSection'
+import { Inline, plain } from './Inline'
 import styles from './landing.module.css'
 import { MarketingShell } from './MarketingShell'
 import { Section } from './Section'
 import { SelectionTimeline } from './SelectionTimeline'
 
 /**
- * The page a signed-out visitor lands on.
+ * The page a visitor lands on: what the command line is, how to get it today,
+ * what it does with a command for each step, what it needs, what stays on the
+ * machine, and where it falls short.
  *
- * Structure, in the order the buyer's questions arrive: what did it actually do
- * (the timeline), how does it work, what do I get back, what does it cost, and
- * one way in. The timeline is the argument; the prose around it only names
- * things.
+ * Every sentence is in lib/i18n.ts and states what the command line does at the
+ * commit named in lib/cli-facts.ts. Nothing here sells a service: there is no
+ * sign-in, no plan and no price, because none exists.
  *
- * EVERY NUMBER ON THIS PAGE COMES FROM ./episode-fixture, and the fixture is
- * illustrative, so the page labels it as an example wherever it appears and
- * never states its figures as a run Trady did. Not one of them is
- * typed into a sentence by hand, because a hand-typed marketing number drifts
- * from the figure beside it and nobody notices for a year. If a claim needs a
- * number this project has not measured, the claim is cut instead: that is why
- * the credits section describes the model and prints no price.
- *
- * A server component. Only the timeline is interactive and it carries its own
- * 'use client'.
+ * A server component. Only the selection figure is interactive and it carries
+ * its own 'use client'.
  */
 
 /**
- * HowTo structured data for the user's actual task, not the internal stages.
- *
- * The six STAGES above are what the SYSTEM does; a HowTo describes what the
- * PERSON does, which is the shorter true sequence: sign in, add a video, let
- * Trady work, review and download. Kept to what the product actually does today
- * — no active-speaker crop claim, because the shipped reframe is a centre crop
- * until the vision stage lands — since an answer engine repeats these steps
- * verbatim. The visible "how it works" section is the on-page backing.
+ * HowTo structured data for what the person does, taken from the same rows the
+ * page shows, so the two cannot disagree. An answer engine repeats these steps
+ * verbatim, which is why they are the page's own sentences and nothing more.
  */
-const HOW_TO_STEPS: ReadonlyArray<{ name: string; text: string }> = [
-  {
-    name: 'Create an account',
-    text: 'Sign up and open a workspace. Everything you make lives inside it.',
-  },
-  {
-    name: 'Add one long video',
-    text: 'Start a project by pasting a video URL or uploading a file, such as a podcast, interview, stream or webinar.',
-  },
-  {
-    name: 'Let Trady find the moments',
-    text: 'Trady transcribes the video with word-level timing, then reads the whole transcript to score and select the moments worth cutting.',
-  },
-  {
-    name: 'Review the clips',
-    text: 'See every moment it picked, each with its score, category and timecode, before you post anything.',
-  },
-  {
-    name: 'Download',
-    text: 'Each moment exports as a vertical 9:16 MP4 with word-by-word captions, plus matching SRT and VTT files.',
-  },
-]
-
-function howToJsonLd(): string {
+function howToJsonLd(t: Dictionary): string {
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'HowTo',
-    name: 'How to turn a long video into short vertical clips with Trady',
-    step: HOW_TO_STEPS.map((step, index) => ({
+    name: t.what.howTo,
+    step: t.what.rows.map((row, index) => ({
       '@type': 'HowToStep',
       position: index + 1,
-      name: step.name,
-      text: step.text,
+      name: row.title,
+      text: plain(row.body),
     })),
   })
 }
-
-/** The five highest-scoring rows of the example shortlist — the cue sheet. */
-const CUE_SHEET = [...SELECTED_MOMENTS].sort((a, b) => b.score - a.score).slice(0, 5)
 
 /** A 16px arrow for the text-link call to action. Decorative. */
 function ArrowRight() {
@@ -112,18 +79,19 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
           <div className={styles.hero}>
             <div className={styles.heroCopy}>
               <span className="mk-eyebrow">{t.hero.eyebrow}</span>
-              {/* The headline set the way the product sets captions: word by
-                  word, with one word held in a caption box. */}
+              {/* The headline arrives word by word, with one word held in a
+                  caption box. That is the page's own styling: Trady's captions
+                  are one line for each spoken segment. */}
               <CaptionHeadline words={t.hero.headline} />
               <p className="mk-lede">{t.hero.lede}</p>
               <div className={styles.actions}>
-                <a href={SSO_SIGN_UP_URL} className="mk-btn mk-btn--primary mk-btn--lg">
+                <a href="#install" className="mk-btn mk-btn--primary mk-btn--lg">
                   {t.hero.ctaPrimary}
                 </a>
-                <Link href="#how-it-works" className="mk-textlink">
+                <a href={REPO_URL} className="mk-textlink">
                   {t.hero.ctaSecondary}
                   <ArrowRight />
-                </Link>
+                </a>
               </div>
               <ul className={styles.chips} aria-label={t.hero.eyebrow}>
                 {t.hero.chips.map((chip) => (
@@ -133,102 +101,166 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
             </div>
 
             <div className={styles.player}>
-              <SelectionTimeline
-                label={t.hero.figureLabel}
-                previousLabel={t.hero.previousMoment}
-                nextLabel={t.hero.nextMoment}
-              />
+              <SelectionTimeline copy={t.timeline} />
             </div>
           </div>
         </Container>
       </Section>
 
-      <Section id="features" tone="rule">
+      <Section id="what-it-does" tone="rule" className={cx(styles.anchored)}>
         <Container>
           <div className={styles.head}>
-            <h2 className="mk-display-lg">{t.stack.title}</h2>
-            <p className="mk-prose">{t.stack.lede}</p>
+            <h2 className="mk-display-lg">{t.what.title}</h2>
+            <p className="mk-prose">
+              <Inline text={t.what.lede} />
+            </p>
           </div>
-          <ClipStack t={t} />
-        </Container>
-      </Section>
-
-      <Section tone="rule">
-        <Container>
-          <div className={styles.capability}>
-            <div className={styles.capabilityCopy}>
-              <h2 className={styles.capabilityTitle}>{t.find.title}</h2>
-              <p className="mk-prose">{t.find.body}</p>
-            </div>
-            <figure className={styles.cueSheet}>
-              {CUE_SHEET.map((moment) => (
-                <div key={moment.title} className={styles.cueRow}>
-                  <span className={`${styles.cueTime} mk-measured`}>
-                    {formatDuration(moment.startSeconds)}
-                  </span>
-                  <span className={styles.cueTitle}>{moment.title}</span>
-                  <span className={`${styles.cueScore} mk-measured`}>{moment.score}</span>
+          <ol className={styles.rows}>
+            {t.what.rows.map((row) => (
+              <li key={row.title} className={styles.capability}>
+                <div className={styles.capabilityCopy}>
+                  <h3 className={styles.capabilityTitle}>{row.title}</h3>
+                  <p className="mk-prose">
+                    <Inline text={row.body} />
+                  </p>
                 </div>
-              ))}
-              <figcaption className={styles.clipCaptionFigure}>{t.find.figure}</figcaption>
-            </figure>
-          </div>
-
-          <div className={styles.capability}>
-            <div className={styles.capabilityCopy}>
-              <h2 className={styles.capabilityTitle}>{t.captions.title}</h2>
-              <p className="mk-prose">{t.captions.body}</p>
-            </div>
-            <ClipPreview caption={t.captions.figure} />
-          </div>
-
-          <div className={styles.capability}>
-            <div className={styles.capabilityCopy}>
-              <h2 className={styles.capabilityTitle}>{t.reframe.title}</h2>
-              <p className="mk-prose">{t.reframe.body}</p>
-            </div>
-            <div className={styles.reframe} aria-hidden="true">
-              <div className={styles.reframeWide}>
-                <div className={styles.reframeKeep} />
-              </div>
-              <svg
-                aria-hidden="true"
-                className={styles.reframeArrow}
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M5 12h14" />
-                <path d="m13 6 6 6-6 6" />
-              </svg>
-              <div className={styles.reframeTall}>
-                <span>9:16</span>
-              </div>
-            </div>
-          </div>
-        </Container>
-      </Section>
-
-      <Section tone="rule" id="how-it-works" className={cx(styles.anchored)}>
-        <Container>
-          <div className={styles.head}>
-            <span className="mk-eyebrow">{t.how.eyebrow}</span>
-            <h2 className="mk-display-lg">{t.how.title}</h2>
-          </div>
-          <ol className={styles.steps3}>
-            {t.how.steps.map((step) => (
-              <li key={step.title} className={styles.step3}>
-                <span className={styles.step3Time}>{step.time}</span>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
+                <Commands lines={row.commands} />
               </li>
             ))}
           </ol>
+        </Container>
+      </Section>
+
+      <Section id="install" tone="rule" className={cx(styles.anchored)}>
+        <Container>
+          <div className={styles.head}>
+            <h2 className="mk-display-lg">{t.install.title}</h2>
+            <p className="mk-prose">{t.install.lede}</p>
+          </div>
+          <div className={styles.blocks}>
+            <div className={styles.block}>
+              <h3 className={styles.blockTitle}>{t.install.macLinux.title}</h3>
+              <p className="mk-prose">{t.install.macLinux.body}</p>
+              <Commands lines={[INSTALL_COMMAND]} />
+            </div>
+            <div className={styles.block}>
+              <h3 className={styles.blockTitle}>{t.install.windows.title}</h3>
+              <p className="mk-prose">
+                <Inline text={t.install.windows.body} />
+              </p>
+              <a href={RELEASES_URL} className="mk-textlink">
+                {t.install.windows.link}
+                <ArrowRight />
+              </a>
+            </div>
+            <div className={styles.block}>
+              <h3 className={styles.blockTitle}>{t.install.check.title}</h3>
+              <p className="mk-prose">
+                <Inline text={t.install.check.body} />
+              </p>
+              <Commands lines={t.install.check.commands} />
+            </div>
+          </div>
+          <p className={styles.after}>
+            {t.install.fromSource.body}{' '}
+            <a href={DOCS_INSTALL_URL} className="mk-textlink">
+              {t.install.fromSource.link}
+              <ArrowRight />
+            </a>
+          </p>
+        </Container>
+      </Section>
+
+      <Section id="needs" tone="rule" className={cx(styles.anchored)}>
+        <Container>
+          <div className={styles.head}>
+            <h2 className="mk-display-lg">{t.needs.title}</h2>
+            <p className="mk-prose">{t.needs.lede}</p>
+          </div>
+          <table className={styles.needs}>
+            <thead>
+              <tr>
+                <th scope="col">{t.needs.columns.tool}</th>
+                <th scope="col">{t.needs.columns.job}</th>
+                <th scope="col">{t.needs.columns.without}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.needs.rows.map((row) => (
+                <tr key={row.tool}>
+                  <th scope="row" data-label={t.needs.columns.tool}>
+                    {row.tool}
+                  </th>
+                  <td data-label={t.needs.columns.job}>{row.job}</td>
+                  <td data-label={t.needs.columns.without}>{row.without}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <h3 className={cx(styles.blockTitle, styles.getTitle)}>{t.needs.get.title}</h3>
+          <div className={styles.blocks}>
+            <div className={styles.block}>
+              <h4 className={styles.blockSub}>macOS</h4>
+              <Commands lines={[BREW_COMMAND]} />
+            </div>
+            <div className={styles.block}>
+              <h4 className={styles.blockSub}>{t.needs.get.linux.title}</h4>
+              <p className="mk-prose">{t.needs.get.linux.body}</p>
+            </div>
+            <div className={styles.block}>
+              <h4 className={styles.blockSub}>{t.needs.get.windows.title}</h4>
+              <p className="mk-prose">
+                <Inline text={t.needs.get.windows.body} />
+              </p>
+            </div>
+          </div>
+          <div className={styles.block}>
+            <h4 className={styles.blockSub}>{t.needs.get.model.title}</h4>
+            <p className="mk-prose">
+              <Inline text={t.needs.get.model.body} />
+            </p>
+            <Commands lines={MODEL_COMMANDS} />
+            <a href={DOCS_CAPTIONS_URL} className="mk-textlink">
+              {t.needs.get.model.link}
+              <ArrowRight />
+            </a>
+          </div>
+        </Container>
+      </Section>
+
+      <Section id="your-data" tone="rule" className={cx(styles.anchored)}>
+        <Container>
+          <div className={styles.head}>
+            <span className="mk-eyebrow">{t.data.eyebrow}</span>
+            <h2 className="mk-display-lg">{t.data.title}</h2>
+            <p className="mk-prose">{t.data.lede}</p>
+          </div>
+          <ul className={styles.facts}>
+            {t.data.items.map((item) => (
+              <li key={item.title} className={styles.fact}>
+                <h3 className={styles.blockTitle}>{item.title}</h3>
+                <p className="mk-prose">
+                  <Inline text={item.body} />
+                </p>
+                {item.quote ? <Commands lines={[item.quote]} /> : null}
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
+
+      <Section id="limits" tone="rule" className={cx(styles.anchored)}>
+        <Container width="text">
+          <div className={styles.head}>
+            <span className="mk-eyebrow">{t.limits.eyebrow}</span>
+            <h2 className="mk-display-lg">{t.limits.title}</h2>
+          </div>
+          <ul className={styles.limits}>
+            {t.limits.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
         </Container>
       </Section>
 
@@ -238,19 +270,20 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
         <Container>
           <div className={styles.close}>
             <h2 className="mk-display-lg">{t.close.title}</h2>
-            <p className="mk-prose">{t.close.body}</p>
-            <a href={SSO_SIGN_UP_URL} className="mk-btn mk-btn--cream mk-btn--lg">
+            <p className="mk-prose">
+              <Inline text={t.close.body} />
+            </p>
+            <a href={REPO_URL} className="mk-btn mk-btn--cream mk-btn--lg">
               {t.close.cta}
             </a>
           </div>
         </Container>
       </Section>
 
-      {/* HowTo as a script text child, same reasoning as the pricing JSON-LD:
-          the payload is our own serialised steps of plain strings, so React's
-          text escaping leaves it intact and the linter's XSS guard stays
-          meaningful. */}
-      <script type="application/ld+json">{howToJsonLd()}</script>
+      {/* HowTo as a script text child: the payload is our own serialised steps of
+          plain strings, so React's text escaping leaves it intact and the
+          linter's XSS guard stays meaningful. */}
+      <script type="application/ld+json">{howToJsonLd(t)}</script>
     </MarketingShell>
   )
 }
