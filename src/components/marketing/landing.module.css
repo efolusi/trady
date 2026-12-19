@@ -1,833 +1,283 @@
 /*
- * Layout for the landing page only.
+ * The landing page of Trady.
  *
- * A CSS module rather than more rules in globals.css: globals.css is the shared
- * marketing layer that every signed-out page reads, and none of what follows is
- * reusable enough to earn a place in it. Same discipline applies here as there,
- * every value is a Meridian token, so both themes and both densities follow.
+ * Design read: a product page for people who record long talks and for the agents that work for
+ * them, in the warm Meridian family, dial ENERGY 2 / RHYTHM 3 / MOTION 1.
  *
- * Nothing in this file styles a Meridian component's own element. Meridian
- * injects components.css at runtime, so it lands after this stylesheet and wins
- * any single-class tie; these classes only ever sit on elements this page owns.
+ * Why it looks the way it does, one line each:
+ * - colour: Meridian's neutrals and one accent, the caramel of the brand ramp, spent on the picked
+ *   stretch of the recording and the "works today" label; nowhere else.
+ * - type: Meridian's display face for headings, its mono face for every command and output,
+ *   because the page shows real command lines.
+ * - layout: the cutting room. The hero is the clip itself beside the line that sells it, and each
+ *   section has its own composition (three columns of labelled rows, a two-column run, a brown band
+ *   of four, a reading column, a details block), so no two sections share a shape.
+ * - motif: the recording bar, the whole talk with the picked minute marked on it.
+ * - motion: none beyond hover and focus; the clip plays only when asked.
+ *
+ * Every colour is a Meridian token. A control edge (a button, a box a keyboard scrolls) uses
+ * --text-muted, which measures 5.07:1 on the light page and 5.91:1 on the dark one (WCAG 1.4.11
+ * asks 3:1).
  */
 
-/* --- Shared section furniture --------------------------------------------- */
-
-/* Eyebrow, heading and one paragraph, as one block above the content. */
-.head {
-  display: grid;
-  gap: 14px;
-  margin-bottom: 48px;
-}
-
-@media (max-width: 640px) {
-  .head {
-    margin-bottom: 32px;
-  }
-}
-
-/* The header is sticky, so an in-page jump would otherwise land with the
-   heading tucked underneath it. */
 .anchored {
   scroll-margin-top: var(--nav-h, 64px);
 }
 
-/* --- Hero ----------------------------------------------------------------- */
+/* --- Hero: the line that sells it, beside the clip itself -------------------- */
 
-/* The hero sits on the page surface like efolusi.com's: copy first, one filled
-   call to action, then the product's evidence in a card below it. */
-.heroSection {
-  padding-block: clamp(48px, 7vh, 80px) clamp(56px, 8vh, 88px);
+/* `.mk-site main` lifts these over the site's one section rhythm in globals.css. */
+:global(.mk-site main) .heroSection {
+  padding-block: 48px 64px;
 }
 
 .hero {
   display: grid;
-  gap: 48px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 56px;
+  align-items: center;
 }
 
 .heroCopy {
   display: grid;
-  justify-items: start;
+  gap: 20px;
+  align-content: center;
 }
 
-.heroCopy :global(.mk-eyebrow) {
-  margin-bottom: 16px;
+/* No accent word and no full stop: the headline is one plain sentence, set large. */
+.headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: clamp(36px, 5.2vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  text-wrap: balance;
 }
 
-.heroCopy :global(.mk-lede) {
-  margin: 22px 0 0;
+.heroLede {
+  margin: 0;
+  max-width: 34em;
+  font-size: clamp(17px, 1.5vw, 19px);
+  line-height: 1.55;
+  color: var(--text-secondary);
+  text-wrap: pretty;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
-  margin-top: 30px;
-}
-
-/* Phone: the primary pill runs full width and keeps its 52px height; the text
-   link sits centred under it. */
-@media (max-width: 640px) {
-  .heroCopy,
-  .actions {
-    width: 100%;
-  }
-
-  .actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .actions > * {
-    justify-content: center;
-  }
-}
-
-/* --- What comes out ------------------------------------------------------- */
-
-/* The clip sits beside its description on a desktop and above it on a phone.
-   A 9:16 frame is tall, so it is capped rather than allowed to fill half of a
-   1200px row. */
-.output {
-  display: grid;
-  gap: clamp(var(--space-8), 4vw, var(--space-12));
-  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-  align-items: start;
-}
-
-@media (max-width: 760px) {
-  .output {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .clip {
-    max-width: 320px;
-  }
+  gap: 12px 20px;
+  margin-top: 8px;
 }
 
 .clip {
-  /* A 9:16 frame in a wide column becomes a wall of video. Capped and
-     centred so it reads as a phone screen beside the copy, not as a takeover. */
-  margin: 0 auto;
-  max-width: 300px;
-  width: 100%;
   display: grid;
-  gap: var(--space-3);
+  gap: 14px;
+  margin: 0;
+  min-width: 0;
 }
 
-/* --media-* tones are fixed dark in both themes on purpose: they exist to sit
-   under imagery, which is exactly what a clip frame is. */
-.clipFrame {
-  background: var(--media-backdrop);
-  border-radius: var(--radius-lg);
+.frame {
+  position: relative;
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-lg);
+  background: var(--brand-950);
+  /* Outline, not a border: it sits on the picture's edge without taking a pixel from it. */
+  outline: 1px solid var(--border-default);
+  outline-offset: -1px;
 }
 
-.clipInner {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: var(--space-4);
-  gap: var(--space-4);
+.poster {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
-.clipStamp {
-  align-self: flex-start;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--media-scrim-soft);
-  color: var(--text-on-media-muted);
-  font-size: var(--text-2xs);
-}
-
-/* Word by word: every word of the line is on screen, and the one being spoken
-   is the bright one. No accent here, the caramel is rationed to the timeline
-   and the primary call to action. */
-.clipCaption {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.32em;
-  font-family: var(--font-sans);
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-bold);
-  line-height: var(--leading-snug);
-  color: var(--text-on-media-muted);
-  text-wrap: balance;
-}
-
-.clipWordSpoken {
-  color: var(--text-on-media);
-}
-
-.clipCaptionFigure {
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  margin: 0;
-}
-
-/* The clip's own measurements, beside it rather than inside the frame. */
-.specs {
-  margin: var(--space-6) 0 0;
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: var(--space-2) var(--space-6);
-  border-top: 1px solid var(--border-default);
-  padding-top: var(--space-6);
-}
-
-.specs dt {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
-.specs dd {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: var(--text-sm);
-}
-
-/* --- Credits -------------------------------------------------------------- */
-
-.creditsNote {
-  margin-top: var(--space-6);
-  color: var(--text-secondary);
-  font-size: var(--text-md);
-}
-
-/* --- Closing band --------------------------------------------------------- */
-
-.close {
-  display: grid;
-  gap: 16px;
-  justify-items: center;
-  text-align: center;
-}
-
-.close :global(h2.mk-display-lg) {
-  max-width: 620px;
-  font-size: clamp(30px, 4vw, 46px);
-}
-
-.close :global(.mk-prose) {
-  max-width: 480px;
-}
-
-.close :global(.mk-btn) {
-  margin-top: 16px;
-}
-
-/* The selection figure is a panel card: 24px radius, hairline, no resting
-   shadow. It overrides the global .mk-timeline card, which the app shares. */
-.player :global(.mk-timeline) {
-  border-radius: 24px;
-  box-shadow: none;
-  padding: 28px;
-}
-
-@media (max-width: 640px) {
-  .player :global(.mk-timeline) {
-    padding: 20px;
-  }
-}
-
-/* --- Hero spec chips: 1–3 word noun phrases ------------------------------- */
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 28px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chips li {
-  box-sizing: border-box;
+/* The way to the clip: a quiet control under the frame, 44px tall, its edge --text-muted. */
+.play {
   display: inline-flex;
   align-items: center;
-  height: 28px;
-  padding: 0 12px;
-  border: 1px solid var(--border-default);
-  border-radius: 999px;
-  background: var(--surface-card);
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1;
-}
-
-/* --- The clip rail: every finished 9:16 clip, slid through sideways -------- */
-
-/* A rail rather than a grid, because the evidence outgrew four cards. A grid
-   of twelve is a wall to scroll past; a rail shows four and says there are
-   more, which is the same promise the product makes about a long video. */
-.clipRail {
-  position: relative;
-}
-
-.clipStack {
-  display: flex;
-  gap: var(--space-4);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 2px;
-  /* Room for the card's focus ring and shadow, which a clipped overflow eats. */
-  padding: 2px 2px var(--space-2);
-  scrollbar-width: none;
-}
-
-.clipStack::-webkit-scrollbar {
-  display: none;
-}
-
-.stackCard {
-  margin: 0;
-  display: grid;
-  gap: var(--space-3);
-  scroll-snap-align: start;
-  /* Four across on a wide rail, sized so the fifth peeks and the rail reads
-     as scrollable without an instruction telling anyone that it is. */
-  flex: 0 0 calc((100% - var(--space-4) * 3) / 4);
-  min-width: 210px;
-}
-
-@media (max-width: 900px) {
-  .stackCard {
-    flex-basis: calc((100% - var(--space-4)) / 2);
-  }
-}
-
-@media (max-width: 520px) {
-  .stackCard {
-    flex-basis: 78%;
-  }
-}
-
-/* The two arrows. Hidden from the reader when the rail has nowhere to go that
-   way, so a dead control is never offered. */
-.railArrow {
-  position: absolute;
-  top: calc(50% - 44px);
-  z-index: 3;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--text-muted);
   border-radius: var(--radius-full);
-  box-sizing: border-box;
-  border: 1px solid var(--border-default);
   background: var(--surface-card);
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: 15px;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
   cursor: pointer;
-  box-shadow: var(--shadow-md);
-  transition:
-    opacity 150ms ease,
-    transform 150ms ease;
 }
 
-.railArrow:hover {
-  background: var(--surface-sunken);
+@media (hover: hover) {
+  .play:hover {
+    background: var(--surface-sunken);
+    color: var(--text-primary);
+  }
 }
 
-.railArrow:focus-visible {
+.play:focus-visible {
   outline: none;
   box-shadow:
     0 0 0 2px var(--surface-page),
     0 0 0 4px var(--focus-ring-color);
 }
 
-.railArrowPrev {
-  left: calc(var(--space-4) * -1);
-}
-
-.railArrowNext {
-  right: calc(var(--space-4) * -1);
-}
-
-.railArrowOff {
-  opacity: 0;
+/* "Sample" on the frame itself, so the label travels with the picture. */
+.badge {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--cream-50);
+  color: var(--brand-950);
+  font-size: 13px;
+  font-weight: var(--weight-semibold);
+  line-height: 18px;
   pointer-events: none;
 }
 
-/* Touch already scrolls; arrows there are chrome over the picture. */
-@media (hover: none) {
-  .railArrow {
-    display: none;
-  }
+/* --- The recording bar ------------------------------------------------------ */
+
+.bar {
+  display: grid;
+  gap: 6px;
 }
 
-.stackPoster {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.barTrack {
   display: block;
-}
-
-/* The play affordance: quiet until hovered, so the poster reads as an image
-   with an offer rather than as a control competing for attention. */
-.stackPlay {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 34px;
-  color: #f6efe3;
-  text-shadow: 0 2px 12px rgb(0 0 0 / 0.5);
-  opacity: 0.82;
-  transition:
-    opacity 150ms ease,
-    transform 150ms ease;
-}
-
-.stackFrame:hover .stackPlay {
-  opacity: 1;
-  transform: scale(1.08);
-}
-
-/* --- The dialog a clip opens in ------------------------------------------ */
-
-.lightbox {
-  position: fixed;
-  inset: 0;
-  /* Above the sticky header, which owns --z-sticky. A modal that leaves the
-     navigation crisp and reachable above it reads as a panel stuck to the
-     page rather than as a layer over the whole thing. */
-  z-index: 999;
-  display: grid;
-  place-items: center;
-  padding: var(--space-6);
-  background: rgb(20 14 9 / 0.82);
-  backdrop-filter: blur(4px);
-}
-
-.lightboxInner {
-  display: grid;
-  gap: var(--space-3);
-  justify-items: center;
-  max-height: 100%;
-}
-
-.lightboxVideo {
-  max-height: min(78vh, 900px);
-  max-width: 100%;
-  border-radius: var(--radius-lg);
-  background: #000;
-}
-
-.lightboxMeta {
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-  text-align: center;
-  color: #f6efe3;
-}
-
-.lightboxClose {
-  position: absolute;
-  top: var(--space-4);
-  right: var(--space-4);
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-full);
-  border: 1px solid rgb(246 239 227 / 0.24);
-  background: rgb(36 26 17 / 0.6);
-  color: #f6efe3;
-  font-size: 16px;
-  cursor: pointer;
-}
-
-/* Which language this clip was spoken in — the answer to the question an
-   Indonesian buyer asks first, stated on the evidence itself. */
-.stackLang {
-  position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
-  z-index: 2;
-  background: rgb(36 26 17 / 0.72);
-  color: #f6efe3;
-  border-radius: var(--radius-sm);
-  padding: 2px 7px;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.06em;
-}
-
-.stackFrame:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 2px var(--surface-page),
-    0 0 0 4px var(--focus-ring-color);
-}
-
-.stackFrame {
-  /* A button, but it looks like a frame: no chrome of its own. */
-  border: 1px solid rgb(246 239 227 / 0.1);
-  padding: 0;
-  cursor: pointer;
   width: 100%;
-  aspect-ratio: 9 / 16;
-  border-radius: var(--radius-lg);
-  background: radial-gradient(140% 110% at 50% 0%, #3a2c1c 0%, #241a11 70%);
-  position: relative;
+  height: 10px;
+  border-radius: var(--radius-full);
   overflow: hidden;
 }
 
-.stackScore {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  background: var(--brand-300);
-  color: var(--brand-950);
-  border-radius: var(--radius-sm);
-  padding: 2px 8px;
-  font-size: var(--text-sm);
-  font-weight: 700;
+.barAll {
+  fill: var(--border-strong);
 }
 
-.stackCaption {
-  margin: 0 0 var(--space-6);
+/* The one accent: the stretch the command line picked. brand-500 on sand-300 and on #453C31. */
+.barPick {
+  fill: var(--brand-600);
+}
+
+.barTimes {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: 0.3em;
-  row-gap: 0.15em;
-  text-align: center;
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-lg);
-  line-height: 1.25;
-  color: #f6efe3;
-}
-
-.stackWordLit {
-  background: var(--brand-300);
-  color: var(--brand-950);
-  border-radius: 0.18em;
-  padding: 0 0.14em;
-}
-
-.stackStamp {
-  position: absolute;
-  bottom: var(--space-3);
-  right: var(--space-3);
-  color: rgb(246 239 227 / 0.6);
-  font-size: var(--text-xs);
-}
-
-.stackMeta {
-  display: grid;
-  gap: 2px;
-}
-
-.stackTag {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.stackTitle {
-  font-weight: var(--weight-medium);
-  color: var(--text-primary);
-}
-
-/* Kept immediately after .stackTitle, not up with the rest of the lightbox
-   rules: the dialog sits on a dark scrim, so the title has to win over
-   --text-primary, and a more specific selector only wins if it also comes
-   later in the file. */
-.lightboxMeta .stackTitle {
-  color: #f6efe3;
-}
-
-/* --- Capability rows: claim on one side, the product's evidence on the other */
-
-.capability {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 64px;
-  align-items: center;
-}
-
-.capability + .capability {
-  margin-top: 80px;
-}
-
-.capability:nth-child(even) > :first-child {
-  order: 2;
-}
-
-@media (max-width: 860px) {
-  .capability {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
-
-  .capability + .capability {
-    margin-top: 64px;
-  }
-
-  .capability:nth-child(even) > :first-child {
-    order: 0;
-  }
-}
-
-.capabilityCopy {
-  display: grid;
-  gap: 14px;
-  align-content: center;
-}
-
-/* Feature title: 26px display, the efolusi feature-card scale. */
-.capabilityTitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: var(--weight-bold);
-  font-size: clamp(22px, 2.2vw, 26px);
-  line-height: 1.2;
-  letter-spacing: var(--tracking-display);
-  color: var(--text-primary);
-  text-wrap: balance;
-}
-
-/* Moment rows: the scored shortlist, set like a cue sheet. */
-.cueSheet {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-}
-
-.cueRow {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: 12px 16px;
-  border: 1px solid var(--border-default);
-  border-radius: 12px;
-  background: var(--surface-card);
-}
-
-.cueTime {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  flex-shrink: 0;
-}
-
-.cueTitle {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-weight: var(--weight-medium);
-}
-
-.cueScore {
-  background: var(--brand-300);
-  color: var(--brand-950);
-  border-radius: var(--radius-sm);
-  padding: 1px 8px;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  flex-shrink: 0;
-}
-
-/* The reframe diagram: 16:9 becomes 9:16, drawn, not described. */
-.reframe {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-5);
-}
-
-.reframeWide {
-  width: min(46%, 300px);
-  aspect-ratio: 16 / 9;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
-  position: relative;
-}
-
-/* The crop the reframe keeps, lit inside the wide frame. */
-.reframeKeep {
-  position: absolute;
-  inset: 8% 36%;
-  border: 2px solid var(--brand-500);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--brand-500) 14%, transparent);
-}
-
-.reframeArrow {
-  color: var(--text-muted);
-  flex-shrink: 0;
-}
-
-.reframeTall {
-  width: min(22%, 120px);
-  aspect-ratio: 9 / 16;
-  border-radius: var(--radius-md);
-  background: radial-gradient(140% 110% at 50% 0%, #3a2c1c 0%, #241a11 70%);
-  display: grid;
-  place-items: end center;
-  padding: var(--space-3);
-}
-
-.reframeTall span {
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: var(--text-sm);
-  color: var(--brand-950);
-  background: var(--brand-300);
-  border-radius: 0.2em;
-  padding: 0 0.2em;
-}
-
-/* --- How it works: three human steps, walked left to right ---------------- */
-
-.steps3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (max-width: 1020px) {
-  .steps3 {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-}
-
-.step3 {
-  display: grid;
-  gap: 8px;
-  padding: 24px;
-  border: 1px solid var(--border-default);
-  border-radius: 24px;
-  background: var(--surface-card);
-  align-content: start;
-}
-
-.step3 h3 {
-  margin: 4px 0 0;
-  font-family: var(--font-display);
-  font-weight: var(--weight-bold);
-  font-size: 22px;
-  line-height: 1.25;
-  letter-spacing: var(--tracking-display);
-  color: var(--text-primary);
-}
-
-.step3 p {
-  margin: 0;
-  max-width: 34ch;
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 1.65;
-}
-
-.step3Time {
-  font-size: 12px;
-  font-weight: var(--weight-semibold);
-  line-height: 15px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-/* --- FAQ: native disclosure, no JS, findable by in-page search ------------ */
-
-.faq {
-  display: grid;
-  gap: 8px;
-}
-
-.faqItem {
-  border: 1px solid var(--border-default);
-  border-radius: 16px;
-  background: var(--surface-card);
-}
-
-.faqQuestion {
-  cursor: pointer;
-  font-family: var(--font-display);
-  font-weight: var(--weight-display);
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--text-primary);
-  list-style: none;
-  box-sizing: border-box;
-  min-height: 56px;
-  padding: 16px 20px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.faqQuestion:focus-visible {
+/* --- Commands and outputs ---------------------------------------------------- */
+
+/* A line never wraps. One that is longer than the box scrolls inside it, and the box shows a
+   shadow at the edge that still has more: the "local" layers move with the content and cover
+   the "scroll" layers at the ends, so the shadow shows only where there is more to see. */
+.cmd,
+.output {
+  display: grid;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  background-repeat: no-repeat;
+  background-size:
+    32px 100%,
+    32px 100%,
+    14px 100%,
+    14px 100%;
+  background-position:
+    left center,
+    right center,
+    left center,
+    right center;
+  background-attachment: local, local, scroll, scroll;
+}
+
+.cmd {
+  gap: 6px;
+  min-height: 44px;
+  align-content: center;
+  border: 1px solid var(--text-muted);
+  color: var(--text-primary);
+  background-color: var(--surface-card);
+  background-image:
+    linear-gradient(to right, var(--surface-card), transparent),
+    linear-gradient(to left, var(--surface-card), transparent),
+    linear-gradient(to right, var(--border-strong), transparent),
+    linear-gradient(to left, var(--border-strong), transparent);
+}
+
+/* Output is set apart from the commands: sunken, no prompt, and a label above the first line. */
+.output {
+  border: 1px dashed var(--text-muted);
+  color: var(--text-secondary);
+  background-color: var(--surface-sunken);
+  background-image:
+    linear-gradient(to right, var(--surface-sunken), transparent),
+    linear-gradient(to left, var(--surface-sunken), transparent),
+    linear-gradient(to right, var(--border-strong), transparent),
+    linear-gradient(to left, var(--border-strong), transparent);
+}
+
+.cmd:focus-visible,
+.output:focus-visible {
   outline: none;
   box-shadow:
     0 0 0 2px var(--surface-page),
     0 0 0 4px var(--focus-ring-color);
 }
 
-/* The default triangle differs per browser; one drawn glyph reads the same
-   everywhere and rotates to say open. */
-.faqQuestion::-webkit-details-marker {
-  display: none;
+.cmdLine {
+  display: block;
+  white-space: pre;
 }
 
-.faqQuestion::after {
-  content: "+";
-  font-family: var(--font-mono);
-  font-size: var(--text-xl);
+.cmdLine code,
+.outputLine {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.outputLine {
+  display: block;
+  white-space: pre;
+}
+
+.outputLabel {
+  margin-bottom: 4px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: var(--weight-semibold);
+  line-height: 18px;
   color: var(--text-muted);
-  transition: transform var(--dur-fast, 150ms) ease;
-  flex-shrink: 0;
 }
 
-.faqItem[open] .faqQuestion::after {
-  transform: rotate(45deg);
+.prompt {
+  display: inline-block;
+  width: 2ch;
+  color: var(--text-muted);
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.faqAnswer {
-  margin: 0;
-  padding: 0 20px 20px;
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 1.65;
-  max-width: 62ch;
-}
-
-/* --- The command line: steps, command boxes, install, needs, data, limits --- */
-
-/* The five steps are rows of copy and a command box, the .capability form the
-   page already had. The list is an <ol>: the order is the order to run them in. */
-.rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* A word of a command. One unbreakable piece, so a line wraps between words and
-   never inside `--out` or at the hyphen of `-o`. */
-.word {
-  white-space: nowrap;
-}
-
-/* A word wider than any box at 320px (the installer's address) may break inside
-   itself, because the alternative is a box that scrolls sideways. */
-.wordLong {
-  overflow-wrap: anywhere;
-}
-
-/* A code span inside a sentence. */
+/* A command inside a sentence. Each word is one piece, so a line wraps between words, never
+   inside a flag. */
 .code {
   font-family: var(--font-mono);
   font-size: 0.92em;
@@ -837,72 +287,268 @@
   color: var(--text-primary);
 }
 
-/* A box of commands, one command to a line. */
-.cmd {
+.word {
+  white-space: nowrap;
+}
+
+.wordLong {
+  overflow-wrap: anywhere;
+}
+
+/* --- Section heads ------------------------------------------------------------ */
+
+.head {
   display: grid;
-  gap: 10px;
-  min-width: 0;
-  padding: 18px 20px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-lg);
-  background: var(--surface-sunken);
-  font-family: var(--font-mono);
+  gap: 12px;
+  max-width: 46em;
+  margin-bottom: 40px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  font-size: clamp(28px, 3.4vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.note {
+  margin: 0;
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* --- What one recording becomes: three columns of labelled rows ----------------- */
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  align-items: start;
+}
+
+.groupTitle {
+  margin: 0 0 8px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.items {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A run-in head: the label, the title and the body flow as one paragraph, the title set bold,
+   so a short capability takes two lines and not four. */
+.item {
+  padding-block: 14px;
+  border-bottom: 1px solid var(--border-default);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.item > * {
+  display: inline;
+}
+
+.item > .today,
+.item > .planned {
+  display: inline-flex;
+  margin-inline-end: 8px;
+  vertical-align: 1px;
+}
+
+.itemTitle {
+  margin: 0 0.4em 0 0;
+  font-family: var(--font-sans);
+  font-weight: var(--weight-semibold);
+  font-size: inherit;
+  line-height: inherit;
   color: var(--text-primary);
 }
 
-/* The hanging indent: a command that wraps is not read as a second command. */
-.cmdLine {
-  display: block;
-  min-width: 0;
-  padding-left: 2ch;
-  text-indent: -2ch;
+.itemBody {
+  margin: 0;
+  color: var(--text-secondary);
 }
 
-.cmdLine code {
-  font-family: inherit;
-  font-size: inherit;
+/* The two labels. The word carries the meaning; the shape repeats it: filled for what works
+   today, a dashed outline for what is planned. brand-700 on brand-100 measures 5.91:1. */
+.today,
+.planned {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: var(--weight-semibold);
+  line-height: 18px;
+  white-space: nowrap;
 }
 
-/* The prompt of the hero board's form. It is not selectable, so a copied
-   command has no `$` in it, and it is hidden from screen readers in the markup. */
-.prompt {
-  display: inline-block;
-  width: 2ch;
-  text-indent: 0;
+.today {
+  border: 1px solid var(--brand-100);
+  background: var(--brand-100);
+  color: var(--brand-700);
+}
+
+.planned {
+  border: 1px dashed var(--text-muted);
+  color: var(--text-secondary);
+}
+
+:global([data-theme="dark"]) .today {
+  border-color: var(--brand-950);
+  background: var(--brand-950);
+  color: var(--brand-300);
+}
+
+/* --- The run: copy on the left, command and output on the right ----------------- */
+
+.steps {
+  display: grid;
+  gap: 40px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 16px 48px;
+  align-items: start;
+  counter-increment: step;
+}
+
+.stepCopy {
+  display: grid;
+  gap: 8px;
+}
+
+/* The steps are a real sequence, so they are numbered. */
+.stepTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.stepTitle::before {
+  content: counter(step) ". ";
   color: var(--text-muted);
-  user-select: none;
-  -webkit-user-select: none;
+  font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 640px) {
-  .cmd {
-    padding: 14px 16px;
-    font-size: 13px;
-  }
+.stepCode {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
 }
 
-/* Blocks of the install and needs sections: a title, a sentence, a command box.
-   Plain columns with no frame of their own: the command box is the only box. */
+/* --- The paid plan: the brown band, once on the page ------------------------------ */
+
+.paidHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 14px;
+}
+
+.paidLede {
+  max-width: 46em;
+  margin: 0 0 36px;
+  font-size: var(--text-md);
+  line-height: 1.6;
+  color: var(--text-on-brand-muted);
+}
+
+.paidHead .title {
+  color: var(--text-on-brand);
+}
+
+.paidHead .planned {
+  border-color: var(--text-on-brand-muted);
+  color: var(--text-on-brand);
+}
+
+.paid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.paid li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding-top: 16px;
+  border-top: 1px solid var(--text-on-brand-muted);
+}
+
+.paid p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-on-brand-muted);
+}
+
+.paidTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: 18px;
+  line-height: 1.3;
+  color: var(--text-on-brand);
+}
+
+/* --- What stays on the machine: one reading column ---------------------------------------- */
+
+.data {
+  display: grid;
+  gap: 16px;
+}
+
+/* --- Install ------------------------------------------------------------------------- */
+
 .blocks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px;
   align-items: start;
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 
-@media (max-width: 960px) {
-  .blocks {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
+.installBlocks {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 48px;
+  align-items: start;
+  margin-bottom: 24px;
 }
 
 .block {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   justify-items: start;
   min-width: 0;
 }
@@ -920,48 +566,84 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: var(--weight-bold);
-  font-size: clamp(19px, 2vw, 22px);
-  line-height: 1.25;
-  letter-spacing: var(--tracking-display);
+  font-size: 19px;
+  line-height: 1.3;
   color: var(--text-primary);
-  text-wrap: balance;
-}
-
-.blockSub {
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  color: var(--text-primary);
-}
-
-.getTitle {
-  margin-top: 56px;
-  margin-bottom: 24px;
 }
 
 .after {
-  margin: 8px 0 0;
+  margin: 0;
   color: var(--text-secondary);
   font-size: var(--text-md);
 }
 
-/* What it needs: a real table on a desktop, a stack of labelled rows on a phone. */
 .needs {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-md);
+  margin-top: 32px;
+  border-top: 1px solid var(--border-default);
 }
 
-.needs th,
-.needs td {
-  padding: 14px 16px 14px 0;
+.needsSummary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.needsSummary::-webkit-details-marker {
+  display: none;
+}
+
+.needsSummary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+
+.needs[open] .needsSummary::before {
+  content: "−";
+}
+
+.needsSummary:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow:
+    0 0 0 2px var(--surface-page),
+    0 0 0 4px var(--focus-ring-color);
+}
+
+.needsBody {
+  display: grid;
+  gap: 24px;
+  padding-block: 8px 16px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.table th,
+.table td {
+  padding: 12px 16px 12px 0;
   text-align: start;
   vertical-align: top;
   border-top: 1px solid var(--border-default);
   color: var(--text-secondary);
 }
 
-.needs thead th {
+.table thead th {
   border-top: 0;
   padding-top: 0;
   color: var(--text-muted);
@@ -969,84 +651,210 @@
   font-weight: var(--weight-semibold);
 }
 
-.needs tbody th {
+.table tbody th {
   color: var(--text-primary);
   font-weight: var(--weight-semibold);
-  white-space: nowrap;
+}
+
+/* --- Questions ------------------------------------------------------------------------ */
+
+.faq {
+  display: grid;
+  margin-top: 24px;
+  border-top: 1px solid var(--border-default);
+}
+
+.faqItem {
+  border-bottom: 1px solid var(--border-default);
+}
+
+.faqQuestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding-block: 12px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: var(--weight-semibold);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-primary);
+}
+
+.faqQuestion::-webkit-details-marker {
+  display: none;
+}
+
+.faqQuestion::after {
+  content: "+";
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--text-secondary);
+}
+
+.faqItem[open] .faqQuestion::after {
+  content: "−";
+}
+
+.faqQuestion:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow:
+    0 0 0 2px var(--surface-page),
+    0 0 0 4px var(--focus-ring-color);
+}
+
+.faqAnswer {
+  margin: 0;
+  padding-bottom: 20px;
+  max-width: 62ch;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* --- Narrower screens -------------------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+  .paid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .groups {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .step {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 760px) {
-  .needs,
-  .needs tbody,
-  .needs tr,
-  .needs th,
-  .needs td {
-    display: block;
+  .blocks,
+  .installBlocks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
 
-  .needs thead {
+  /* The table of what it needs turns into labelled rows instead of scrolling sideways. */
+  .table thead {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
-    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
   }
 
-  .needs tr {
-    padding: 14px 0;
+  .table tr {
+    display: grid;
+    gap: 4px;
+    padding-block: 12px;
     border-top: 1px solid var(--border-default);
   }
 
-  .needs th,
-  .needs td {
-    border-top: 0;
-    padding: 2px 0;
+  .table th,
+  .table td {
+    padding: 0;
+    border: 0;
   }
 
-  .needs tbody th {
-    white-space: normal;
-  }
-
-  .needs td::before {
-    content: attr(data-label) ': ';
-    color: var(--text-muted);
+  .table td::before {
+    content: attr(data-label) ": ";
+    font-weight: var(--weight-semibold);
+    color: var(--text-primary);
   }
 }
 
-/* The facts about the data: plain text blocks in two columns, a hairline above
-   each. No card around them. */
-.facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 40px 48px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+@media (max-width: 640px) {
+  :global(.mk-site main) .heroSection {
+    padding-block: 24px 36px;
+  }
 
-@media (max-width: 860px) {
-  .facts {
+  .hero {
+    gap: 24px;
+  }
+
+  .clip {
+    gap: 10px;
+  }
+
+  :global(.mk-site main) .anchored {
+    padding-block: 28px;
+  }
+
+  .item {
+    padding-block: 9px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .paid p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .groups {
+    gap: 20px;
+  }
+
+  .stepCopy :global(.mk-prose) {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions :global(.mk-textlink) {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .head {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .title {
+    font-size: 26px;
+  }
+
+  .groupTitle {
+    font-size: 18px;
+    padding-bottom: 8px;
+    margin-bottom: 2px;
+  }
+
+  .paid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: 20px;
   }
-}
 
-.fact {
-  display: grid;
-  gap: 12px;
-  align-content: start;
-  min-width: 0;
-  padding-top: 20px;
-  border-top: 1px solid var(--border-default);
-}
+  .paidLede {
+    margin-bottom: 24px;
+  }
 
-/* The limits: a plain list in the reading measure. */
-.limits {
-  display: grid;
-  gap: 14px;
-  margin: 0;
-  padding-left: 1.2em;
-  color: var(--text-secondary);
-  font-size: var(--text-lg);
-  line-height: 1.6;
+  .cmd,
+  .output {
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  .steps {
+    gap: 28px;
+  }
 }

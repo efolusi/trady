@@ -13,17 +13,18 @@ import {
   MIN_MOMENTS,
   MODEL_COMMANDS,
 } from '@/lib/cli-facts'
-import { type Dictionary, dictionaries, LOCALES, type Locale } from '@/lib/i18n'
+import { type Capability, type Dictionary, dictionaries, LOCALES, type Locale } from '@/lib/i18n'
 
 /**
- * What the landing page says, held to what the command line does.
+ * What the landing page says, held to what the command line does and to what it does not do yet.
  *
- * Four things can go wrong, and each has a test here:
+ * What can go wrong, and the tests for it:
  *   - a command or flag on the page that the command line does not have
  *   - a number in a sentence that is not the one in the code
- *   - something the site used to sell (sign-in, a plan, a price, a model
- *     provider) coming back
- *   - the Indonesian page drifting from the English one
+ *   - a goal written as a present fact: every capability carries a label, and the words of a
+ *     planned one never appear in what the page says works today
+ *   - a price, a date, a sign-up, or something the old site sold coming back
+ *   - the Indonesian page drifting from the English one, or keeping English by accident
  */
 vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
 vi.mock('@/components/marketing/ThemeCycle', () => ({ ThemeCycle: () => null }))
@@ -58,7 +59,7 @@ function codeSpans(t: Dictionary): string[] {
 /** The command lines the page shows in boxes. */
 function commandLines(t: Dictionary): string[] {
   return [
-    ...t.what.rows.flatMap((row) => row.commands),
+    ...t.run.steps.flatMap((step) => step.commands),
     ...t.install.check.commands,
     INSTALL_COMMAND,
     BREW_COMMAND,
@@ -66,13 +67,14 @@ function commandLines(t: Dictionary): string[] {
   ]
 }
 
+const capabilities = (t: Dictionary): Capability[] => t.makes.groups.flatMap((g) => g.items)
+
 describe('commands and flags on the page', () => {
   it.each(LOCALES)('every `trady` command in %s is one the command line has, with flags it takes', (locale) => {
     const t = dictionaries[locale]
     const lines = commandLines(t).filter((line) => /(^|\s)trady\s/.test(line) && !line.includes('|'))
-    expect(lines.length).toBeGreaterThan(8)
-    const problems = lines.flatMap(commandProblems)
-    expect(problems).toEqual([])
+    expect(lines.length).toBeGreaterThan(6)
+    expect(lines.flatMap(commandProblems)).toEqual([])
   })
 
   it.each(LOCALES)('every code span in %s that looks like a command or a flag is real', (locale) => {
@@ -87,8 +89,7 @@ describe('commands and flags on the page', () => {
   it('shows the same commands, flags and files in both languages', () => {
     const spans = (locale: Locale) => [...new Set(codeSpans(dictionaries[locale]))].sort()
     expect(spans('id')).toEqual(spans('en'))
-    const lines = (locale: Locale) => commandLines(dictionaries[locale])
-    expect(lines('id')).toEqual(lines('en'))
+    expect(commandLines(dictionaries.id)).toEqual(commandLines(dictionaries.en))
   })
 
   it('catches a command the command line does not have, a flag it does not take and a missing argument', () => {
@@ -97,7 +98,6 @@ describe('commands and flags on the page', () => {
     expect(commandProblems('trady clip export ep1')).not.toEqual([])
     expect(commandProblems('trady project run ep1 --dry-run')).not.toEqual([])
     expect(commandProblems('trady project run --out ./x')).not.toEqual([])
-    expect(commandProblems('trady source add ./a.mp4 --out ./x')).not.toEqual([])
     expect(commandExists('trady clip list')).toBe(true)
     expect(commandExists('trady clip export')).toBe(false)
   })
@@ -105,19 +105,83 @@ describe('commands and flags on the page', () => {
 
 describe('numbers in sentences', () => {
   it('states the clip window, the moment count and the two minutes in both languages', () => {
-    const en = dictionaries.en.what.rows[2]?.body ?? ''
-    const id = dictionaries.id.what.rows[2]?.body ?? ''
+    const en = dictionaries.en.makes.groups[0]?.items[0]?.body ?? ''
+    const id = dictionaries.id.makes.groups[0]?.items[0]?.body ?? ''
     expect(en).toContain(`windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds`)
     expect(en).toContain(`one moment for every 2 minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}`)
     expect(id).toContain(`jendela waktu ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik`)
     expect(id).toContain(`satu momen untuk setiap 2 menit rekaman, antara ${MIN_MOMENTS} dan ${MAX_MOMENTS}`)
   })
 
-  it('has no percentage, no currency and no count of users in the copy', () => {
+  it('has no percentage, no currency, no count of users and no year in the copy', () => {
     for (const locale of LOCALES) {
       for (const [path, text] of copyOf(dictionaries[locale])) {
         expect(text, `${locale} ${path}`).not.toMatch(/\d\s?%|[$€£]|\bRp\s?\d|\d+\s?(users|pengguna)|\d+\+/i)
+        // A date is a promise; the only year on the page is the copyright, filled in at render.
+        expect(text, `${locale} ${path}`).not.toMatch(/\b20\d\d\b/)
       }
+    }
+  })
+})
+
+describe('a goal is never written as a present fact', () => {
+  it.each(LOCALES)('labels every capability in %s, and renders the label beside it', (locale) => {
+    const t = dictionaries[locale]
+    const html = pageHtml(locale)
+    const items = capabilities(t)
+    expect(items.filter((i) => i.status === 'today').length).toBeGreaterThan(0)
+    expect(items.filter((i) => i.status === 'planned').length).toBeGreaterThan(0)
+    for (const item of items) {
+      const li = new RegExp(
+        `<li[^>]*data-status="${item.status}"[^>]*><span[^>]*>${t.status[item.status]}</span><h4[^>]*>${item.title}</h4>`,
+      )
+      expect(html, `${locale}: ${item.title}`).toMatch(li)
+    }
+  })
+
+  it.each(LOCALES)('labels the paid plan as planned in %s, all of it', (locale) => {
+    const t = dictionaries[locale]
+    const paid = /<section id="paid"[\s\S]*?<\/section>/.exec(pageHtml(locale))?.[0] ?? ''
+    expect(paid).toContain(`data-status="planned">${t.status.planned}</span>`)
+    expect(paid).not.toContain('data-status="today"')
+  })
+
+  // The words that name a planned capability. None of them may appear where the page says what
+  // works today: the today items, the hero, the run, the privacy section and the install section.
+  const PLANNED_WORDS = {
+    en: ['word by word', '9:16', 'MCP', 'Homebrew', 'motion graphic', 'template', 'script', 'audio piece', 'app', 'hosted'],
+    id: ['kata demi kata', '9:16', 'MCP', 'Homebrew', 'grafik gerak', 'templat', 'naskah', 'potongan audio', 'aplikasi', 'layanan terkelola'],
+  } as const
+
+  it.each(LOCALES)('keeps the words of a planned capability out of what works today, in %s', (locale) => {
+    const t = dictionaries[locale]
+    const today = [
+      ...capabilities(t)
+        .filter((i) => i.status === 'today')
+        .flatMap((i) => [i.title, i.body]),
+      t.hero.headline,
+      t.hero.lede,
+      t.run.title,
+      t.run.lede,
+      ...t.run.steps.flatMap((s) => [s.title, s.body]),
+      t.data.title,
+      t.data.lede,
+      t.install.title,
+      t.install.lede,
+    ].join('\n')
+    for (const word of PLANNED_WORDS[locale]) {
+      // Whole words only: "script" must not be found inside "transcript".
+      expect(today, `${locale}: "${word}"`).not.toMatch(new RegExp(`(?<![A-Za-z])${word}s?(?![A-Za-z])`, 'i'))
+    }
+  })
+
+  it('names in a planned item each thing the page promises later, so the list above is not empty talk', () => {
+    const planned = capabilities(dictionaries.en)
+      .filter((i) => i.status === 'planned')
+      .map((i) => `${i.title} ${i.body}`)
+      .join(' ')
+    for (const word of ['word by word', '9:16', 'MCP', 'Homebrew', 'Motion graphics', 'Scripts']) {
+      expect(planned).toContain(word)
     }
   })
 })
@@ -135,16 +199,13 @@ describe('what the site used to sell does not come back', () => {
     'OpenRouter',
     'Postgres',
     'trady-api.efolusi.com',
-    'dev-trady-api.efolusi.com',
     'app.trady.efolusi.com',
-    'dev-app.trady.efolusi.com',
     'trady-api',
     'app.trady',
     'my.efolusi',
     'Pro and Business',
     'per minute of source',
     'word-timed',
-    'word by word captions',
     'Cloud',
     'workspace',
     'credit',
@@ -158,7 +219,7 @@ describe('what the site used to sell does not come back', () => {
     }
   })
 
-  it('claims no growth, views or earnings, and no stronger word than the code supports', () => {
+  it('claims no growth, views or earnings', () => {
     for (const locale of LOCALES) {
       const text = copyOf(dictionaries[locale])
         .map(([, v]) => v)
@@ -170,19 +231,16 @@ describe('what the site used to sell does not come back', () => {
     }
   })
 
-  it('names no model provider and no upload, except to say there is none', () => {
-    const data = dictionaries.en.data.items.map((i) => i.body).join(' ')
-    expect(data).toContain('no model provider or cloud service is involved')
-    expect(dictionaries.id.data.items.map((i) => i.body).join(' ')).toContain(
-      'tidak ada penyedia model atau layanan cloud yang terlibat',
-    )
+  it('says there is nothing to buy yet, in both languages', () => {
+    expect(dictionaries.en.paid.lede).toContain('None of it is available yet, and there is nothing to buy.')
+    expect(dictionaries.id.paid.lede).toContain('Belum ada yang tersedia, dan belum ada yang bisa dibeli.')
   })
 
-  it('links only to the page itself, the language pages and the command line on GitHub', () => {
+  it('links only to the page itself, the language pages, the sample clip and the command line on GitHub', () => {
     for (const locale of LOCALES) {
       const hrefs = [...pageHtml(locale).matchAll(/href="([^"]*)"/g)].map((m) => m[1] as string)
       for (const href of hrefs) {
-        expect(href, `${locale}: ${href}`).toMatch(/^(#|\/en|\/id|https:\/\/github\.com\/sgnd\/trady)/)
+        expect(href, `${locale}: ${href}`).toMatch(/^(#|\/en|\/id|\/brand\/sample\/|https:\/\/github\.com\/sgnd\/trady)/)
       }
     }
   })
@@ -195,16 +253,47 @@ describe('what the site used to sell does not come back', () => {
   })
 })
 
+describe('the sample', () => {
+  it.each(LOCALES)('is marked as a sample on the clip and explained beside the run, in %s', (locale) => {
+    const t = dictionaries[locale]
+    const html = pageHtml(locale)
+    expect(html).toMatch(new RegExp(`<span class="[^"]*">${t.sample.badge}</span><img`))
+    expect(html).toContain(t.sample.note)
+  })
+
+  it('says how the recording was made: written for the page and read by a synthetic voice', () => {
+    expect(dictionaries.en.sample.note).toContain('synthetic voice')
+    expect(dictionaries.id.sample.note).toContain('suara sintetis')
+  })
+
+  it('shows a real frame of the clip at once and plays the clip only when asked', () => {
+    const html = pageHtml('en')
+    const img = /<img[^>]*src="\/brand\/sample\/kitchen-notes-clip\.jpg"[^>]*>/.exec(html)?.[0] ?? ''
+    expect(img).toMatch(/width="\d+"/)
+    expect(img).toMatch(/height="\d+"/)
+    expect(img).toContain('fetchPriority="high"')
+    expect(img).not.toContain('loading="lazy"')
+    expect(html).toMatch(/<a class="[^"]*" href="\/brand\/sample\/kitchen-notes-clip\.mp4" type="video\/mp4">/)
+    expect(html).not.toMatch(/<video|autoplay/i)
+  })
+})
+
 describe('the Indonesian page', () => {
-  it('declares the right language on the switch and keeps English labels out of it', () => {
+  it('keeps English labels out of it', () => {
     const html = pageHtml('id')
     const labels = [...html.matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1] as string)
-    for (const english of ['Site', 'Previous moment', 'Next moment', 'Skip to content']) {
+    for (const english of ['Site', 'More', 'Command', 'Output, trimmed', 'Skip to content', 'Why it picked this minute']) {
       expect(labels, english).not.toContain(english)
     }
     expect(html).toContain('aria-label="Situs"')
+    expect(html).toContain('aria-label="Perintah"')
     // The one label that is English is the link that leads to the English page, and it says so.
     expect(html).toMatch(/<a[^>]*lang="en"[^>]*aria-label="Switch to English"/)
+  })
+
+  it('writes the picked stretch in Indonesian', () => {
+    expect(pageHtml('id')).toMatch(/\d:\d\d sampai \d:\d\d/)
+    expect(pageHtml('id')).not.toMatch(/\d:\d\d to \d:\d\d/)
   })
 
   it('uses the shared word list: berkas, map, peladen and the standard words', () => {
@@ -213,19 +302,16 @@ describe('the Indonesian page', () => {
       .join('\n')
     expect(text).not.toMatch(/\b(file|folder|server|password|link)\b/i)
     expect(text).not.toMatch(/\bharus\b/)
-    // The voice prefers no pronoun: `Anda` only where the sentence is unclear
-    // without it. Today that is the two labels "Data Anda" (the header link and
-    // the eyebrow of its section).
-    expect(text.match(/\bAnda\b/g)?.length ?? 0).toBeLessThanOrEqual(2)
+    // The voice prefers no pronoun.
+    expect(text.match(/\bAnda\b/g)?.length ?? 0).toBe(0)
   })
 
   it('says "pasang" for install everywhere, and never "instal", "instalasi" or "penginstal"', () => {
     const text = copyOf(dictionaries.id)
       .map(([, v]) => v)
       .join('\n')
-    // `install` inside a command (`trady guide install`) is not a word of the sentence, and `\b` keeps it out.
     expect(text).not.toMatch(/\b(men|peng)?instal(asi)?\b/i)
-    expect(text).toMatch(/\bPasang Trady\b/)
+    expect(text).toMatch(/\bPasang program baris perintahnya\b/)
     expect(text).toMatch(/\bSkrip pemasangan\b/)
   })
 })
@@ -233,21 +319,21 @@ describe('the Indonesian page', () => {
 describe('the agent step', () => {
   // `trady guide install` stops with NEEDS_PERSON when TRADY_AGENT=1 is set or there is no terminal
   // (internal/cli/guide.go:31, pinned in cli-facts.test.ts), so a person runs it, once.
-  const agentRow = (locale: Locale) => {
-    const row = dictionaries[locale].what.rows.find((r) => r.commands.some((c) => c.startsWith(AGENT_ENV)))
-    if (!row) throw new Error(`no agent step in ${locale}`)
-    return row
+  const agentStep = (locale: Locale) => {
+    const step = dictionaries[locale].run.steps.find((s) => s.commands.some((c) => c.startsWith(AGENT_ENV)))
+    if (!step) throw new Error(`no agent step in ${locale}`)
+    return step
   }
 
   it.each(LOCALES)('does not put `trady guide install` in the commands an agent runs, in %s', (locale) => {
-    expect(agentRow(locale).commands.filter((c) => c.includes('guide install'))).toEqual([])
+    expect(agentStep(locale).commands.filter((c) => c.includes('guide install'))).toEqual([])
   })
 
   it.each([
     ['en', 'A person runs `trady guide install` once'],
     ['id', 'seseorang menjalankan `trady guide install` di terminalnya sendiri'],
   ] as const)('says a person runs it once, in %s', (locale, sentence) => {
-    expect(agentRow(locale).body).toContain(sentence)
+    expect(agentStep(locale).body).toContain(sentence)
   })
 })
 
@@ -260,17 +346,17 @@ describe('claims the command line only half supports', () => {
       expect(text, locale).not.toMatch(/most likely to be worth sharing|ranks the (best )?moments|paling layak dibagikan/i)
       expect(text, locale).not.toMatch(/every moment is labelled|setiap momen diberi label/i)
     }
-    expect(dictionaries.en.limits.items[0]).toContain('most moments are labelled story')
-    expect(dictionaries.id.limits.items[0]).toContain('sebagian besar momen diberi label cerita')
+    expect(dictionaries.en.faq.items[1]?.answer).toContain('most moments are labelled story')
+    expect(dictionaries.id.faq.items[1]?.answer).toContain('sebagian besar momen diberi label cerita')
   })
 
   it.each([
-    ['en', 'cue words, questions, numbers, speech pace', 'No transcript can be made'],
-    ['id', 'kata kunci, pertanyaan, angka, kecepatan bicara', 'Transkrip tidak bisa dibuat'],
+    ['en', 'cue words, questions, numbers and speech pace', 'No transcript can be made'],
+    ['id', 'kata kunci, pertanyaan, angka, dan kecepatan bicara', 'Transkrip tidak bisa dibuat'],
   ] as const)('names what the scorer looks at, and that ffmpeg is also needed to transcribe, in %s', (locale, rules, noTranscript) => {
     const t = dictionaries[locale]
-    expect(t.hero.lede).toContain(rules)
-    const ffmpeg = t.needs.rows[0]?.without ?? ''
+    expect(t.makes.groups[0]?.items[0]?.body).toContain(rules)
+    const ffmpeg = t.install.needs.rows[0]?.without ?? ''
     expect(ffmpeg).toContain(noTranscript)
     expect(ffmpeg).toContain('ffprobe')
     expect(ffmpeg).toContain(String(FALLBACK_CLIP_SECONDS))
@@ -288,17 +374,29 @@ describe('the page as a document', () => {
     }
   })
 
+  it.each(LOCALES)('has a headline of its own in %s: one sentence, no boxed word, no full stop', (locale) => {
+    const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(pageHtml(locale))?.[1] ?? ''
+    expect(h1).toBe(dictionaries[locale].hero.headline)
+    expect(h1).not.toMatch(/[.<]/)
+  })
+
+  it.each(LOCALES)('ends no section heading with a full stop in %s', (locale) => {
+    for (const [, heading] of pageHtml(locale).matchAll(/<h[1-4][^>]*>([^<]*)<\/h[1-4]>/g)) {
+      expect(heading).not.toMatch(/\.$/)
+    }
+  })
+
   it.each(LOCALES)('gives every header link in %s a section that exists on the page', (locale) => {
     const html = pageHtml(locale)
     const nav = /<nav class="mk-header__nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1] ?? ''
     const targets = [...nav.matchAll(/href="\/(?:en|id)#([^"]+)"/g)].map((m) => m[1] as string)
-    expect(targets).toEqual(['what-it-does', 'install', 'your-data'])
+    expect(targets).toEqual(['what-it-makes', 'run', 'install'])
     for (const id of targets) expect(html, id).toContain(`id="${id}"`)
   })
 
   it.each(LOCALES)('repeats the header links in the footer in %s, where phones find them', (locale) => {
     const footer = /<footer[\s\S]*<\/footer>/.exec(pageHtml(locale))?.[0] ?? ''
-    for (const id of ['what-it-does', 'install', 'your-data']) {
+    for (const id of ['what-it-makes', 'run', 'install']) {
       expect(footer, id).toContain(`href="/${locale}#${id}"`)
     }
   })
@@ -307,23 +405,28 @@ describe('the page as a document', () => {
     expect(pageHtml(locale)).not.toMatch(/\s(on[a-z]+)=["']/i)
   })
 
+  it.each(LOCALES)('has no inline style in %s, which the policy `style-src self` refuses', (locale) => {
+    expect(pageHtml(locale)).not.toMatch(/\sstyle=["']|<style[\s>]/i)
+  })
+
   it('has no aria-label on a block of preformatted text, and no <pre>', () => {
     for (const locale of LOCALES) {
-      expect(pageHtml(locale)).not.toMatch(/<pre[^>]*aria-label/)
+      expect(pageHtml(locale)).not.toMatch(/<pre[\s>]/)
     }
   })
 
-  it('puts the prompt of a command box out of the reach of a screen reader', () => {
+  it('puts the prompt of a command box out of the reach of a screen reader, and lets a keyboard scroll the box', () => {
     const html = pageHtml('en')
-    expect(html).toContain('<span class="')
     expect(html).toMatch(/aria-hidden="true">\$<\/span>/)
+    expect(html).toMatch(/<div class="[^"]*" role="region" aria-label="Command" tabindex="0">/)
+    expect(html).toMatch(/<div class="[^"]*" role="region" aria-label="Output, trimmed" tabindex="0">/)
   })
 
   it('describes the page in structured data with the page’s own steps', () => {
     const html = pageHtml('en')
     const json = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? ''
     const data = JSON.parse(json.replaceAll('&quot;', '"')) as { step: Array<{ name: string; text: string }> }
-    expect(data.step.map((s) => s.name)).toEqual(dictionaries.en.what.rows.map((r) => r.title))
+    expect(data.step.map((s) => s.name)).toEqual(dictionaries.en.run.steps.map((s) => s.title))
     expect(JSON.stringify(data)).not.toContain('`')
   })
 })

@@ -11,12 +11,12 @@ const root = process.cwd()
 const module_ = readFileSync(join(root, 'src/components/marketing/landing.module.css'), 'utf8')
 const globals = readFileSync(join(root, 'src/app/globals.css'), 'utf8')
 
-/** The body of the first rule whose selector is exactly `selector`. */
+/** The bodies of every rule whose selector, or the last selector of a group, is exactly `selector`, joined. */
 function rule(css: string, selector: string): string {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
-  const match = new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(css)
-  expect(match, `no rule for ${selector}`).not.toBeNull()
-  return match?.[1] ?? ''
+  const matches = [...css.matchAll(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`, 'g'))]
+  expect(matches.length, `no rule for ${selector}`).toBeGreaterThan(0)
+  return matches.map((m) => m[1] ?? '').join('\n')
 }
 
 /** The text of every `@media (max-width: width)` block, braces balanced, joined. */
@@ -38,28 +38,36 @@ function media(css: string, width: string): string {
   return blocks.join('\n')
 }
 
-describe('commands never break inside a flag', () => {
-  it('keeps each word of a command in one piece', () => {
+describe('a command or an output never wraps into what reads as another line', () => {
+  it('keeps each word of a command in a sentence in one piece', () => {
     expect(rule(module_, '.word')).toMatch(/white-space:\s*nowrap/)
-  })
-
-  it('lets only a word wider than any box, the installer address, break inside itself', () => {
     expect(rule(module_, '.wordLong')).toMatch(/overflow-wrap:\s*anywhere/)
-    expect(rule(module_, '.wordLong')).not.toMatch(/nowrap/)
   })
 
-  it('wraps a long command with a hanging indent, so it is not read as two commands', () => {
-    const body = rule(module_, '.cmdLine')
-    expect(body).toMatch(/padding-left:\s*2ch/)
-    expect(body).toMatch(/text-indent:\s*-2ch/)
+  it('keeps every line of a command box and an output box on one line', () => {
+    expect(rule(module_, '.cmdLine')).toMatch(/white-space:\s*pre/)
+    expect(rule(module_, '.outputLine')).toMatch(/white-space:\s*pre/)
+  })
+
+  it('scrolls a long line inside its box, with a shadow at the edge that has more', () => {
+    const body = rule(module_, '.cmd,\n.output')
+    expect(body).toMatch(/overflow-x:\s*auto/)
+    expect(body).toMatch(/background-attachment:\s*local,\s*local,\s*scroll,\s*scroll/)
+  })
+
+  it('shows a focus ring on a box a keyboard scrolls', () => {
+    expect(module_).toMatch(/\.cmd:focus-visible,\s*\n\.output:focus-visible\s*\{[^}]*box-shadow/)
   })
 
   it('keeps the prompt out of a copied command', () => {
     expect(rule(module_, '.prompt')).toMatch(/user-select:\s*none/)
   })
+})
 
-  it('never scrolls a command box sideways, so no keyboard stop is needed to reach it', () => {
-    expect(rule(module_, '.cmd')).not.toMatch(/overflow(-x)?:\s*(auto|scroll)/)
+describe('control edges', () => {
+  it('draws the quiet button and the planned label with --text-muted, which measures over 3:1 in both themes', () => {
+    expect(globals).toMatch(/\.mk-site \.mk-btn--quiet \{[^}]*border-color:\s*var\(--text-muted\)/)
+    expect(rule(module_, '.planned')).toMatch(/border:\s*1px dashed var\(--text-muted\)/)
   })
 })
 
@@ -83,7 +91,7 @@ describe('buttons on a phone', () => {
 describe('the table of what it needs', () => {
   it('turns into labelled rows on a phone instead of scrolling sideways', () => {
     const phone = media(module_, '760px')
-    expect(phone).toMatch(/\.needs td::before\s*\{[^}]*attr\(data-label\)/)
-    expect(phone).toMatch(/\.needs tr\s*\{/)
+    expect(phone).toMatch(/\.table td::before\s*\{[^}]*attr\(data-label\)/)
+    expect(phone).toMatch(/\.table tr\s*\{/)
   })
 })

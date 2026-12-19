@@ -6,19 +6,19 @@
  * comes from ./cli-facts, which pins each of them to the command line's source;
  * none is typed into a sentence by hand.
  *
- * What the site says is what the command line does today (CHECKED_COMMIT in
- * ./cli-facts). It does not describe a hosted service, an account or a price:
- * none of those exist.
+ * The page tells the whole product: what the released command line does today
+ * (CHECKED_COMMIT in ./cli-facts) and where Trady is going. Every capability
+ * carries a `status`. One marked `today` is a claim about the code and is held
+ * to it by the tests; one marked `planned` is a goal, rendered with its label,
+ * and never written as a present fact. There is no price, no date and no
+ * sign-up, because none exists.
  */
 
 import {
   AGENT_ENV,
-  BREW_COMMAND,
-  CLIP_NAME_CHARS,
   DEFAULT_MODEL_FILE,
   FALLBACK_CLIP_SECONDS,
   LARGER_MODELS,
-  LATEST_RELEASE,
   LICENSE_NAME,
   MAX_CLIP_SECONDS,
   MAX_MOMENTS,
@@ -28,7 +28,6 @@ import {
   MODEL_ENV,
   MODEL_SIZE_MB,
   NETWORK_LINE,
-  SECONDS_PER_MOMENT,
   STORE_CIPHER,
 } from './cli-facts'
 
@@ -85,33 +84,25 @@ export function isLocale(value: string | undefined | null): value is Locale {
 export const MOMENT_CATEGORIES = ['hot_take', 'informational', 'story', 'quotable'] as const
 export type MomentCategory = (typeof MOMENT_CATEGORIES)[number]
 
-/** One step of the page: a title, a sentence or two, and the commands to run. */
-export interface CommandRow {
+/** Whether a capability runs in the released command line, or is where the product is going. */
+export type Status = 'today' | 'planned'
+
+/** One thing Trady makes or does, labelled. */
+export interface Capability {
+  status: Status
+  title: string
+  body: string
+}
+
+/** The outputs of the sample run the page shows (lib/sample-run.ts). */
+export type SampleOutput = 'projectRun' | 'agent'
+
+/** One step of the sample run: a title, a sentence or two, the commands, and what they printed. */
+export interface RunStep {
   title: string
   body: string
   commands: readonly string[]
-}
-
-/**
- * Every word the selection figure shows or reads out. The figure is a client
- * component, so this is plain strings with `{tokens}`, never functions.
- */
-export interface TimelineCopy {
-  /** Heading on the figure. It says the recording is made up. */
-  label: string
-  previous: string
-  next: string
-  /** The readout at rest. `{minutes}`. */
-  idle: string
-  /** Accessible name of the list of moments. `{count}`. */
-  list: string
-  /** What a screen reader hears on one moment. `{n} {count} {title} {category} {start} {duration} {score}`. */
-  item: string
-  /** The words between the values of the readout line. */
-  readout: { duration: string; score: string }
-  categories: Record<MomentCategory, string>
-  /** The figure's caption. `{minutes} {count} {shortest} {longest}`. */
-  summary: string
+  output: SampleOutput
 }
 
 export interface Dictionary {
@@ -121,28 +112,30 @@ export interface Dictionary {
   nav: {
     /** Accessible name of the header's links. */
     label: string
-    whatItDoes: string
+    makes: string
+    run: string
     install: string
-    yourData: string
     github: string
   }
   hero: {
-    eyebrow: string
-    /**
-     * The headline, one entry per word. `box` marks the one word set in a
-     * caption box. That is the page's own styling: Trady's captions are one line
-     * for each spoken segment, not word by word.
-     *
-     * Data rather than a function on purpose: this dictionary is handed to
-     * client components, and React cannot serialise a function across that
-     * boundary.
-     */
-    headline: Array<{ text: string; box?: boolean }>
+    /** One sentence, no accent word and no full stop: the page's own headline, not the family formula. */
+    headline: string
     lede: string
     ctaPrimary: string
     ctaSecondary: string
-    chips: string[]
+    /** Alt text of the frame of the sample clip. */
+    clipLabel: string
+    /** The link that plays the clip. `{seconds}`. */
+    play: string
+    /** The heading over the moment the command line picked. */
+    momentLabel: string
+    /** The picked stretch on the recording bar. `{start} {end}` as m:ss. */
+    range: string
   }
+  /** The sample recording: how it was made, and the label on everything that comes from it. */
+  sample: { badge: string; note: string }
+  /** The two labels every capability carries. A goal is never written as a present fact: it carries `planned`. */
+  status: Record<Status, string>
   /** The light and dark switch in the header. `{theme}` is the name of the theme now shown. */
   theme: { aria: string; title: string; light: string; dark: string }
   /** What search results and share cards say about the landing page. */
@@ -154,53 +147,56 @@ export interface Dictionary {
     /** The two lines on the social card. */
     card: { line: string; foot: string }
   }
-  timeline: TimelineCopy
-  what: {
+  /** The whole product, grouped by what it does for a person, each item labelled as working today or planned. */
+  makes: {
+    title: string
+    lede: string
+    groups: Array<{ title: string; items: Capability[] }>
+  }
+  /** The sample run: what the command line did, with the output it printed. */
+  run: {
     title: string
     lede: string
     /** The name of the step list in the page's structured data. */
     howTo: string
-    rows: CommandRow[]
+    commandLabel: string
+    outputLabel: string
+    steps: RunStep[]
   }
+  /** What the apps and the hosted service add. All of it is planned. */
+  paid: { title: string; lede: string; items: Array<{ title: string; body: string }> }
+  data: { title: string; lede: string; quote: string; downloads: string }
   install: {
     title: string
     lede: string
     macLinux: { title: string; body: string }
     windows: { title: string; body: string; link: string }
-    check: { title: string; body: string; commands: readonly string[] }
+    /** Said and shown in the macOS and Linux block, after the installer. */
+    check: { body: string; commands: readonly string[] }
     fromSource: { body: string; link: string }
-  }
-  needs: {
-    title: string
-    lede: string
-    columns: { tool: string; job: string; without: string }
-    rows: Array<{ tool: string; job: string; without: string }>
-    get: {
-      title: string
-      mac: string
-      linux: { title: string; body: string }
-      windows: { title: string; body: string }
-      model: { title: string; body: string; link: string }
+    /** The programs it runs, folded into a details block. */
+    needs: {
+      summary: string
+      lede: string
+      columns: { tool: string; job: string; without: string }
+      rows: Array<{ tool: string; job: string; without: string }>
+      get: {
+        mac: string
+        linux: { title: string; body: string }
+        windows: { title: string; body: string }
+        model: { title: string; body: string; link: string }
+      }
     }
   }
-  data: {
-    eyebrow: string
-    title: string
-    lede: string
-    items: Array<{ title: string; body: string; quote?: string }>
-  }
-  limits: { eyebrow: string; title: string; items: string[] }
-  faq: { eyebrow: string; title: string; items: Array<{ question: string; answer: string }> }
-  close: { title: string; body: string; cta: string }
+  faq: { title: string; items: Array<{ question: string; answer: string }> }
   footer: {
+    /** Accessible name of the footer's links. */
+    label: string
     tagline: string
-    product: string
-    legal: string
     privacy: string
     terms: string
     license: string
     rights: string
-    madeIn: string
   }
   languageName: string
   switchTo: string
@@ -235,201 +231,228 @@ export interface Dictionary {
   }
 }
 
-const MINUTES_PER_MOMENT = SECONDS_PER_MOMENT / 60
-
 const en: Dictionary = {
   htmlLang: 'en',
   skipToContent: 'Skip to content',
   nav: {
     label: 'Site',
-    whatItDoes: 'What it does',
+    makes: 'What it makes',
+    run: 'See it run',
     install: 'Install',
-    yourData: 'Your data',
     github: 'GitHub',
   },
   hero: {
-    eyebrow: 'Transcribe · Score · Caption',
-    headline: [
-      { text: 'Turn' },
-      { text: 'long' },
-      { text: 'recordings' },
-      { text: 'into' },
-      { text: 'short,' },
-      { text: 'captioned', box: true },
-      { text: 'clips.' },
-    ],
-    lede: 'Trady is a free, open-source command line. Give it a long recording: it scores each window of speech by simple rules (cue words, questions, numbers, speech pace), cuts the best ones with ffmpeg and burns in captions made on your machine.',
-    ctaPrimary: 'Install Trady',
-    ctaSecondary: 'View on GitHub',
-    chips: ['Runs on your machine', 'No account', LICENSE_NAME, 'Text for you, JSON for agents'],
+    headline: 'Turn what you said into what you post',
+    lede: 'Trady finds the minutes worth sharing in a long recording, cuts them and captions them on your computer. Nothing is uploaded, and your AI agent can run the same commands you do.',
+    ctaPrimary: 'Install the command line',
+    ctaSecondary: 'Read the source',
+    clipLabel: 'A frame of the clip Trady cut from the sample recording, with its caption burned in: So what changed, honestly, it was not a tool, it was time.',
+    play: 'Play the {seconds} second clip',
+    momentLabel: 'Why it picked this minute',
+    range: '{start} to {end}',
   },
+  sample: {
+    badge: 'Sample',
+    note: 'The sample is a talk we wrote and had a synthetic voice read on a Mac, so it can be published. Every output here is what the released command line printed for it.',
+  },
+  status: { today: 'Works today', planned: 'Planned' },
   theme: { aria: 'Colour theme: {theme}. Change it.', title: 'Theme: {theme}', light: 'Light', dark: 'Dark' },
   meta: {
-    title: 'Trady · Turn long recordings into short, captioned clips',
+    title: 'Trady · Turn what you said into what you post',
     description:
-      'Trady is a free, open-source command line. It scores each window of a long recording by simple rules, cuts the best ones with ffmpeg and burns in captions made on your machine.',
-    imageAlt: 'Trady: a free command line that turns long recordings into short, captioned clips',
+      'Trady finds the minutes worth sharing in a long recording, cuts them and captions them on your computer, with nothing uploaded. A free, open-source command line that you and your AI agent run.',
+    imageAlt: 'Trady: turn what you said into what you post',
     card: {
-      line: 'A long recording in, short captioned clips out.',
-      foot: 'Free and open source · Runs on your machine',
+      line: 'Turn what you said into what you post.',
+      foot: 'Free, open-source command line · nothing uploaded',
     },
   },
-  timeline: {
-    label: 'Example output · made-up recording',
-    previous: 'Previous moment',
-    next: 'Next moment',
-    idle: 'Made-up interview, {minutes} minutes. Hover or tap the band.',
-    list: '{count} moments in this example, in order. Use the arrow keys to move between them.',
-    item: 'Moment {n} of {count}. {title} Category: {category}. Starts at {start}, runs {duration}. Score {score} out of 99.',
-    readout: { duration: 'for', score: 'score' },
-    categories: {
-      hot_take: 'Hot take',
-      informational: 'Informational',
-      story: 'Story',
-      quotable: 'Quotable',
-    },
-    summary: '{minutes} minutes in, {count} moments picked, {shortest} to {longest} seconds each',
-  },
-  what: {
-    title: 'What it does today',
-    howTo: 'How to turn a long recording into short clips with Trady',
-    lede: 'Each step is one command, and its result is kept on your machine. The transcript step is optional: running the project makes the transcript when none is saved and whisper.cpp and a model are installed.',
-    rows: [
+  makes: {
+    title: 'What one recording becomes',
+    lede: 'A talk, a podcast or a stream already holds the posts. Some of this works today and the rest is where Trady is going; each line says which.',
+    groups: [
       {
-        title: 'Add a recording',
-        body: 'Trady keeps the path of the file and, when ffprobe is installed, its length and picture size. It does not copy the recording.',
-        commands: ['trady source add ./episode.mp4 --name ep1'],
+        title: 'Find the minutes worth sharing',
+        items: [
+          {
+            status: 'today',
+            title: 'Moments picked from the transcript',
+            body: `Trady scores windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds that end on a sentence by cue words, questions, numbers and speech pace, and keeps one moment for every 2 minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}.`,
+          },
+          {
+            status: 'planned',
+            title: 'Moments your agent chooses',
+            body: 'A local MCP server, so an agent reads the transcript and picks the moments itself, with a title, a hook and hashtags beside each clip.',
+          },
+        ],
       },
       {
-        title: 'Write the transcript on your machine',
-        body: 'whisper.cpp turns the speech into timed text and finds the spoken language by itself. The second command prints the transcript.',
-        commands: ['trady source transcribe ep1', 'trady source transcript ep1'],
+        title: 'Make them ready to post',
+        items: [
+          {
+            status: 'today',
+            title: 'Clips with captions burned in',
+            body: 'ffmpeg cuts each moment to an MP4 and burns in captions, one line per spoken segment, from a transcript whisper.cpp writes on your computer.',
+          },
+          {
+            status: 'planned',
+            title: 'Captions timed word by word',
+            body: 'Each word lit as it is spoken, in a style you choose, with the model picked by measured accuracy in Indonesian and English.',
+          },
+          {
+            status: 'planned',
+            title: 'Vertical clips that follow the speaker',
+            body: 'Cropped to 9:16 and following the face that is talking, tracked on your computer.',
+          },
+          {
+            status: 'planned',
+            title: 'Motion graphics from a moment',
+            body: 'A title card, quote, lower third, audiogram, list or counter from built-in templates, filled with what was said.',
+          },
+          {
+            status: 'planned',
+            title: 'Scripts and audio',
+            body: 'Written scripts and audio pieces from the same transcript.',
+          },
+        ],
       },
       {
-        title: 'Pick the moments and cut the clips',
-        body: `A project looks at windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds that end on a sentence. It scores them by cue words, questions, numbers and how fast the speech is, keeps the best ones that do not overlap, and looks for one moment for every ${MINUTES_PER_MOMENT} minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}. ffmpeg cuts each moment to an MP4 and burns in the captions, one for each spoken segment.`,
-        commands: ['trady project create ep1 --name ep1-cuts', 'trady project run ep1-cuts --out ./exports'],
-      },
-      {
-        title: 'See what it picked',
-        body: 'Each moment has a score, a category, start and end times and a title taken from its first sentence. Each clip says whether it was rendered, skipped or failed, and where the file is.',
-        commands: ['trady moment list ep1-cuts', 'trady clip list ep1-cuts'],
-      },
-      {
-        title: 'Let an AI agent run it',
-        body: `Set \`${AGENT_ENV}\` so it never stops to ask, and add \`-o json\` to get one JSON result for each command. \`trady guide\` prints instructions an agent can follow. A person runs \`trady guide install\` once, in their own terminal, to save them as a Cursor skill: with \`${AGENT_ENV}\` set, it stops and asks for a person.`,
-        commands: [`${AGENT_ENV} trady moment list ep1-cuts -o json`, 'trady guide'],
+        title: 'Run it your way',
+        items: [
+          {
+            status: 'today',
+            title: 'Commands an agent can run',
+            body: `With \`${AGENT_ENV}\` it never stops to ask, and \`-o json\` gives one JSON result for each command. \`trady guide\` prints instructions an agent can follow.`,
+          },
+          {
+            status: 'planned',
+            title: 'One install for everything it needs',
+            body: 'A Homebrew formula that brings ffmpeg and whisper.cpp, and `trady doctor` printing the command for anything missing.',
+          },
+        ],
       },
     ],
   },
+  run: {
+    title: 'One recording, start to finish',
+    lede: 'Two steps, with the commands and what they printed.',
+    howTo: 'How to turn a long recording into short captioned clips with Trady',
+    commandLabel: 'Command',
+    outputLabel: 'Output, trimmed',
+    steps: [
+      {
+        title: 'Add the recording, transcribe it, let it cut',
+        body: 'whisper.cpp writes the transcript on your computer, and the project scores it and renders one clip for each moment, captions burned in.',
+        commands: [
+          'trady source add ./kitchen-notes.mp4 --name kitchen -o json',
+          'trady source transcribe kitchen -o json',
+          'trady project create kitchen --name kitchen-cuts -o json',
+          'trady project run kitchen-cuts --out ./exports -o json',
+        ],
+        output: 'projectRun',
+      },
+      {
+        title: 'Hand it to an agent',
+        body: `An agent sets \`${AGENT_ENV}\` and reads JSON. A person runs \`trady guide install\` once, in their own terminal, to save the instructions as a Cursor skill; run by an agent, it stops and asks for a person.`,
+        commands: [`${AGENT_ENV} trady moment list kitchen-cuts -o json`],
+        output: 'agent',
+      },
+    ],
+  },
+  paid: {
+    title: 'What the paid plan adds',
+    lede: 'The command line stays free. The paid plan is for a screen instead of a terminal, or a faster computer than your own. None of it is available yet, and there is nothing to buy.',
+    items: [
+      {
+        title: 'Apps for Mac, iPhone and iPad',
+        body: 'Review and trim the picked moments, and render long recordings on the device, without uploading.',
+      },
+      {
+        title: 'An editor for motion graphics',
+        body: 'Shape a template with keyframes and watch the result as you change it.',
+      },
+      {
+        title: 'Rendering on our computers',
+        body: 'For a laptop too slow for a long recording: you choose to send it, and a hosted service renders the clips, with a full web app after that.',
+      },
+      {
+        title: 'Review links and sync',
+        body: 'Share a clip for someone to review, and keep projects in step across your devices.',
+      },
+    ],
+  },
+  data: {
+    title: 'The command line never uploads your footage',
+    lede: `Trady makes no network calls. ffmpeg and whisper.cpp read files on your disk, and Trady’s records are sealed with ${STORE_CIPHER} in \`~/.trady\`. A test in the command line’s repository keeps network code out of the program, and \`trady doctor\` prints the rule:`,
+    quote: NETWORK_LINE,
+    downloads: 'The only downloads are the installer and the speech model, and you run both.',
+  },
   install: {
-    title: 'Install',
-    lede: `The newest release is ${LATEST_RELEASE}, and it has every command on this page. A newer release is being prepared.`,
+    title: 'Install the command line',
+    lede: `One file, free and open source under ${LICENSE_NAME}.`,
     macLinux: {
       title: 'macOS and Linux',
       body: 'The installer downloads the newest release from GitHub and installs it only when the checksum matches.',
     },
     windows: {
       title: 'Windows',
-      body: 'Download `trady_windows_amd64.zip` (or the arm64 file) from the releases page and put `trady.exe` in a folder on your `PATH`.',
+      body: 'Download `trady_windows_amd64.zip` (or arm64) from the releases page and put `trady.exe` in a folder on your `PATH`.',
       link: 'Releases on GitHub',
     },
     check: {
-      title: 'Check that it works',
-      body: '`trady doctor` lists each tool it found and the model it will use.',
+      body: 'Then check it: `trady doctor` lists each tool it found and the model it will use.',
       commands: ['trady version', 'trady doctor'],
     },
     fromSource: { body: 'Building from source is described in the install guide.', link: 'Install guide on GitHub' },
-  },
-  needs: {
-    title: 'What it needs on your machine',
-    lede: 'Trady is one file with nothing else inside. The programs it runs are yours to install: it downloads none of them.',
-    columns: { tool: 'Program', job: 'What it does for Trady', without: 'Without it' },
-    rows: [
-      {
-        tool: 'ffmpeg and ffprobe',
-        job: 'Read the recording and cut the clips.',
-        without: `No transcript can be made, and clips are marked skipped with no file. The moments are still saved. Without ffprobe the length of the recording is unknown, so Trady looks for one moment (${FALLBACK_CLIP_SECONDS} seconds long when there is no transcript).`,
-      },
-      {
-        tool: 'whisper-cli (whisper.cpp)',
-        job: 'Turns speech into timed text.',
-        without: 'There is no transcript, so the moments are evenly spaced windows and the clips have no captions.',
-      },
-      {
-        tool: 'A whisper model file',
-        job: 'The speech model whisper-cli uses.',
-        without: 'The same as without whisper-cli.',
-      },
-    ],
-    get: {
-      title: 'Get them',
-      mac: BREW_COMMAND,
-      linux: {
-        title: 'Linux (Debian, Ubuntu)',
-        body: 'Install ffmpeg with apt, then build whisper.cpp from its repository.',
-      },
-      windows: {
-        title: 'Windows',
-        body: 'Put ffmpeg and whisper-cli in a folder on your `PATH`.',
-      },
-      model: {
-        title: 'Get a model',
-        body: `Download the base model (about ${MODEL_SIZE_MB} MB) into \`${MODEL_DIR}\`. To use another file, point \`${MODEL_ENV}\` at it. \`${LARGER_MODELS[0]}\` and \`${LARGER_MODELS[1]}\` are more accurate and slower than \`${DEFAULT_MODEL_FILE}\`.`,
-        link: 'Captions guide on GitHub',
+    needs: {
+      summary: 'What else it needs: ffmpeg, whisper.cpp and a speech model',
+      lede: 'Trady runs these programs and downloads none of them.',
+      columns: { tool: 'Program', job: 'What it does for Trady', without: 'Without it' },
+      rows: [
+        {
+          tool: 'ffmpeg and ffprobe',
+          job: 'Read the recording and cut the clips.',
+          without: `No transcript can be made, and clips are marked skipped with no file. The moments are still saved. Without ffprobe the length of the recording is unknown, so Trady looks for one moment (${FALLBACK_CLIP_SECONDS} seconds long when there is no transcript).`,
+        },
+        {
+          tool: 'whisper-cli (whisper.cpp)',
+          job: 'Turns speech into timed text.',
+          without: 'There is no transcript, so the moments are evenly spaced windows and the clips have no captions.',
+        },
+        {
+          tool: 'A whisper model file',
+          job: 'The speech model whisper-cli uses.',
+          without: 'The same as without whisper-cli.',
+        },
+      ],
+      get: {
+        mac: 'macOS',
+        linux: {
+          title: 'Linux (Debian, Ubuntu)',
+          body: 'Install ffmpeg with apt, then build whisper.cpp from its repository.',
+        },
+        windows: {
+          title: 'Windows',
+          body: 'Put ffmpeg and whisper-cli in a folder on your `PATH`.',
+        },
+        model: {
+          title: 'The speech model',
+          body: `Download the base model (about ${MODEL_SIZE_MB} MB) into \`${MODEL_DIR}\`. To use another file, point \`${MODEL_ENV}\` at it. \`${LARGER_MODELS[0]}\` and \`${LARGER_MODELS[1]}\` are more accurate and slower than \`${DEFAULT_MODEL_FILE}\`.`,
+          link: 'Captions guide on GitHub',
+        },
       },
     },
   },
-  data: {
-    eyebrow: 'Your data',
-    title: 'Your recordings stay on your machine.',
-    lede: 'There is no server behind Trady. Each line below is in the command line’s code or its tests.',
-    items: [
-      {
-        title: 'It makes no network calls.',
-        body: 'A test in the command line’s repository keeps network code out of the program. `trady doctor` prints the rule:',
-        quote: NETWORK_LINE,
-      },
-      {
-        title: 'Audio and text stay local.',
-        body: 'ffmpeg and whisper.cpp read files on your disk. No audio, transcript or usage data is sent anywhere, and no model provider or cloud service is involved.',
-      },
-      {
-        title: 'Its records are encrypted.',
-        body: `Sources, transcripts, moments and jobs are sealed with ${STORE_CIPHER} in \`~/.trady\`. The clips are ordinary MP4 files in the folder you give \`--out\`, or under \`~/.trady/exports\`.`,
-      },
-      {
-        title: 'The only downloads are the ones you run.',
-        body: 'The installer downloads the release from GitHub, and the model command above downloads from Hugging Face. Trady does neither on its own.',
-      },
-    ],
-  },
-  limits: {
-    eyebrow: 'Limits',
-    title: 'What it does not do yet',
-    items: [
-      'The ranking is simple rules, not an AI judge. The cue words are English. In other languages, questions, numbers and speech pace still count, but the cue words do not match and most moments are labelled story.',
-      'Captions are one line for each spoken segment, not word by word.',
-      'Clips are not cropped to 9:16. They keep the picture size of the recording.',
-      'A new run replaces the moments and clips of the last run of that project.',
-    ],
-  },
   faq: {
-    eyebrow: 'Questions',
-    title: 'What people ask first.',
+    title: 'Questions people ask first',
     items: [
+      {
+        question: 'Why a command line first?',
+        answer: 'Because it does the whole job on its own, and an agent can run it as easily as a person. The apps and the hosted service come after it.',
+      },
       {
         question: 'Which languages does it work with?',
-        answer: `whisper.cpp picks the spoken language by itself, so a recording in Indonesian or English is transcribed the same way. How well depends on the model: \`${DEFAULT_MODEL_FILE}\` is small, and larger models are more accurate. The moment ranking is the part that favours English, as the limits above say.`,
-      },
-      {
-        question: 'Where do the clips go?',
-        answer: `Into the folder you give \`--out\`, one MP4 for each moment, named after the first ${CLIP_NAME_CHARS} characters of the moment’s id. Without \`--out\` they go under \`~/.trady/exports\`. \`trady clip list\` shows the path of each one.`,
-      },
-      {
-        question: 'Why does a clip have no captions?',
-        answer:
-          'Captions need a transcript, and trady makes one only with whisper.cpp and a model installed. The \`captions\` field in the result of \`project run\` says what happened, and \`trady doctor\` shows what is missing.',
+        answer: `whisper.cpp picks the spoken language by itself, so a recording in Indonesian or English is transcribed the same way. How well depends on the model: \`${DEFAULT_MODEL_FILE}\` is small, and larger models are more accurate. The cue words of the moment scoring are English; in other languages questions, numbers and speech pace still count, and most moments are labelled story.`,
       },
       {
         question: 'Does it cost anything, or need an account?',
@@ -437,20 +460,13 @@ const en: Dictionary = {
       },
     ],
   },
-  close: {
-    title: 'Point it at your last episode.',
-    body: 'Read what it picked with `trady moment list` before you share anything.',
-    cta: 'View on GitHub',
-  },
   footer: {
-    tagline: 'Turn long recordings into short, captioned clips. Free and open source. Built by Efolusi.',
-    product: 'Product',
-    legal: 'Legal',
+    label: 'More',
+    tagline: 'Turn what you said into what you post. Built by Efolusi in Indonesia.',
     privacy: 'Privacy',
     terms: 'Terms',
     license: `Licence (${LICENSE_NAME})`,
-    rights: '© {year} PT Efolusi Dunia Teknologi. All rights reserved.',
-    madeIn: 'Made in Indonesia',
+    rights: '© {year} PT Efolusi Dunia Teknologi',
   },
   languageName: 'English',
   switchTo: 'Ganti ke Bahasa Indonesia',
@@ -774,194 +790,223 @@ const id: Dictionary = {
   skipToContent: 'Langsung ke konten',
   nav: {
     label: 'Situs',
-    whatItDoes: 'Fungsinya',
+    makes: 'Hasilnya',
+    run: 'Lihat jalannya',
     install: 'Pasang',
-    yourData: 'Data Anda',
     github: 'GitHub',
   },
   hero: {
-    eyebrow: 'Transkripsi · Skor · Caption',
-    headline: [
-      { text: 'Ubah' },
-      { text: 'rekaman' },
-      { text: 'panjang' },
-      { text: 'jadi' },
-      { text: 'klip' },
-      { text: 'pendek' },
-      { text: 'ber-caption.', box: true },
-    ],
-    lede: 'Trady adalah program baris perintah yang gratis dan bersumber terbuka. Beri satu rekaman panjang: Trady menilai tiap jendela ucapan dengan aturan sederhana (kata kunci, pertanyaan, angka, kecepatan bicara), memotong yang terbaik dengan ffmpeg, lalu menyematkan caption yang dibuat di komputer.',
-    ctaPrimary: 'Pasang Trady',
-    ctaSecondary: 'Lihat di GitHub',
-    chips: ['Berjalan di komputer', 'Tanpa akun', LICENSE_NAME, 'Teks untuk manusia, JSON untuk agen AI'],
+    headline: 'Ubah ucapan jadi unggahan',
+    lede: 'Trady mencari menit yang layak dibagikan dalam rekaman panjang, lalu memotong dan memberinya caption di komputer sendiri. Tanpa unggahan, dan agen AI bisa menjalankan perintah yang sama.',
+    ctaPrimary: 'Pasang program baris perintahnya',
+    ctaSecondary: 'Baca kode sumbernya',
+    clipLabel: 'Satu bingkai dari klip yang dipotong Trady dari rekaman contoh, dengan caption yang menyatu: So what changed, honestly, it was not a tool, it was time.',
+    play: 'Putar klip {seconds} detik',
+    momentLabel: 'Alasan menit ini dipilih',
+    range: '{start} sampai {end}',
   },
+  sample: {
+    badge: 'Contoh',
+    note: 'Contohnya ceramah yang kami tulis dan bacakan dengan suara sintetis di Mac agar boleh diterbitkan. Setiap keluaran di sini dicetak program versi rilis untuk rekaman itu.',
+  },
+  status: { today: 'Sudah berjalan', planned: 'Direncanakan' },
   theme: { aria: 'Tema warna: {theme}. Ubah.', title: 'Tema: {theme}', light: 'Terang', dark: 'Gelap' },
   meta: {
-    title: 'Trady · Ubah rekaman panjang jadi klip pendek ber-caption',
+    title: 'Trady · Ubah ucapan jadi unggahan',
     description:
-      'Trady adalah program baris perintah yang gratis dan bersumber terbuka. Trady menilai tiap jendela rekaman panjang dengan aturan sederhana, memotong yang terbaik dengan ffmpeg, dan menyematkan caption yang dibuat di komputer.',
-    imageAlt: 'Trady: program baris perintah gratis yang mengubah rekaman panjang jadi klip pendek ber-caption',
+      'Trady mencari menit yang layak dibagikan dalam rekaman panjang, lalu memotong dan memberinya caption di komputer sendiri, tanpa mengunggah apa pun. Program baris perintah gratis dan bersumber terbuka untuk manusia dan agen AI.',
+    imageAlt: 'Trady: ubah ucapan jadi unggahan',
     card: {
-      line: 'Rekaman panjang masuk, klip pendek ber-caption keluar.',
-      foot: 'Gratis dan bersumber terbuka · Berjalan di komputer',
+      line: 'Ubah ucapan jadi unggahan.',
+      foot: 'Program baris perintah bersumber terbuka · tanpa unggahan',
     },
   },
-  timeline: {
-    label: 'Contoh keluaran · rekaman rekaan',
-    previous: 'Momen sebelumnya',
-    next: 'Momen berikutnya',
-    idle: 'Wawancara rekaan, {minutes} menit. Arahkan kursor atau ketuk pita.',
-    list: '{count} momen dalam contoh ini, berurutan. Gunakan tombol panah untuk berpindah.',
-    item: 'Momen {n} dari {count}. {title} Kategori: {category}. Mulai pada {start}, berdurasi {duration}. Skor {score} dari 99.',
-    readout: { duration: 'selama', score: 'skor' },
-    categories: {
-      hot_take: 'Opini tajam',
-      informational: 'Informatif',
-      story: 'Cerita',
-      quotable: 'Kutipan',
-    },
-    summary: '{minutes} menit rekaman, {count} momen terpilih, masing-masing {shortest} sampai {longest} detik',
-  },
-  what: {
-    title: 'Yang dilakukannya hari ini',
-    howTo: 'Cara mengubah rekaman panjang menjadi klip pendek dengan Trady',
-    lede: 'Setiap langkah adalah satu perintah, dan hasilnya disimpan di komputer. Langkah transkrip bersifat opsional: menjalankan proyek akan membuat transkrip jika belum ada yang tersimpan dan whisper.cpp serta sebuah model sudah terpasang.',
-    rows: [
+  makes: {
+    title: 'Hasil dari satu rekaman',
+    lede: 'Ceramah, siniar, atau siaran langsung sudah berisi bahan unggahan. Sebagian sudah berjalan hari ini dan sisanya arah Trady; setiap baris menyebut yang mana.',
+    groups: [
       {
-        title: 'Tambah rekaman',
-        body: 'Trady menyimpan lokasi berkas dan, jika ffprobe terpasang, durasi serta ukuran gambarnya. Rekaman tidak disalin.',
-        commands: ['trady source add ./episode.mp4 --name ep1'],
+        title: 'Temukan menit yang layak dibagikan',
+        items: [
+          {
+            status: 'today',
+            title: 'Momen dipilih dari transkrip',
+            body: `Trady menilai jendela waktu ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik yang berakhir di akhir kalimat dari kata kunci, pertanyaan, angka, dan kecepatan bicara, lalu menyimpan satu momen untuk setiap 2 menit rekaman, antara ${MIN_MOMENTS} dan ${MAX_MOMENTS}.`,
+          },
+          {
+            status: 'planned',
+            title: 'Momen yang dipilih agen',
+            body: 'Peladen MCP lokal, agar agen membaca transkrip dan memilih momennya sendiri, dengan judul, pembuka, dan tagar per klip.',
+          },
+        ],
       },
       {
-        title: 'Tulis transkrip di komputer',
-        body: 'whisper.cpp mengubah ucapan menjadi teks berpenanda waktu dan mengenali sendiri bahasa yang diucapkan. Perintah kedua menampilkan transkripnya.',
-        commands: ['trady source transcribe ep1', 'trady source transcript ep1'],
+        title: 'Siapkan untuk diunggah',
+        items: [
+          {
+            status: 'today',
+            title: 'Klip dengan caption yang menyatu',
+            body: 'ffmpeg memotong tiap momen menjadi MP4 dengan caption menyatu, satu baris per segmen ucapan, dari transkrip whisper.cpp di komputer sendiri.',
+          },
+          {
+            status: 'planned',
+            title: 'Caption kata demi kata',
+            body: 'Setiap kata menyala saat diucapkan, dengan gaya pilihan sendiri dan model yang dipilih dari ketepatan terukur bahasa Indonesia dan Inggris.',
+          },
+          {
+            status: 'planned',
+            title: 'Klip tegak yang mengikuti pembicara',
+            body: 'Dipangkas ke 9:16 dan mengikuti wajah yang berbicara, dilacak di komputer sendiri.',
+          },
+          {
+            status: 'planned',
+            title: 'Grafik gerak dari sebuah momen',
+            body: 'Kartu judul, kutipan, keterangan nama, audiogram, daftar, atau penghitung dari templat bawaan, berisi yang diucapkan.',
+          },
+          {
+            status: 'planned',
+            title: 'Naskah dan audio',
+            body: 'Naskah tertulis dan potongan audio dari transkrip yang sama.',
+          },
+        ],
       },
       {
-        title: 'Pilih momen dan potong klip',
-        body: `Sebuah proyek memeriksa jendela waktu ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik yang berakhir di akhir kalimat. Tiap jendela dinilai dari kata kunci, pertanyaan, angka, dan kecepatan bicara. Trady mengambil yang terbaik dan tidak saling tumpang tindih, dengan satu momen untuk setiap ${MINUTES_PER_MOMENT} menit rekaman, antara ${MIN_MOMENTS} dan ${MAX_MOMENTS}. ffmpeg memotong tiap momen menjadi MP4 dan menyematkan caption, satu caption untuk tiap segmen ucapan.`,
-        commands: ['trady project create ep1 --name ep1-cuts', 'trady project run ep1-cuts --out ./exports'],
-      },
-      {
-        title: 'Lihat yang terpilih',
-        body: 'Setiap momen punya skor, kategori, waktu mulai dan selesai, serta judul dari kalimat pertamanya. Setiap klip menyebut apakah sudah dirender, dilewati, atau gagal, dan di mana berkasnya.',
-        commands: ['trady moment list ep1-cuts', 'trady clip list ep1-cuts'],
-      },
-      {
-        title: 'Biarkan agen AI menjalankannya',
-        body: `Setel \`${AGENT_ENV}\` agar Trady tidak pernah berhenti untuk bertanya, dan tambahkan \`-o json\` untuk mendapat satu hasil JSON per perintah. \`trady guide\` mencetak petunjuk yang bisa diikuti agen. Satu kali, seseorang menjalankan \`trady guide install\` di terminalnya sendiri untuk menyimpan petunjuk itu sebagai skill Cursor: jika \`${AGENT_ENV}\` disetel, perintah itu berhenti dan meminta seseorang.`,
-        commands: [`${AGENT_ENV} trady moment list ep1-cuts -o json`, 'trady guide'],
+        title: 'Jalankan dengan cara sendiri',
+        items: [
+          {
+            status: 'today',
+            title: 'Perintah yang bisa dijalankan agen',
+            body: `Dengan \`${AGENT_ENV}\` Trady tidak pernah bertanya, dan \`-o json\` memberi satu hasil JSON per perintah. \`trady guide\` mencetak petunjuk untuk agen.`,
+          },
+          {
+            status: 'planned',
+            title: 'Sekali pasang untuk semua kebutuhannya',
+            body: 'Formula Homebrew yang membawa ffmpeg dan whisper.cpp, dan `trady doctor` yang mencetak perintah untuk yang kurang.',
+          },
+        ],
       },
     ],
   },
+  run: {
+    title: 'Satu rekaman, awal sampai akhir',
+    lede: 'Dua langkah, dengan perintah dan cetakannya.',
+    howTo: 'Cara mengubah rekaman panjang menjadi klip pendek ber-caption dengan Trady',
+    commandLabel: 'Perintah',
+    outputLabel: 'Keluaran, dipangkas',
+    steps: [
+      {
+        title: 'Tambah rekaman, transkripsikan, biarkan Trady memotong',
+        body: 'whisper.cpp menulis transkrip di komputer sendiri, lalu proyek menilainya dan merender satu klip untuk tiap momen, dengan caption yang menyatu.',
+        commands: [
+          'trady source add ./kitchen-notes.mp4 --name kitchen -o json',
+          'trady source transcribe kitchen -o json',
+          'trady project create kitchen --name kitchen-cuts -o json',
+          'trady project run kitchen-cuts --out ./exports -o json',
+        ],
+        output: 'projectRun',
+      },
+      {
+        title: 'Serahkan ke agen',
+        body: `Agen menyetel \`${AGENT_ENV}\` dan membaca JSON. Satu kali, seseorang menjalankan \`trady guide install\` di terminalnya sendiri untuk menyimpan petunjuk sebagai skill Cursor; jika dijalankan agen, perintah itu meminta seseorang.`,
+        commands: [`${AGENT_ENV} trady moment list kitchen-cuts -o json`],
+        output: 'agent',
+      },
+    ],
+  },
+  paid: {
+    title: 'Isi paket berbayar',
+    lede: 'Program baris perintahnya tetap gratis. Paket berbayar untuk layar sebagai ganti terminal, atau komputer yang lebih cepat. Belum ada yang tersedia, dan belum ada yang bisa dibeli.',
+    items: [
+      {
+        title: 'Aplikasi untuk Mac, iPhone, dan iPad',
+        body: 'Tinjau dan pangkas momen yang terpilih, lalu render rekaman panjang di perangkat, tanpa mengunggah.',
+      },
+      {
+        title: 'Penyunting grafik gerak',
+        body: 'Bentuk templat dengan keyframe dan lihat hasilnya selagi diubah.',
+      },
+      {
+        title: 'Render di komputer kami',
+        body: 'Untuk laptop yang terlalu lambat bagi rekaman panjang: rekaman dikirim hanya jika dipilih, layanan terkelola merender klipnya, lalu aplikasi web lengkap menyusul.',
+      },
+      {
+        title: 'Tautan tinjauan dan sinkronisasi',
+        body: 'Bagikan klip untuk ditinjau orang lain, dan jaga proyek tetap sama di semua perangkat.',
+      },
+    ],
+  },
+  data: {
+    title: 'Program ini tidak pernah mengunggah rekaman',
+    lede: `Trady tidak melakukan panggilan jaringan. ffmpeg dan whisper.cpp membaca berkas di komputer, dan catatan Trady disegel dengan ${STORE_CIPHER} di \`~/.trady\`. Pengujian di repositori program menjaga kode jaringan tetap di luar, dan \`trady doctor\` mencetak aturannya:`,
+    quote: NETWORK_LINE,
+    downloads: 'Unduhan hanya skrip pemasangan dan model ucapan, dan keduanya dijalankan sendiri.',
+  },
   install: {
-    title: 'Pasang',
-    lede: `Rilis terbaru adalah ${LATEST_RELEASE}, dan rilis itu sudah memiliki semua perintah di halaman ini. Rilis yang lebih baru sedang disiapkan.`,
+    title: 'Pasang program baris perintahnya',
+    lede: `Satu berkas, gratis dan bersumber terbuka di bawah ${LICENSE_NAME}.`,
     macLinux: {
       title: 'macOS dan Linux',
-      body: 'Skrip pemasangan mengunduh rilis terbaru dari GitHub dan memasangnya hanya jika checksum-nya cocok.',
+      body: 'Skrip pemasangan memasang rilis terbaru dari GitHub hanya jika checksum-nya cocok.',
     },
     windows: {
       title: 'Windows',
-      body: 'Unduh `trady_windows_amd64.zip` (atau berkas arm64) dari halaman rilis, lalu taruh `trady.exe` di map yang termasuk dalam `PATH`.',
+      body: 'Unduh `trady_windows_amd64.zip` (atau arm64) dari halaman rilis, lalu taruh `trady.exe` di map dalam `PATH`.',
       link: 'Rilis di GitHub',
     },
     check: {
-      title: 'Periksa apakah sudah berfungsi',
-      body: '`trady doctor` menampilkan tiap program yang ditemukan dan model yang akan dipakai.',
+      body: 'Lalu periksa: `trady doctor` menampilkan program yang ditemukan dan model yang dipakai.',
       commands: ['trady version', 'trady doctor'],
     },
     fromSource: { body: 'Cara membangun dari kode sumber ada di panduan pemasangan.', link: 'Panduan pemasangan di GitHub' },
-  },
-  needs: {
-    title: 'Yang dibutuhkan di komputer',
-    lede: 'Trady berupa satu berkas tanpa isi lain. Program yang dijalankannya dipasang terpisah, dan Trady tidak mengunduh satu pun.',
-    columns: { tool: 'Program', job: 'Fungsinya bagi Trady', without: 'Jika tidak ada' },
-    rows: [
-      {
-        tool: 'ffmpeg dan ffprobe',
-        job: 'Membaca rekaman dan memotong klip.',
-        without: `Transkrip tidak bisa dibuat, dan klip ditandai dilewati tanpa berkas. Momennya tetap tersimpan. Tanpa ffprobe, panjang rekaman tidak diketahui, sehingga Trady hanya mencari satu momen (berdurasi ${FALLBACK_CLIP_SECONDS} detik jika tidak ada transkrip).`,
-      },
-      {
-        tool: 'whisper-cli (whisper.cpp)',
-        job: 'Mengubah ucapan menjadi teks berpenanda waktu.',
-        without: 'Tidak ada transkrip, sehingga momennya berupa jendela waktu berjarak sama dan klipnya tanpa caption.',
-      },
-      {
-        tool: 'Berkas model whisper',
-        job: 'Model ucapan yang dipakai whisper-cli.',
-        without: 'Sama seperti tanpa whisper-cli.',
-      },
-    ],
-    get: {
-      title: 'Cara mendapatkannya',
-      mac: BREW_COMMAND,
-      linux: {
-        title: 'Linux (Debian, Ubuntu)',
-        body: 'Pasang ffmpeg dengan apt, lalu bangun whisper.cpp dari repositorinya.',
-      },
-      windows: {
-        title: 'Windows',
-        body: 'Taruh ffmpeg dan whisper-cli di map yang termasuk dalam `PATH`.',
-      },
-      model: {
-        title: 'Ambil sebuah model',
-        body: `Unduh model dasar (sekitar ${MODEL_SIZE_MB} MB) ke \`${MODEL_DIR}\`. Untuk memakai berkas lain, arahkan \`${MODEL_ENV}\` ke berkas itu. \`${LARGER_MODELS[0]}\` dan \`${LARGER_MODELS[1]}\` lebih akurat dan lebih lambat daripada \`${DEFAULT_MODEL_FILE}\`.`,
-        link: 'Panduan caption di GitHub',
+    needs: {
+      summary: 'Kebutuhan lainnya: ffmpeg, whisper.cpp, dan model ucapan',
+      lede: 'Trady menjalankan program-program ini dan tidak mengunduh satu pun.',
+      columns: { tool: 'Program', job: 'Fungsinya bagi Trady', without: 'Jika tidak ada' },
+      rows: [
+        {
+          tool: 'ffmpeg dan ffprobe',
+          job: 'Membaca rekaman dan memotong klip.',
+          without: `Transkrip tidak bisa dibuat, dan klip ditandai dilewati tanpa berkas. Momennya tetap tersimpan. Tanpa ffprobe, panjang rekaman tidak diketahui, sehingga Trady hanya mencari satu momen (berdurasi ${FALLBACK_CLIP_SECONDS} detik jika tidak ada transkrip).`,
+        },
+        {
+          tool: 'whisper-cli (whisper.cpp)',
+          job: 'Mengubah ucapan menjadi teks berpenanda waktu.',
+          without: 'Tidak ada transkrip, sehingga momennya berupa jendela waktu berjarak sama dan klipnya tanpa caption.',
+        },
+        {
+          tool: 'Berkas model whisper',
+          job: 'Model ucapan yang dipakai whisper-cli.',
+          without: 'Sama seperti tanpa whisper-cli.',
+        },
+      ],
+      get: {
+        mac: 'macOS',
+        linux: {
+          title: 'Linux (Debian, Ubuntu)',
+          body: 'Pasang ffmpeg dengan apt, lalu bangun whisper.cpp dari repositorinya.',
+        },
+        windows: {
+          title: 'Windows',
+          body: 'Taruh ffmpeg dan whisper-cli di map yang termasuk dalam `PATH`.',
+        },
+        model: {
+          title: 'Model ucapan',
+          body: `Unduh model dasar (sekitar ${MODEL_SIZE_MB} MB) ke \`${MODEL_DIR}\`. Untuk memakai berkas lain, arahkan \`${MODEL_ENV}\` ke berkas itu. \`${LARGER_MODELS[0]}\` dan \`${LARGER_MODELS[1]}\` lebih akurat dan lebih lambat daripada \`${DEFAULT_MODEL_FILE}\`.`,
+          link: 'Panduan caption di GitHub',
+        },
       },
     },
   },
-  data: {
-    eyebrow: 'Data Anda',
-    title: 'Rekaman tetap di komputer.',
-    lede: 'Tidak ada peladen di balik Trady. Setiap baris di bawah ada di kode program baris perintahnya atau di pengujiannya.',
-    items: [
-      {
-        title: 'Trady tidak melakukan panggilan jaringan.',
-        body: 'Sebuah pengujian di repositori program baris perintahnya menjaga kode jaringan tetap di luar program. `trady doctor` mencetak aturannya:',
-        quote: NETWORK_LINE,
-      },
-      {
-        title: 'Audio dan teks tetap lokal.',
-        body: 'ffmpeg dan whisper.cpp membaca berkas di penyimpanan komputer. Tidak ada audio, transkrip, atau data penggunaan yang dikirim ke mana pun, dan tidak ada penyedia model atau layanan cloud yang terlibat.',
-      },
-      {
-        title: 'Catatannya terenkripsi.',
-        body: `Sumber, transkrip, momen, dan pekerjaan disegel dengan ${STORE_CIPHER} di \`~/.trady\`. Klip adalah berkas MP4 biasa di map yang ditentukan lewat \`--out\`, atau di bawah \`~/.trady/exports\`.`,
-      },
-      {
-        title: 'Unduhan hanya terjadi lewat perintah yang dijalankan sendiri.',
-        body: 'Skrip pemasangan mengunduh rilis dari GitHub, dan perintah model di atas mengunduh dari Hugging Face. Trady tidak melakukan keduanya sendiri.',
-      },
-    ],
-  },
-  limits: {
-    eyebrow: 'Batasan',
-    title: 'Yang belum bisa dilakukannya',
-    items: [
-      'Penilaian memakai aturan sederhana, bukan juri AI. Kata kuncinya berbahasa Inggris. Pada bahasa lain, pertanyaan, angka, dan kecepatan bicara tetap dihitung, tetapi kata kuncinya tidak cocok dan sebagian besar momen diberi label cerita.',
-      'Caption berupa satu baris untuk tiap segmen ucapan, bukan kata demi kata.',
-      'Klip tidak dipotong menjadi 9:16. Ukuran gambarnya sama dengan rekaman.',
-      'Setiap kali dijalankan, proyek menggantikan momen dan klip dari proses sebelumnya.',
-    ],
-  },
   faq: {
-    eyebrow: 'Pertanyaan',
-    title: 'Yang paling sering ditanyakan.',
+    title: 'Sering ditanyakan',
     items: [
+      {
+        question: 'Mengapa baris perintah lebih dulu?',
+        answer: 'Karena program ini mengerjakan semuanya sendiri, dan agen bisa menjalankannya semudah manusia. Aplikasi dan layanan terkelola menyusul sesudahnya.',
+      },
       {
         question: 'Bahasa apa saja yang bisa dipakai?',
-        answer: `whisper.cpp memilih sendiri bahasa ucapan, jadi rekaman berbahasa Indonesia atau Inggris ditranskripsi dengan cara yang sama. Hasilnya bergantung pada model: \`${DEFAULT_MODEL_FILE}\` berukuran kecil, dan model yang lebih besar lebih akurat. Bagian yang condong ke bahasa Inggris adalah penilaian momen, seperti dijelaskan pada batasan di atas.`,
-      },
-      {
-        question: 'Ke mana klip disimpan?',
-        answer: `Ke map yang ditentukan lewat \`--out\`, satu MP4 untuk tiap momen, dinamai dengan ${CLIP_NAME_CHARS} karakter pertama id momennya. Tanpa \`--out\`, klip masuk ke \`~/.trady/exports\`. \`trady clip list\` menampilkan lokasi tiap klip.`,
-      },
-      {
-        question: 'Mengapa klip tidak punya caption?',
-        answer:
-          'Caption butuh transkrip, dan Trady hanya membuatnya jika whisper.cpp dan sebuah model terpasang. Kolom `captions` pada hasil `project run` menjelaskan apa yang terjadi, dan `trady doctor` menunjukkan apa yang kurang.',
+        answer: `whisper.cpp memilih sendiri bahasa ucapan, jadi rekaman berbahasa Indonesia atau Inggris ditranskripsi dengan cara yang sama. Hasilnya bergantung pada model: \`${DEFAULT_MODEL_FILE}\` berukuran kecil, dan model yang lebih besar lebih akurat. Kata kunci penilaian momen berbahasa Inggris; pada bahasa lain, pertanyaan, angka, dan kecepatan bicara tetap dihitung, dan sebagian besar momen diberi label cerita.`,
       },
       {
         question: 'Apakah berbayar atau perlu akun?',
@@ -969,20 +1014,13 @@ const id: Dictionary = {
       },
     ],
   },
-  close: {
-    title: 'Arahkan ke episode terakhir.',
-    body: 'Baca pilihannya dengan `trady moment list` sebelum membagikan apa pun.',
-    cta: 'Lihat di GitHub',
-  },
   footer: {
-    tagline: 'Ubah rekaman panjang jadi klip pendek ber-caption. Gratis dan bersumber terbuka. Dibuat oleh Efolusi.',
-    product: 'Produk',
-    legal: 'Legal',
+    label: 'Lainnya',
+    tagline: 'Ubah ucapan jadi unggahan. Dibuat oleh Efolusi di Indonesia.',
     privacy: 'Privasi',
     terms: 'Ketentuan',
     license: `Lisensi (${LICENSE_NAME})`,
-    rights: '© {year} PT Efolusi Dunia Teknologi. Hak cipta dilindungi.',
-    madeIn: 'Dibuat di Indonesia',
+    rights: '© {year} PT Efolusi Dunia Teknologi',
   },
   languageName: 'Bahasa Indonesia',
   switchTo: 'Switch to English',

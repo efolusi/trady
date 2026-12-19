@@ -208,6 +208,17 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/out/out.go', 157)).toContain('"NEEDS_PERSON"')
   })
 
+  // The capabilities the page labels "works today", each held to the line that does it.
+  it('cuts a clip with ffmpeg and burns the captions in, which the page says works today (probe.go lines 96, 111, 114)', () => {
+    expect(goLine('internal/media/probe.go', 96)).toContain('"-ss"')
+    expect(goLine('internal/media/probe.go', 111)).toContain('subtitles=captions.srt')
+    expect(goLine('internal/media/probe.go', 114)).toContain('"libx264"')
+  })
+
+  it('prints instructions for an agent with `trady guide`, which the page says works today (cli.go line 37)', () => {
+    expect(goLine('internal/cli/cli.go', 37)).toContain('case "guide":')
+  })
+
   it('names the agent variable at out.go line 149', () => {
     expect(goLine('internal/out/out.go', 149)).toContain(`"${AGENT_ENV.split('=')[0]}") == "1"`)
   })

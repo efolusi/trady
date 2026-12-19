@@ -5,17 +5,21 @@ The website of Trady, in English and Indonesian: a landing page that presents th
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `trady` (`wrangler.jsonc`) on its own
 custom domain.
 
-The site says what the command line does today and nothing else. There is no sign-in, no plan and no price: the hosted
-service the older text described does not exist. The privacy and terms pages keep that older text and open with a note
-that says so. `/pricing` redirects to the landing page of the language.
+The landing page tells the whole product: what the released command line does today, and where Trady is going, the
+command line's roadmap and what the paid plan (the apps and a hosted service) will add. Every capability carries a
+label, "works today" or "planned"; a planned one is a goal and never written as a present fact. There is no sign-in, no
+plan and no price. The privacy and terms pages keep the text of an older hosted service and open with a note that says
+so. `/pricing` redirects to the landing page of the language.
 
 - `src/app/en`, `src/app/id`: one root layout and one set of pages for each language, so `<html lang>` is fixed by the
   folder and every page is prerendered. `/` has no page: `src/middleware.ts` sends it to `/en` or `/id`.
 - `src/lib/i18n.ts`: all the text of the site, typed so both languages have the same keys.
 - `src/lib/cli-facts.ts`: every number, address and file name a sentence states about the command line, each with the
   file and line of the Go source it was read from.
-- `src/components/marketing/episode-fixture.ts`: the made-up recording of the example figure, which obeys the command
-  line's own rules.
+- `src/lib/sample-run.ts` and `src/lib/sample-run/`: the sample run the page shows, the JSON the released command line
+  printed for a recording made for the page (a talk we wrote, read by a synthetic voice). The clip it cut and a frame
+  of it are in `public/brand/sample/`.
+- `src/app/healthz/route.ts`: `GET /healthz` answers `{ ok, release }`, the commit the build ran on, never cached.
 
 ## What the page was checked against
 
