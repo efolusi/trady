@@ -6,13 +6,9 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "observability": { "enabled": true },
-  // trady.efolusi.com already had external A records, so Workers custom_domain attach
-  // returns 100117. Live traffic uses zone Worker routes (added 2026-11-20). To match
-  // komando later: delete those A records in the zone, then switch to custom_domain.
-  "routes": [
-    { "pattern": "trady.efolusi.com", "zone_name": "efolusi.com" },
-    { "pattern": "trady.efolusi.com/*", "zone_name": "efolusi.com" }
-  ],
+  // Custom domain (Workers-managed DNS) since 2026-12-19, like the other product sites. Until
+  // then the zone held A records of its own for this name, and the Worker used zone routes.
+  "routes": [{ "pattern": "trady.efolusi.com", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false
 }
