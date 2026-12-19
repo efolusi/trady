@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import { allFlags, commandExists, commandProblems } from '@/lib/__tests__/cli-source'
+import { allFlags, cliDir, commandExists, commandProblems, goLine, goSource } from '@/lib/__tests__/cli-source'
 import {
   AGENT_ENV,
   BREW_COMMAND,
@@ -363,7 +363,99 @@ describe('claims the command line only half supports', () => {
   })
 })
 
+describe('what works today, held to the command line at the pinned commit', () => {
+  // A sentence the page labels "works today" is pinned here word for word, and the lines of the
+  // Go source that make it true are read when TRADY_CLI_DIR names the checkout (CI sets it).
+  const dir = cliDir()
+
+  it.each([
+    ['en', 'renders one clip for each moment, captions burned in'],
+    ['id', 'merender satu klip untuk tiap momen, dengan caption yang menyatu'],
+  ] as const)('says the run renders one clip for each moment, in %s', (locale, sentence) => {
+    expect(dictionaries[locale].run.steps[0]?.body).toContain(sentence)
+  })
+
+  it.skipIf(!dir)('renders one clip for each moment: one Cut call inside the loop over the moments (project.go lines 163 and 176)', () => {
+    expect(goLine('internal/cli/project.go', 163)).toContain('for _, m := range moments {')
+    expect(goLine('internal/cli/project.go', 176)).toContain('media.Cut(pctx, src.Path, m.StartSec, m.EndSec, clipPath,')
+  })
+
+  it.each([
+    ['en', `With \`${AGENT_ENV}\` it never stops to ask`],
+    ['id', `Dengan \`${AGENT_ENV}\` Trady tidak pernah bertanya`],
+  ] as const)('says the agent variable stops every prompt, in %s', (locale, sentence) => {
+    const agent = capabilities(dictionaries[locale]).find((i) => i.status === 'today' && i.body.includes(AGENT_ENV))
+    expect(agent?.body).toContain(sentence)
+  })
+
+  it.skipIf(!dir)('never prompts with the agent variable: the one prompt reads stdin after an IsAgent check (secret.go lines 66 and 70, out.go lines 147 to 150)', () => {
+    expect(goLine('internal/out/out.go', 147)).toContain('IsAgent is true when prompts must not run')
+    expect(goLine('internal/out/out.go', 149)).toContain('if os.Getenv("TRADY_AGENT") == "1" {')
+    expect(goLine('internal/out/out.go', 150)).toContain('return true')
+    expect(goLine('internal/cli/secret.go', 66)).toContain('if out.IsAgent() {')
+    expect(goLine('internal/cli/secret.go', 70)).toContain('readHidden(os.Stdin)')
+    // Nothing else in the program reads what a person types.
+    const readers = ['internal/cli/secret.go', 'internal/out/out.go'].map((f) => (goSource(f).match(/os\.Stdin/g) ?? []).length)
+    expect(readers).toEqual([1, 1])
+  })
+})
+
+describe('burning in captions needs an ffmpeg with libass', () => {
+  // The clip step runs ffmpeg's subtitles filter (probe.go line 111), which a build without libass
+  // does not have, and Homebrew's ffmpeg formula is built without it. The page says so beside the
+  // Homebrew command, and says what it has not proved.
+  it.each([
+    ['en', 'needs an ffmpeg built with libass'],
+    ['id', 'ffmpeg wajib dibangun dengan libass'],
+  ] as const)('says it where the page says the captions work today, in %s', (locale, phrase) => {
+    const clips = capabilities(dictionaries[locale]).find((i) => i.status === 'today' && i.body.includes('MP4'))
+    expect(clips?.body).toContain(phrase)
+  })
+
+  it.each([
+    ['en', 'Homebrew’s `ffmpeg` formula is built without libass', 'we have not run Trady with it'],
+    ['id', 'Formula `ffmpeg` dari Homebrew dibangun tanpa libass', 'Trady belum kami jalankan dengannya'],
+  ] as const)('says beside the Homebrew command that its ffmpeg has no libass, and that ffmpeg-full is the formula’s own claim, in %s', (locale, none, unproved) => {
+    const html = pageHtml(locale)
+    const mac = dictionaries[locale].install.needs.get.mac
+    expect(mac.body).toContain(none)
+    expect(mac.body).toContain('`ffmpeg-full`')
+    expect(mac.body).toContain(unproved)
+    expect(mac.body).toContain('`brew --prefix ffmpeg-full`')
+    // The note follows the Homebrew command in the same block.
+    const block = html.slice(html.indexOf(BREW_COMMAND))
+    expect(block.indexOf('libass')).toBeGreaterThan(-1)
+    expect(block.indexOf('libass')).toBeLessThan(block.indexOf(dictionaries[locale].install.needs.get.linux.title))
+  })
+
+  it.each(LOCALES)('gives a check anyone can run, and names the Linux package whose data lists libass, in %s', (locale) => {
+    const needs = dictionaries[locale].install.needs
+    expect(needs.lede).toContain('`ffmpeg -filters`')
+    expect(needs.lede).toContain('`subtitles`')
+    expect(needs.get.linux.body).toContain('Debian 13')
+    expect(needs.get.linux.body).toContain('libass')
+  })
+
+  it.skipIf(!cliDir())('is true of the command line: the clip uses the subtitles filter, and trady doctor does not look for it (probe.go line 111, doctor.go)', () => {
+    expect(goLine('internal/media/probe.go', 111)).toContain('"-vf", "subtitles=captions.srt')
+    // When doctor learns to check the filter, the page's "does not check yet" must change.
+    expect(goSource('internal/cli/doctor.go')).not.toMatch(/subtitles|libass|-filters/)
+  })
+
+  it.each([
+    ['en', '`trady doctor` does not check for libass yet'],
+    ['id', '`trady doctor` belum memeriksa libass'],
+  ] as const)('says trady doctor does not check for it yet, in %s', (locale, sentence) => {
+    expect(dictionaries[locale].install.needs.get.mac.body).toContain(sentence)
+  })
+})
+
 describe('the page as a document', () => {
+  it.each(LOCALES)('shows no raw backtick in %s: every code span is rendered as code', (locale) => {
+    const html = pageHtml(locale).replace(/<script[\s\S]*?<\/script>/g, '')
+    expect(html).not.toContain('`')
+  })
+
   it.each(LOCALES)('has one h1, a skip link first, and no dash used as punctuation in %s', (locale) => {
     const html = pageHtml(locale)
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
@@ -415,11 +507,16 @@ describe('the page as a document', () => {
     }
   })
 
-  it('puts the prompt of a command box out of the reach of a screen reader, and lets a keyboard scroll the box', () => {
+  it('puts the prompt of a command box out of the reach of a screen reader, and names each box as a group', () => {
     const html = pageHtml('en')
     expect(html).toMatch(/aria-hidden="true">\$<\/span>/)
-    expect(html).toMatch(/<div class="[^"]*" role="region" aria-label="Command" tabindex="0">/)
-    expect(html).toMatch(/<div class="[^"]*" role="region" aria-label="Output, trimmed" tabindex="0">/)
+    expect(html).toMatch(/<div class="[^"]*" role="group" aria-label="Command">/)
+    expect(html).toMatch(/<div class="[^"]*" role="group" aria-label="Output, trimmed">/)
+  })
+
+  it.each(LOCALES)('adds no Tab stop for a code box in %s: no box scrolls, its lines wrap', (locale) => {
+    // The only tabindex is -1 on <main>, the skip link's target, which is not a Tab stop.
+    expect([...pageHtml(locale).matchAll(/tabindex="([^"]*)"/gi)].map((m) => m[1])).toEqual(['-1'])
   })
 
   it('describes the page in structured data with the page’s own steps', () => {

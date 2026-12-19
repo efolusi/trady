@@ -122,7 +122,7 @@
 }
 
 .play:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
   box-shadow:
     0 0 0 2px var(--surface-page),
     0 0 0 4px var(--focus-ring-color);
@@ -181,32 +181,18 @@
 
 /* --- Commands and outputs ---------------------------------------------------- */
 
-/* A line never wraps. One that is longer than the box scrolls inside it, and the box shows a
-   shadow at the edge that still has more: the "local" layers move with the content and cover
-   the "scroll" layers at the ends, so the shadow shows only where there is more to see. */
+/* No line is cut off. One longer than the box wraps under a hanging indent: the line starts at
+   the left edge (a command at its `$`) and what wraps starts 4ch further in, so it never reads as
+   a line of its own. Nothing scrolls sideways, so no box needs to be a Tab stop. */
 .cmd,
 .output {
   display: grid;
   min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
   padding: 14px 18px;
   border-radius: var(--radius-md);
   font-family: var(--font-mono);
   font-size: 14px;
   line-height: 1.6;
-  background-repeat: no-repeat;
-  background-size:
-    32px 100%,
-    32px 100%,
-    14px 100%,
-    14px 100%;
-  background-position:
-    left center,
-    right center,
-    left center,
-    right center;
-  background-attachment: local, local, scroll, scroll;
 }
 
 .cmd {
@@ -216,11 +202,6 @@
   border: 1px solid var(--text-muted);
   color: var(--text-primary);
   background-color: var(--surface-card);
-  background-image:
-    linear-gradient(to right, var(--surface-card), transparent),
-    linear-gradient(to left, var(--surface-card), transparent),
-    linear-gradient(to right, var(--border-strong), transparent),
-    linear-gradient(to left, var(--border-strong), transparent);
 }
 
 /* Output is set apart from the commands: sunken, no prompt, and a label above the first line. */
@@ -228,24 +209,14 @@
   border: 1px dashed var(--text-muted);
   color: var(--text-secondary);
   background-color: var(--surface-sunken);
-  background-image:
-    linear-gradient(to right, var(--surface-sunken), transparent),
-    linear-gradient(to left, var(--surface-sunken), transparent),
-    linear-gradient(to right, var(--border-strong), transparent),
-    linear-gradient(to left, var(--border-strong), transparent);
-}
-
-.cmd:focus-visible,
-.output:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 2px var(--surface-page),
-    0 0 0 4px var(--focus-ring-color);
 }
 
 .cmdLine {
   display: block;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-inline-start: 4ch;
+  text-indent: -4ch;
 }
 
 .cmdLine code,
@@ -256,7 +227,10 @@
 
 .outputLine {
   display: block;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-inline-start: 4ch;
+  text-indent: -4ch;
 }
 
 .outputLabel {
@@ -272,6 +246,8 @@
   display: inline-block;
   width: 2ch;
   color: var(--text-muted);
+  /* An inline-block inherits the line's hanging indent; the `$` stays in its own 2ch. */
+  text-indent: 0;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -350,28 +326,24 @@
   padding: 0;
 }
 
-/* A run-in head: the label, the title and the body flow as one paragraph, the title set bold,
-   so a short capability takes two lines and not four. */
+/* The label, then the title on its own line, then the body: a title never runs into its body. */
 .item {
+  display: grid;
+  gap: 4px;
   padding-block: 14px;
   border-bottom: 1px solid var(--border-default);
   font-size: 15px;
   line-height: 1.55;
 }
 
-.item > * {
-  display: inline;
-}
-
 .item > .today,
 .item > .planned {
-  display: inline-flex;
-  margin-inline-end: 8px;
-  vertical-align: 1px;
+  justify-self: start;
+  margin-bottom: 2px;
 }
 
 .itemTitle {
-  margin: 0 0.4em 0 0;
+  margin: 0;
   font-family: var(--font-sans);
   font-weight: var(--weight-semibold);
   font-size: inherit;
@@ -615,7 +587,7 @@
 }
 
 .needsSummary:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
   border-radius: var(--radius-sm);
   box-shadow:
     0 0 0 2px var(--surface-page),
@@ -700,7 +672,7 @@
 }
 
 .faqQuestion:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
   border-radius: var(--radius-sm);
   box-shadow:
     0 0 0 2px var(--surface-page),

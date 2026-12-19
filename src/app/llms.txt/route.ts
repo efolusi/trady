@@ -57,6 +57,10 @@ export function GET(): Response {
 ## What it needs
 - ffmpeg and ffprobe to read and cut. whisper-cli (whisper.cpp) and a model
   file (${DEFAULT_MODEL_FILE}) for the transcript and the captions. Trady installs none of them.
+- burning in captions needs an ffmpeg built with libass: \`ffmpeg -filters\` lists
+  \`subtitles\`. Homebrew's ffmpeg formula has no libass, so a clip with captions
+  fails there; Homebrew's formula data lists libass for ffmpeg-full (not run with
+  Trady). Debian 13's ffmpeg package has it. \`trady doctor\` does not check this yet.
 
 ## Privacy
 - ${NETWORK_LINE}

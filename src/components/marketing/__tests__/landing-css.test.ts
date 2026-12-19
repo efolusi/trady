@@ -38,29 +38,49 @@ function media(css: string, width: string): string {
   return blocks.join('\n')
 }
 
-describe('a command or an output never wraps into what reads as another line', () => {
+describe('a line of a command or an output is never cut off', () => {
   it('keeps each word of a command in a sentence in one piece', () => {
     expect(rule(module_, '.word')).toMatch(/white-space:\s*nowrap/)
     expect(rule(module_, '.wordLong')).toMatch(/overflow-wrap:\s*anywhere/)
   })
 
-  it('keeps every line of a command box and an output box on one line', () => {
-    expect(rule(module_, '.cmdLine')).toMatch(/white-space:\s*pre/)
-    expect(rule(module_, '.outputLine')).toMatch(/white-space:\s*pre/)
+  it('wraps a long line of a command box or an output box under a hanging indent, so the rest of it shows', () => {
+    for (const selector of ['.cmdLine', '.outputLine']) {
+      const body = rule(module_, selector)
+      expect(body, selector).toMatch(/white-space:\s*pre-wrap/)
+      expect(body, selector).toMatch(/overflow-wrap:\s*anywhere/)
+      expect(body, selector).toMatch(/padding-inline-start:\s*4ch/)
+      expect(body, selector).toMatch(/text-indent:\s*-4ch/)
+    }
   })
 
-  it('scrolls a long line inside its box, with a shadow at the edge that has more', () => {
-    const body = rule(module_, '.cmd,\n.output')
-    expect(body).toMatch(/overflow-x:\s*auto/)
-    expect(body).toMatch(/background-attachment:\s*local,\s*local,\s*scroll,\s*scroll/)
-  })
-
-  it('shows a focus ring on a box a keyboard scrolls', () => {
-    expect(module_).toMatch(/\.cmd:focus-visible,\s*\n\.output:focus-visible\s*\{[^}]*box-shadow/)
+  it('never scrolls a box sideways, so no part of a line hides past its edge', () => {
+    expect(rule(module_, '.cmd,\n.output')).not.toMatch(/overflow-x:\s*auto|white-space:\s*pre;/)
   })
 
   it('keeps the prompt out of a copied command', () => {
     expect(rule(module_, '.prompt')).toMatch(/user-select:\s*none/)
+  })
+
+  it('keeps the prompt inside its box: it does not inherit the hanging indent', () => {
+    expect(rule(module_, '.prompt')).toMatch(/text-indent:\s*0/)
+  })
+})
+
+describe('focus', () => {
+  it('keeps an outline on every focus ring in the module, so forced-colors mode still draws one', () => {
+    expect(module_).not.toMatch(/outline:\s*none/)
+    for (const [, body] of module_.matchAll(/:focus-visible\s*\{([^}]*)\}/g)) {
+      expect(body).toMatch(/outline:\s*2px solid transparent/)
+    }
+  })
+})
+
+describe('a capability', () => {
+  it('sets its title on its own line under the label, apart from its body', () => {
+    expect(rule(module_, '.item')).toMatch(/display:\s*grid/)
+    expect(module_).not.toMatch(/\.item > \*\s*\{[^}]*display:\s*inline/)
+    expect(rule(module_, '.itemTitle')).toMatch(/display:\s*block|margin:\s*0;/)
   })
 })
 

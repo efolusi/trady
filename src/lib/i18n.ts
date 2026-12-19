@@ -181,7 +181,7 @@ export interface Dictionary {
       columns: { tool: string; job: string; without: string }
       rows: Array<{ tool: string; job: string; without: string }>
       get: {
-        mac: string
+        mac: { title: string; body: string }
         linux: { title: string; body: string }
         windows: { title: string; body: string }
         model: { title: string; body: string; link: string }
@@ -292,7 +292,7 @@ const en: Dictionary = {
           {
             status: 'today',
             title: 'Clips with captions burned in',
-            body: 'ffmpeg cuts each moment to an MP4 and burns in captions, one line per spoken segment, from a transcript whisper.cpp writes on your computer.',
+            body: 'ffmpeg cuts each moment to an MP4 and burns in captions, one line per spoken segment, from a transcript whisper.cpp writes on your computer. Burning them in needs an ffmpeg built with libass, the subtitle library; the install notes below say which builds have it.',
           },
           {
             status: 'planned',
@@ -406,12 +406,12 @@ const en: Dictionary = {
     fromSource: { body: 'Building from source is described in the install guide.', link: 'Install guide on GitHub' },
     needs: {
       summary: 'What else it needs: ffmpeg, whisper.cpp and a speech model',
-      lede: 'Trady runs these programs and downloads none of them.',
+      lede: 'Trady runs these programs and downloads none of them. To burn in captions, ffmpeg needs libass: `ffmpeg -filters` lists `subtitles` when it has it.',
       columns: { tool: 'Program', job: 'What it does for Trady', without: 'Without it' },
       rows: [
         {
           tool: 'ffmpeg and ffprobe',
-          job: 'Read the recording and cut the clips.',
+          job: 'Read the recording, cut the clips and burn in the captions (with libass).',
           without: `No transcript can be made, and clips are marked skipped with no file. The moments are still saved. Without ffprobe the length of the recording is unknown, so Trady looks for one moment (${FALLBACK_CLIP_SECONDS} seconds long when there is no transcript).`,
         },
         {
@@ -426,10 +426,13 @@ const en: Dictionary = {
         },
       ],
       get: {
-        mac: 'macOS',
+        mac: {
+          title: 'macOS',
+          body: 'Homebrew’s `ffmpeg` formula is built without libass, so it cannot burn in captions, and a clip with captions to burn in fails. Homebrew’s formula data lists libass for `ffmpeg-full`; we have not run Trady with it. That formula is not linked into Homebrew’s own `bin` folder, so put the `bin` folder of `brew --prefix ffmpeg-full` at the front of your `PATH`. `trady doctor` does not check for libass yet.',
+        },
         linux: {
           title: 'Linux (Debian, Ubuntu)',
-          body: 'Install ffmpeg with apt, then build whisper.cpp from its repository.',
+          body: 'Install ffmpeg with apt, then build whisper.cpp from its repository. The `ffmpeg` package of Debian 13 has libass and lists `subtitles`.',
         },
         windows: {
           title: 'Windows',
@@ -797,7 +800,7 @@ const id: Dictionary = {
   },
   hero: {
     headline: 'Ubah ucapan jadi unggahan',
-    lede: 'Trady mencari menit yang layak dibagikan dalam rekaman panjang, lalu memotong dan memberinya caption di komputer sendiri. Tanpa unggahan, dan agen AI bisa menjalankan perintah yang sama.',
+    lede: 'Trady mencari menit yang layak dibagikan dalam rekaman panjang, lalu memotong dan memberinya caption di komputer sendiri. Tidak ada yang diunggah, dan agen AI bisa menjalankan perintah yang sama.',
     ctaPrimary: 'Pasang program baris perintahnya',
     ctaSecondary: 'Baca kode sumbernya',
     clipLabel: 'Satu bingkai dari klip yang dipotong Trady dari rekaman contoh, dengan caption yang menyatu: So what changed, honestly, it was not a tool, it was time.',
@@ -831,7 +834,7 @@ const id: Dictionary = {
           {
             status: 'today',
             title: 'Momen dipilih dari transkrip',
-            body: `Trady menilai jendela waktu ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik yang berakhir di akhir kalimat dari kata kunci, pertanyaan, angka, dan kecepatan bicara, lalu menyimpan satu momen untuk setiap 2 menit rekaman, antara ${MIN_MOMENTS} dan ${MAX_MOMENTS}.`,
+            body: `Trady menilai jendela waktu ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik yang berakhir di akhir kalimat. Penilaiannya berdasarkan kata kunci, pertanyaan, angka, dan kecepatan bicara, lalu Trady menyimpan satu momen untuk setiap 2 menit rekaman, antara ${MIN_MOMENTS} dan ${MAX_MOMENTS}.`,
           },
           {
             status: 'planned',
@@ -846,7 +849,7 @@ const id: Dictionary = {
           {
             status: 'today',
             title: 'Klip dengan caption yang menyatu',
-            body: 'ffmpeg memotong tiap momen menjadi MP4 dengan caption menyatu, satu baris per segmen ucapan, dari transkrip whisper.cpp di komputer sendiri.',
+            body: 'ffmpeg memotong tiap momen menjadi MP4 dengan caption menyatu, satu baris per segmen ucapan, dari transkrip whisper.cpp di komputer sendiri. Untuk menyatukan caption, ffmpeg wajib dibangun dengan libass, pustaka subtitle; catatan pemasangan di bawah menyebut ffmpeg mana yang memilikinya.',
           },
           {
             status: 'planned',
@@ -907,7 +910,7 @@ const id: Dictionary = {
       },
       {
         title: 'Serahkan ke agen',
-        body: `Agen menyetel \`${AGENT_ENV}\` dan membaca JSON. Satu kali, seseorang menjalankan \`trady guide install\` di terminalnya sendiri untuk menyimpan petunjuk sebagai skill Cursor; jika dijalankan agen, perintah itu meminta seseorang.`,
+        body: `Agen menyetel \`${AGENT_ENV}\` dan membaca JSON. Satu kali, seseorang menjalankan \`trady guide install\` di terminalnya sendiri untuk menyimpan petunjuk sebagai skill Cursor; jika agen yang menjalankannya, perintah itu berhenti dan meminta seseorang menjalankannya.`,
         commands: [`${AGENT_ENV} trady moment list kitchen-cuts -o json`],
         output: 'agent',
       },
@@ -960,12 +963,12 @@ const id: Dictionary = {
     fromSource: { body: 'Cara membangun dari kode sumber ada di panduan pemasangan.', link: 'Panduan pemasangan di GitHub' },
     needs: {
       summary: 'Kebutuhan lainnya: ffmpeg, whisper.cpp, dan model ucapan',
-      lede: 'Trady menjalankan program-program ini dan tidak mengunduh satu pun.',
+      lede: 'Trady menjalankan program-program ini dan tidak mengunduh satu pun. Untuk menyatukan caption, ffmpeg wajib memiliki libass: `ffmpeg -filters` mencantumkan `subtitles` jika libass ada.',
       columns: { tool: 'Program', job: 'Fungsinya bagi Trady', without: 'Jika tidak ada' },
       rows: [
         {
           tool: 'ffmpeg dan ffprobe',
-          job: 'Membaca rekaman dan memotong klip.',
+          job: 'Membaca rekaman, memotong klip, dan menyatukan caption (dengan libass).',
           without: `Transkrip tidak bisa dibuat, dan klip ditandai dilewati tanpa berkas. Momennya tetap tersimpan. Tanpa ffprobe, panjang rekaman tidak diketahui, sehingga Trady hanya mencari satu momen (berdurasi ${FALLBACK_CLIP_SECONDS} detik jika tidak ada transkrip).`,
         },
         {
@@ -980,10 +983,13 @@ const id: Dictionary = {
         },
       ],
       get: {
-        mac: 'macOS',
+        mac: {
+          title: 'macOS',
+          body: 'Formula `ffmpeg` dari Homebrew dibangun tanpa libass. Karena itu caption tidak bisa disatukan, dan klip dengan caption gagal dibuat. Menurut data formula Homebrew, `ffmpeg-full` membawa libass; Trady belum kami jalankan dengannya. Formula itu tidak ditautkan ke map `bin` milik Homebrew, jadi taruh map `bin` dari `brew --prefix ffmpeg-full` paling depan di `PATH`. `trady doctor` belum memeriksa libass.',
+        },
         linux: {
           title: 'Linux (Debian, Ubuntu)',
-          body: 'Pasang ffmpeg dengan apt, lalu bangun whisper.cpp dari repositorinya.',
+          body: 'Pasang ffmpeg dengan apt, lalu bangun whisper.cpp dari repositorinya. Paket `ffmpeg` Debian 13 memiliki libass dan mencantumkan `subtitles`.',
         },
         windows: {
           title: 'Windows',

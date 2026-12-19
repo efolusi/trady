@@ -276,7 +276,9 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
           <details className={styles.needs}>
             <summary className={styles.needsSummary}>{t.install.needs.summary}</summary>
             <div className={styles.needsBody}>
-              <p className="mk-prose">{t.install.needs.lede}</p>
+              <p className="mk-prose">
+                <Inline text={t.install.needs.lede} />
+              </p>
               <p className={styles.after}>
                 {t.install.fromSource.body}{' '}
                 <a href={DOCS_INSTALL_URL} className="mk-textlink">
@@ -306,12 +308,17 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
               </table>
               <div className={styles.blocks}>
                 <div className={styles.block}>
-                  <h3 className={styles.blockTitle}>{t.install.needs.get.mac}</h3>
+                  <h3 className={styles.blockTitle}>{t.install.needs.get.mac.title}</h3>
                   <Commands lines={[BREW_COMMAND]} label={t.run.commandLabel} />
+                  <p className="mk-prose">
+                    <Inline text={t.install.needs.get.mac.body} />
+                  </p>
                 </div>
                 <div className={styles.block}>
                   <h3 className={styles.blockTitle}>{t.install.needs.get.linux.title}</h3>
-                  <p className="mk-prose">{t.install.needs.get.linux.body}</p>
+                  <p className="mk-prose">
+                    <Inline text={t.install.needs.get.linux.body} />
+                  </p>
                 </div>
                 <div className={styles.block}>
                   <h3 className={styles.blockTitle}>{t.install.needs.get.windows.title}</h3>

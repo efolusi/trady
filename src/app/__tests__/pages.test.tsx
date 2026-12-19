@@ -136,6 +136,9 @@ describe('what a crawler is told', () => {
     expect(text).toContain('windows of 15 to 60 seconds')
     expect(text).toContain('between 1 and 8')
     expect(text).toContain('it costs nothing')
+    // Homebrew's ffmpeg has no libass, so its clips with captions fail; an agent setting up a Mac must know.
+    expect(text).toContain('burning in captions needs an ffmpeg built with libass')
+    expect(text).toContain("Homebrew's ffmpeg formula has no libass")
     expect(text).not.toMatch(/Pricing|price|sign-in|Sign in|OpenRouter|credits/)
     // What is not built is named only under its own heading, which says it is not built.
     const [today, planned = ''] = text.split('## Planned, not built yet')
