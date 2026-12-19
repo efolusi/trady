@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import config, { CONTENT_SECURITY_POLICY } from '../../next.config'
+import config, { CONTENT_SECURITY_POLICY, releaseOf } from '../../next.config'
 
 /**
  * The routes the site has and the ones it no longer has.
@@ -164,5 +164,37 @@ describe('headers', () => {
     // The site has no API: the page talks to itself and to the analytics host only.
     expect(directives['connect-src']).toBe("'self' https://cloudflareinsights.com")
     expect(CONTENT_SECURITY_POLICY).not.toMatch(/trady-api|https:(?!\/\/)|\*/)
+  })
+
+  it('loads styles, fonts and images from the site alone, with nothing inline and no data: address', () => {
+    const directives = Object.fromEntries(
+      CONTENT_SECURITY_POLICY.split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1).join(' ')]),
+    )
+    expect(directives['style-src']).toBe("'self'")
+    expect(directives['font-src']).toBe("'self'")
+    expect(directives['img-src']).toBe("'self'")
+    expect(CONTENT_SECURITY_POLICY).not.toContain('data:')
+  })
+})
+
+describe('the release marker /healthz reports', () => {
+  it('is the full commit of a GitHub Actions build', () => {
+    const sha = '3f6cfb1a2b3c4d5e6f708192a3b4c5d6e7f80910'
+    expect(releaseOf(sha)).toBe(sha)
+  })
+
+  it.each([
+    ['unset', undefined],
+    ['empty', ''],
+    ['a short commit', '3f6cfb1'],
+    ['upper case', '3F6CFB1A2B3C4D5E6F708192A3B4C5D6E7F80910'],
+    ['a branch name', 'refs/heads/main'],
+    ['a commit with a newline after it', '3f6cfb1a2b3c4d5e6f708192a3b4c5d6e7f80910\n'],
+  ])('is dev when GITHUB_SHA is %s', (_name, value) => {
+    expect(releaseOf(value)).toBe('dev')
+  })
+
+  it('is inlined into the build, because a Worker has no process environment of its own', () => {
+    expect(config.env).toHaveProperty('RELEASE_SHA')
   })
 })

@@ -2,32 +2,34 @@ import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare'
 import type { NextConfig } from 'next'
 
 /**
- * The Content-Security-Policy of the site, one value for every page.
+ * The Content-Security-Policy of the site, one value for every response.
  *
- * The pages are prerendered, so there is no request to mint a nonce for and the
- * inline scripts of Next and of the theme switch need `'unsafe-inline'`. The
- * site has no sign-in, no cookie but the language choice, no request that talks
- * to an API and no input that is written back into a page, so there is nothing
- * for an injected script to read or to send. Everything else is closed: no
- * framing, no other origin for scripts, styles, images or requests.
+ * Every page is prerendered, so there is no request to mint a nonce for. Next writes its page data
+ * into the page as inline scripts (`self.__next_f.push(...)`), and those, with the theme switch's
+ * first-paint script, need `'unsafe-inline'` in `script-src`. What that costs is bounded: the site
+ * has no sign-in, no cookie but the language choice, no request that talks to an API and no input
+ * that is written back into a page, so an injected script would have nothing to read and nowhere
+ * to send it. `script-src-attr 'none'` still refuses an inline event-handler attribute, which the
+ * pages never use (React attaches its handlers with addEventListener).
  *
- * `script-src-attr 'none'` closes the one way `'unsafe-inline'` would also let
- * markup run script: an inline event-handler attribute (`onclick="..."`). The
- * pages have none (React attaches its handlers with addEventListener), so it
- * costs nothing and keeps an injected attribute from running.
+ * Styles, fonts and images come from the site alone: stylesheets are linked from /_next/static,
+ * the fonts are woff2 files beside them, and every picture is a file under /brand or the icon.
+ * Nothing is inline and nothing is a data: address.
  *
- * static.cloudflareinsights.com is Cloudflare Web Analytics' beacon host
- * (cookieless), which the Worker's zone injects into the page.
+ * static.cloudflareinsights.com and cloudflareinsights.com belong to Cloudflare Web Analytics
+ * (cookieless), which the Worker's zone may inject into the page: its beacon loads from the first
+ * host and posts to the second. They were allowed before this policy took its present form, and
+ * stay allowed so a switched-on beacon does not fill the console with violations.
  *
- * A test (src/__tests__/next-config.test.ts) pins every directive.
+ * Tests pin every directive (src/__tests__/next-config.test.ts).
  */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
   "script-src-attr 'none'",
-  "style-src 'self' 'unsafe-inline'",
-  "font-src 'self' data:",
-  "img-src 'self' data:",
+  "style-src 'self'",
+  "font-src 'self'",
+  "img-src 'self'",
   "connect-src 'self' https://cloudflareinsights.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -35,9 +37,19 @@ export const CONTENT_SECURITY_POLICY = [
   "object-src 'none'",
 ].join('; ')
 
+/**
+ * The release marker /healthz reports: the full commit GitHub Actions builds, or "dev" for any
+ * other build. Inlined at build time (`env` below) because a Worker has no process environment of
+ * its own to read.
+ */
+export function releaseOf(githubSha: string | undefined): string {
+  return githubSha !== undefined && /^[0-9a-f]{40}$/.test(githubSha) ? githubSha : 'dev'
+}
+
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  env: { RELEASE_SHA: releaseOf(process.env.GITHUB_SHA) },
   // Meridian ships ESM with explicit .js specifiers and no runtime deps, so it
   // needs no transpilation. Listed here only so a per-component import graph
   // is optimised rather than treated as an opaque external.
