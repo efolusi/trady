@@ -11,6 +11,11 @@ import type { NextConfig } from 'next'
  * for an injected script to read or to send. Everything else is closed: no
  * framing, no other origin for scripts, styles, images or requests.
  *
+ * `script-src-attr 'none'` closes the one way `'unsafe-inline'` would also let
+ * markup run script: an inline event-handler attribute (`onclick="..."`). The
+ * pages have none (React attaches its handlers with addEventListener), so it
+ * costs nothing and keeps an injected attribute from running.
+ *
  * static.cloudflareinsights.com is Cloudflare Web Analytics' beacon host
  * (cookieless), which the Worker's zone injects into the page.
  *
@@ -19,6 +24,7 @@ import type { NextConfig } from 'next'
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
+  "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "img-src 'self' data:",
@@ -67,15 +73,6 @@ const config: NextConfig = {
         ],
       },
     ]
-  },
-  webpack: (webpackConfig) => {
-    // src/lib/contracts keeps the `./api.js` import style of the package it was
-    // copied from; the files on disk are .ts.
-    webpackConfig.resolve.extensionAlias = {
-      ...webpackConfig.resolve.extensionAlias,
-      '.js': ['.ts', '.tsx', '.js'],
-    }
-    return webpackConfig
   },
 }
 

@@ -79,8 +79,9 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
           <div className={styles.hero}>
             <div className={styles.heroCopy}>
               <span className="mk-eyebrow">{t.hero.eyebrow}</span>
-              {/* The headline set the way the product sets captions: word by
-                  word, with one word held in a caption box. */}
+              {/* The headline arrives word by word, with one word held in a
+                  caption box. That is the page's own styling: Trady's captions
+                  are one line for each spoken segment. */}
               <CaptionHeadline words={t.hero.headline} />
               <p className="mk-lede">{t.hero.lede}</p>
               <div className={styles.actions}>

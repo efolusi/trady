@@ -69,6 +69,40 @@ describe('pages', () => {
     }
   })
 
+  it('has no client, wire contract or session reader of the retired hosted API left in the tree', () => {
+    for (const path of ['src/lib/api', 'src/lib/contracts', 'src/lib/session-cookie.ts', 'src/lib/open-graph.ts']) {
+      expect(existsSync(join(ROOT, path)), path).toBe(false)
+    }
+  })
+
+  it('names no retired host or API setting in the source, the config, the README or the workflows', () => {
+    const files = [
+      ...walk(join(ROOT, 'src')).filter((f) => /\.(ts|tsx|css|json)$/.test(f) && !f.includes('__tests__')),
+      ...walk(join(ROOT, '.github')).filter((f) => statSync(f).isFile()),
+      ...['next.config.ts', 'open-next.config.ts', 'vitest.config.ts', 'wrangler.jsonc', 'README.md'].map((f) =>
+        join(ROOT, f),
+      ),
+    ]
+    // The two API hosts and the two app hosts the site used to talk to or send people to, their dev twins, and the
+    // variables that pointed at them. The privacy page still names my.efolusi.com in its retired text, so that host is
+    // checked in the copy instead (landing-text.test.tsx).
+    const retired = [
+      'trady-api.efolusi.com',
+      'dev-trady-api.efolusi.com',
+      'app.trady.efolusi.com',
+      'dev-app.trady.efolusi.com',
+      'dev-trady.efolusi.com',
+      'NEXT_PUBLIC_API_ORIGIN',
+      'NEXT_PUBLIC_API_TOKEN',
+      'TRADY_INTERNAL_API_ORIGIN',
+    ]
+    expect(files.length).toBeGreaterThan(40)
+    for (const file of files) {
+      const text = readFileSync(file, 'utf8')
+      for (const word of retired) expect(text, `${file}: ${word}`).not.toContain(word)
+    }
+  })
+
   it('has the 404 as a whole document, and turns on the option it needs', () => {
     expect(existsSync(join(ROOT, 'src/app/global-not-found.tsx'))).toBe(true)
     expect(config.experimental).toMatchObject({ globalNotFound: true })
@@ -125,6 +159,8 @@ describe('headers', () => {
     // Scripts: itself, the inline scripts of a prerendered page, and the analytics beacon, nothing else.
     expect(directives['script-src']).toBe("'self' 'unsafe-inline' https://static.cloudflareinsights.com")
     expect(CONTENT_SECURITY_POLICY).not.toContain('unsafe-eval')
+    // 'unsafe-inline' above also allows an inline event-handler attribute unless this says otherwise.
+    expect(directives['script-src-attr']).toBe("'none'")
     // The site has no API: the page talks to itself and to the analytics host only.
     expect(directives['connect-src']).toBe("'self' https://cloudflareinsights.com")
     expect(CONTENT_SECURITY_POLICY).not.toMatch(/trady-api|https:(?!\/\/)|\*/)

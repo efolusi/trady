@@ -88,20 +88,6 @@ export function formatDateTime(iso: string): string {
   })
 }
 
-const CATEGORY_LABELS: Record<string, string> = {
-  viral: 'Viral',
-  informational: 'Informational',
-  story: 'Story',
-  hot_take: 'Hot take',
-  qna: 'Q&A',
-  quotable: 'Quotable',
-  other: 'Other',
-}
-
-export function formatCategory(category: string): string {
-  return CATEGORY_LABELS[category] ?? category
-}
-
 /** Signed, because the ledger's sign convention is the point of the column. */
 export function formatLedgerDelta(deltaSeconds: number): string {
   if (deltaSeconds === 0) return '0'

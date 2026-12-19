@@ -16,6 +16,7 @@ import {
   BREW_COMMAND,
   CLIP_NAME_CHARS,
   DEFAULT_MODEL_FILE,
+  FALLBACK_CLIP_SECONDS,
   LARGER_MODELS,
   LATEST_RELEASE,
   LICENSE_NAME,
@@ -128,8 +129,9 @@ export interface Dictionary {
   hero: {
     eyebrow: string
     /**
-     * The headline, one entry per caption beat. `box` marks the one word set in
-     * a caption box, the way the product highlights the word being spoken.
+     * The headline, one entry per word. `box` marks the one word set in a
+     * caption box. That is the page's own styling: Trady's captions are one line
+     * for each spoken segment, not word by word.
      *
      * Data rather than a function on purpose: this dictionary is handed to
      * client components, and React cannot serialise a function across that
@@ -256,7 +258,7 @@ const en: Dictionary = {
       { text: 'captioned', box: true },
       { text: 'clips.' },
     ],
-    lede: 'Trady is a free, open-source command line. Give it a long recording: it ranks the moments most likely to be worth sharing, cuts each one with ffmpeg and burns in captions made on your machine.',
+    lede: 'Trady is a free, open-source command line. Give it a long recording: it scores each window of speech by simple rules (cue words, questions, numbers, speech pace), cuts the best ones with ffmpeg and burns in captions made on your machine.',
     ctaPrimary: 'Install Trady',
     ctaSecondary: 'View on GitHub',
     chips: ['Runs on your machine', 'No account', LICENSE_NAME, 'Text for you, JSON for agents'],
@@ -265,7 +267,7 @@ const en: Dictionary = {
   meta: {
     title: 'Trady · Turn long recordings into short, captioned clips',
     description:
-      'Trady is a free, open-source command line. It ranks the best moments of a long recording, cuts them with ffmpeg and burns in captions made on your machine.',
+      'Trady is a free, open-source command line. It scores each window of a long recording by simple rules, cuts the best ones with ffmpeg and burns in captions made on your machine.',
     imageAlt: 'Trady: a free command line that turns long recordings into short, captioned clips',
     card: {
       line: 'A long recording in, short captioned clips out.',
@@ -315,8 +317,8 @@ const en: Dictionary = {
       },
       {
         title: 'Let an AI agent run it',
-        body: `Set \`${AGENT_ENV}\` so it never stops to ask, and add \`-o json\` to get one JSON result for each command. \`trady guide\` prints instructions an agent can follow, and \`trady guide install\` saves them as a Cursor skill.`,
-        commands: [`${AGENT_ENV} trady moment list ep1-cuts -o json`, 'trady guide', 'trady guide install'],
+        body: `Set \`${AGENT_ENV}\` so it never stops to ask, and add \`-o json\` to get one JSON result for each command. \`trady guide\` prints instructions an agent can follow. A person runs \`trady guide install\` once, in their own terminal, to save them as a Cursor skill: with \`${AGENT_ENV}\` set, it stops and asks for a person.`,
+        commands: [`${AGENT_ENV} trady moment list ep1-cuts -o json`, 'trady guide'],
       },
     ],
   },
@@ -347,7 +349,7 @@ const en: Dictionary = {
       {
         tool: 'ffmpeg and ffprobe',
         job: 'Read the recording and cut the clips.',
-        without: 'Clips are marked skipped and no file is made. The moments are still saved.',
+        without: `No transcript can be made, and clips are marked skipped with no file. The moments are still saved. Without ffprobe the length of the recording is unknown, so Trady looks for one moment (${FALLBACK_CLIP_SECONDS} seconds long when there is no transcript).`,
       },
       {
         tool: 'whisper-cli (whisper.cpp)',
@@ -406,7 +408,7 @@ const en: Dictionary = {
     eyebrow: 'Limits',
     title: 'What it does not do yet',
     items: [
-      'The ranking is simple rules, not an AI judge. The cue words are English. In other languages, questions, numbers and speech pace still count, but the cue words do not match and every moment is labelled story.',
+      'The ranking is simple rules, not an AI judge. The cue words are English. In other languages, questions, numbers and speech pace still count, but the cue words do not match and most moments are labelled story.',
       'Captions are one line for each spoken segment, not word by word.',
       'Clips are not cropped to 9:16. They keep the picture size of the recording.',
       'A new run replaces the moments and clips of the last run of that project.',
@@ -773,7 +775,7 @@ const id: Dictionary = {
   nav: {
     label: 'Situs',
     whatItDoes: 'Fungsinya',
-    install: 'Instal',
+    install: 'Pasang',
     yourData: 'Data Anda',
     github: 'GitHub',
   },
@@ -788,8 +790,8 @@ const id: Dictionary = {
       { text: 'pendek' },
       { text: 'ber-caption.', box: true },
     ],
-    lede: 'Trady adalah program baris perintah yang gratis dan bersumber terbuka. Beri satu rekaman panjang: Trady menilai momen yang paling layak dibagikan, memotong tiap momen dengan ffmpeg, lalu menyematkan caption yang dibuat di komputer.',
-    ctaPrimary: 'Instal Trady',
+    lede: 'Trady adalah program baris perintah yang gratis dan bersumber terbuka. Beri satu rekaman panjang: Trady menilai tiap jendela ucapan dengan aturan sederhana (kata kunci, pertanyaan, angka, kecepatan bicara), memotong yang terbaik dengan ffmpeg, lalu menyematkan caption yang dibuat di komputer.',
+    ctaPrimary: 'Pasang Trady',
     ctaSecondary: 'Lihat di GitHub',
     chips: ['Berjalan di komputer', 'Tanpa akun', LICENSE_NAME, 'Teks untuk manusia, JSON untuk agen AI'],
   },
@@ -797,7 +799,7 @@ const id: Dictionary = {
   meta: {
     title: 'Trady · Ubah rekaman panjang jadi klip pendek ber-caption',
     description:
-      'Trady adalah program baris perintah yang gratis dan bersumber terbuka. Trady menilai momen terbaik dari rekaman panjang, memotongnya dengan ffmpeg, dan menyematkan caption yang dibuat di komputer.',
+      'Trady adalah program baris perintah yang gratis dan bersumber terbuka. Trady menilai tiap jendela rekaman panjang dengan aturan sederhana, memotong yang terbaik dengan ffmpeg, dan menyematkan caption yang dibuat di komputer.',
     imageAlt: 'Trady: program baris perintah gratis yang mengubah rekaman panjang jadi klip pendek ber-caption',
     card: {
       line: 'Rekaman panjang masuk, klip pendek ber-caption keluar.',
@@ -847,17 +849,17 @@ const id: Dictionary = {
       },
       {
         title: 'Biarkan agen AI menjalankannya',
-        body: `Setel \`${AGENT_ENV}\` agar Trady tidak pernah berhenti untuk bertanya, dan tambahkan \`-o json\` untuk mendapat satu hasil JSON per perintah. \`trady guide\` mencetak petunjuk yang bisa diikuti agen, dan \`trady guide install\` menyimpannya sebagai skill Cursor.`,
-        commands: [`${AGENT_ENV} trady moment list ep1-cuts -o json`, 'trady guide', 'trady guide install'],
+        body: `Setel \`${AGENT_ENV}\` agar Trady tidak pernah berhenti untuk bertanya, dan tambahkan \`-o json\` untuk mendapat satu hasil JSON per perintah. \`trady guide\` mencetak petunjuk yang bisa diikuti agen. Satu kali, seseorang menjalankan \`trady guide install\` di terminalnya sendiri untuk menyimpan petunjuk itu sebagai skill Cursor: jika \`${AGENT_ENV}\` disetel, perintah itu berhenti dan meminta seseorang.`,
+        commands: [`${AGENT_ENV} trady moment list ep1-cuts -o json`, 'trady guide'],
       },
     ],
   },
   install: {
-    title: 'Instal',
+    title: 'Pasang',
     lede: `Rilis terbaru adalah ${LATEST_RELEASE}, dan rilis itu sudah memiliki semua perintah di halaman ini. Rilis yang lebih baru sedang disiapkan.`,
     macLinux: {
       title: 'macOS dan Linux',
-      body: 'Penginstal mengunduh rilis terbaru dari GitHub dan memasangnya hanya jika checksum-nya cocok.',
+      body: 'Skrip pemasangan mengunduh rilis terbaru dari GitHub dan memasangnya hanya jika checksum-nya cocok.',
     },
     windows: {
       title: 'Windows',
@@ -869,17 +871,17 @@ const id: Dictionary = {
       body: '`trady doctor` menampilkan tiap program yang ditemukan dan model yang akan dipakai.',
       commands: ['trady version', 'trady doctor'],
     },
-    fromSource: { body: 'Cara membangun dari kode sumber ada di panduan instalasi.', link: 'Panduan instalasi di GitHub' },
+    fromSource: { body: 'Cara membangun dari kode sumber ada di panduan pemasangan.', link: 'Panduan pemasangan di GitHub' },
   },
   needs: {
     title: 'Yang dibutuhkan di komputer',
-    lede: 'Trady berupa satu berkas tanpa isi lain. Program yang dijalankannya Anda pasang sendiri: Trady tidak mengunduh satu pun.',
+    lede: 'Trady berupa satu berkas tanpa isi lain. Program yang dijalankannya dipasang terpisah, dan Trady tidak mengunduh satu pun.',
     columns: { tool: 'Program', job: 'Fungsinya bagi Trady', without: 'Jika tidak ada' },
     rows: [
       {
         tool: 'ffmpeg dan ffprobe',
         job: 'Membaca rekaman dan memotong klip.',
-        without: 'Klip ditandai dilewati dan tidak ada berkas. Momennya tetap tersimpan.',
+        without: `Transkrip tidak bisa dibuat, dan klip ditandai dilewati tanpa berkas. Momennya tetap tersimpan. Tanpa ffprobe, panjang rekaman tidak diketahui, sehingga Trady hanya mencari satu momen (berdurasi ${FALLBACK_CLIP_SECONDS} detik jika tidak ada transkrip).`,
       },
       {
         tool: 'whisper-cli (whisper.cpp)',
@@ -897,7 +899,7 @@ const id: Dictionary = {
       mac: BREW_COMMAND,
       linux: {
         title: 'Linux (Debian, Ubuntu)',
-        body: 'Instal ffmpeg dengan apt, lalu bangun whisper.cpp dari repositorinya.',
+        body: 'Pasang ffmpeg dengan apt, lalu bangun whisper.cpp dari repositorinya.',
       },
       windows: {
         title: 'Windows',
@@ -912,7 +914,7 @@ const id: Dictionary = {
   },
   data: {
     eyebrow: 'Data Anda',
-    title: 'Rekaman Anda tetap di komputer Anda.',
+    title: 'Rekaman tetap di komputer.',
     lede: 'Tidak ada peladen di balik Trady. Setiap baris di bawah ada di kode program baris perintahnya atau di pengujiannya.',
     items: [
       {
@@ -922,15 +924,15 @@ const id: Dictionary = {
       },
       {
         title: 'Audio dan teks tetap lokal.',
-        body: 'ffmpeg dan whisper.cpp membaca berkas di penyimpanan Anda. Tidak ada audio, transkrip, atau data penggunaan yang dikirim ke mana pun, dan tidak ada penyedia model atau layanan cloud yang terlibat.',
+        body: 'ffmpeg dan whisper.cpp membaca berkas di penyimpanan komputer. Tidak ada audio, transkrip, atau data penggunaan yang dikirim ke mana pun, dan tidak ada penyedia model atau layanan cloud yang terlibat.',
       },
       {
         title: 'Catatannya terenkripsi.',
-        body: `Sumber, transkrip, momen, dan pekerjaan disegel dengan ${STORE_CIPHER} di \`~/.trady\`. Klip adalah berkas MP4 biasa di map yang Anda berikan pada \`--out\`, atau di bawah \`~/.trady/exports\`.`,
+        body: `Sumber, transkrip, momen, dan pekerjaan disegel dengan ${STORE_CIPHER} di \`~/.trady\`. Klip adalah berkas MP4 biasa di map yang ditentukan lewat \`--out\`, atau di bawah \`~/.trady/exports\`.`,
       },
       {
-        title: 'Satu-satunya unduhan adalah yang Anda jalankan sendiri.',
-        body: 'Penginstal mengunduh rilis dari GitHub, dan perintah model di atas mengunduh dari Hugging Face. Trady tidak melakukan keduanya sendiri.',
+        title: 'Unduhan hanya terjadi lewat perintah yang dijalankan sendiri.',
+        body: 'Skrip pemasangan mengunduh rilis dari GitHub, dan perintah model di atas mengunduh dari Hugging Face. Trady tidak melakukan keduanya sendiri.',
       },
     ],
   },
@@ -938,7 +940,7 @@ const id: Dictionary = {
     eyebrow: 'Batasan',
     title: 'Yang belum bisa dilakukannya',
     items: [
-      'Penilaian memakai aturan sederhana, bukan juri AI. Kata kuncinya berbahasa Inggris. Pada bahasa lain, pertanyaan, angka, dan kecepatan bicara tetap dihitung, tetapi kata kuncinya tidak cocok dan setiap momen diberi label cerita.',
+      'Penilaian memakai aturan sederhana, bukan juri AI. Kata kuncinya berbahasa Inggris. Pada bahasa lain, pertanyaan, angka, dan kecepatan bicara tetap dihitung, tetapi kata kuncinya tidak cocok dan sebagian besar momen diberi label cerita.',
       'Caption berupa satu baris untuk tiap segmen ucapan, bukan kata demi kata.',
       'Klip tidak dipotong menjadi 9:16. Ukuran gambarnya sama dengan rekaman.',
       'Setiap kali dijalankan, proyek menggantikan momen dan klip dari proses sebelumnya.',
@@ -954,7 +956,7 @@ const id: Dictionary = {
       },
       {
         question: 'Ke mana klip disimpan?',
-        answer: `Ke map yang Anda berikan pada \`--out\`, satu MP4 untuk tiap momen, dinamai dengan ${CLIP_NAME_CHARS} karakter pertama id momennya. Tanpa \`--out\`, klip masuk ke \`~/.trady/exports\`. \`trady clip list\` menampilkan lokasi tiap klip.`,
+        answer: `Ke map yang ditentukan lewat \`--out\`, satu MP4 untuk tiap momen, dinamai dengan ${CLIP_NAME_CHARS} karakter pertama id momennya. Tanpa \`--out\`, klip masuk ke \`~/.trady/exports\`. \`trady clip list\` menampilkan lokasi tiap klip.`,
       },
       {
         question: 'Mengapa klip tidak punya caption?',
@@ -968,7 +970,7 @@ const id: Dictionary = {
     ],
   },
   close: {
-    title: 'Arahkan ke episode terakhir Anda.',
+    title: 'Arahkan ke episode terakhir.',
     body: 'Baca pilihannya dengan `trady moment list` sebelum membagikan apa pun.',
     cta: 'Lihat di GitHub',
   },

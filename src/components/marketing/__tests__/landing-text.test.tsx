@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { allFlags, commandExists, commandProblems } from '@/lib/__tests__/cli-source'
 import {
+  AGENT_ENV,
   BREW_COMMAND,
+  FALLBACK_CLIP_SECONDS,
   INSTALL_COMMAND,
   MAX_CLIP_SECONDS,
   MAX_MOMENTS,
@@ -132,6 +134,10 @@ describe('what the site used to sell does not come back', () => {
     'Harga',
     'OpenRouter',
     'Postgres',
+    'trady-api.efolusi.com',
+    'dev-trady-api.efolusi.com',
+    'app.trady.efolusi.com',
+    'dev-app.trady.efolusi.com',
     'trady-api',
     'app.trady',
     'my.efolusi',
@@ -207,8 +213,67 @@ describe('the Indonesian page', () => {
       .join('\n')
     expect(text).not.toMatch(/\b(file|folder|server|password|link)\b/i)
     expect(text).not.toMatch(/\bharus\b/)
-    // The voice prefers no pronoun: `Anda` only where the sentence is unclear without it.
-    expect(text.match(/\bAnda\b/g)?.length ?? 0).toBeLessThanOrEqual(12)
+    // The voice prefers no pronoun: `Anda` only where the sentence is unclear
+    // without it. Today that is the two labels "Data Anda" (the header link and
+    // the eyebrow of its section).
+    expect(text.match(/\bAnda\b/g)?.length ?? 0).toBeLessThanOrEqual(2)
+  })
+
+  it('says "pasang" for install everywhere, and never "instal", "instalasi" or "penginstal"', () => {
+    const text = copyOf(dictionaries.id)
+      .map(([, v]) => v)
+      .join('\n')
+    // `install` inside a command (`trady guide install`) is not a word of the sentence, and `\b` keeps it out.
+    expect(text).not.toMatch(/\b(men|peng)?instal(asi)?\b/i)
+    expect(text).toMatch(/\bPasang Trady\b/)
+    expect(text).toMatch(/\bSkrip pemasangan\b/)
+  })
+})
+
+describe('the agent step', () => {
+  // `trady guide install` stops with NEEDS_PERSON when TRADY_AGENT=1 is set or there is no terminal
+  // (internal/cli/guide.go:31, pinned in cli-facts.test.ts), so a person runs it, once.
+  const agentRow = (locale: Locale) => {
+    const row = dictionaries[locale].what.rows.find((r) => r.commands.some((c) => c.startsWith(AGENT_ENV)))
+    if (!row) throw new Error(`no agent step in ${locale}`)
+    return row
+  }
+
+  it.each(LOCALES)('does not put `trady guide install` in the commands an agent runs, in %s', (locale) => {
+    expect(agentRow(locale).commands.filter((c) => c.includes('guide install'))).toEqual([])
+  })
+
+  it.each([
+    ['en', 'A person runs `trady guide install` once'],
+    ['id', 'seseorang menjalankan `trady guide install` di terminalnya sendiri'],
+  ] as const)('says a person runs it once, in %s', (locale, sentence) => {
+    expect(agentRow(locale).body).toContain(sentence)
+  })
+})
+
+describe('claims the command line only half supports', () => {
+  it('does not say it ranks "the moments most likely to be worth sharing", or that every moment is labelled story', () => {
+    for (const locale of LOCALES) {
+      const text = copyOf(dictionaries[locale])
+        .map(([, v]) => v)
+        .join('\n')
+      expect(text, locale).not.toMatch(/most likely to be worth sharing|ranks the (best )?moments|paling layak dibagikan/i)
+      expect(text, locale).not.toMatch(/every moment is labelled|setiap momen diberi label/i)
+    }
+    expect(dictionaries.en.limits.items[0]).toContain('most moments are labelled story')
+    expect(dictionaries.id.limits.items[0]).toContain('sebagian besar momen diberi label cerita')
+  })
+
+  it.each([
+    ['en', 'cue words, questions, numbers, speech pace', 'No transcript can be made'],
+    ['id', 'kata kunci, pertanyaan, angka, kecepatan bicara', 'Transkrip tidak bisa dibuat'],
+  ] as const)('names what the scorer looks at, and that ffmpeg is also needed to transcribe, in %s', (locale, rules, noTranscript) => {
+    const t = dictionaries[locale]
+    expect(t.hero.lede).toContain(rules)
+    const ffmpeg = t.needs.rows[0]?.without ?? ''
+    expect(ffmpeg).toContain(noTranscript)
+    expect(ffmpeg).toContain('ffprobe')
+    expect(ffmpeg).toContain(String(FALLBACK_CLIP_SECONDS))
   })
 })
 
@@ -236,6 +301,10 @@ describe('the page as a document', () => {
     for (const id of ['what-it-does', 'install', 'your-data']) {
       expect(footer, id).toContain(`href="/${locale}#${id}"`)
     }
+  })
+
+  it.each(LOCALES)('has no inline event-handler attribute in %s, which the policy `script-src-attr none` refuses', (locale) => {
+    expect(pageHtml(locale)).not.toMatch(/\s(on[a-z]+)=["']/i)
   })
 
   it('has no aria-label on a block of preformatted text, and no <pre>', () => {

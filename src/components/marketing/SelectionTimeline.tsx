@@ -179,9 +179,9 @@ export function SelectionTimeline({
           )}
         </p>
         <span className="sr-only" aria-live="polite">
-          {stepped === null
-            ? ''
-            : momentLabel(SELECTED_MOMENTS[stepped] as SelectedMoment, stepped, copy)}
+          {stepped === null ? null : (
+            <MomentLabel moment={SELECTED_MOMENTS[stepped] as SelectedMoment} index={stepped} copy={copy} />
+          )}
         </span>
       </div>
 
@@ -238,7 +238,9 @@ export function SelectionTimeline({
                 }}
                 onBlur={() => setActiveIndex(null)}
               >
-                <span className="sr-only">{momentLabel(moment, index, copy)}</span>
+                <span className="sr-only">
+                  <MomentLabel moment={moment} index={index} copy={copy} />
+                </span>
               </button>
             </li>
           ))}
@@ -292,7 +294,9 @@ export function nearestMomentIndex(seconds: number): number {
 function MomentReadout({ moment, copy }: { moment: SelectedMoment; copy: TimelineCopy }) {
   return (
     <>
-      <b>{moment.title}</b>{' '}
+      <b>
+        <MomentTitle title={moment.title} />
+      </b>{' '}
       {copy.categories[moment.category]}
       {', '}
       <span className="mk-measured">{formatDuration(moment.startSeconds)}</span>
@@ -308,17 +312,33 @@ function MomentReadout({ moment, copy }: { moment: SelectedMoment; copy: Timelin
  * What a screen reader hears on each moment. Everything the block encodes
  * visually is in here, in the order it matters: which one, what it is, where it
  * sits, how long it runs, how it scored.
+ *
+ * The title is a sentence from the made-up recording, which is in English on
+ * both pages, so it carries `lang="en"`: on the Indonesian page a screen reader
+ * then says it in English instead of reading it with Indonesian rules.
  */
-function momentLabel(moment: SelectedMoment, index: number, copy: TimelineCopy): string {
-  return fill(copy.item, {
+function MomentLabel({ moment, index, copy }: { moment: SelectedMoment; index: number; copy: TimelineCopy }) {
+  const values = {
     n: index + 1,
     count: SELECTION_SUMMARY.clipCount,
-    title: moment.title,
     category: copy.categories[moment.category],
     start: formatDuration(moment.startSeconds),
     duration: formatDuration(moment.durationSeconds),
     score: moment.score,
-  })
+  }
+  const [before = '', after = ''] = copy.item.split('{title}')
+  return (
+    <>
+      {fill(before, values)}
+      <MomentTitle title={moment.title} />
+      {fill(after, values)}
+    </>
+  )
+}
+
+/** A moment's title: English text, so it says so. */
+function MomentTitle({ title }: { title: string }) {
+  return <span lang="en">{title}</span>
 }
 
 /** Four decimals: 15 seconds of 960 is 1.5625%, and rounding it flattens the band. */

@@ -43,6 +43,14 @@ export function momentCount(durationSeconds: number): number {
   return Math.max(MIN_MOMENTS, Math.min(Math.floor(durationSeconds / SECONDS_PER_MOMENT), MAX_MOMENTS))
 }
 
+/**
+ * With no transcript the moments are evenly spaced placeholders of this length
+ * (internal/media/probe.go:126, `const clipLen = 45.0`). With no ffprobe the
+ * recording's length is unknown (probe.go:40), which the placeholders read as
+ * 60 seconds (probe.go:124), so there is one moment.
+ */
+export const FALLBACK_CLIP_SECONDS = 45
+
 /** internal/media/transcribe.go:18 */
 export const DEFAULT_MODEL_FILE = 'ggml-base.bin'
 /** internal/media/transcribe.go:33, the variable that points at another model file. */

@@ -7,6 +7,7 @@ import {
   CHECKED_COMMIT,
   CLIP_NAME_CHARS,
   DEFAULT_MODEL_FILE,
+  FALLBACK_CLIP_SECONDS,
   INSTALL_COMMAND,
   LARGER_MODELS,
   MAX_CLIP_SECONDS,
@@ -65,6 +66,10 @@ describe('the facts of the command line, as the page states them', () => {
     expect(NETWORK_LINE).toBe(
       'network: none: trady makes no network calls; ffmpeg, ffprobe and whisper-cli run on local files',
     )
+  })
+
+  it('makes a placeholder moment of 45 seconds when there is no transcript', () => {
+    expect(FALLBACK_CLIP_SECONDS).toBe(45)
   })
 
   it('names the cipher, the agent variable and the clip file name length', () => {
@@ -162,6 +167,45 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
 
   it('names the cipher at cli.go line 73', () => {
     expect(goLine('internal/cli/cli.go', 73)).toContain(STORE_CIPHER)
+  })
+
+  it('scores a window by cue words, questions, numbers and speech pace, as the page lists them (score.go lines 96 to 109)', () => {
+    expect(goLine('internal/media/score.go', 96)).toContain('countPhrase(words, cue)')
+    expect(goLine('internal/media/score.go', 103)).toContain('strings.Count(text, "?")')
+    expect(goLine('internal/media/score.go', 105)).toContain('unicode.IsDigit')
+    expect(goLine('internal/media/score.go', 109)).toContain('rate := float64(len(words)) / dur')
+  })
+
+  it('labels a window story when no cue word matched, so most moments are story in a language without cue words (score.go line 92)', () => {
+    expect(goLine('internal/media/score.go', 92)).toContain('best, bestHits := "story", 0')
+    expect(goLine('internal/media/score.go', 99)).toContain('if hits > bestHits {')
+  })
+
+  it('writes one caption for each segment, not for each word (captions.go lines 17 and 24)', () => {
+    expect(goLine('internal/media/captions.go', 17)).toContain('for _, s := range segs {')
+    expect(goLine('internal/media/captions.go', 24)).toContain('plainCaption(s.Text)')
+  })
+
+  it('needs ffmpeg to transcribe, and has no duration without ffprobe (transcribe.go line 52, probe.go line 40)', () => {
+    expect(goLine('internal/media/transcribe.go', 52)).toContain('ffmpeg not found in PATH')
+    expect(goLine('internal/media/probe.go', 40)).toContain('ffprobe not found; duration unknown')
+  })
+
+  it('makes one 45 second placeholder moment when there is no transcript and no duration (probe.go lines 123 to 130)', () => {
+    expect(goLine('internal/media/probe.go', 123)).toContain('if durationSec <= 0 {')
+    expect(goLine('internal/media/probe.go', 124)).toContain('durationSec = 60')
+    expect(goLine('internal/media/probe.go', 126)).toContain(`const clipLen = ${FALLBACK_CLIP_SECONDS}.0`)
+    expect(goLine('internal/media/probe.go', 128)).toContain('n := int(durationSec / 90)')
+    expect(goLine('internal/media/probe.go', 129)).toContain('if n < 1 {')
+    expect(momentCount(0)).toBe(1)
+  })
+
+  it('refuses `guide install` from an agent, so the page cannot tell an agent to run it (guide.go lines 31 and 32, out.go line 149)', () => {
+    expect(goLine('internal/cli/guide.go', 30)).toContain('func guideInstall() int {')
+    expect(goLine('internal/cli/guide.go', 31)).toContain('if out.IsAgent() {')
+    expect(goLine('internal/cli/guide.go', 32)).toContain('out.NeedsPerson("guide install")')
+    expect(goLine('internal/out/out.go', 156)).toContain('func NeedsPerson(')
+    expect(goLine('internal/out/out.go', 157)).toContain('"NEEDS_PERSON"')
   })
 
   it('names the agent variable at out.go line 149', () => {

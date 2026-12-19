@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { dictionaries } from '@/lib/i18n'
+import { SELECTED_MOMENTS } from '../episode-fixture'
 import { SelectionTimeline } from '../SelectionTimeline'
 
 /**
@@ -45,6 +46,18 @@ describe('selection timeline words', () => {
     expect(html).toContain('Skor 71 dari 99.')
     expect(html).toContain('16 menit rekaman, 8 momen terpilih')
     expect(html).not.toMatch(/Moment \d of|Category:|Scored |moments in this example/)
+  })
+
+  it('marks every moment title as English, on both pages, because the made-up recording is in English', () => {
+    for (const locale of ['en', 'id'] as const) {
+      const html = render(locale)
+      // Each of the 8 titles shows up in the label of its block; the readout adds it only while one is active.
+      const titles = [...html.matchAll(/<span lang="en">([^<]+)<\/span>/g)].map((m) => m[1])
+      expect(titles, locale).toHaveLength(SELECTED_MOMENTS.length)
+      expect(titles.map((t) => t?.replaceAll('&#x27;', "'")), locale).toEqual(SELECTED_MOMENTS.map((m) => m.title))
+      // And the Indonesian words around a title are not inside the English span.
+      expect(html).not.toMatch(/<span lang="en">[^<]*(Kategori|Mulai pada|Skor)/)
+    }
   })
 
   it('says in English that the recording is made up, and what the numbers are', () => {
