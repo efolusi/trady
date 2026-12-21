@@ -124,7 +124,7 @@ describe.each(LOCALES)("Trady's part (%s)", (lang) => {
   })
 
   it('names the folder, the variable that moves it, and the cipher of the records', () => {
-    // internal/home/home.go and internal/cli/cli.go of sgnd/trady.
+    // internal/home/home.go and internal/sealrow of sgnd/trady (internal/cli/route.go on main).
     const privacy = partText(lang, 'privacy')
     expect(privacy).toContain('`~/.trady`')
     expect(privacy).toContain('`TRADY_HOME`')
@@ -145,12 +145,28 @@ describe.each(LOCALES)("Trady's part (%s)", (lang) => {
     expect(partText(lang, 'privacy')).toContain(`\`${THEME_STORAGE_KEY}\``)
   })
 
-  it('names no visit statistics while the site has Web Analytics switched off', () => {
-    // next.config.ts records the state: the policy allows its hosts, and it is off today.
-    expect(readFileSync('next.config.ts', 'utf8')).toMatch(/It is not on today\./)
+  it('the config comment and the notice agree', () => {
+    // Web Analytics is switched on in the Cloudflare dashboard, outside this code, so no test here can
+    // see it. This one keeps the comment in next.config.ts, which records that it is off, and the
+    // notice, which names no visit statistics, in step.
+    expect(readFileSync('next.config.ts', 'utf8'), 'the config comment and the notice agree').toMatch(/It is not on today\./)
     const privacy = partText(lang, 'privacy')
-    expect(privacy).not.toMatch(/analytics|statistic|statistik/i)
+    expect(privacy, 'the config comment and the notice agree').not.toMatch(/analytics|statistic|statistik/i)
     expect(privacy).toContain('Cloudflare')
+  })
+
+  it('says the site keeps no request log of its own while wrangler.jsonc has observability off', () => {
+    // wrangler.jsonc allows whole-line // comments only, so dropping those lines leaves plain JSON.
+    const config = JSON.parse(
+      readFileSync('wrangler.jsonc', 'utf8')
+        .split('\n')
+        .filter((line) => !line.trim().startsWith('//'))
+        .join('\n'),
+    ) as { observability?: { enabled?: boolean } }
+    expect(config.observability?.enabled, 'Workers observability keeps a request log').toBe(false)
+    const privacy = partText(lang, 'privacy')
+    expect(privacy).toContain(lang === 'en' ? 'The site keeps no request log of its own.' : 'Situs ini sendiri tidak menyimpan log permintaan.')
+    expect(privacy).not.toMatch(/request logs?\b(?! of its own)|log of the requests|log permintaan yang|dan log permintaan/i)
   })
 
   it('describes nothing that is not built: no account, payment, price or paid licence', () => {

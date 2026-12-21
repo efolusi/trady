@@ -5,7 +5,8 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "observability": { "enabled": true },
+  // Off: a product page needs no request log, and the privacy notice says the site keeps none.
+  "observability": { "enabled": false },
   // Custom domain (Workers-managed DNS) since 2026-12-19, like the other product sites. Until
   // then the zone held A records of its own for this name, and the Worker used zone routes.
   "routes": [{ "pattern": "trady.efolusi.com", "custom_domain": true }],

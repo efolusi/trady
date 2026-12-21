@@ -4,12 +4,15 @@
  *
  * Each fact about the command line is from sgnd/trady at CHECKED_COMMIT (./cli-facts) and at its main
  * branch, which agree on all of them: the store in ~/.trady or TRADY_HOME (internal/home/home.go),
- * sealed with AES-256-GCM (internal/cli/cli.go), its key in the macOS Keychain under "trady vault",
+ * sealed with AES-256-GCM (internal/sealrow; internal/cli/route.go on main), its key in the macOS Keychain under "trady vault",
  * in store.key or from a passphrase (internal/store, docs/features/store.md), clips to --to or to
- * exports (internal/cli), no network code (docs/features/privacy.md and its test). Each fact about the
+ * exports (internal/cli), no network code (docs/features/privacy.md and its test). One fact is from main
+ * only: when ffmpeg has no libass, Trady saves the captions as a plain .srt beside the clip
+ * (internal/media/probe.go). Each fact about the
  * site is from its own code: src/middleware.ts (the `lang` cookie and the country), src/lib/theme.ts
  * (the storage key), next.config.ts (fonts, pictures and scripts from the site itself; Web Analytics
- * off, so it is not named) and wrangler.jsonc (served by Cloudflare, with its logs on). A part names
+ * off, as its comment records, so it is not named) and wrangler.jsonc (served by Cloudflare, with
+ * observability off, so the site keeps no request log of its own). A part names
  * nothing that is not built.
  */
 
@@ -78,9 +81,9 @@ export const privacyPart: LegalPart = {
       id: 'trady',
       head: 'Trady',
       blocks: [
-        `Trady runs on your own computer, so [Software on your device](#device) applies to it. Your recordings stay where you keep them. The transcripts and moments Trady makes, and its records of each run, are kept in \`~/.trady\`, or in the folder that \`TRADY_HOME\` names, encrypted with ${STORE_CIPHER}. The key stays on that computer: in the macOS Keychain, in a key file in that folder, or derived from a passphrase you set. We hold no key. Clips are saved to the folder you choose, or to \`exports\` in that folder.`,
+        `Trady runs on your own computer, so [Software on your device](#device) applies to it. Your recordings stay where you keep them. The transcripts and moments Trady makes, and its records of each run, are kept in \`~/.trady\`, or in the folder that \`TRADY_HOME\` names, encrypted with ${STORE_CIPHER}. The key stays on that computer: in the macOS Keychain, in a key file in that folder, or derived from a passphrase you set. We hold no key. Clips, and the caption files Trady saves beside them when ffmpeg cannot burn captions in, are not encrypted: they are saved to the folder you choose, or to \`exports\` in that folder.`,
         'Trady makes no network calls. It gives ffmpeg and whisper.cpp only files on your computer, and it sends nothing to us or to an AI service. So we receive no recording, transcript, clip or usage data from Trady, and we hold no personal data from it.',
-        'To delete what Trady stored, delete `~/.trady`, or the folder that `TRADY_HOME` names. On macOS, also delete the Keychain item whose name starts with `trady vault`. Clips you saved to another folder stay until you delete them. What you are responsible for when you use Trady is in the [terms]({terms}#trady).',
+        'To delete what Trady stored, delete `~/.trady`, or the folder that `TRADY_HOME` names. On macOS, also delete the Keychain item whose name starts with `trady vault`. Clips and caption files you saved to another folder stay until you delete them. What you are responsible for when you use Trady is in the [terms]({terms}#trady).',
       ],
     },
     {
@@ -89,15 +92,15 @@ export const privacyPart: LegalPart = {
       blocks: [
         {
           ul: [
-            '**Requests and security:** Cloudflare serves the site. It processes request data such as your IP address and browser to deliver and protect the site, and keeps a log of the requests the site answers. When a page fails to load, your browser can send Cloudflare a short report of the failure. Legal basis: legitimate interests, to run and protect the site.',
-            '**Language:** when you open trady.efolusi.com with no language in the address, the site picks English or Indonesian from the country that Cloudflare finds for your IP address, and does not keep that country. When you open a page in one language, a cookie named `lang` remembers that language for one year. Legal basis: legitimate interests, to show the site in your language.',
+            '**Requests and security:** Cloudflare, our service provider, delivers the site (see [Who we share data with](#sharing)). It processes each request, with data such as your IP address and browser, to deliver and protect the site. The site keeps no request log of its own. When a page fails to load, your browser can send Cloudflare a short report of the failure. Legal basis: legitimate interests, to run and protect the site.',
+            '**Language:** when you open trady.efolusi.com with no language in the address, the site picks English or Indonesian from the country that Cloudflare finds for your IP address. The site itself does not store that country. When you open a page in one language, a cookie named `lang` remembers that language for one year. Legal basis: legitimate interests, to show the site in your language.',
             `**Theme:** when you choose light, dark or the setting of your device with the switch at the top of the page, your browser keeps the choice in its own storage, under \`${THEME_STORAGE_KEY}\`. The choice stays in your browser and is not sent to us.`,
           ],
         },
         'The pages load their fonts, pictures and scripts from trady.efolusi.com itself. The site has no form and no sign-in, so it collects nothing you type. A link to GitHub takes you to GitHub, which handles your visit under its own privacy policy.',
         'How long:',
         { ul: ['The `lang` cookie: one year.', 'The theme choice: until you clear the storage of your browser.'] },
-        'Service provider for trady.efolusi.com: Cloudflare (delivery, protection and request logs).',
+        'Service provider for trady.efolusi.com: Cloudflare (delivery and protection).',
       ],
     },
   ],
