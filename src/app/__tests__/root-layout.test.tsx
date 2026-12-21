@@ -50,6 +50,17 @@ describe('root layouts', () => {
     expect(html).not.toContain('nonce')
   })
 
+  it('turn off the page fade the Meridian stylesheet adds to every change of page', () => {
+    // Meridian's base sheet has `@view-transition { navigation: auto }`; the site never faded.
+    for (const html of [
+      renderToStaticMarkup(<EnglishLayout>{null}</EnglishLayout>),
+      renderToStaticMarkup(<IndonesianLayout>{null}</IndonesianLayout>),
+      renderToStaticMarkup(<GlobalNotFound />),
+    ]) {
+      expect(html).toMatch(/<html[^>]*\sdata-page-transition="off"/)
+    }
+  })
+
   it('keep the base address and the title suffix of each language', () => {
     for (const metadata of [enMetadata, idMetadata]) {
       expect(String(metadata.metadataBase)).toBe('https://trady.efolusi.com/')
