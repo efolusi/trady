@@ -84,8 +84,7 @@ describe('pages', () => {
       ),
     ]
     // The two API hosts and the two app hosts the site used to talk to or send people to, their dev twins, and the
-    // variables that pointed at them. The privacy page still names my.efolusi.com in its retired text, so that host is
-    // checked in the copy instead (landing-text.test.tsx).
+    // variables that pointed at them. my.efolusi.com is checked in the copy (landing-text.test.tsx).
     const retired = [
       'trady-api.efolusi.com',
       'dev-trady-api.efolusi.com',

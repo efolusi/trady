@@ -1,129 +1,91 @@
 import Link from 'next/link'
-import type { ReactNode } from 'react'
-import { dictionaries, type LegalBlock, type LegalDoc, type Locale } from '@/lib/i18n'
-import { LegalList, LegalPage, LegalSection, LegalSubheading } from './LegalPage'
+import { Fragment } from 'react'
+import { dictionaries, type Locale } from '@/lib/i18n'
+import type { LegalBlock, LegalDocument as LegalDoc } from '@/lib/legal'
+import { parseInline } from '@/lib/legal-inline.js'
+import { Inline } from './Inline'
+import { LegalContents, LegalList, LegalPage, LegalSection, LegalSubheading } from './LegalPage'
+import styles from './LegalPage.module.css'
 
 /**
- * Renders one legal document, in one language, from the dictionary.
- *
- * The prose used to be JSX inside the privacy and terms pages, which is why
- * those two pages were the last English-only pages on the site: a second
- * language meant a second copy of the markup, and two copies of a legal
- * document is how they end up saying different things. The sentences live in
- * lib/i18n.ts now and this file is the only thing that knows how to draw them.
- *
- * Both documents describe a hosted service that is not available, and their
- * bodies are kept as they were written. Each opens with `legal.retired`, which
- * says so.
+ * Renders one legal document, in one language: the base text of PT Efolusi Dunia Teknologi with
+ * Trady's part placed in it (lib/legal.ts). The text marks links and strong words the way
+ * lib/legal-inline.js reads them, and `code` the way the rest of the site does (Inline).
  *
  * Still a server component, so neither document ships a byte of JavaScript.
  */
 
-/**
- * The session lifetime, in days.
- *
- * Here rather than in the dictionary because it is a fact about the code, not
- * a sentence: apps/api/src/auth/session.ts, SESSION_TTL_SECONDS. A translator
- * must not be able to change what the page claims.
- */
-const SESSION_LIFETIME_DAYS = 14
-
-const SUPPORT_EMAIL = 'hi@efolusi.com'
-
-/** `{token}` and the text around it, in order. */
-const TOKEN = /(\{[a-zA-Z]+\})/
-
-/**
- * Substitutes the `{tokens}` a dictionary string may carry.
- *
- * An unknown token is rendered as it is written rather than dropped: a
- * document with a visible `{whatever}` in it is a bug someone reports, and a
- * document with a silently missing address is a bug nobody notices.
- */
-function inline(text: string, locale: Locale): ReactNode {
-  const t = dictionaries[locale]
-  return text.split(TOKEN).map((part, i) => {
-    const key = `${i}-${part}`
-    switch (part) {
-      case '{email}':
-        return (
-          <a href={`mailto:${SUPPORT_EMAIL}`} key={key}>
-            {SUPPORT_EMAIL}
-          </a>
-        )
-      case '{privacyLink}':
-        return (
-          <Link href={`/${locale}/privacy`} key={key}>
-            {t.legal.privacyLinkLabel}
-          </Link>
-        )
-      case '{sessionDays}':
-        return (
-          <span className="mk-measured" key={key}>
-            {SESSION_LIFETIME_DAYS}
-          </span>
-        )
-      case '{address}':
-        return (
-          <span key={key}>
-            Bumi Cikande Indah, Blok D12 No 15, Cikande, Kab. Serang, Banten 42186
-          </span>
-        )
-      case '{openRouterLead}':
-        return <strong key={key}>OpenRouter.</strong>
-      default:
-        return <span key={key}>{part}</span>
+/** One string of the document, with its links, strong words and code spans. */
+function Text({ text, locale }: { text: string; locale: Locale }) {
+  return parseInline(text, locale).map((part, i) => {
+    if (part.type === 'strong') return <strong key={i}>{part.text}</strong>
+    if (part.type === 'link') {
+      // Addresses of this site go through the router; the rest are plain links.
+      return part.href.startsWith('/') ? (
+        <Link href={part.href} key={i}>
+          {part.text}
+        </Link>
+      ) : (
+        <a href={part.href} key={i}>
+          {part.text}
+        </a>
+      )
     }
+    return (
+      <Fragment key={i}>
+        <Inline text={part.text} />
+      </Fragment>
+    )
   })
 }
 
-function renderBlock(block: LegalBlock, locale: Locale, key: string): ReactNode {
-  if ('h3' in block) return <LegalSubheading key={key}>{block.h3}</LegalSubheading>
-  if ('list' in block) {
+/**
+ * A paragraph, a list or a sub-heading. A block of another shape (the base may add one, such as a
+ * table) stops the build instead of leaving a hole in the page.
+ */
+function Block({ block, locale }: { block: LegalBlock; locale: Locale }) {
+  if (typeof block === 'string') {
     return (
-      <LegalList key={key}>
-        {block.list.map((item) => (
-          <li key={item}>{inline(item, locale)}</li>
+      <p className="mk-prose">
+        <Text locale={locale} text={block} />
+      </p>
+    )
+  }
+  if ('ul' in block) {
+    return (
+      <LegalList>
+        {block.ul.map((item) => (
+          <li key={item}>
+            <Text locale={locale} text={item} />
+          </li>
         ))}
       </LegalList>
     )
   }
-  return (
-    <p className="mk-prose" key={key}>
-      {inline(block.p, locale)}
-    </p>
-  )
+  if ('h3' in block) {
+    return (
+      <LegalSubheading id={block.id}>
+        <Text locale={locale} text={block.h3} />
+      </LegalSubheading>
+    )
+  }
+  throw new Error(`The legal page cannot draw this block: ${JSON.stringify(block)}`)
 }
 
 export function LegalDocument({ doc, locale }: { doc: LegalDoc; locale: Locale }) {
-  const t = dictionaries[locale]
   return (
-    <LegalPage
-      eyebrow={doc.eyebrow}
-      lede={doc.lede}
-      locale={locale}
-      note={
-        <>
-          {/* First, before anything else: the service this document describes is
-              not available, so a reader never takes it for the terms of the
-              command line. */}
-          <p>
-            <strong>{inline(t.legal.retired, locale)}</strong>
-          </p>
-          {doc.note.map((paragraph) => (
-            <p key={paragraph}>{inline(paragraph, locale)}</p>
+    <LegalPage locale={locale} metaLine={doc.metaLine} t={dictionaries[locale]} title={doc.title}>
+      <div className={styles.intro}>
+        {doc.intro.map((block, i) => (
+          <Block block={block} key={i} locale={locale} />
+        ))}
+      </div>
+      <LegalContents head={doc.contentsHead} sections={doc.sections} />
+      {doc.sections.map((section) => (
+        <LegalSection id={section.id} key={section.id} title={section.head}>
+          {section.blocks.map((block, i) => (
+            <Block block={block} key={i} locale={locale} />
           ))}
-          {/* English is the text that binds. Saying so on the English page
-              would be noise, so the line appears only where it is true. */}
-          {locale !== 'en' ? <p>{t.legal.governingNote}</p> : null}
-        </>
-      }
-      t={t}
-      title={doc.title}
-    >
-      {Object.entries(doc.sections).map(([id, section]) => (
-        <LegalSection id={id} key={id} title={section.title}>
-          {section.blocks.map((block, i) => renderBlock(block, locale, `${id}-${i}`))}
         </LegalSection>
       ))}
     </LegalPage>
