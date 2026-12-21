@@ -19,7 +19,9 @@ import type { NextConfig } from 'next'
  * static.cloudflareinsights.com and cloudflareinsights.com belong to Cloudflare Web Analytics
  * (cookieless), which the Worker's zone may inject into the page: its beacon loads from the first
  * host and posts to the second. They were allowed before this policy took its present form, and
- * stay allowed so a switched-on beacon does not fill the console with violations.
+ * stay allowed so a switched-on beacon does not fill the console with violations. It is not on today.
+ * The pages served on 2026-12-21 carried no beacon, so the privacy notice names no visit statistics
+ * (src/lib/legal-en.ts and legal-id.ts). Switching it on means naming it there first.
  *
  * Tests pin every directive (src/__tests__/next-config.test.ts).
  */

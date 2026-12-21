@@ -1,0 +1,160 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+
+import { LICENSE_NAME, STORE_CIPHER } from '../cli-facts'
+import { LOCALES } from '../i18n'
+import { LEGAL, PARTS } from '../legal'
+import { legalLinks } from '../legal-inline.js'
+import { THEME_STORAGE_KEY } from '../theme'
+
+/**
+ * The terms and the privacy notice: the base text of PT Efolusi Dunia Teknologi, copied unchanged,
+ * and Trady's own part. The base says how a product site takes it (docs/legal-base.md of
+ * efolusi/efolusi): copy four files at one commit with a header, write a part per language, and test
+ * that both languages have the same section ids and the same facts.
+ */
+
+const BASE_COMMIT = '1f9b9f802ce95589740dd1c6f91ae54112341180'
+
+/**
+ * SHA-256 of each file as efolusi/efolusi has it at BASE_COMMIT, without our header. Taken from the
+ * files fetched from that commit, not from the copies here, so a copy that was edited or reformatted
+ * fails. A new base commit changes these together with BASE_COMMIT.
+ */
+const BASE_SHA256: Record<string, string> = {
+  'legal-base-en.js': '53a90a8757f09232ec2aaf071fe86f00dab4e577cf3c91195f309f9367742545',
+  'legal-base-id.js': 'aeb25b50a8e823238f718fea9b4daa8ffb93d1d66934c32ea4ef07e3a76d887c',
+  'legal-compose.js': '5f7069bc8767d3ec06bc5f8fd1f2d6f49a7996550998014b5d654cf5bf3ed3f6',
+  'legal-inline.js': 'a03aba067fe9df78873d2e5d7513aa3454235ed44658cc420bc71068d92a5deb',
+}
+const COPIES = Object.keys(BASE_SHA256)
+const HEADER_LINES = 7
+
+describe('the copies of the base text', () => {
+  it.each(COPIES)('%s starts with the licence header naming the commit it was copied from', (file) => {
+    const head = readFileSync(`src/lib/${file}`, 'utf8').split('\n').slice(0, HEADER_LINES).join('\n')
+    expect(head).toContain('SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License')
+    expect(head).toContain(`Copied from efolusi/efolusi at ${BASE_COMMIT}. Copyright (c) 2026 PT Efolusi Dunia Teknologi.`)
+    expect(head).toContain(`https://github.com/efolusi/efolusi/blob/${BASE_COMMIT}/LICENSE`)
+    expect(head).toContain('it may not be used for another product, site or service.')
+  })
+
+  it.each(COPIES)('%s is the file of that commit, unchanged, under the header', (file) => {
+    const body = readFileSync(`src/lib/${file}`, 'utf8').split('\n').slice(HEADER_LINES).join('\n')
+    expect(createHash('sha256').update(body).digest('hex')).toBe(BASE_SHA256[file])
+  })
+
+  it('the README names every copy, the licence that covers it, and where a change is made', () => {
+    const readme = readFileSync('README.md', 'utf8').replace(/\s+/g, ' ')
+    for (const file of COPIES) expect(readme).toContain(`\`src/lib/${file}\``)
+    expect(readme).toContain(
+      'are copied from efolusi/efolusi and stay under the Efolusi Reference License of that repository. They may stay, unchanged, in this repository and its forks, and may not be used for another product, site or service.',
+    )
+    expect(readme).toContain('A change to these four files is made in efolusi/efolusi')
+  })
+})
+
+/** Every string in a value, markup included. */
+function strings(value: unknown): string[] {
+  if (typeof value === 'string') return [value]
+  if (Array.isArray(value)) return value.flatMap(strings)
+  if (value && typeof value === 'object') return Object.values(value).flatMap(strings)
+  return []
+}
+
+const partText = (lang: 'en' | 'id', kind: 'terms' | 'privacy') => strings(PARTS[lang][kind]).join('\n')
+
+/** The `code spans` of a text: file names, variables and storage keys, which no translation changes. */
+const codeSpans = (text: string) => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]).sort()
+
+describe.each(['terms', 'privacy'] as const)('the %s in both languages', (kind) => {
+  it('have the same section ids, in the same order', () => {
+    expect(LEGAL.id[kind].sections.map((s) => s.id)).toEqual(LEGAL.en[kind].sections.map((s) => s.id))
+  })
+
+  it('link to the same places', () => {
+    expect(legalLinks(LEGAL.id[kind], 'en')).toEqual(legalLinks(LEGAL.en[kind], 'en'))
+  })
+
+  it("name the same files, variables and keys in Trady's part", () => {
+    expect(codeSpans(partText('id', kind))).toEqual(codeSpans(partText('en', kind)))
+  })
+
+  it('add two sections of their own, Trady and the website, between the base sections', () => {
+    const ids = LEGAL.en[kind].sections.map((s) => s.id)
+    expect(PARTS.en[kind].sections.map((s) => s.id)).toEqual(['trady', 'site'])
+    expect(ids.indexOf('trady')).toBeGreaterThan(ids.indexOf('device'))
+    expect(ids.indexOf('site')).toBeLessThan(ids.indexOf('contact'))
+  })
+
+  it('every link inside the page points at a section the page has', () => {
+    for (const lang of LOCALES) {
+      const ids = new Set(LEGAL[lang][kind].sections.map((s) => s.id))
+      const anchors = legalLinks(LEGAL[lang][kind], lang).filter((href) => href.startsWith('#'))
+      expect(anchors.length).toBeGreaterThan(0)
+      for (const href of anchors) expect(ids, href).toContain(href.slice(1))
+    }
+  })
+})
+
+describe.each(LOCALES)("Trady's part (%s)", (lang) => {
+  it('says the command line runs on the computer and points at the base section for that', () => {
+    expect(partText(lang, 'terms')).toContain('](#device)')
+    expect(partText(lang, 'privacy')).toContain('](#device)')
+  })
+
+  it('names who holds the command line and who holds the site', () => {
+    const terms = partText(lang, 'terms')
+    expect(terms).toContain('Sugeng Agung Suganda')
+    expect(terms).toContain('PT Efolusi Dunia Teknologi')
+  })
+
+  it('names the licence of the command line and the licence of this site, each with its repository', () => {
+    const terms = partText(lang, 'terms')
+    expect(terms).toContain('[github.com/sgnd/trady](https://github.com/sgnd/trady)')
+    expect(terms).toContain(`(${LICENSE_NAME})`)
+    expect(terms).toContain('[github.com/efolusi/trady](https://github.com/efolusi/trady)')
+    // The first line of the site's own LICENSE is the name of its licence.
+    expect(terms).toContain(readFileSync('LICENSE', 'utf8').split('\n')[0]?.trim())
+  })
+
+  it('names the programs by others that Trady runs', () => {
+    for (const program of ['ffmpeg', 'whisper.cpp']) expect(partText(lang, 'terms')).toContain(program)
+  })
+
+  it('names the folder, the variable that moves it, and the cipher of the records', () => {
+    // internal/home/home.go and internal/cli/cli.go of sgnd/trady.
+    const privacy = partText(lang, 'privacy')
+    expect(privacy).toContain('`~/.trady`')
+    expect(privacy).toContain('`TRADY_HOME`')
+    expect(privacy).toContain(STORE_CIPHER)
+  })
+
+  it('gives the name and the period of the language cookie that src/middleware.ts sets', () => {
+    const middleware = readFileSync('src/middleware.ts', 'utf8')
+    expect(middleware).toContain("const COOKIE = 'lang'")
+    expect(middleware).toContain('const YEAR = 60 * 60 * 24 * 365')
+    expect(middleware).toContain('maxAge: YEAR')
+    const privacy = partText(lang, 'privacy')
+    expect(privacy).toContain('`lang`')
+    expect(privacy).toContain(lang === 'en' ? 'one year' : 'satu tahun')
+  })
+
+  it('gives the storage key the theme switch uses', () => {
+    expect(partText(lang, 'privacy')).toContain(`\`${THEME_STORAGE_KEY}\``)
+  })
+
+  it('names no visit statistics while the site has Web Analytics switched off', () => {
+    // next.config.ts records the state: the policy allows its hosts, and it is off today.
+    expect(readFileSync('next.config.ts', 'utf8')).toMatch(/It is not on today\./)
+    const privacy = partText(lang, 'privacy')
+    expect(privacy).not.toMatch(/analytics|statistic|statistik/i)
+    expect(privacy).toContain('Cloudflare')
+  })
+
+  it('describes nothing that is not built: no account, payment, price or paid licence', () => {
+    const text = `${partText(lang, 'terms')}\n${partText(lang, 'privacy')}`
+    expect(text).not.toMatch(/subscription|langganan|price|harga|invoice|commercial|komersial|trademark|merek dagang/i)
+  })
+})

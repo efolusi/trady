@@ -32,9 +32,8 @@ vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
 
 const { LandingPage } = await import('../LandingPage')
 
-/** The copy of the landing page: everything in the dictionary except the legal documents. */
+/** The copy of the landing page: everything in the dictionary. The legal documents live in lib/legal.ts. */
 function copyOf(t: Dictionary): Array<[string, string]> {
-  const { legal: _legal, ...rest } = t
   const out: Array<[string, string]> = []
   const walk = (value: unknown, path: string) => {
     if (typeof value === 'string') out.push([path, value])
@@ -43,7 +42,7 @@ function copyOf(t: Dictionary): Array<[string, string]> {
       for (const [k, v] of Object.entries(value)) walk(v, path ? `${path}.${k}` : k)
     }
   }
-  walk(rest, '')
+  walk(t, '')
   return out
 }
 

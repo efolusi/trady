@@ -2,6 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { dictionaries, LOCALES, type Locale } from '@/lib/i18n'
+import { LEGAL } from '@/lib/legal'
+import { LEGAL_VERSION } from '@/lib/legal-base-en.js'
 
 /**
  * What each page says about itself, in the language it is in.
@@ -72,35 +74,56 @@ describe('the landing page', () => {
 })
 
 describe('the legal pages', () => {
-  it.each(LOCALES)('open with the notice that the service they describe is not available, in %s', async (locale) => {
+  const KINDS = ['terms', 'privacy'] as const
+
+  it.each(LOCALES)('render every section of the composed document, with a contents list, in %s', async (locale) => {
     const { LegalDocument } = await import('@/components/marketing/LegalDocument')
-    const t = dictionaries[locale]
-    for (const doc of [t.legal.privacy, t.legal.terms]) {
+    for (const kind of KINDS) {
+      const doc = LEGAL[locale][kind]
       const html = renderToStaticMarkup(<LegalDocument doc={doc} locale={locale} />)
-      const notice = html.indexOf('<strong>')
-      expect(notice, 'no notice').toBeGreaterThan(-1)
-      expect(html.slice(notice)).toContain(locale === 'en' ? 'is not available' : 'tidak tersedia')
-      // First of the note, before the document's own paragraphs and the sections.
-      expect(notice).toBeLessThan(html.indexOf(doc.note[0] ?? 'zzz'))
-      expect(notice).toBeLessThan(html.indexOf('aria-labelledby='))
-      expect(html).toContain('mailto:hi@efolusi.com')
+      expect(html).toContain(`<h1`)
+      expect(html).toContain(doc.title)
+      for (const section of doc.sections) {
+        expect(html, section.id).toContain(`id="${section.id}"`)
+        expect(html, section.id).toContain(`href="#${section.id}"`)
+      }
     }
   })
 
-  it.each(LOCALES)('say in their search description that they describe a retired service, in %s', async (locale) => {
-    const page = await (locale === 'en' ? import('../en/privacy/page') : import('../id/privacy/page'))
-    expect(page.metadata.description).toBe(dictionaries[locale].legal.retiredShort)
-    const terms = await (locale === 'en' ? import('../en/terms/page') : import('../id/terms/page'))
-    expect(terms.metadata.description).toBe(dictionaries[locale].legal.retiredShort)
+  it.each(LOCALES)('show the version and date of the base text, in %s', async (locale) => {
+    const { LegalDocument } = await import('@/components/marketing/LegalDocument')
+    for (const kind of KINDS) {
+      const html = renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} />)
+      expect(html).toContain(LEGAL_VERSION)
+      expect(html).toContain(locale === 'en' ? 'Last updated 21 December 2026' : 'Terakhir diperbarui 21 Desember 2026')
+    }
   })
 
-  it('keep the body of both documents as it was written', () => {
-    // Rewriting legal text is the company's decision, not a side effect of a copy change.
-    expect(dictionaries.en.legal.privacy.sections['what-we-collect']?.title).toBe('What we collect')
-    expect(Object.keys(dictionaries.en.legal.privacy.sections)).toEqual(
-      Object.keys(dictionaries.id.legal.privacy.sections),
+  it.each(LOCALES)('leave no placeholder, token or retired notice in the page, in %s', async (locale) => {
+    const { LegalDocument } = await import('@/components/marketing/LegalDocument')
+    for (const kind of KINDS) {
+      const html = renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} />)
+      expect(html).not.toMatch(/<mark|\{lang\}|\{terms\}|\{privacy\}|\*\*|\]\(|TBD|TODO/)
+      expect(html).not.toMatch(/hosted service|layanan daring yang dijelaskan/)
+      // Each document links to the other, in the language of the page.
+      expect(html).toContain(`href="/${locale}/${kind === 'terms' ? 'privacy' : 'terms'}`)
+    }
+  })
+
+  it('refuse a block they cannot draw, instead of dropping it', async () => {
+    const { LegalDocument } = await import('@/components/marketing/LegalDocument')
+    const doc = LEGAL.en.terms
+    const broken = { ...doc, sections: [{ id: 'x', head: 'X', blocks: [{ table: { head: [], rows: [] } }] }] }
+    expect(() => renderToStaticMarkup(<LegalDocument doc={broken as unknown as typeof doc} locale="en" />)).toThrow(
+      /cannot draw/,
     )
-    expect(Object.keys(dictionaries.en.legal.terms.sections)).toEqual(Object.keys(dictionaries.id.legal.terms.sections))
+  })
+
+  it.each(LOCALES)('describe themselves with the description of the composed document, in %s', async (locale) => {
+    const privacy = await (locale === 'en' ? import('../en/privacy/page') : import('../id/privacy/page'))
+    expect(privacy.metadata.description).toBe(LEGAL[locale].privacy.meta.description)
+    const terms = await (locale === 'en' ? import('../en/terms/page') : import('../id/terms/page'))
+    expect(terms.metadata.description).toBe(LEGAL[locale].terms.meta.description)
   })
 })
 

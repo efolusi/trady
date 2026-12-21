@@ -21,13 +21,7 @@
   margin-top: var(--space-3);
 }
 
-.lede {
-  margin-top: var(--space-5);
-  margin-bottom: 0;
-}
-
-/* The last-updated line is a measured value, so the date itself is mono via
-   .mk-measured; the label around it is prose and stays in the sans face. */
+/* The line under the title: the holder, the version and the date of the text. */
 .updated {
   margin: var(--space-6) 0 0;
   font-family: var(--font-sans);
@@ -35,28 +29,36 @@
   color: var(--text-muted);
 }
 
-/* One honest note at the top of each document, not a banner and not a shout:
-   a sunken card with a brand-side rule, which is the accent doing structural
-   work rather than decoration. */
-.note {
-  margin: 0 0 var(--space-10);
-  padding: var(--space-5) var(--space-6);
-  background: var(--surface-sunken);
-  border-left: 3px solid var(--brand-500);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+/* The introduction and the contents list, above the sections. */
+.intro :global(.mk-prose) {
+  margin-block: 0;
 }
 
-.note p {
-  margin: 0;
+.intro :global(.mk-prose) + :global(.mk-prose) {
+  margin-top: var(--space-4);
+}
+
+.contents {
+  margin: var(--space-8) 0 var(--space-12);
+  padding: var(--space-5) var(--space-6);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-md);
   font-family: var(--font-sans);
+}
+
+.contentsHead {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.contentsList {
+  margin: 0;
+  padding-left: var(--space-6);
   font-size: var(--text-md);
   line-height: var(--leading-relaxed);
   color: var(--text-secondary);
-  max-width: none;
-}
-
-.note p + p {
-  margin-top: var(--space-3);
 }
 
 /* --- Document body -------------------------------------------------------- */
@@ -119,23 +121,4 @@
 .section :global(.mk-prose) + .list,
 .section .list + :global(.mk-prose) {
   margin-top: var(--space-4);
-}
-
-/* --- Placeholder ---------------------------------------------------------- */
-
-/* A real-world detail nobody has given us yet. It is deliberately loud: a
-   legal document that ships with an invented address is worse than one that
-   ships with a visible hole, and this makes the hole impossible to miss in
-   review. Warning tone, because that is a status, which is the only thing the
-   status colours are allowed to be. */
-.placeholder {
-  background: transparent;
-  color: var(--warning-600);
-  font-family: var(--font-mono);
-  font-size: 0.9em;
-  font-weight: var(--weight-medium);
-  border: 1px dashed var(--warning-600);
-  border-radius: var(--radius-sm);
-  padding: 1px var(--space-2);
-  white-space: nowrap;
 }

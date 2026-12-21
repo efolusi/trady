@@ -1,18 +1,17 @@
 import { LegalDocument } from '@/components/marketing/LegalDocument'
-import { dictionaries } from '@/lib/i18n'
+import { LEGAL } from '@/lib/legal'
 import { pageMetadata } from '@/lib/metadata'
 
-const t = dictionaries.en
+const doc = LEGAL.en.terms
 
-/** The text describes a hosted service that is not available; the description says so. */
 export const metadata = pageMetadata({
   locale: 'en',
   path: '/terms',
-  title: t.legal.terms.metaTitle,
-  description: t.legal.retiredShort,
+  title: doc.meta.title,
+  description: doc.meta.description,
   type: 'article',
 })
 
 export default function EnglishTermsPage() {
-  return <LegalDocument doc={t.legal.terms} locale="en" />
+  return <LegalDocument doc={doc} locale="en" />
 }
