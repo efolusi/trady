@@ -25,11 +25,11 @@ export function siteMetadata(locale: Locale): Metadata {
   }
 }
 
-/** Browser chrome colour, matched to --surface-page in each theme. */
+/** Browser chrome colour, matched to Meridian's --surface-page in each theme (a test reads the package). */
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FAF9F6' },
-    { media: '(prefers-color-scheme: dark)', color: '#191512' },
+    { media: '(prefers-color-scheme: light)', color: '#FCFBF9' },
+    { media: '(prefers-color-scheme: dark)', color: '#1C1814' },
   ],
 }
 

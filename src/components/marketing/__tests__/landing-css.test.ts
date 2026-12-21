@@ -89,6 +89,10 @@ describe('control edges', () => {
     expect(globals).toMatch(/\.mk-site \.mk-btn--quiet \{[^}]*border-color:\s*var\(--text-muted\)/)
     expect(rule(module_, '.planned')).toMatch(/border:\s*1px dashed var\(--text-muted\)/)
   })
+
+  it('draws the copper primary button with --accent-edge, as Meridian draws its own, since copper on the light page is under 3:1', () => {
+    expect(globals).toMatch(/\.mk-site \.mk-btn--primary \{[^}]*border-color:\s*var\(--accent-edge\)/)
+  })
 })
 
 describe('buttons on a phone', () => {

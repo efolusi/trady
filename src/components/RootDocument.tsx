@@ -38,11 +38,13 @@ export function RootDocument({
   return (
     // suppressHydrationWarning because the script below rewrites data-theme
     // before React hydrates, so the server's guess and the live DOM legitimately
-    // differ on exactly this attribute.
+    // differ on exactly this attribute. data-page-transition="off" keeps out the
+    // fade Meridian's stylesheet gives every change of page: the site never faded.
     <html
       lang={dictionaries[locale].htmlLang}
       data-theme="light"
       data-density="comfortable"
+      data-page-transition="off"
       suppressHydrationWarning
     >
       <head>

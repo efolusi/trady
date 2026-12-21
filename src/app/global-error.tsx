@@ -20,7 +20,7 @@ export default function GlobalError({
   reset: () => void
 }): React.JSX.Element {
   return (
-    <html lang="en" data-theme="light" data-density="comfortable">
+    <html lang="en" data-theme="light" data-density="comfortable" data-page-transition="off">
       <body>
         <ErrorScreen digest={error.digest} onRetry={reset} />
       </body>

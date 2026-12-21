@@ -492,8 +492,8 @@ main[tabindex="-1"]:focus {
   white-space: nowrap;
   text-decoration: none;
   transition:
-    background var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+    background var(--dur-fast) var(--ease-enter),
+    color var(--dur-fast) var(--ease-enter);
 }
 
 .mk-btn:hover {
@@ -511,12 +511,12 @@ main[tabindex="-1"]:focus {
    --brand-500 measures 2.9:1. Same ramp, the end of it that reads. */
 .mk-btn--brand {
   background: var(--brand-700);
-  color: var(--text-on-brand);
+  color: var(--text-on-media);
 }
 
 .mk-btn--brand:hover {
   background: var(--brand-800);
-  color: var(--text-on-brand);
+  color: var(--text-on-media);
 }
 
 .mk-btn--quiet {
@@ -788,10 +788,11 @@ html:has(.mk-site) {
   border-top: 1px solid var(--border-default);
 }
 
-/* The brown band. --surface-brand is brand-900 in light and brand-950 in dark,
-   and the ink on it is fixed cream in both. */
+/* The brown band: Meridian's cocoa tone, one dark fill in both themes, with
+   fixed cream ink. Not --surface-brand, which is a light band in the light theme
+   since Meridian 2.0. */
 .mk-site .mk-section--brand {
-  background: var(--surface-brand);
+  background: var(--tone-cocoa-fill);
   color: var(--cream-50);
 }
 
@@ -804,7 +805,7 @@ html:has(.mk-site) {
 .mk-site .mk-section--brand .mk-lede,
 .mk-site .mk-section--brand .mk-prose,
 .mk-site .mk-section--brand .mk-eyebrow {
-  color: var(--text-on-brand-muted);
+  color: var(--tone-cocoa-muted);
 }
 
 /* --- Buttons ---------------------------------------------------------------- */
@@ -824,10 +825,10 @@ html:has(.mk-site) {
   line-height: 21px;
   cursor: pointer;
   transition:
-    background var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
+    background var(--dur-fast) var(--ease-enter),
+    border-color var(--dur-fast) var(--ease-enter),
+    color var(--dur-fast) var(--ease-enter),
+    transform var(--dur-fast) var(--ease-enter);
 }
 
 .mk-site .mk-btn--lg {
@@ -854,10 +855,13 @@ html:has(.mk-site) {
   flex: none;
 }
 
-/* The one filled call to action: --accent (#2C1709 light, #F3EFE7 dark).
+/* The one filled call to action: --accent, Meridian's copper in both themes.
+   Copper on the light page measures 2.6:1, so the edge is --accent-edge, as on
+   Meridian's own primary button (WCAG 1.4.11 asks 3:1).
    `a.` because Meridian's link colour would otherwise leak into the label. */
 .mk-site a.mk-btn--primary,
 .mk-site .mk-btn--primary {
+  border-color: var(--accent-edge);
   background: var(--accent);
   color: var(--accent-contrast);
 }
@@ -913,7 +917,7 @@ html:has(.mk-site) {
 
 .mk-site .mk-section--brand .mk-btn:focus-visible {
   box-shadow:
-    0 0 0 2px var(--surface-brand),
+    0 0 0 2px var(--tone-cocoa-fill),
     0 0 0 4px var(--cream-50);
 }
 
@@ -948,7 +952,7 @@ html:has(.mk-site) {
 .mk-site .mk-textlink svg {
   width: 16px;
   height: 16px;
-  transition: transform var(--dur-med, 160ms) var(--ease-out);
+  transition: transform var(--dur-base) var(--ease-enter);
 }
 
 .mk-site .mk-textlink:hover svg {
@@ -998,9 +1002,9 @@ html:has(.mk-site) {
   font-weight: var(--weight-medium);
   line-height: 21px;
   transition:
-    background var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+    background var(--dur-fast) var(--ease-enter),
+    border-color var(--dur-fast) var(--ease-enter),
+    color var(--dur-fast) var(--ease-enter);
 }
 
 .mk-site .mk-header__nav a:hover {
@@ -1030,8 +1034,8 @@ html:has(.mk-site) {
   background: transparent;
   color: var(--text-secondary);
   transition:
-    background var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+    background var(--dur-fast) var(--ease-enter),
+    color var(--dur-fast) var(--ease-enter);
 }
 
 .mk-site .mk-header__lang {
