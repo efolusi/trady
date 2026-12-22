@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -92,13 +94,20 @@ describe('commands and flags on the page', () => {
   })
 
   it('catches a command the command line does not have, a flag it does not take and a missing argument', () => {
-    expect(commandProblems('trady source add ./a.mp4 --name ep1')).toEqual([])
+    expect(commandProblems('trady source add ep1 ./a.mp4')).toEqual([])
+    expect(commandProblems('trady source add ./a.mp4 ./b.mp4 --dry-run')).toEqual([])
     expect(commandProblems('TRADY_AGENT=1 trady moment list ep1 -o json')).toEqual([])
+    expect(commandProblems('trady clip create ep1 --attach 3t2i --stop')).toEqual([])
+    expect(commandProblems('trady schema moment add')).toEqual([])
+    expect(commandProblems('trady source add ./a.mp4 --name ep1')).not.toEqual([])
     expect(commandProblems('trady clip export ep1')).not.toEqual([])
-    expect(commandProblems('trady project run ep1 --dry-run')).not.toEqual([])
-    expect(commandProblems('trady project run --out ./x')).not.toEqual([])
+    expect(commandProblems('trady project run ep1')).not.toEqual([])
+    expect(commandProblems('trady clip create --to ./x')).not.toEqual([])
+    expect(commandProblems('trady moment list ep1 extra')).not.toEqual([])
     expect(commandExists('trady clip list')).toBe(true)
+    expect(commandExists('trady agent skill install')).toBe(true)
     expect(commandExists('trady clip export')).toBe(false)
+    expect(commandExists('trady guide')).toBe(false)
   })
 })
 
@@ -148,8 +157,8 @@ describe('a goal is never written as a present fact', () => {
   // The words that name a planned capability. None of them may appear where the page says what
   // works today: the today items, the hero, the run, the privacy section and the install section.
   const PLANNED_WORDS = {
-    en: ['word by word', '9:16', 'MCP', 'Homebrew', 'motion graphic', 'template', 'script', 'audio piece', 'app', 'hosted'],
-    id: ['kata demi kata', '9:16', 'MCP', 'Homebrew', 'grafik gerak', 'templat', 'naskah', 'potongan audio', 'aplikasi', 'layanan terkelola'],
+    en: ['measured accuracy', 'hook', 'hashtag', '9:16', 'MCP', 'Homebrew', 'motion graphic', 'template', 'script', 'audio piece', 'app', 'hosted'],
+    id: ['ketepatan terukur', 'pembuka', 'tagar', '9:16', 'MCP', 'Homebrew', 'grafik gerak', 'templat', 'naskah', 'potongan audio', 'aplikasi', 'layanan terkelola'],
   } as const
 
   it.each(LOCALES)('keeps the words of a planned capability out of what works today, in %s', (locale) => {
@@ -179,7 +188,7 @@ describe('a goal is never written as a present fact', () => {
       .filter((i) => i.status === 'planned')
       .map((i) => `${i.title} ${i.body}`)
       .join(' ')
-    for (const word of ['word by word', '9:16', 'MCP', 'Homebrew', 'Motion graphics', 'Scripts']) {
+    for (const word of ['measured accuracy', 'hashtags', '9:16', 'MCP', 'Homebrew', 'Motion graphics', 'Scripts']) {
       expect(planned).toContain(word)
     }
   })
@@ -295,6 +304,14 @@ describe('the Indonesian page', () => {
     expect(pageHtml('id')).not.toMatch(/\d:\d\d to \d:\d\d/)
   })
 
+  it('says in one sentence to a screen reader which stretch was picked and how long the whole recording is', () => {
+    // The sample: the moment runs 0 to 51.72 s of a 151.84 s recording.
+    const en = pageHtml('en')
+    expect(en).toContain('<p class="sr-only">Trady picked 0:00 to 0:51 of a 2:31 recording.</p>')
+    expect(en).toMatch(/<p class="[^"]*" aria-hidden="true"><span>0:00 to 0:51<\/span><span>2:31<\/span><\/p>/)
+    expect(pageHtml('id')).toContain('<p class="sr-only">Trady memilih 0:00 sampai 0:51 dari rekaman sepanjang 2:31.</p>')
+  })
+
   it('uses the shared word list: berkas, map, peladen and the standard words', () => {
     const text = copyOf(dictionaries.id)
       .map(([, v]) => v)
@@ -316,21 +333,22 @@ describe('the Indonesian page', () => {
 })
 
 describe('the agent step', () => {
-  // `trady guide install` stops with NEEDS_PERSON when TRADY_AGENT=1 is set or there is no terminal
-  // (internal/cli/guide.go:31, pinned in cli-facts.test.ts), so a person runs it, once.
+  // `trady agent skill install` stops with NEEDS_PERSON when TRADY_AGENT=1 is set or there is no
+  // terminal, unless --project or --dry-run is given (internal/cli/agent.go:64, pinned in
+  // cli-facts.test.ts), so a person runs it, once.
   const agentStep = (locale: Locale) => {
     const step = dictionaries[locale].run.steps.find((s) => s.commands.some((c) => c.startsWith(AGENT_ENV)))
     if (!step) throw new Error(`no agent step in ${locale}`)
     return step
   }
 
-  it.each(LOCALES)('does not put `trady guide install` in the commands an agent runs, in %s', (locale) => {
-    expect(agentStep(locale).commands.filter((c) => c.includes('guide install'))).toEqual([])
+  it.each(LOCALES)('does not put `trady agent skill install` in the commands an agent runs, in %s', (locale) => {
+    expect(agentStep(locale).commands.filter((c) => c.includes('skill install'))).toEqual([])
   })
 
   it.each([
-    ['en', 'A person runs `trady guide install` once'],
-    ['id', 'seseorang menjalankan `trady guide install` di terminalnya sendiri'],
+    ['en', 'A person runs `trady agent skill install` once'],
+    ['id', 'seseorang menjalankan `trady agent skill install` di terminalnya sendiri'],
   ] as const)('says a person runs it once, in %s', (locale, sentence) => {
     expect(agentStep(locale).body).toContain(sentence)
   })
@@ -368,15 +386,15 @@ describe('what works today, held to the command line at the pinned commit', () =
   const dir = cliDir()
 
   it.each([
-    ['en', 'renders one clip for each moment, captions burned in'],
-    ['id', 'merender satu klip untuk tiap momen, dengan caption yang menyatu'],
+    ['en', 'renders one clip for each moment, captions burned in word by word'],
+    ['id', 'merender satu klip untuk tiap momen, dengan caption yang menyatu kata demi kata'],
   ] as const)('says the run renders one clip for each moment, in %s', (locale, sentence) => {
     expect(dictionaries[locale].run.steps[0]?.body).toContain(sentence)
   })
 
-  it.skipIf(!dir)('renders one clip for each moment: one Cut call inside the loop over the moments (project.go lines 163 and 176)', () => {
-    expect(goLine('internal/cli/project.go', 163)).toContain('for _, m := range moments {')
-    expect(goLine('internal/cli/project.go', 176)).toContain('media.Cut(pctx, src.Path, m.StartSec, m.EndSec, clipPath,')
+  it.skipIf(!dir)('renders one clip for each moment: one Cut call inside the loop over the moments (clip.go lines 274 and 304)', () => {
+    expect(goLine('internal/cli/clip.go', 274)).toContain('for i, m := range moments {')
+    expect(goLine('internal/cli/clip.go', 304)).toContain('media.Cut(pctx, src.Path, m.StartSec, m.EndSec, path, caps,')
   })
 
   it.each([
@@ -387,15 +405,19 @@ describe('what works today, held to the command line at the pinned commit', () =
     expect(agent?.body).toContain(sentence)
   })
 
-  it.skipIf(!dir)('never prompts with the agent variable: the one prompt reads stdin after an IsAgent check (secret.go lines 66 and 70, out.go lines 147 to 150)', () => {
-    expect(goLine('internal/out/out.go', 147)).toContain('IsAgent is true when prompts must not run')
-    expect(goLine('internal/out/out.go', 149)).toContain('if os.Getenv("TRADY_AGENT") == "1" {')
-    expect(goLine('internal/out/out.go', 150)).toContain('return true')
-    expect(goLine('internal/cli/secret.go', 66)).toContain('if out.IsAgent() {')
-    expect(goLine('internal/cli/secret.go', 70)).toContain('readHidden(os.Stdin)')
-    // Nothing else in the program reads what a person types.
-    const readers = ['internal/cli/secret.go', 'internal/out/out.go'].map((f) => (goSource(f).match(/os\.Stdin/g) ?? []).length)
-    expect(readers).toEqual([1, 1])
+  it.skipIf(!dir)('never prompts: nothing in the program reads what a person types, and os.Stdin only tells an agent from a terminal (out.go lines 212 to 217)', () => {
+    expect(goLine('internal/out/out.go', 212)).toContain('IsAgent is true when prompts must not run')
+    expect(goLine('internal/out/out.go', 214)).toContain('if os.Getenv("TRADY_AGENT") == "1" {')
+    expect(goLine('internal/out/out.go', 217)).toContain('return !term.IsTerminal(int(os.Stdin.Fd()))')
+    const root = dir as string
+    const readers = ['internal', 'cmd'].flatMap((top) =>
+      readdirSync(join(root, top), { recursive: true, encoding: 'utf8' })
+        .filter((f) => f.endsWith('.go') && !f.endsWith('_test.go'))
+        .filter((f) => readFileSync(join(root, top, f), 'utf8').includes('os.Stdin'))
+        .map((f) => `${top}/${f}`),
+    )
+    expect(readers).toEqual(['internal/out/out.go'])
+    expect(goSource('internal/out/out.go').match(/os\.Stdin/g)).toHaveLength(1)
   })
 })
 
@@ -412,17 +434,20 @@ describe('burning in captions needs an ffmpeg with libass', () => {
   })
 
   it.each([
-    ['en', 'Homebrew’s `ffmpeg` formula is built without libass', 'we have not run Trady with it'],
-    ['id', 'Formula `ffmpeg` dari Homebrew dibangun tanpa libass', 'Trady belum kami jalankan dengannya'],
-  ] as const)('says beside the Homebrew command that its ffmpeg has no libass, and that ffmpeg-full is the formula’s own claim, in %s', (locale, none, unproved) => {
+    ['en', 'Homebrew’s `ffmpeg` formula is built without libass', 'the sample on this page was cut with it'],
+    ['id', 'Formula `ffmpeg` dari Homebrew dibangun tanpa libass', 'contoh di halaman ini dipotong dengannya'],
+  ] as const)('says beside the Homebrew command that its ffmpeg has no libass, and that the sample was cut with ffmpeg-full, in %s', (locale, none, proved) => {
     const html = pageHtml(locale)
     const mac = dictionaries[locale].install.needs.get.mac
     expect(mac.body).toContain(none)
     expect(mac.body).toContain('`ffmpeg-full`')
-    expect(mac.body).toContain(unproved)
+    expect(mac.body).toContain(proved)
     expect(mac.body).toContain('`brew --prefix ffmpeg-full`')
-    // The note follows the Homebrew command in the same block.
-    const block = html.slice(html.indexOf(BREW_COMMAND))
+    // The note follows the Homebrew command in the same block. The text without tags: each word
+    // of a command is a span of its own.
+    const text = html.replace(/<[^>]+>/g, '')
+    expect(text).toContain(BREW_COMMAND)
+    const block = text.slice(text.indexOf(BREW_COMMAND))
     expect(block.indexOf('libass')).toBeGreaterThan(-1)
     expect(block.indexOf('libass')).toBeLessThan(block.indexOf(dictionaries[locale].install.needs.get.linux.title))
   })
@@ -435,16 +460,19 @@ describe('burning in captions needs an ffmpeg with libass', () => {
     expect(needs.get.linux.body).toContain('libass')
   })
 
-  it.skipIf(!cliDir())('is true of the command line: the clip uses the subtitles filter, and trady doctor does not look for it (probe.go line 111, doctor.go)', () => {
-    expect(goLine('internal/media/probe.go', 111)).toContain('"-vf", "subtitles=captions.srt')
-    // When doctor learns to check the filter, the page's "does not check yet" must change.
-    expect(goSource('internal/cli/doctor.go')).not.toMatch(/subtitles|libass|-filters/)
+  it.skipIf(!cliDir())('is true of the command line: the clip burns with the ass or subtitles filter, writes an .srt without libass, and trady doctor says so (probe.go lines 158 and 163, clip.go line 167, engine.go lines 131 and 141, doctor.go line 123)', () => {
+    expect(goLine('internal/media/probe.go', 158)).toContain('"-vf", "ass=captions.ass"')
+    expect(goLine('internal/media/probe.go', 163)).toContain('"-vf", "subtitles=captions.srt')
+    expect(goLine('internal/cli/clip.go', 167)).toContain('mode == captionsBurn && !media.CanBurnCaptions(ctx)')
+    expect(goLine('internal/cli/engine.go', 131)).toContain('case e.Name == "ffmpeg" && !media.CanBurnCaptions(ctx):')
+    expect(goLine('internal/cli/engine.go', 141)).toContain('they are saved as an .srt beside each clip')
+    expect(goLine('internal/cli/doctor.go', 123)).toContain('Engines: engineRows(ctx)')
   })
 
   it.each([
-    ['en', '`trady doctor` does not check for libass yet'],
-    ['id', '`trady doctor` belum memeriksa libass'],
-  ] as const)('says trady doctor does not check for it yet, in %s', (locale, sentence) => {
+    ['en', '`trady doctor` shows which ffmpeg it found, and says when it has no libass'],
+    ['id', '`trady doctor` menampilkan ffmpeg yang ditemukan, dan memberi tahu jika ffmpeg itu tidak memiliki libass'],
+  ] as const)('says trady doctor names the ffmpeg and checks it for libass, in %s', (locale, sentence) => {
     expect(dictionaries[locale].install.needs.get.mac.body).toContain(sentence)
   })
 })
@@ -511,6 +539,17 @@ describe('the page as a document', () => {
     expect(html).toMatch(/aria-hidden="true">\$<\/span>/)
     expect(html).toMatch(/<div class="[^"]*" role="group" aria-label="Command">/)
     expect(html).toMatch(/<div class="[^"]*" role="group" aria-label="Output, trimmed">/)
+  })
+
+  it('wraps a command in a box between words, never at the hyphen of a flag', () => {
+    // At 390 px "--to ./clips -o json" broke after the "-" of "-o", which read as a flag "-" and a word "o".
+    const boxes = [...pageHtml('en').matchAll(/role="group" aria-label="Command">([\s\S]*?)<\/div><\/div>/g)].map((m) => m[1])
+    expect(boxes.length).toBeGreaterThan(2)
+    for (const box of boxes) {
+      for (const code of [...(box ?? '').matchAll(/<code>([\s\S]*?)<\/code>/g)].map((m) => m[1] ?? '')) {
+        expect(code.replace(/<span class="[^"]*">[^<\s]+<\/span>/g, '').trim(), code).toMatch(/^\s*$/)
+      }
+    }
   })
 
   it.each(LOCALES)('adds no Tab stop for a code box in %s: no box scrolls, its lines wrap', (locale) => {

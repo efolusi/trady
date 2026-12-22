@@ -8,13 +8,17 @@ import {
   CLIP_NAME_CHARS,
   DEFAULT_MODEL_FILE,
   FALLBACK_CLIP_SECONDS,
+  BREW_COMMAND,
   INSTALL_COMMAND,
   LARGER_MODELS,
   MAX_CLIP_SECONDS,
   MAX_MOMENTS,
   MIN_CLIP_SECONDS,
   MIN_MOMENTS,
+  MODEL_BYTES,
+  MODEL_COMMANDS,
   MODEL_ENV,
+  MODEL_NAME,
   MODEL_SIZE_MB,
   MODEL_URL,
   momentCount,
@@ -35,7 +39,7 @@ import { CI_WORKFLOW_NAME, cliDir, cliHead, cliRequired, goLine, goSource, USAGE
  */
 describe('the facts of the command line, as the page states them', () => {
   it('is checked against one commit of the command line', () => {
-    expect(CHECKED_COMMIT).toBe('5e18fa1')
+    expect(CHECKED_COMMIT).toBe('942e2dd')
   })
 
   it('has the clip window and the moment count the scorer has', () => {
@@ -57,7 +61,9 @@ describe('the facts of the command line, as the page states them', () => {
   it('names the model, its variable, its size and the other files the docs name', () => {
     expect(DEFAULT_MODEL_FILE).toBe('ggml-base.bin')
     expect(MODEL_ENV).toBe('TRADY_WHISPER_MODEL')
-    expect(MODEL_SIZE_MB).toBe(150)
+    expect(MODEL_BYTES).toBe(147951465)
+    expect(MODEL_SIZE_MB).toBe(148)
+    expect(MODEL_NAME).toBe('base')
     expect(LARGER_MODELS).toEqual(['ggml-small.bin', 'ggml-medium.bin'])
     expect(MODEL_URL).toBe('https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin')
   })
@@ -124,6 +130,21 @@ if (cliRequired() && !dir) {
   })
 }
 
+/** The usage lines of internal/cli/table.go, by path, with runUsage expanded as table.go does it. */
+function tableUsage(source: string): Record<string, string[]> {
+  const found: Record<string, string[]> = {}
+  const entry = /\{Path: "([^"]+)", Usage: (?:\[\]string\{([^}]*)\}|runUsage\("([^"]*)"\))/g
+  for (const [, path, list, run] of source.matchAll(entry)) {
+    if (run !== undefined) {
+      const cmd = `${run.split(/\s+/).slice(0, 3).join(' ')} NAME --attach ID`
+      found[path as string] = [run, `${cmd} [--offset N] [--wait DURATION]`, `${cmd} --stop [--dry-run]`, `${cmd} --remove [--dry-run]`]
+    } else {
+      found[path as string] = [...(list ?? '').matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1] as string)
+    }
+  }
+  return found
+}
+
 describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
   it('is the commit the page says it was checked against', () => {
     expect(cliHead().startsWith(CHECKED_COMMIT)).toBe(true)
@@ -134,121 +155,148 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/media/score.go', 14)).toMatch(new RegExp(`maxClip = ${MAX_CLIP_SECONDS}\\.0`))
   })
 
-  it('holds the moment count at score.go line 169', () => {
-    expect(goLine('internal/media/score.go', 169)).toContain(
-      `clamp(int(durationSec/${SECONDS_PER_MOMENT}), ${MIN_MOMENTS}, ${MAX_MOMENTS})`,
+  it('holds the moment count at score.go lines 260 and 264', () => {
+    expect(goLine('internal/media/score.go', 260)).toContain(`const MaxMoments = ${MAX_MOMENTS}`)
+    expect(goLine('internal/media/score.go', 264)).toContain(
+      `clamp(int(durationSec/${SECONDS_PER_MOMENT}), ${MIN_MOMENTS}, MaxMoments)`,
     )
   })
 
-  it('holds the score range at score.go line 80 and the title length at line 153', () => {
-    expect(goLine('internal/media/score.go', 80)).toContain('clamp(int(c.score), 1, 99)')
-    expect(goLine('internal/media/score.go', 153)).toContain('<= 60')
+  it('holds the score range at score.go line 105 and the title length at line 245', () => {
+    expect(goLine('internal/media/score.go', 105)).toContain('clamp(int(c.score), 1, 99)')
+    expect(goLine('internal/media/score.go', 245)).toContain('<= 60')
   })
 
-  it('labels exactly the four categories the page shows, at score.go lines 19 to 22', () => {
-    const keys = [19, 20, 21, 22].map((n) => /^\t"([^"]+)":/.exec(goLine('internal/media/score.go', n))?.[1])
+  it('labels exactly the four categories the page shows, at score.go lines 29 to 32', () => {
+    const keys = [29, 30, 31, 32].map((n) => /^\t"([^"]+)":/.exec(goLine('internal/media/score.go', n))?.[1])
     expect(keys).toEqual(['hot take', 'informational', 'story', 'quotable'])
     expect(MOMENT_CATEGORIES.map((c) => c.replace('_', ' '))).toEqual(keys)
   })
 
-  it('holds the default model and its variable at transcribe.go lines 18 and 33', () => {
-    expect(goLine('internal/media/transcribe.go', 18)).toContain(`"${DEFAULT_MODEL_FILE}"`)
-    expect(goLine('internal/media/transcribe.go', 33)).toContain(`"${MODEL_ENV}"`)
+  it('holds the default model and its variable at transcribe.go lines 20 and 35', () => {
+    expect(goLine('internal/media/transcribe.go', 20)).toContain(`"${DEFAULT_MODEL_FILE}"`)
+    expect(goLine('internal/media/transcribe.go', 35)).toContain(`"${MODEL_ENV}"`)
   })
 
-  it('detects the spoken language itself, which the page says (transcribe.go line 73)', () => {
-    expect(goLine('internal/media/transcribe.go', 73)).toContain('"-l", "auto"')
+  it('detects the spoken language itself and asks for word times, which the page says (transcribe.go line 89)', () => {
+    expect(goLine('internal/media/transcribe.go', 89)).toContain('"-l", "auto"')
+    expect(goLine('internal/media/transcribe.go', 89)).toContain('"-ml", "1"')
   })
 
-  it('prints the network rule at doctor.go line 112, word for word', () => {
-    expect(goLine('internal/cli/doctor.go', 112)).toContain(`"${NETWORK_LINE.replace('network: ', '')}"`)
+  it('knows the base model by name and size at model.go line 36', () => {
+    expect(goLine('internal/cli/model.go', 36)).toContain(`{Name: "${MODEL_NAME}", File: media.DefaultModel, Size: ${MODEL_BYTES},`)
+  })
+
+  it('prints the network rule at doctor.go line 224, word for word', () => {
+    expect(goLine('internal/cli/doctor.go', 224)).toContain(`"${NETWORK_LINE.replace('network: ', '')}"`)
     expect(goSource('internal/cli/doctor.go')).toContain('fmt.Fprintf(&b, "network: %s\\n", d.Network)')
   })
 
-  it('names the cipher at cli.go line 73', () => {
-    expect(goLine('internal/cli/cli.go', 73)).toContain(STORE_CIPHER)
+  it('names the cipher at route.go line 239', () => {
+    expect(goLine('internal/cli/route.go', 239)).toContain(STORE_CIPHER)
   })
 
-  it('scores a window by cue words, questions, numbers and speech pace, as the page lists them (score.go lines 96 to 109)', () => {
-    expect(goLine('internal/media/score.go', 96)).toContain('countPhrase(words, cue)')
-    expect(goLine('internal/media/score.go', 103)).toContain('strings.Count(text, "?")')
-    expect(goLine('internal/media/score.go', 105)).toContain('unicode.IsDigit')
-    expect(goLine('internal/media/score.go', 109)).toContain('rate := float64(len(words)) / dur')
+  it('scores a window by cue words, questions, numbers and speech pace, as the page lists them (score.go lines 188 to 201)', () => {
+    expect(goLine('internal/media/score.go', 188)).toContain('countPhrase(words, cue)')
+    expect(goLine('internal/media/score.go', 195)).toContain('strings.Count(text, "?")')
+    expect(goLine('internal/media/score.go', 197)).toContain('unicode.IsDigit')
+    expect(goLine('internal/media/score.go', 201)).toContain('rate := float64(len(words)) / dur')
   })
 
-  it('labels a window story when no cue word matched, so most moments are story in a language without cue words (score.go line 92)', () => {
-    expect(goLine('internal/media/score.go', 92)).toContain('best, bestHits := "story", 0')
-    expect(goLine('internal/media/score.go', 99)).toContain('if hits > bestHits {')
+  it('labels a window story when no cue word matched, so most moments are story in a language without cue words (score.go line 184)', () => {
+    expect(goLine('internal/media/score.go', 184)).toContain('best, bestHits := "story", 0')
+    expect(goLine('internal/media/score.go', 191)).toContain('if hits > bestHits {')
   })
 
-  it('writes one caption for each segment, not for each word (captions.go lines 17 and 24)', () => {
-    expect(goLine('internal/media/captions.go', 17)).toContain('for _, s := range segs {')
-    expect(goLine('internal/media/captions.go', 24)).toContain('plainCaption(s.Text)')
+  it('moves the edges of a scored moment into the pauses of the recording (score.go lines 94 and 95)', () => {
+    expect(goLine('internal/media/score.go', 94)).toContain('c.start = quietStart(segs, c.i, c.start, quiet)')
+    expect(goLine('internal/media/score.go', 95)).toContain('c.end = quietEnd(segs, c.j, c.end, quiet)')
   })
 
-  it('needs ffmpeg to transcribe, and has no duration without ffprobe (transcribe.go line 52, probe.go line 40)', () => {
-    expect(goLine('internal/media/transcribe.go', 52)).toContain('ffmpeg not found in PATH')
-    expect(goLine('internal/media/probe.go', 40)).toContain('ffprobe not found; duration unknown')
+  it('writes captions word by word, each word filling with colour as it is spoken (captions.go lines 71 and 112, style.go lines 35 and 37)', () => {
+    expect(goLine('internal/media/captions.go', 71)).toContain('func ASS(')
+    expect(goLine('internal/media/captions.go', 112)).toContain('{\\\\kf%d}')
+    expect(goLine('internal/media/style.go', 35)).toContain('Name: "highlight"')
+    expect(goLine('internal/media/style.go', 37)).toContain('WordsPerLine: 4')
   })
 
-  it('makes one 45 second placeholder moment when there is no transcript and no duration (probe.go lines 123 to 130)', () => {
-    expect(goLine('internal/media/probe.go', 123)).toContain('if durationSec <= 0 {')
-    expect(goLine('internal/media/probe.go', 124)).toContain('durationSec = 60')
-    expect(goLine('internal/media/probe.go', 126)).toContain(`const clipLen = ${FALLBACK_CLIP_SECONDS}.0`)
-    expect(goLine('internal/media/probe.go', 128)).toContain('n := int(durationSec / 90)')
-    expect(goLine('internal/media/probe.go', 129)).toContain('if n < 1 {')
+  it('has one built-in caption style, the page names it (style.go line 41)', () => {
+    expect(goLine('internal/media/style.go', 41)).toBe('var Styles = []Style{DefaultStyle}')
+  })
+
+  it('stops a transcript with ENGINE_MISSING without whisper-cli and MODEL_MISSING without a model (transcript.go lines 22 to 27)', () => {
+    expect(goLine('internal/cli/transcript.go', 22)).toContain('if media.WhisperPath() == "" {')
+    expect(goLine('internal/cli/transcript.go', 23)).toContain('codeEngineMissing')
+    expect(goLine('internal/cli/transcript.go', 26)).toContain('if media.ModelPath() == "" {')
+    expect(goLine('internal/cli/transcript.go', 27)).toContain('codeModelMissing')
+    expect(goLine('internal/cli/errcodes.go', 36)).toContain('"ENGINE_MISSING"')
+    expect(goLine('internal/cli/errcodes.go', 37)).toContain('"MODEL_MISSING"')
+  })
+
+  it('needs ffmpeg to transcribe, and has no duration without ffprobe (transcript.go line 19, probe.go line 44)', () => {
+    expect(goLine('internal/cli/transcript.go', 19)).toContain('needs ffmpeg, which is not installed')
+    expect(goLine('internal/media/probe.go', 44)).toContain('ffprobe not found; duration unknown')
+  })
+
+  it('makes one 45 second placeholder moment when there is no transcript and no duration (probe.go lines 286 to 293)', () => {
+    expect(goLine('internal/media/probe.go', 286)).toContain('if durationSec <= 0 {')
+    expect(goLine('internal/media/probe.go', 287)).toContain('durationSec = 60')
+    expect(goLine('internal/media/probe.go', 289)).toContain(`const clipLen = ${FALLBACK_CLIP_SECONDS}.0`)
+    expect(goLine('internal/media/probe.go', 291)).toContain('n := int(durationSec / 90)')
+    expect(goLine('internal/media/probe.go', 292)).toContain('if n < 1 {')
     expect(momentCount(0)).toBe(1)
   })
 
-  it('refuses `guide install` from an agent, so the page cannot tell an agent to run it (guide.go lines 31 and 32, out.go line 149)', () => {
-    expect(goLine('internal/cli/guide.go', 30)).toContain('func guideInstall() int {')
-    expect(goLine('internal/cli/guide.go', 31)).toContain('if out.IsAgent() {')
-    expect(goLine('internal/cli/guide.go', 32)).toContain('out.NeedsPerson("guide install")')
-    expect(goLine('internal/out/out.go', 156)).toContain('func NeedsPerson(')
-    expect(goLine('internal/out/out.go', 157)).toContain('"NEEDS_PERSON"')
+  it('refuses the home-wide `agent skill install` from an agent, so the page cannot tell an agent to run it (agent.go lines 64 and 65, out.go line 221)', () => {
+    expect(goLine('internal/cli/agent.go', 64)).toContain('if isAgent() && !dry && !project {')
+    expect(goLine('internal/cli/agent.go', 65)).toContain('out.NeedsPerson("agent skill install")')
+    expect(goLine('internal/out/out.go', 221)).toContain('func NeedsPerson(')
+    expect(goLine('internal/out/out.go', 222)).toContain('"NEEDS_PERSON"')
   })
 
   // The capabilities the page labels "works today", each held to the line that does it.
-  it('cuts a clip with ffmpeg and burns the captions in, which the page says works today (probe.go lines 96, 111, 114)', () => {
-    expect(goLine('internal/media/probe.go', 96)).toContain('"-ss"')
-    expect(goLine('internal/media/probe.go', 111)).toContain('subtitles=captions.srt')
-    expect(goLine('internal/media/probe.go', 114)).toContain('"libx264"')
+  it('cuts a clip with ffmpeg and burns the captions in, which the page says works today (probe.go lines 142, 158, 163, 167)', () => {
+    expect(goLine('internal/media/probe.go', 142)).toContain('"-ss"')
+    expect(goLine('internal/media/probe.go', 158)).toContain('ass=captions.ass')
+    expect(goLine('internal/media/probe.go', 163)).toContain('subtitles=captions.srt')
+    expect(goLine('internal/media/probe.go', 167)).toContain('"libx264"')
   })
 
-  it('prints instructions for an agent with `trady guide`, which the page says works today (cli.go line 37)', () => {
-    expect(goLine('internal/cli/cli.go', 37)).toContain('case "guide":')
+  it('names the agent variable at out.go line 214', () => {
+    expect(goLine('internal/out/out.go', 214)).toContain(`"${AGENT_ENV.split('=')[0]}") == "1"`)
   })
 
-  it('names the agent variable at out.go line 149', () => {
-    expect(goLine('internal/out/out.go', 149)).toContain(`"${AGENT_ENV.split('=')[0]}") == "1"`)
+  it('names a clip file after 8 characters of the moment id (moment.go lines 267 and 268, clip.go line 172)', () => {
+    expect(goLine('internal/cli/moment.go', 267)).toContain(`len(id) > ${CLIP_NAME_CHARS}`)
+    expect(goLine('internal/cli/moment.go', 268)).toContain(`id[:${CLIP_NAME_CHARS}]`)
+    expect(goLine('internal/cli/clip.go', 172)).toContain('shortID(momentID)+".mp4"')
   })
 
-  it('cuts a clip file name at 8 characters of the moment id (project.go lines 165 to 168)', () => {
-    const lines = [165, 166, 167, 168].map((n) => goLine('internal/cli/project.go', n))
-    expect(lines.join('\n')).toContain(`len(name) > ${CLIP_NAME_CHARS}`)
-    expect(lines.join('\n')).toContain(`name[:${CLIP_NAME_CHARS}]`)
+  it('has the usage lines the page is checked against, command for command (table.go)', () => {
+    expect(tableUsage(goSource('internal/cli/table.go'))).toEqual(USAGE)
+    expect(goSource('internal/cli/table.go')).toContain('func runUsage(start string) []string {')
+    expect(goSource('internal/cli/table.go')).toContain(
+      'return []string{start, cmd + " [--offset N] [--wait DURATION]", cmd + " --stop [--dry-run]", cmd + " --remove [--dry-run]"}',
+    )
   })
 
-  it('has the usage lines the page is checked against, line for line (schema.go lines 11 to 41)', () => {
-    const source = goSource('internal/cli/schema.go')
-    const found: Record<string, string[]> = {}
-    const block = /var schemas = map\[string\]\[\]string\{([\s\S]*?)\n\}\n/.exec(source)?.[1] ?? ''
-    // No usage line holds a brace, so the first `}` after a key closes its list.
-    for (const entry of block.matchAll(/"(\w+)":\s*\{([^}]*)\}/g)) {
-      found[entry[1] as string] = [...(entry[2] as string).matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1] as string)
-    }
-    expect(found).toEqual(USAGE)
-  })
-
-  it('states the model size and download in the captions guide', () => {
+  it('states the model size, the download and the other model files in the captions guide', () => {
     const guide = goSource('docs/features/captions.md')
-    expect(guide).toContain(`about ${MODEL_SIZE_MB} MB`)
+    expect(guide).toContain(`${MODEL_BYTES} bytes`)
     expect(guide).toContain(MODEL_URL)
     for (const file of LARGER_MODELS) expect(guide).toContain(file)
   })
 
-  it('documents the install command and the network rule in its README and privacy guide', () => {
-    expect(goSource('README.md')).toContain(INSTALL_COMMAND)
+  it('documents the install command, the model commands and the network rule in its README and privacy guide', () => {
+    const readme = goSource('README.md')
+    expect(readme).toContain(INSTALL_COMMAND)
+    for (const command of MODEL_COMMANDS) expect(readme).toContain(command)
     expect(goSource('docs/features/privacy.md')).toContain('trady makes no network calls')
+  })
+
+  it('prints `brew install ffmpeg-full` on macOS for an ffmpeg without libass, as the page says (engine.go line 81)', () => {
+    expect(goLine('internal/cli/engine.go', 81)).toContain('brew install ffmpeg-full')
+    expect(BREW_COMMAND.split(' ').slice(0, 3).join(' ')).toBe('brew install ffmpeg-full')
+    expect(goSource('README.md')).toContain('brew install whisper-cpp')
   })
 })

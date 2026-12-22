@@ -7,7 +7,7 @@
  * none is typed into a sentence by hand.
  *
  * The page tells the whole product: what the released command line does today
- * (CHECKED_COMMIT in ./cli-facts) and where Trady is going. Every capability
+ * (LATEST_RELEASE at CHECKED_COMMIT in ./cli-facts) and where Trady is going. Every capability
  * carries a `status`. One marked `today` is a claim about the code and is held
  * to it by the tests; one marked `planned` is a goal, rendered with its label,
  * and never written as a present fact. There is no price, no date and no
@@ -19,6 +19,7 @@ import {
   DEFAULT_MODEL_FILE,
   FALLBACK_CLIP_SECONDS,
   LARGER_MODELS,
+  LATEST_RELEASE,
   LICENSE_NAME,
   MAX_CLIP_SECONDS,
   MAX_MOMENTS,
@@ -38,7 +39,7 @@ export function isLocale(value: string | undefined | null): value is Locale {
   return value === 'en' || value === 'id'
 }
 
-/** The four kinds of moment the command line labels (internal/media/score.go:18). */
+/** The four kinds of moment the command line labels (internal/media/score.go:29 to 32). */
 export const MOMENT_CATEGORIES = ['hot_take', 'informational', 'story', 'quotable'] as const
 export type MomentCategory = (typeof MOMENT_CATEGORIES)[number]
 
@@ -53,7 +54,7 @@ export interface Capability {
 }
 
 /** The outputs of the sample run the page shows (lib/sample-run.ts). */
-export type SampleOutput = 'projectRun' | 'agent'
+export type SampleOutput = 'clipCreate' | 'agent'
 
 /** One step of the sample run: a title, a sentence or two, the commands, and what they printed. */
 export interface RunStep {
@@ -89,6 +90,8 @@ export interface Dictionary {
     momentLabel: string
     /** The picked stretch on the recording bar. `{start} {end}` as m:ss. */
     range: string
+    /** The bar in one sentence for a screen reader. `{start} {end} {total}` as m:ss. */
+    rangeSpoken: string
   }
   /** The sample recording: how it was made, and the label on everything that comes from it. */
   sample: { badge: string; note: string }
@@ -180,10 +183,11 @@ const en: Dictionary = {
     lede: 'Trady finds the minutes worth sharing in a long recording, cuts them and captions them on your computer. Nothing is uploaded, and your AI agent can run the same commands you do.',
     ctaPrimary: 'Install the command line',
     ctaSecondary: 'Read the source',
-    clipLabel: 'A frame of the clip Trady cut from the sample recording, with its caption burned in: So what changed, honestly, it was not a tool, it was time.',
+    clipLabel: 'A frame of the clip Trady cut from the sample recording, with its caption burned in: So what changed, honestly. The words spoken so far are yellow.',
     play: 'Play the {seconds} second clip',
     momentLabel: 'Why it picked this minute',
     range: '{start} to {end}',
+    rangeSpoken: 'Trady picked {start} to {end} of a {total} recording.',
   },
   sample: {
     badge: 'Sample',
@@ -211,12 +215,17 @@ const en: Dictionary = {
           {
             status: 'today',
             title: 'Moments picked from the transcript',
-            body: `Trady scores windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds that end on a sentence by cue words, questions, numbers and speech pace, and keeps one moment for every 2 minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}.`,
+            body: `Trady scores windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds that end on a sentence by cue words, questions, numbers and speech pace, and keeps one moment for every 2 minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}. Then it moves the edges of each moment into a pause of the recording when one is close by.`,
+          },
+          {
+            status: 'today',
+            title: 'Moments you or your agent pick',
+            body: 'Read the transcript with `trady transcript read`, mark a stretch with `trady moment add`, and `trady clip create` cuts exactly the stretches you marked.',
           },
           {
             status: 'planned',
-            title: 'Moments your agent chooses',
-            body: 'A local MCP server, so an agent reads the transcript and picks the moments itself, with a title, a hook and hashtags beside each clip.',
+            title: 'A title, a hook and hashtags from your agent',
+            body: 'A local MCP server, so an agent reads the transcript and writes a title, a hook and hashtags beside each clip.',
           },
         ],
       },
@@ -225,13 +234,15 @@ const en: Dictionary = {
         items: [
           {
             status: 'today',
-            title: 'Clips with captions burned in',
-            body: 'ffmpeg cuts each moment to an MP4 and burns in captions, one line per spoken segment, from a transcript whisper.cpp writes on your computer. Burning them in needs an ffmpeg built with libass, the subtitle library; the install notes below say which builds have it.',
+            title: 'Clips with captions timed word by word',
+            body: 'ffmpeg cuts each moment to an MP4 and burns in captions from a transcript whisper.cpp writes on your computer. ' +
+              LATEST_RELEASE +
+              ' has one built-in style, `highlight`: a line holds up to four words, and each word fills with colour as it is spoken. Burning them in needs an ffmpeg built with libass, the subtitle library; without it the captions are saved as an .srt beside each clip.',
           },
           {
             status: 'planned',
-            title: 'Captions timed word by word',
-            body: 'Each word lit as it is spoken, in a style you choose, with the model picked by measured accuracy in Indonesian and English.',
+            title: 'A speech model chosen by measured accuracy',
+            body: 'The model Trady suggests, picked by measured accuracy in Indonesian and English.',
           },
           {
             status: 'planned',
@@ -256,12 +267,12 @@ const en: Dictionary = {
           {
             status: 'today',
             title: 'Commands an agent can run',
-            body: `With \`${AGENT_ENV}\` it never stops to ask, and \`-o json\` gives one JSON result for each command. \`trady guide\` prints instructions an agent can follow.`,
+            body: `With \`${AGENT_ENV}\` it never stops to ask, and \`-o json\` gives one JSON result for each command. \`trady agent skill install\` teaches Claude Code, Codex, Cursor and Gemini CLI to use it.`,
           },
           {
             status: 'planned',
             title: 'One install for everything it needs',
-            body: 'A Homebrew formula that brings ffmpeg and whisper.cpp, and `trady doctor` printing the command for anything missing.',
+            body: 'A Homebrew formula that brings ffmpeg and whisper.cpp along with Trady.',
           },
         ],
       },
@@ -276,19 +287,19 @@ const en: Dictionary = {
     steps: [
       {
         title: 'Add the recording, transcribe it, let it cut',
-        body: 'whisper.cpp writes the transcript on your computer, and the project scores it and renders one clip for each moment, captions burned in.',
+        body: 'whisper.cpp writes the transcript on your computer, Trady scores it, and renders one clip for each moment, captions burned in word by word.',
         commands: [
-          'trady source add ./kitchen-notes.mp4 --name kitchen -o json',
-          'trady source transcribe kitchen -o json',
-          'trady project create kitchen --name kitchen-cuts -o json',
-          'trady project run kitchen-cuts --out ./exports -o json',
+          'trady source add kitchen ./kitchen-notes.mp4 -o json',
+          'trady transcript create kitchen -o json',
+          'trady moment create kitchen -o json',
+          'trady clip create kitchen --to ./clips -o json',
         ],
-        output: 'projectRun',
+        output: 'clipCreate',
       },
       {
         title: 'Hand it to an agent',
-        body: `An agent sets \`${AGENT_ENV}\` and reads JSON. A person runs \`trady guide install\` once, in their own terminal, to save the instructions as a Cursor skill; run by an agent, it stops and asks for a person.`,
-        commands: [`${AGENT_ENV} trady moment list kitchen-cuts -o json`],
+        body: `An agent sets \`${AGENT_ENV}\` and reads JSON. A person runs \`trady agent skill install\` once, in their own terminal, to teach Claude Code, Codex, Cursor and Gemini CLI the commands; run by an agent, it stops and asks for a person, unless it adds \`--project\` to install for one folder only.`,
+        commands: [`${AGENT_ENV} trady moment list kitchen -o json`],
         output: 'agent',
       },
     ],
@@ -334,35 +345,35 @@ const en: Dictionary = {
       link: 'Releases on GitHub',
     },
     check: {
-      body: 'Then check it: `trady doctor` lists each tool it found and the model it will use.',
+      body: 'Then check it: `trady doctor` lists each program it found and the model it will use, and prints the command for anything missing.',
       commands: ['trady version', 'trady doctor'],
     },
     fromSource: { body: 'Building from source is described in the install guide.', link: 'Install guide on GitHub' },
     needs: {
       summary: 'What else it needs: ffmpeg, whisper.cpp and a speech model',
-      lede: 'Trady runs these programs and downloads none of them. To burn in captions, ffmpeg needs libass: `ffmpeg -filters` lists `subtitles` when it has it.',
+      lede: 'Trady runs these programs and downloads none of them. To burn in captions, ffmpeg needs libass: `ffmpeg -filters` lists `subtitles` when it has it, and `trady doctor` says so when it does not.',
       columns: { tool: 'Program', job: 'What it does for Trady', without: 'Without it' },
       rows: [
         {
           tool: 'ffmpeg and ffprobe',
-          job: 'Read the recording, cut the clips and burn in the captions (with libass).',
-          without: `No transcript can be made, and clips are marked skipped with no file. The moments are still saved. Without ffprobe the length of the recording is unknown, so Trady looks for one moment (${FALLBACK_CLIP_SECONDS} seconds long when there is no transcript).`,
+          job: 'Read the recording, find its pauses, cut the clips and burn in the captions (with libass).',
+          without: `No transcript can be made and no clip is cut: the command stops with ENGINE_MISSING and starts nothing. Without ffprobe the length of the recording is unknown, so Trady looks for one moment (${FALLBACK_CLIP_SECONDS} seconds long when there is no transcript).`,
         },
         {
           tool: 'whisper-cli (whisper.cpp)',
           job: 'Turns speech into timed text.',
-          without: 'There is no transcript, so the moments are evenly spaced windows and the clips have no captions.',
+          without: '`trady transcript create` stops with ENGINE_MISSING. `trady moment create` and `trady clip create` still work: the moments are evenly spaced windows and the clips have no captions.',
         },
         {
           tool: 'A whisper model file',
           job: 'The speech model whisper-cli uses.',
-          without: 'The same as without whisper-cli.',
+          without: '`trady transcript create` stops with MODEL_MISSING. The rest is the same as without whisper-cli.',
         },
       ],
       get: {
         mac: {
           title: 'macOS',
-          body: 'Homebrew’s `ffmpeg` formula is built without libass, so it cannot burn in captions, and a clip with captions to burn in fails. Homebrew’s formula data lists libass for `ffmpeg-full`; we have not run Trady with it. That formula is not linked into Homebrew’s own `bin` folder, so put the `bin` folder of `brew --prefix ffmpeg-full` at the front of your `PATH`. `trady doctor` does not check for libass yet.',
+          body: 'Homebrew’s `ffmpeg` formula is built without libass, so with it the captions are saved as an .srt beside each clip instead of burned in. `ffmpeg-full` has libass, and the sample on this page was cut with it. That formula is not linked into Homebrew’s own `bin` folder, so put the `bin` folder of `brew --prefix ffmpeg-full` at the front of your `PATH`. `trady doctor` shows which ffmpeg it found, and says when it has no libass.',
         },
         linux: {
           title: 'Linux (Debian, Ubuntu)',
@@ -374,7 +385,7 @@ const en: Dictionary = {
         },
         model: {
           title: 'The speech model',
-          body: `Download the base model (about ${MODEL_SIZE_MB} MB) into \`${MODEL_DIR}\`. To use another file, point \`${MODEL_ENV}\` at it. \`${LARGER_MODELS[0]}\` and \`${LARGER_MODELS[1]}\` are more accurate and slower than \`${DEFAULT_MODEL_FILE}\`.`,
+          body: `Download the base model (about ${MODEL_SIZE_MB} MB), then \`trady model install\` checks its SHA-256 and copies it into \`${MODEL_DIR}\`. To use another file, point \`${MODEL_ENV}\` at it. \`${LARGER_MODELS[0]}\` and \`${LARGER_MODELS[1]}\` are more accurate and slower than \`${DEFAULT_MODEL_FILE}\`.`,
           link: 'Captions guide on GitHub',
         },
       },
@@ -431,10 +442,11 @@ const id: Dictionary = {
     lede: 'Trady mencari menit yang layak dibagikan dalam rekaman panjang, lalu memotong dan memberinya caption di komputer sendiri. Tidak ada yang diunggah, dan agen AI bisa menjalankan perintah yang sama.',
     ctaPrimary: 'Pasang program baris perintahnya',
     ctaSecondary: 'Baca kode sumbernya',
-    clipLabel: 'Satu bingkai dari klip yang dipotong Trady dari rekaman contoh, dengan caption yang menyatu: So what changed, honestly, it was not a tool, it was time.',
+    clipLabel: 'Satu bingkai dari klip yang dipotong Trady dari rekaman contoh, dengan caption yang menyatu: So what changed, honestly. Kata yang sudah diucapkan berwarna kuning.',
     play: 'Putar klip {seconds} detik',
     momentLabel: 'Alasan menit ini dipilih',
     range: '{start} sampai {end}',
+    rangeSpoken: 'Trady memilih {start} sampai {end} dari rekaman sepanjang {total}.',
   },
   sample: {
     badge: 'Contoh',
@@ -462,12 +474,17 @@ const id: Dictionary = {
           {
             status: 'today',
             title: 'Momen dipilih dari transkrip',
-            body: `Trady menilai jendela waktu ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik yang berakhir di akhir kalimat. Penilaiannya berdasarkan kata kunci, pertanyaan, angka, dan kecepatan bicara, lalu Trady menyimpan satu momen untuk setiap 2 menit rekaman, antara ${MIN_MOMENTS} dan ${MAX_MOMENTS}.`,
+            body: `Trady menilai jendela waktu ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik yang berakhir di akhir kalimat. Penilaiannya berdasarkan kata kunci, pertanyaan, angka, dan kecepatan bicara, lalu Trady menyimpan satu momen untuk setiap 2 menit rekaman, antara ${MIN_MOMENTS} dan ${MAX_MOMENTS}. Sesudah itu, tepi setiap momen digeser ke jeda rekaman jika ada jeda di dekatnya.`,
+          },
+          {
+            status: 'today',
+            title: 'Momen pilihan sendiri atau pilihan agen',
+            body: 'Baca transkrip dengan `trady transcript read`, tandai satu bagian dengan `trady moment add`, lalu `trady clip create` memotong tepat bagian yang ditandai.',
           },
           {
             status: 'planned',
-            title: 'Momen yang dipilih agen',
-            body: 'Peladen MCP lokal, agar agen membaca transkrip dan memilih momennya sendiri, dengan judul, pembuka, dan tagar per klip.',
+            title: 'Judul, pembuka, dan tagar dari agen',
+            body: 'Peladen MCP lokal, agar agen membaca transkrip dan menulis judul, pembuka, dan tagar per klip.',
           },
         ],
       },
@@ -476,13 +493,15 @@ const id: Dictionary = {
         items: [
           {
             status: 'today',
-            title: 'Klip dengan caption yang menyatu',
-            body: 'ffmpeg memotong tiap momen menjadi MP4 dengan caption menyatu, satu baris per segmen ucapan, dari transkrip whisper.cpp di komputer sendiri. Untuk menyatukan caption, ffmpeg wajib dibangun dengan libass, pustaka subtitle; catatan pemasangan di bawah menyebut ffmpeg mana yang memilikinya.',
+            title: 'Klip dengan caption kata demi kata',
+            body: 'ffmpeg memotong tiap momen menjadi MP4 dengan caption menyatu dari transkrip whisper.cpp di komputer sendiri. ' +
+              LATEST_RELEASE +
+              ' memiliki satu gaya bawaan, `highlight`: satu baris berisi paling banyak empat kata, dan setiap kata terisi warna saat diucapkan. Untuk menyatukan caption, ffmpeg wajib dibangun dengan libass, pustaka subtitle; tanpa libass, caption disimpan sebagai berkas .srt di samping tiap klip.',
           },
           {
             status: 'planned',
-            title: 'Caption kata demi kata',
-            body: 'Setiap kata menyala saat diucapkan, dengan gaya pilihan sendiri dan model yang dipilih dari ketepatan terukur bahasa Indonesia dan Inggris.',
+            title: 'Model ucapan yang dipilih dari ketepatan terukur',
+            body: 'Model yang disarankan Trady, dipilih dari ketepatan terukur bahasa Indonesia dan Inggris.',
           },
           {
             status: 'planned',
@@ -507,12 +526,12 @@ const id: Dictionary = {
           {
             status: 'today',
             title: 'Perintah yang bisa dijalankan agen',
-            body: `Dengan \`${AGENT_ENV}\` Trady tidak pernah bertanya, dan \`-o json\` memberi satu hasil JSON per perintah. \`trady guide\` mencetak petunjuk untuk agen.`,
+            body: `Dengan \`${AGENT_ENV}\` Trady tidak pernah bertanya, dan \`-o json\` memberi satu hasil JSON per perintah. \`trady agent skill install\` mengajari Claude Code, Codex, Cursor, dan Gemini CLI cara memakainya.`,
           },
           {
             status: 'planned',
             title: 'Sekali pasang untuk semua kebutuhannya',
-            body: 'Formula Homebrew yang membawa ffmpeg dan whisper.cpp, dan `trady doctor` yang mencetak perintah untuk yang kurang.',
+            body: 'Formula Homebrew yang membawa ffmpeg dan whisper.cpp bersama Trady.',
           },
         ],
       },
@@ -527,19 +546,19 @@ const id: Dictionary = {
     steps: [
       {
         title: 'Tambah rekaman, transkripsikan, biarkan Trady memotong',
-        body: 'whisper.cpp menulis transkrip di komputer sendiri, lalu proyek menilainya dan merender satu klip untuk tiap momen, dengan caption yang menyatu.',
+        body: 'whisper.cpp menulis transkrip di komputer sendiri, Trady menilainya, lalu merender satu klip untuk tiap momen, dengan caption yang menyatu kata demi kata.',
         commands: [
-          'trady source add ./kitchen-notes.mp4 --name kitchen -o json',
-          'trady source transcribe kitchen -o json',
-          'trady project create kitchen --name kitchen-cuts -o json',
-          'trady project run kitchen-cuts --out ./exports -o json',
+          'trady source add kitchen ./kitchen-notes.mp4 -o json',
+          'trady transcript create kitchen -o json',
+          'trady moment create kitchen -o json',
+          'trady clip create kitchen --to ./clips -o json',
         ],
-        output: 'projectRun',
+        output: 'clipCreate',
       },
       {
         title: 'Serahkan ke agen',
-        body: `Agen menyetel \`${AGENT_ENV}\` dan membaca JSON. Satu kali, seseorang menjalankan \`trady guide install\` di terminalnya sendiri untuk menyimpan petunjuk sebagai skill Cursor; jika agen yang menjalankannya, perintah itu berhenti dan meminta seseorang menjalankannya.`,
-        commands: [`${AGENT_ENV} trady moment list kitchen-cuts -o json`],
+        body: `Agen menyetel \`${AGENT_ENV}\` dan membaca JSON. Satu kali, seseorang menjalankan \`trady agent skill install\` di terminalnya sendiri untuk mengajari Claude Code, Codex, Cursor, dan Gemini CLI perintah-perintahnya; jika agen yang menjalankannya, perintah itu berhenti dan meminta seseorang menjalankannya, kecuali dengan \`--project\` untuk memasang di satu map saja.`,
+        commands: [`${AGENT_ENV} trady moment list kitchen -o json`],
         output: 'agent',
       },
     ],
@@ -585,35 +604,35 @@ const id: Dictionary = {
       link: 'Rilis di GitHub',
     },
     check: {
-      body: 'Lalu periksa: `trady doctor` menampilkan program yang ditemukan dan model yang dipakai.',
+      body: 'Lalu periksa: `trady doctor` menampilkan program yang ditemukan dan model yang dipakai, serta mencetak perintah untuk yang kurang.',
       commands: ['trady version', 'trady doctor'],
     },
     fromSource: { body: 'Cara membangun dari kode sumber ada di panduan pemasangan.', link: 'Panduan pemasangan di GitHub' },
     needs: {
       summary: 'Kebutuhan lainnya: ffmpeg, whisper.cpp, dan model ucapan',
-      lede: 'Trady menjalankan program-program ini dan tidak mengunduh satu pun. Untuk menyatukan caption, ffmpeg wajib memiliki libass: `ffmpeg -filters` mencantumkan `subtitles` jika libass ada.',
+      lede: 'Trady menjalankan program-program ini dan tidak mengunduh satu pun. Untuk menyatukan caption, ffmpeg wajib memiliki libass: `ffmpeg -filters` mencantumkan `subtitles` jika libass ada, dan `trady doctor` memberi tahu jika tidak ada.',
       columns: { tool: 'Program', job: 'Fungsinya bagi Trady', without: 'Jika tidak ada' },
       rows: [
         {
           tool: 'ffmpeg dan ffprobe',
-          job: 'Membaca rekaman, memotong klip, dan menyatukan caption (dengan libass).',
-          without: `Transkrip tidak bisa dibuat, dan klip ditandai dilewati tanpa berkas. Momennya tetap tersimpan. Tanpa ffprobe, panjang rekaman tidak diketahui, sehingga Trady hanya mencari satu momen (berdurasi ${FALLBACK_CLIP_SECONDS} detik jika tidak ada transkrip).`,
+          job: 'Membaca rekaman, mencari jedanya, memotong klip, dan menyatukan caption (dengan libass).',
+          without: `Transkrip tidak bisa dibuat dan klip tidak dipotong: perintahnya berhenti dengan ENGINE_MISSING tanpa memulai apa pun. Tanpa ffprobe, panjang rekaman tidak diketahui, sehingga Trady hanya mencari satu momen (berdurasi ${FALLBACK_CLIP_SECONDS} detik jika tidak ada transkrip).`,
         },
         {
           tool: 'whisper-cli (whisper.cpp)',
           job: 'Mengubah ucapan menjadi teks berpenanda waktu.',
-          without: 'Tidak ada transkrip, sehingga momennya berupa jendela waktu berjarak sama dan klipnya tanpa caption.',
+          without: '`trady transcript create` berhenti dengan ENGINE_MISSING. `trady moment create` dan `trady clip create` tetap berjalan: momennya berupa jendela waktu berjarak sama dan klipnya tanpa caption.',
         },
         {
           tool: 'Berkas model whisper',
           job: 'Model ucapan yang dipakai whisper-cli.',
-          without: 'Sama seperti tanpa whisper-cli.',
+          without: '`trady transcript create` berhenti dengan MODEL_MISSING. Selebihnya sama seperti tanpa whisper-cli.',
         },
       ],
       get: {
         mac: {
           title: 'macOS',
-          body: 'Formula `ffmpeg` dari Homebrew dibangun tanpa libass. Karena itu caption tidak bisa disatukan, dan klip dengan caption gagal dibuat. Menurut data formula Homebrew, `ffmpeg-full` membawa libass; Trady belum kami jalankan dengannya. Formula itu tidak ditautkan ke map `bin` milik Homebrew, jadi taruh map `bin` dari `brew --prefix ffmpeg-full` paling depan di `PATH`. `trady doctor` belum memeriksa libass.',
+          body: 'Formula `ffmpeg` dari Homebrew dibangun tanpa libass. Dengannya, caption disimpan sebagai berkas .srt di samping tiap klip, tidak disatukan. `ffmpeg-full` membawa libass, dan contoh di halaman ini dipotong dengannya. Formula itu tidak ditautkan ke map `bin` milik Homebrew, jadi taruh map `bin` dari `brew --prefix ffmpeg-full` paling depan di `PATH`. `trady doctor` menampilkan ffmpeg yang ditemukan, dan memberi tahu jika ffmpeg itu tidak memiliki libass.',
         },
         linux: {
           title: 'Linux (Debian, Ubuntu)',
@@ -625,7 +644,7 @@ const id: Dictionary = {
         },
         model: {
           title: 'Model ucapan',
-          body: `Unduh model dasar (sekitar ${MODEL_SIZE_MB} MB) ke \`${MODEL_DIR}\`. Untuk memakai berkas lain, arahkan \`${MODEL_ENV}\` ke berkas itu. \`${LARGER_MODELS[0]}\` dan \`${LARGER_MODELS[1]}\` lebih akurat dan lebih lambat daripada \`${DEFAULT_MODEL_FILE}\`.`,
+          body: `Unduh model dasar (sekitar ${MODEL_SIZE_MB} MB), lalu \`trady model install\` memeriksa SHA-256-nya dan menyalinnya ke \`${MODEL_DIR}\`. Untuk memakai berkas lain, arahkan \`${MODEL_ENV}\` ke berkas itu. \`${LARGER_MODELS[0]}\` dan \`${LARGER_MODELS[1]}\` lebih akurat dan lebih lambat daripada \`${DEFAULT_MODEL_FILE}\`.`,
           link: 'Panduan caption di GitHub',
         },
       },

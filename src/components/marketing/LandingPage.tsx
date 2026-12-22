@@ -96,8 +96,10 @@ function StatusLabel({ status, t }: { status: Capability['status']; t: Dictionar
  * The whole recording as a bar, with the stretch the command line picked marked on it. The times
  * are the sample's own: the recording's length from `source add`, the moment's from `moment list`.
  */
-function RecordingBar({ start, end, range }: { start: number; end: number; range: string }) {
+function RecordingBar({ start, end, t }: { start: number; end: number; t: Dictionary['hero'] }) {
   const total = SAMPLE_RECORDING.durationSec
+  const fill = (text: string) =>
+    text.replace('{start}', clock(start)).replace('{end}', clock(end)).replace('{total}', clock(total))
   // An SVG rather than a styled span: the share of the bar comes from the data, and the
   // Content-Security-Policy refuses inline style attributes. Time runs left to right in every
   // language, as it does in a player.
@@ -107,10 +109,12 @@ function RecordingBar({ start, end, range }: { start: number; end: number; range
         <rect className={styles.barAll} x="0" y="0" width={total} height="1" />
         <rect className={styles.barPick} x={start} y="0" width={end - start} height="1" />
       </svg>
-      <p className={styles.barTimes}>
-        <span>{range.replace('{start}', clock(start)).replace('{end}', clock(end))}</span>
+      {/* The two times mean something only beside the bar, so a screen reader gets one sentence instead. */}
+      <p className={styles.barTimes} aria-hidden="true">
+        <span>{fill(t.range)}</span>
         <span>{clock(total)}</span>
       </p>
+      <p className="sr-only">{fill(t.rangeSpoken)}</p>
     </div>
   )
 }
@@ -157,7 +161,7 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
                 <PlayIcon />
                 {t.hero.play.replace('{seconds}', String(Math.round(Number(moment.end_sec) - Number(moment.start_sec))))}
               </a>
-              <RecordingBar start={Number(moment.start_sec)} end={Number(moment.end_sec)} range={t.hero.range} />
+              <RecordingBar start={Number(moment.start_sec)} end={Number(moment.end_sec)} t={t.hero} />
               <Output lines={momentLines} label={t.hero.momentLabel} />
             </figure>
           </div>
@@ -301,7 +305,9 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
                         {row.tool}
                       </th>
                       <td data-label={t.install.needs.columns.job}>{row.job}</td>
-                      <td data-label={t.install.needs.columns.without}>{row.without}</td>
+                      <td data-label={t.install.needs.columns.without}>
+                        <Inline text={row.without} />
+                      </td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,11 +1,12 @@
+import { Words } from './Inline'
 import styles from './landing.module.css'
 
 /**
  * A box of commands, one command to a line.
  *
- * A line longer than the box wraps under a hanging indent, so no part of it is hidden and the
- * rest of it never reads as a second command: each command starts at the `$`, and what wraps
- * starts further in. The wrap is soft, so a copied command is still one line. Nothing scrolls,
+ * A line longer than the box wraps between words under a hanging indent, never inside a flag
+ * or at the hyphen of `-o`. No part of it is hidden, and the rest of it never reads as a second
+ * command: each command starts at the `$`, and what wraps starts further in. The wrap is soft, so a copied command is still one line. Nothing scrolls,
  * so the box is not a Tab stop.
  *
  * The `$` is hidden from screen readers and cannot be selected, so a copied command has no `$`.
@@ -20,7 +21,9 @@ export function Commands({ lines, label }: { lines: readonly string[]; label: st
           <span className={styles.prompt} aria-hidden="true">
             $
           </span>
-          <code>{line}</code>
+          <code>
+            <Words text={line} />
+          </code>
         </div>
       ))}
     </div>

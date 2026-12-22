@@ -9,6 +9,7 @@ import {
   MAX_MOMENTS,
   MIN_CLIP_SECONDS,
   MIN_MOMENTS,
+  MODEL_NAME,
   NETWORK_LINE,
   REPO_URL,
   SECONDS_PER_MOMENT,
@@ -36,31 +37,42 @@ export function GET(): Response {
 > service, and it costs nothing.
 
 ## What it does
-- It keeps the path of a recording and makes a transcript with whisper.cpp on
-  your machine.
+- It keeps the path of a recording and makes a transcript on your machine with
+  whisper.cpp, with the time of each word.
 - It finds moments with simple local rules: windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds that end
   on a sentence, scored by cue words, questions, numbers and speech pace, about
-  one for every ${SECONDS_PER_MOMENT / 60} minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}.
-- ffmpeg cuts each moment to an MP4 with captions burned in, one caption for
-  each spoken segment. Clips keep the picture size of the recording.
+  one for every ${SECONDS_PER_MOMENT / 60} minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}. The edges
+  of each moment move into a pause of the recording when one is close by.
+- A person or an agent can pick moments instead: read the transcript with
+  \`trady transcript read\`, mark a stretch with \`trady moment add\`.
+- ffmpeg cuts each moment to an MP4 with captions burned in word by word: up to
+  four words a line in the default style, each word filling with colour as it
+  is spoken. Clips keep the picture size of the recording.
 - The ranking is not an AI judge and its cue words are English.
 - Text output for people; JSON for AI agents (${AGENT_ENV} and -o json).
+  \`trady agent skill install\` teaches Claude Code, Codex, Cursor and Gemini CLI to
+  use it; \`trady schema\` prints every command, exit code and error code.
 
 ## Planned, not built yet
-- Captions timed word by word; clips cropped to 9:16 that follow the speaker;
-  motion graphics from built-in templates; scripts and audio from the same
-  transcript; a local MCP server so an agent can pick the moments.
+- A speech model chosen by measured accuracy in Indonesian and English; clips
+  cropped to 9:16 that follow the speaker; motion graphics from built-in
+  templates; scripts and audio from the same transcript; a local MCP server so
+  an agent can write a title, a hook and hashtags for each clip; a Homebrew
+  formula that brings ffmpeg and whisper.cpp along with Trady.
 - A paid plan: apps for Mac, iPhone and iPad, an editor for motion graphics,
   rendering on a hosted service for a slow computer, review links and sync.
   None of it is available, and nothing is for sale.
 
 ## What it needs
 - ffmpeg and ffprobe to read and cut. whisper-cli (whisper.cpp) and a model
-  file (${DEFAULT_MODEL_FILE}) for the transcript and the captions. Trady installs none of them.
+  file (${DEFAULT_MODEL_FILE}) for the transcript and the captions. Trady installs none of them;
+  \`trady doctor\` prints the command for each one that is missing, and
+  \`trady model install ${MODEL_NAME} --from ${DEFAULT_MODEL_FILE}\` checks a downloaded model and copies it in.
 - burning in captions needs an ffmpeg built with libass: \`ffmpeg -filters\` lists
-  \`subtitles\`. Homebrew's ffmpeg formula has no libass, so a clip with captions
-  fails there; Homebrew's formula data lists libass for ffmpeg-full (not run with
-  Trady). Debian 13's ffmpeg package has it. \`trady doctor\` does not check this yet.
+  \`subtitles\`. Homebrew's ffmpeg formula has no libass, so there the captions
+  are saved as an .srt beside each clip; Homebrew's ffmpeg-full has libass, and the
+  sample on the landing page was cut with it. Debian 13's ffmpeg package has it.
+  \`trady doctor\` says when the ffmpeg it found has no libass.
 
 ## Privacy
 - ${NETWORK_LINE}
