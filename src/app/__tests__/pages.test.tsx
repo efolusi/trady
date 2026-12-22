@@ -53,6 +53,22 @@ describe.each(PAGES)('the page at /<language>$path', ({ path, load }) => {
     expect(en.description).toBeTruthy()
     expect(id.description).toBeTruthy()
     expect(id.description).not.toBe(en.description)
+    // A page that names no title of its own falls back to the layout's bare "Trady".
+    for (const title of [en.title, id.title]) {
+      const text = typeof title === 'string' ? title : (title as { absolute?: string } | null)?.absolute
+      expect(text?.trim(), 'no title of its own').toBeTruthy()
+    }
+  })
+})
+
+describe('every page of the site', () => {
+  // Lighthouse and search engines read the description; each of the eight pages needs one of its own.
+  it('has a description no other page has', async () => {
+    const all = await Promise.all(PAGES.flatMap(({ load }) => LOCALES.map(async (l) => (await load[l]()).metadata)))
+    const descriptions = all.map((m) => m.description)
+    expect(descriptions).toHaveLength(8)
+    for (const d of descriptions) expect(typeof d === 'string' && d.length >= 50, String(d)).toBe(true)
+    expect(new Set(descriptions).size).toBe(8)
   })
 })
 
