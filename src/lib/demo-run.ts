@@ -44,8 +44,8 @@ export const DEMO_CLIP = {
   poster: '/brand/demo/kitchen-notes-clip.jpg',
   posterSizes: POSTER_SIZES,
   srcSet: POSTER_SIZES.map((s) => `${s.file} ${s.width}w`).join(', '),
-  /** How wide the frame is drawn: the column less the page edges below 960px, about 600px above. */
-  sizes: '(max-width: 960px) calc(100vw - 48px), 600px',
+  /** How wide the frame is drawn: the page less its two edges (`.mk-container`) below 960px, about 600px above. */
+  sizes: '(max-width: 960px) calc(100vw - 2 * clamp(16px, 4vw, 32px)), 600px',
   width: 1280,
   height: 720,
 } as const

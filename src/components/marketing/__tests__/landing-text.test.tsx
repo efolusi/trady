@@ -258,6 +258,15 @@ describe('what the site used to sell does not come back', () => {
 })
 
 describe('the demo', () => {
+  it.each(LOCALES)('offers the poster at each width and says how wide it is drawn, in %s', (locale) => {
+    // Without srcset and sizes a phone downloads the 1280px frame to draw it about 358px wide.
+    const img = /<img[^>]*class="[^"]*poster[^"]*"[^>]*>/.exec(pageHtml(locale))?.[0] ?? ''
+    expect(img, 'no poster').not.toBe('')
+    expect(img).toContain('srcSet="/brand/demo/kitchen-notes-clip-640.jpg 640w, /brand/demo/kitchen-notes-clip-960.jpg 960w, /brand/demo/kitchen-notes-clip.jpg 1280w"')
+    expect(img).toContain('sizes="(max-width: 960px) calc(100vw - 2 * clamp(16px, 4vw, 32px)), 600px"')
+    expect(img).toContain('src="/brand/demo/kitchen-notes-clip.jpg"')
+  })
+
   it.each(LOCALES)('is marked as the demo on the clip, played by its action, and explained beside the run, in %s', (locale) => {
     const t = dictionaries[locale]
     const html = pageHtml(locale)
