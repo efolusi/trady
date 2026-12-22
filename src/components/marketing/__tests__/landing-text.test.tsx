@@ -487,6 +487,22 @@ describe('the glyphs beside each item', () => {
   })
 })
 
+describe('the drawing of what one recording becomes', () => {
+  // It draws what v1.0.0 does: one clip for each picked moment, at the recording's own landscape
+  // size (the demo clip is 1280 by 720). Upright clips are "Coming soon" and must not be drawn.
+  it('draws one landscape 16:9 clip for each picked moment, with one line to each', async () => {
+    const { RecordingIllustration } = await import('../RecordingIllustration')
+    const svg = renderToStaticMarkup(<RecordingIllustration />)
+    const rects = [...svg.matchAll(/<rect class="([^"]*)"[^>]*width="([\d.]+)" height="([\d.]+)"/g)]
+    const clips = rects.filter((r) => /drawClip/.test(r[1] ?? ''))
+    const moments = rects.filter((r) => /drawPickBg/.test(r[1] ?? ''))
+    expect(clips).toHaveLength(3)
+    for (const clip of clips) expect(Number(clip[2]) / Number(clip[3])).toBeCloseTo(16 / 9, 1)
+    expect(moments).toHaveLength(clips.length)
+    expect(svg.match(/class="[^"]*drawLine[^"]*"/g)).toHaveLength(clips.length)
+  })
+})
+
 describe('the page as a document', () => {
   it.each(LOCALES)('shows no raw backtick in %s: every code span is rendered as code', (locale) => {
     const html = pageHtml(locale).replace(/<script[\s\S]*?<\/script>/g, '')

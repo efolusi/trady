@@ -327,7 +327,7 @@
 
 /* --- The drawing --------------------------------------------------------------------
    Line art in the page's own tokens: the frame and clips in --text-primary at a hairline, the
-   picked stretch and the line from it in the accent. The pulse runs along the line twice on load
+   picked moments and the lines from them in the accent. The pulse runs along each line twice on load
    (under 5 s, so no pause control is needed) and again whenever the pointer rests on it. */
 
 .drawing {
@@ -385,12 +385,6 @@
   stroke-dasharray: 8 92;
   stroke-dashoffset: 100;
   opacity: 0;
-}
-
-.drawHub {
-  fill: var(--accent);
-  stroke: var(--surface-page);
-  stroke-width: 3;
 }
 
 .drawPlay {
@@ -756,7 +750,8 @@
 .needsSummary {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 16px;
   min-height: 56px;
   cursor: pointer;
   list-style: none;
@@ -766,23 +761,6 @@
 
 .needsSummary::-webkit-details-marker {
   display: none;
-}
-
-.needsSummary::before {
-  content: "+";
-  display: inline-grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--text-muted);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  color: var(--text-secondary);
-}
-
-.needs[open] .needsSummary::before {
-  content: "−";
 }
 
 .needsSummary:focus-visible {
@@ -877,13 +855,15 @@
   display: inline-grid;
 }
 
-.faqItem[open] .faqMark {
+.faqItem[open] .faqMark,
+.needs[open] > .needsSummary .faqMark {
   background: var(--text-primary);
   border-color: var(--text-primary);
   color: var(--surface-page);
 }
 
-.faqItem[open] .faqMark > span {
+.faqItem[open] .faqMark > span,
+.needs[open] > .needsSummary .faqMark > span {
   transform: rotate(180deg);
 }
 
@@ -898,7 +878,8 @@
 }
 
 @media (hover: hover) {
-  .faqQuestion:hover .faqMark {
+  .faqQuestion:hover .faqMark,
+  .needsSummary:hover .faqMark {
     border-color: var(--text-primary);
   }
 }

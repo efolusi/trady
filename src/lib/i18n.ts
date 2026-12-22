@@ -330,7 +330,7 @@ const en: Dictionary = {
       },
       {
         title: 'Rendering on our computers',
-        body: 'For a laptop too slow for a long recording: you choose to send it, and a hosted service renders the clips, with a full web app after that.',
+        body: 'For a laptop too slow for a long recording: you choose to send it, and a hosted service renders the clips.',
       },
       {
         title: 'Review links and sync',
@@ -441,7 +441,7 @@ const en: Dictionary = {
       },
       {
         question: 'Does it cost anything, or need an account?',
-        answer: `No account and no price. Trady is open source under ${LICENSE_NAME}. A commercial licence exists for use that ${LICENSE_NAME} does not allow: see \`COMMERCIAL-LICENSE.md\` in the repository.`,
+        answer: `The command line costs nothing and needs no account. Trady is open source under ${LICENSE_NAME}. A commercial licence exists for use that ${LICENSE_NAME} does not allow: see \`COMMERCIAL-LICENSE.md\` in the repository.`,
       },
     ],
   },
@@ -617,7 +617,7 @@ const id: Dictionary = {
       },
       {
         title: 'Render di komputer kami',
-        body: 'Untuk laptop yang terlalu lambat bagi rekaman panjang: rekaman dikirim hanya jika dipilih, layanan terkelola merender klipnya, lalu aplikasi web lengkap menyusul.',
+        body: 'Untuk laptop yang terlalu lambat bagi rekaman panjang: rekaman dikirim hanya jika dipilih, dan layanan terkelola merender klipnya.',
       },
       {
         title: 'Tautan tinjauan dan sinkronisasi',
@@ -642,7 +642,7 @@ const id: Dictionary = {
         'JSON untuk agen AI, dan skill untuk Claude Code, Codex, Cursor, dan Gemini CLI',
         'Tidak ada yang diunggah',
       ],
-      cta: 'Pasang program baris perintahnya',
+      cta: 'Pasang gratis',
       source: 'Baca kode sumbernya',
     },
     paid: {
@@ -728,7 +728,7 @@ const id: Dictionary = {
       },
       {
         question: 'Apakah berbayar atau perlu akun?',
-        answer: `Tanpa akun dan tanpa biaya. Trady bersumber terbuka di bawah ${LICENSE_NAME}. Ada lisensi komersial untuk penggunaan yang tidak diizinkan ${LICENSE_NAME}: lihat \`COMMERCIAL-LICENSE.md\` di repositori.`,
+        answer: `Program baris perintahnya gratis dan tanpa akun. Trady bersumber terbuka di bawah ${LICENSE_NAME}. Ada lisensi komersial untuk penggunaan yang tidak diizinkan ${LICENSE_NAME}: lihat \`COMMERCIAL-LICENSE.md\` di repositori.`,
       },
     ],
   },

@@ -279,7 +279,12 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
             </div>
           </div>
           <details className={styles.needs}>
-            <summary className={styles.needsSummary}>{t.install.needs.summary}</summary>
+            <summary className={styles.needsSummary}>
+              <span>{t.install.needs.summary}</span>
+              <span className={styles.faqMark} aria-hidden="true">
+                <Icon name="chevron-down" size={16} />
+              </span>
+            </summary>
             <div className={styles.needsBody}>
               <p className="mk-prose">
                 <Inline text={t.install.needs.lede} />

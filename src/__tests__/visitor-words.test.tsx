@@ -20,12 +20,15 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
 vi.mock('@/components/marketing/ThemeCycle', () => ({ ThemeCycle: () => null }))
 vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
 
-/** The words that say a thing is not real or not built. Whole words, any case. */
-export const NOT_READY = /\b(planned|sample[sd]?|samples|contoh|example[sd]?|placeholders?|direncanakan)\b/i
+/**
+ * The words that say a thing is not real or not built, with their other forms: "Contohnya",
+ * "sampel", "rencananya", "direncanakan", "perencanaan". Any case.
+ */
+export const NOT_READY = /\b(planned|sample[sd]?|samples|sampel\w*|contoh\w*|example[sd]?|placeholders?|\w*rencana\w*)\b/i
 
-/** A price: a currency with an amount, or an amount by the month or the year. */
+/** A price: a currency before or after an amount, or an amount by the month, the year or the user. */
 export const PRICE =
-  /[$€£]\s?\d|\b(Rp|IDR|USD|EUR)\.?\s?\d|\d\s?(\/|per |a |sebulan|setahun)\s?(mo|month|year|user|bulan|tahun|pengguna)\b|\bper (bulan|tahun)\b/i
+  /[$€£]\s?\d|\d\s?[$€£]|\b(Rp|IDR|USD|EUR)\.?\s?\d|\d\s?(Rp|IDR|USD|EUR|rupiah|dollars?|euros?)\b|\d\s?(\/|per |a |sebulan|setahun)\s?(mo|month|year|user|bulan|tahun|pengguna)\b|\bper (bulan|tahun)\b/i
 
 function strings(value: unknown, path = ''): Array<[string, string]> {
   if (typeof value === 'string') return [[path, value]]
@@ -84,13 +87,13 @@ describe('words a visitor reads', () => {
   })
 
   it('catches each word and each price it is meant to catch, and lets the rest through', () => {
-    for (const bad of ['Planned', 'a Sample', 'Contoh', 'for example', 'placeholder', 'Direncanakan', 'samples']) {
+    for (const bad of ['Planned', 'a Sample', 'Contoh', 'Contohnya', 'for example', 'placeholder', 'Direncanakan', 'samples', 'sampel', 'rencananya', 'perencanaan']) {
       expect(bad).toMatch(NOT_READY)
     }
-    for (const price of ['$9', '$ 15', 'Rp 50.000', 'Rp50.000', 'IDR 100', '9 a month', '15 per user', '10/month', 'Rp 9 per bulan']) {
+    for (const price of ['$9', '$ 15', 'Rp 50.000', 'Rp50.000', 'IDR 100', '9 a month', '15 per user', '10/month', 'Rp 9 per bulan', '9 USD', '50.000 rupiah', '15 dollars', '9$', '9 €']) {
       expect(price).toMatch(PRICE)
     }
-    for (const fine of ['Coming soon', 'Segera hadir', 'Demo', 'free and open source', 'No account and no price', '52 second clip', 'AES-256-GCM']) {
+    for (const fine of ['Coming soon', 'Segera hadir', 'Demo', 'free and open source', 'needs no account', '52 second clip', 'AES-256-GCM']) {
       expect(fine).not.toMatch(NOT_READY)
       expect(fine).not.toMatch(PRICE)
     }
