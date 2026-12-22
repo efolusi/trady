@@ -28,11 +28,11 @@ const files = readdirSync(DIR).filter((f) => f.endsWith('.json'))
 
 describe('the files of the sample run', () => {
   it('are JSON the command line printed: ok, its command, and the release that printed it', () => {
-    expect(files.sort()).toEqual(['clip-list.json', 'moment-list.json', 'project-run.json', 'source-add.json'])
+    expect(files.sort()).toEqual(['clip-create.json', 'clip-list.json', 'moment-list.json', 'source-add.json'])
     for (const file of files) {
       const json = JSON.parse(readFileSync(join(DIR, file), 'utf8')) as { ok: boolean; meta: { version: string; contract: number } }
       expect(json.ok, file).toBe(true)
-      expect(json.meta, file).toMatchObject({ contract: 1, version: 'v0.0.1' })
+      expect(json.meta, file).toMatchObject({ contract: 1, version: 'v1.0.0' })
     }
   })
 
@@ -81,14 +81,17 @@ describe('the run agrees with the command line', () => {
   const moments = at(RAW.moments, ['data', 'moments']) as Array<{ start_sec: number; end_sec: number; score: number; category: string }>
 
   it('measured the recording the page says it measured', () => {
-    expect(at(RAW.sourceAdd, ['data', 'duration_sec'])).toBe(SAMPLE_RECORDING.durationSec)
-    expect(at(RAW.sourceAdd, ['data', 'width'])).toBe(SAMPLE_CLIP.width)
-    expect(at(RAW.sourceAdd, ['data', 'height'])).toBe(SAMPLE_CLIP.height)
+    const source = ['data', 'sources', 0]
+    expect(at(RAW.sourceAdd, ['data', 'count'])).toBe(1)
+    expect(at(RAW.sourceAdd, [...source, 'path'])).toBe(`/Users/Shared/trady-sample/${SAMPLE_RECORDING.file}`)
+    expect(at(RAW.sourceAdd, [...source, 'duration_sec'])).toBe(SAMPLE_RECORDING.durationSec)
+    expect(at(RAW.sourceAdd, [...source, 'width'])).toBe(SAMPLE_CLIP.width)
+    expect(at(RAW.sourceAdd, [...source, 'height'])).toBe(SAMPLE_CLIP.height)
   })
 
-  it('picked as many moments as the scorer looks for in a recording that long (score.go line 169)', () => {
+  it('picked as many moments as the scorer looks for in a recording that long (score.go line 264)', () => {
     expect(moments).toHaveLength(momentCount(SAMPLE_RECORDING.durationSec))
-    expect(at(RAW.projectRun, ['data', 'moments'])).toBe(moments.length)
+    expect(at(RAW.clipCreate, ['data', 'result', 'moment_count'])).toBe(moments.length)
   })
 
   it('picked a stretch of 15 to 60 seconds, scored 1 to 99, in one of the four categories', () => {
@@ -101,11 +104,14 @@ describe('the run agrees with the command line', () => {
     }
   })
 
-  it('rendered every clip, with the captions burned in from the transcript', () => {
-    expect(at(RAW.projectRun, ['data', 'rendered'])).toBe(moments.length)
-    expect(String(at(RAW.projectRun, ['data', 'captions']))).toMatch(/^burned in from the saved transcript/)
+  it('rendered every clip in a run that ended done, with the captions burned in word by word from the transcript', () => {
+    expect(at(RAW.clipCreate, ['data', 'status'])).toBe('done')
+    expect(at(RAW.clipCreate, ['data', 'exit_code'])).toBe(0)
+    expect(at(RAW.clipCreate, ['data', 'result', 'rendered'])).toBe(moments.length)
+    expect(String(at(RAW.clipCreate, ['data', 'result', 'captions']))).toMatch(/^burned in word by word, from the saved transcript/)
     const clips = at(RAW.clipList, ['data', 'clips']) as Array<{ status: string; moment_id: string }>
     expect(clips.map((c) => c.status)).toEqual(moments.map(() => 'rendered'))
+    expect(clips.map((c) => c.moment_id)).toEqual(moments.map((m) => (m as unknown as { id: string }).id))
   })
 
   it('publishes the clip and a frame of it beside the page', () => {

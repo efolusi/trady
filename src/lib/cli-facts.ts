@@ -12,14 +12,11 @@
  * CHECKED_COMMIT here and the commit in .github/workflows/ci.yml.
  */
 
-/** The command line's main branch the page was checked against. */
-export const CHECKED_COMMIT = '5e18fa1'
+/** The commit of the command line the page was checked against. */
+export const CHECKED_COMMIT = '942e2dd'
 
-/**
- * The newest release at that commit. Its command-line code is the same as main's:
- * `git diff v0.0.1..5e18fa1 -- cmd internal` changes one CI test and nothing else.
- */
-export const LATEST_RELEASE = 'v0.0.1'
+/** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
+export const LATEST_RELEASE = 'v1.0.0'
 
 export const REPO_URL = 'https://github.com/sgnd/trady'
 export const RELEASES_URL = `${REPO_URL}/releases`
@@ -33,55 +30,63 @@ export const LICENSE_NAME = 'AGPL-3.0'
 export const MIN_CLIP_SECONDS = 15
 export const MAX_CLIP_SECONDS = 60
 
-/** internal/media/score.go:169, `clamp(int(durationSec/120), 1, 8)` */
+/** internal/media/score.go:264, `clamp(int(durationSec/120), 1, MaxMoments)`, and MaxMoments = 8 at line 260 */
 export const SECONDS_PER_MOMENT = 120
 export const MIN_MOMENTS = 1
 export const MAX_MOMENTS = 8
 
-/** The number of moments trady looks for in a recording of this length (score.go:169). */
+/** The number of moments trady looks for in a recording of this length (score.go:264). */
 export function momentCount(durationSeconds: number): number {
   return Math.max(MIN_MOMENTS, Math.min(Math.floor(durationSeconds / SECONDS_PER_MOMENT), MAX_MOMENTS))
 }
 
 /**
  * With no transcript the moments are evenly spaced placeholders of this length
- * (internal/media/probe.go:126, `const clipLen = 45.0`). With no ffprobe the
- * recording's length is unknown (probe.go:40), which the placeholders read as
- * 60 seconds (probe.go:124), so there is one moment.
+ * (internal/media/probe.go:289, `const clipLen = 45.0`). With no ffprobe the
+ * recording's length is unknown (probe.go:44), which the placeholders read as
+ * 60 seconds (probe.go:287), so there is one moment.
  */
 export const FALLBACK_CLIP_SECONDS = 45
 
-/** internal/media/transcribe.go:18 */
+/** internal/media/transcribe.go:20 */
 export const DEFAULT_MODEL_FILE = 'ggml-base.bin'
-/** internal/media/transcribe.go:33, the variable that points at another model file. */
+/** internal/media/transcribe.go:35, the variable that points at another model file. */
 export const MODEL_ENV = 'TRADY_WHISPER_MODEL'
-/** The folder the default model goes in, under trady's home (transcribe.go:39). */
+/** The folder the default model goes in, under trady's home (transcribe.go:40). */
 export const MODEL_DIR = '~/.trady/models'
 /** From docs/features/captions.md in the command line's repository. */
 export const MODEL_URL = `https://huggingface.co/ggerganov/whisper.cpp/resolve/main/${DEFAULT_MODEL_FILE}`
-/** The base model's size in megabytes, "about 150 MB" in docs/features/captions.md. */
-export const MODEL_SIZE_MB = 150
+/** The base model's size in bytes (internal/cli/model.go:36, and docs/features/captions.md). */
+export const MODEL_BYTES = 147951465
+/** The same size in megabytes, as a sentence says it: about 148 MB. */
+export const MODEL_SIZE_MB = Math.round(MODEL_BYTES / 1_000_000)
 export const LARGER_MODELS = ['ggml-small.bin', 'ggml-medium.bin'] as const
 
-/** A clip file is named after this many characters of its moment's id (internal/cli/project.go:166). */
+/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:267 and 268). */
 export const CLIP_NAME_CHARS = 8
 
-/** internal/cli/doctor.go:112, what `trady doctor` prints on its network line. */
+/** internal/cli/doctor.go:224, what `trady doctor` prints on its network line (doctor.go:94). */
 export const NETWORK_LINE =
   'network: none: trady makes no network calls; ffmpeg, ffprobe and whisper-cli run on local files'
 
-/** internal/cli/cli.go:73, the cipher of the store. */
+/** internal/cli/route.go:239, the cipher of the store, as `trady --help` names it. */
 export const STORE_CIPHER = 'AES-256-GCM'
 
-/** The variable that tells trady to never prompt (internal/out/out.go:149). */
+/** The variable that tells trady an agent runs it (internal/out/out.go:214). */
 export const AGENT_ENV = 'TRADY_AGENT=1'
 
 /** README.md of the command line, "Install". */
 export const INSTALL_COMMAND = `curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/sgnd/trady/main/install.sh | sh`
 
+/** README.md of the command line, "Install": download the model, then let trady check it and copy it in. */
+export const MODEL_NAME = 'base'
 export const MODEL_COMMANDS = [
-  `mkdir -p ${MODEL_DIR}`,
-  `curl -fL -o ${MODEL_DIR}/${DEFAULT_MODEL_FILE} ${MODEL_URL}`,
+  `curl -fL -o ${DEFAULT_MODEL_FILE} ${MODEL_URL}`,
+  `trady model install ${MODEL_NAME} --from ${DEFAULT_MODEL_FILE}`,
 ] as const
 
-export const BREW_COMMAND = 'brew install ffmpeg whisper-cpp'
+/**
+ * Homebrew's `ffmpeg` has no libass, so its clips get an .srt beside them; `ffmpeg-full` has it
+ * (internal/cli/engine.go:81, the command `trady doctor` prints on macOS). The sample run used it.
+ */
+export const BREW_COMMAND = 'brew install ffmpeg-full whisper-cpp'

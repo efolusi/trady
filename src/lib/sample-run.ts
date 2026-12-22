@@ -3,20 +3,21 @@
  *
  * The recording is a talk written for this page and read by a synthetic voice (macOS `say`,
  * voice Samantha) over a plain moving background, so it holds no person's voice and no music,
- * and may be published. The run used the released v0.0.1 binaries from GitHub, checked against
- * the release's checksums.txt: `source add`, `source transcribe` and `project create` on macOS
- * (whisper-cli with ggml-base.bin), then `project run`, `clip list` and `moment list` with the
- * Linux build of the same release in an Alpine Linux container, because Homebrew's ffmpeg has no
- * subtitles filter and the clip fails there. Everything ran under /Users/Shared/trady-sample, so
- * the paths it printed name no person.
+ * and may be published. The run used the released v1.0.0 binary for macOS on Apple silicon from
+ * GitHub, checked against the release's checksums.txt and its build attestation: `source add`,
+ * `transcript create`, `moment create`, `clip create`, `clip list` and `moment list`, with
+ * Homebrew's ffmpeg-full (it has libass, so the captions are burned in) and whisper-cli with
+ * ggml-base.bin. Everything ran under /Users/Shared/trady-sample, so the paths it printed name no
+ * person. The clip under /brand/sample is the file `clip create` wrote, and its poster is the
+ * frame 20.2 seconds in, while the word "honestly" fills with colour.
  *
  * The files under ./sample-run are the JSON the command line printed, byte for byte. The page
  * shows a few fields of each and says so ("trimmed"); sample-run.test.ts holds every field shown
  * to the file it came from and to the rules of the command line.
  */
+import clipCreate from './sample-run/clip-create.json'
 import clipList from './sample-run/clip-list.json'
 import momentList from './sample-run/moment-list.json'
-import projectRun from './sample-run/project-run.json'
 import sourceAdd from './sample-run/source-add.json'
 import type { SampleOutput } from './i18n'
 
@@ -37,7 +38,7 @@ export const SAMPLE_CLIP = {
 /** The raw outputs, by the step that printed them. */
 export const RAW: Record<SampleOutput | 'moments' | 'sourceAdd' | 'clipList', unknown> = {
   sourceAdd,
-  projectRun,
+  clipCreate,
   clipList,
   agent: momentList,
   moments: momentList,
@@ -45,7 +46,13 @@ export const RAW: Record<SampleOutput | 'moments' | 'sourceAdd' | 'clipList', un
 
 /** The fields of each output the page shows, as paths into the JSON. */
 export const SHOWN: Record<SampleOutput, readonly (readonly (string | number)[])[]> = {
-  projectRun: [['data', 'selection'], ['data', 'captions'], ['data', 'moments'], ['data', 'rendered']],
+  clipCreate: [
+    ['data', 'status'],
+    ['data', 'result', 'style'],
+    ['data', 'result', 'captions'],
+    ['data', 'result', 'moment_count'],
+    ['data', 'result', 'rendered'],
+  ],
   agent: [['ok'], ['command'], ['data', 'count'], ['meta', 'version']],
 }
 
@@ -109,7 +116,7 @@ export function jsonLines(value: unknown, depth = 0, open = 2): string[] {
 }
 
 /** How many levels of each output are opened, one key to a line. */
-const OPEN: Record<SampleOutput, number> = { projectRun: 2, agent: 1 }
+const OPEN: Record<SampleOutput, number> = { clipCreate: 3, agent: 1 }
 
 /** The lines of a trimmed output. */
 export function outputLines(output: SampleOutput): string[] {

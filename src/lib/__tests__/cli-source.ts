@@ -7,9 +7,10 @@ import { join } from 'node:path'
  *
  * Two sources of truth are used together:
  *
- *   USAGE, below: the usage lines of every command, copied from `schemas` in
- *   internal/cli/schema.go at CHECKED_COMMIT. It is always there, so the page is
- *   checked on every run.
+ *   USAGE, below: the usage lines of every command, copied from the command
+ *   table in internal/cli/table.go at CHECKED_COMMIT (a command that starts a
+ *   long run gets its four lines from runUsage there). It is always there, so
+ *   the page is checked on every run.
  *
  *   The Go source itself, when TRADY_CLI_DIR names a checkout of
  *   github.com/sgnd/trady. cli-facts.test.ts then checks USAGE and every
@@ -20,40 +21,68 @@ import { join } from 'node:path'
 
 /** The `name:` of .github/workflows/ci.yml. A test ties it to the file. */
 export const CI_WORKFLOW_NAME = 'CI'
+
+/** Every command by its path, with its usage lines, as internal/cli/table.go lists them (lines 134 to 230). */
 export const USAGE: Readonly<Record<string, readonly string[]>> = {
+  list: ['trady list [--limit N]'],
+  status: ['trady status [--limit N]'],
   version: ['trady version'],
+  schema: ['trady schema [COMMAND...]'],
   doctor: ['trady doctor'],
-  guide: ['trady guide', 'trady guide install'],
-  schema: ['trady schema [COMMAND]'],
-  list: ['trady list'],
-  secret: [
-    'trady secret set NAME [--from-env VAR]',
-    'trady secret list',
-    'trady secret show NAME [--reveal]',
-    'trady secret rm NAME',
+  'source add': [
+    'trady source add NAME PATH [--dry-run]',
+    'trady source add PATH... [--dry-run]',
   ],
-  source: [
-    'trady source add PATH [--name NAME]',
-    'trady source list',
-    'trady source transcribe NAME|ID',
-    'trady source transcript NAME|ID',
-    'trady source rm NAME|ID',
+  'source list': ['trady source list [--limit N]'],
+  'source show': ['trady source show NAME'],
+  'source remove': ['trady source remove NAME [--dry-run]'],
+  'transcript create': [
+    'trady transcript create NAME [--wait DURATION] [--dry-run]',
+    'trady transcript create NAME --attach ID [--offset N] [--wait DURATION]',
+    'trady transcript create NAME --attach ID --stop [--dry-run]',
+    'trady transcript create NAME --attach ID --remove [--dry-run]',
   ],
-  project: [
-    'trady project create SOURCE [--name NAME]',
-    'trady project list',
-    'trady project get NAME|ID',
-    'trady project status NAME|ID',
-    'trady project run NAME|ID [--out DIR]',
-    'trady project rm NAME|ID',
+  'transcript read': ['trady transcript read NAME'],
+  'transcript remove': ['trady transcript remove NAME [--dry-run]'],
+  'moment create': ['trady moment create NAME [--dry-run]'],
+  'moment add': ['trady moment add NAME --start SEC --end SEC [--title TEXT] [--dry-run]'],
+  'moment list': ['trady moment list NAME [--limit N]'],
+  'moment remove': [
+    'trady moment remove NAME ITEM [--dry-run]',
+    'trady moment remove NAME --picked [--yes] [--dry-run]',
+    'trady moment remove NAME --all [--yes] [--dry-run]',
   ],
-  moment: ['trady moment list PROJECT'],
-  clip: ['trady clip list PROJECT'],
-  job: ['trady job list', 'trady job get ID'],
+  'clip create': [
+    'trady clip create NAME [--to DIR] [--style NAME] [--captions MODE] [--overwrite] [--wait DURATION] [--dry-run]',
+    'trady clip create NAME --attach ID [--offset N] [--wait DURATION]',
+    'trady clip create NAME --attach ID --stop [--dry-run]',
+    'trady clip create NAME --attach ID --remove [--dry-run]',
+  ],
+  'clip list': ['trady clip list NAME [--limit N]'],
+  'style list': ['trady style list'],
+  'style show': ['trady style show NAME'],
+  'engine list': ['trady engine list'],
+  'engine test': ['trady engine test [NAME...]'],
+  'engine install': ['trady engine install NAME [--dry-run]'],
+  'model list': ['trady model list'],
+  'model test': ['trady model test [NAME...]'],
+  'model install': [
+    'trady model install NAME [--dry-run]',
+    'trady model install NAME --from FILE [--overwrite] [--dry-run]',
+  ],
+  'agent skill install': ['trady agent skill install [--project] [--dry-run]'],
 }
 
-/** The global flag every command takes (internal/out/out.go ParseOutputFlag). */
-export const GLOBAL_FLAGS = ['-o', '--output'] as const
+/**
+ * The global flags every command takes, with whether each takes a value
+ * (internal/cli/table.go:41 to 44: --output FORMAT, short -o; --help, short -h).
+ */
+export const GLOBAL_FLAGS: ReadonlyMap<string, boolean> = new Map([
+  ['-o', true],
+  ['--output', true],
+  ['-h', false],
+  ['--help', false],
+])
 
 export function cliDir(): string | undefined {
   const dir = process.env.TRADY_CLI_DIR
@@ -94,21 +123,27 @@ export function cliHead(): string {
 interface Parsed {
   words: string[]
   flags: Map<string, boolean>
-  positionals: number
+  /** The positionals a line must have. */
+  required: number
+  /** The most it may have; Infinity after a `NAME...`. */
+  most: number
 }
 
-/** One usage line as the words of the command, its flags (true when a flag takes a value) and its positional count. */
+/** A positional of a usage line: `NAME`, `NAME|ID`, or `PATH...` for one or more. */
+const POSITIONAL = /^[A-Z][A-Z|]*(\.\.\.)?$/
+
+/** One usage line as the words of the command, its flags (true when a flag takes a value) and its positionals. */
 function parseUsage(line: string): Parsed {
   const tokens = line.split(/\s+/).slice(1)
   const words: string[] = []
   const flags = new Map<string, boolean>()
-  let positionals = 0
+  let required = 0
+  let most = 0
   let inOptional = false
   for (let i = 0; i < tokens.length; i += 1) {
     const raw = tokens[i] ?? ''
     const token = raw.replace(/^\[/, '').replace(/\]$/, '')
-    const opens = raw.startsWith('[')
-    if (opens) inOptional = true
+    if (raw.startsWith('[')) inOptional = true
     if (token.startsWith('--')) {
       const next = (tokens[i + 1] ?? '').replace(/\]$/, '')
       const takesValue = next !== '' && /^[A-Z|]+$/.test(next)
@@ -117,39 +152,29 @@ function parseUsage(line: string): Parsed {
         i += 1
         if ((tokens[i] ?? '').endsWith(']')) inOptional = false
       }
-    } else if (/^[A-Z][A-Z|]*$/.test(token)) {
-      if (!inOptional) positionals += 1
+    } else if (POSITIONAL.test(token)) {
+      const many = token.endsWith('...')
+      if (!inOptional) required += 1
+      most = many ? Infinity : most + 1
     } else {
       words.push(token)
     }
     if (raw.endsWith(']')) inOptional = false
   }
-  return { words, flags, positionals }
+  return { words, flags, required, most }
 }
 
-/**
- * The problems with one command line as the page writes it, or an empty list.
- * An `VAR=value` prefix is allowed; the program name must be `trady`.
- */
-export function commandProblems(line: string): string[] {
-  const tokens = line.trim().split(/\s+/)
-  while (tokens[0] && /^[A-Z_]+=\S+$/.test(tokens[0])) tokens.shift()
-  if (tokens[0] !== 'trady') return [`does not start with trady: ${line}`]
-  const rest = tokens.slice(1)
-  const usages = Object.values(USAGE).flat().map(parseUsage)
-  // The longest command whose words open the line.
-  const matches = usages
-    .filter((u) => u.words.every((word, i) => rest[i] === word))
-    .sort((a, b) => b.words.length - a.words.length)
-  const usage = matches[0]
-  if (!usage) return [`no such command: ${line}`]
+const USAGES = (): Parsed[] => Object.values(USAGE).flat().map(parseUsage)
+
+/** The problems of the arguments of one line against one usage, or an empty list. */
+function problemsAgainst(usage: Parsed, args: string[], line: string): string[] {
   const problems: string[] = []
   let positionals = 0
-  const args = rest.slice(usage.words.length)
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i] ?? ''
-    if ((GLOBAL_FLAGS as readonly string[]).includes(arg)) {
-      i += 1
+    const global = GLOBAL_FLAGS.get(arg)
+    if (global !== undefined) {
+      if (global) i += 1
     } else if (arg.startsWith('-')) {
       const takesValue = usage.flags.get(arg)
       if (takesValue === undefined) problems.push(`unknown flag ${arg}: ${line}`)
@@ -158,26 +183,42 @@ export function commandProblems(line: string): string[] {
       positionals += 1
     }
   }
-  if (positionals !== usage.positionals) {
-    problems.push(`expected ${usage.positionals} argument(s), found ${positionals}: ${line}`)
+  if (positionals < usage.required || positionals > usage.most) {
+    problems.push(`expected ${usage.required} argument(s), found ${positionals}: ${line}`)
   }
   return problems
+}
+
+/**
+ * The problems with one command line as the page writes it, or an empty list.
+ * An `VAR=value` prefix is allowed; the program name must be `trady`. A command
+ * with several usage lines is right when one of them fits.
+ */
+export function commandProblems(line: string): string[] {
+  const tokens = line.trim().split(/\s+/)
+  while (tokens[0] && /^[A-Z_]+=\S+$/.test(tokens[0])) tokens.shift()
+  if (tokens[0] !== 'trady') return [`does not start with trady: ${line}`]
+  const rest = tokens.slice(1)
+  // The usages of the longest command whose words open the line.
+  const matches = USAGES().filter((u) => u.words.every((word, i) => rest[i] === word))
+  const longest = Math.max(...matches.map((u) => u.words.length))
+  const candidates = matches.filter((u) => u.words.length === longest)
+  if (candidates.length === 0) return [`no such command: ${line}`]
+  const results = candidates.map((u) => problemsAgainst(u, rest.slice(u.words.length), line))
+  return results.find((r) => r.length === 0) ?? results[0] ?? []
 }
 
 /** True when the words of a command in prose (`trady clip list`) are a command the command line has. */
 export function commandExists(span: string): boolean {
   const rest = span.trim().split(/\s+/).slice(1)
-  return Object.values(USAGE)
-    .flat()
-    .map(parseUsage)
-    .some((u) => u.words.length === rest.length && u.words.every((word, i) => rest[i] === word))
+  return USAGES().some((u) => u.words.length === rest.length && u.words.every((word, i) => rest[i] === word))
 }
 
 /** Every flag the command line has, with the global ones. */
 export function allFlags(): Set<string> {
-  const flags = new Set<string>(GLOBAL_FLAGS)
-  for (const line of Object.values(USAGE).flat()) {
-    for (const flag of parseUsage(line).flags.keys()) flags.add(flag)
+  const flags = new Set<string>(GLOBAL_FLAGS.keys())
+  for (const usage of USAGES()) {
+    for (const flag of usage.flags.keys()) flags.add(flag)
   }
   return flags
 }

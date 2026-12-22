@@ -154,18 +154,18 @@ describe('what a crawler is told', () => {
     const text = await GET().text()
     expect(text).toContain('free, open-source command line')
     expect(text).toContain('network: none: trady makes no network calls')
-    expect(text).toContain('Newest release: v0.0.1')
-    expect(text).toContain('Checked against commit 5e18fa1')
+    expect(text).toContain('Newest release: v1.0.0')
+    expect(text).toContain('Checked against commit 942e2dd')
     expect(text).toContain('windows of 15 to 60 seconds')
     expect(text).toContain('between 1 and 8')
     expect(text).toContain('it costs nothing')
-    // Homebrew's ffmpeg has no libass, so its clips with captions fail; an agent setting up a Mac must know.
+    // Homebrew's ffmpeg has no libass, so its clips get an .srt instead; an agent setting up a Mac must know.
     expect(text).toContain('burning in captions needs an ffmpeg built with libass')
     expect(text).toContain("Homebrew's ffmpeg formula has no libass")
     expect(text).not.toMatch(/Pricing|price|sign-in|Sign in|OpenRouter|credits/)
     // What is not built is named only under its own heading, which says it is not built.
     const [today, planned = ''] = text.split('## Planned, not built yet')
-    expect(today).not.toMatch(/9:16|word by word|MCP|app for|hosted service renders/)
+    expect(today).not.toMatch(/9:16|measured accuracy|MCP|hashtag|app for|hosted service renders|Homebrew formula/)
     expect(planned).toMatch(/9:16/)
     expect(planned).toContain('None of it is available, and nothing is for sale.')
     expect(text).not.toMatch(/\u2014|\u2013/)
