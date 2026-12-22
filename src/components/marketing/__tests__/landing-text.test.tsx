@@ -295,7 +295,7 @@ describe('the Indonesian page', () => {
     expect(html).toContain('aria-label="Situs"')
     expect(html).toContain('aria-label="Perintah"')
     // The one label that is English is the link that leads to the English page, and it says so.
-    expect(html).toMatch(/<a[^>]*lang="en"[^>]*aria-label="Switch to English"/)
+    expect(html).toMatch(/<a[^>]*lang="en"[^>]*>EN<span class="sr-only">, Switch to English<\/span><\/a>/)
   })
 
   it('writes the picked stretch in Indonesian', () => {

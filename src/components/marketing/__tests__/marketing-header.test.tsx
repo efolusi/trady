@@ -39,6 +39,25 @@ describe('marketing header language switch', () => {
     expect(/<a[^>]*class="mk-header__lang"[^>]*>/.exec(markup)?.[0]).toContain(`href="/id${path}"`)
   })
 
+  // WCAG 2.5.3 (label in name): a person using voice control says what they see, "ID" or "EN".
+  // An aria-label of "Ganti ke Bahasa Indonesia" replaced the visible text, so the link had no
+  // name that held "ID". The name is the visible code first, then the sentence for a screen reader.
+  it.each([
+    ['en', 'ID', 'Ganti ke Bahasa Indonesia'],
+    ['id', 'EN', 'Switch to English'],
+  ] as const)('on the %s page is named by its visible code, then what it does', (locale, code, sentence) => {
+    const markup = renderToStaticMarkup(<MarketingHeader t={dictionaries[locale]} locale={locale} />)
+    const link = /<a[^>]*class="mk-header__lang"[^>]*>(.*?)<\/a>/.exec(markup)
+    expect(link, 'no language switch in the header').not.toBeNull()
+    const [open, inner] = [link?.[0] ?? '', link?.[1] ?? '']
+    // No aria-label: it would replace the text below as the name.
+    expect(open).not.toContain('aria-label')
+    const name = inner.replace(/<[^>]*>/g, '')
+    expect(name).toBe(`${code}, ${sentence}`)
+    // The sentence is hidden from sight only; the code is what shows.
+    expect(inner).toMatch(new RegExp(`^${code}<span class="sr-only">, ${sentence}</span>$`))
+  })
+
   it('is a plain anchor, so the document reloads and re-declares its language', () => {
     // next/link renders an <a> too, but with its own router props; what this
     // pins is that the element carries no client-router attributes at all.
