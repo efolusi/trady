@@ -1,7 +1,9 @@
 import Link from 'next/link'
+import { Icon } from '@efolusi/meridian'
 import { BrandMark } from '@/components/BrandMark'
 import { REPO_URL } from '@/lib/cli-facts'
 import type { Dictionary, Locale } from '@/lib/i18n'
+import type { SitePath } from '@/lib/metadata'
 import { Container } from './Container'
 import { ThemeCycle } from './ThemeCycle'
 
@@ -12,15 +14,27 @@ import { ThemeCycle } from './ThemeCycle'
  * signed-in app frame: it carries the credit balance, the tenant badge, sign out
  * and the theme control. There is no app and no sign-in any more, so the header
  * holds the wordmark, three links that each jump to a section of the landing
- * page, the language and theme switches, and the site's one primary action,
- * which is to install.
+ * page and one to the pricing page, the language and theme switches, and the
+ * site's one primary action, which is to install.
  *
  * Both actions navigate, so both are anchors rather than Meridian Buttons; see
  * `.mk-btn` in globals.css for why.
  */
-export function MarketingHeader({ t, locale }: { t: Dictionary; locale: Locale }) {
+export function MarketingHeader({
+  t,
+  locale,
+  current,
+  path = '',
+}: {
+  t: Dictionary
+  locale: Locale
+  current?: 'pricing' | undefined
+  /** This page's address after the language, so the switch leads to the same page in the other language. */
+  path?: SitePath
+}) {
   const home = `/${locale}`
-  const other = locale === 'id' ? '/en' : '/id'
+  const otherLocale = locale === 'id' ? 'en' : 'id'
+  const other = `/${otherLocale}${path}`
   return (
     <header className="mk-header">
       <Container>
@@ -30,10 +44,13 @@ export function MarketingHeader({ t, locale }: { t: Dictionary; locale: Locale }
             Trady
           </Link>
           <nav className="mk-header__nav" aria-label={t.nav.label}>
-            {/* Every item is a section of the landing page, from any page. */}
+            {/* Three sections of the landing page, from any page, and the pricing page. */}
             <a href={`${home}#what-it-makes`}>{t.nav.makes}</a>
             <a href={`${home}#run`}>{t.nav.run}</a>
             <a href={`${home}#install`}>{t.nav.install}</a>
+            <a href={`${home}/pricing`} aria-current={current === 'pricing' ? 'page' : undefined}>
+              {t.nav.pricing}
+            </a>
           </nav>
           <div className="mk-header__actions">
             {/* The other language, named in ITS own language: a reader who
@@ -45,17 +62,19 @@ export function MarketingHeader({ t, locale }: { t: Dictionary; locale: Locale }
             <a
               className="mk-header__lang"
               href={other}
-              hrefLang={other.slice(1)}
-              lang={other.slice(1)}
+              hrefLang={otherLocale}
+              lang={otherLocale}
               aria-label={t.switchTo}
             >
               {locale === 'id' ? 'EN' : 'ID'}
             </a>
             <ThemeCycle labels={t.theme} />
             <a href={REPO_URL} className="mk-btn mk-btn--quiet hide-xs">
+              <Icon name="github" size={16} />
               {t.nav.github}
             </a>
             <a href={`${home}#install`} className="mk-btn mk-btn--primary">
+              <Icon name="download" size={16} />
               {t.nav.install}
             </a>
           </div>

@@ -5,22 +5,25 @@ The website of Trady, in English and Indonesian: a landing page that presents th
 It is a Next.js site built with OpenNext and served by the Cloudflare Worker `trady` (`wrangler.jsonc`) on its own
 custom domain.
 
-The landing page tells the whole product: what the released command line does today, and where Trady is going, the
-command line's roadmap and what the paid plan (the apps and a hosted service) will add. Every capability carries a
-label, "works today" or "planned"; a planned one is a goal and never written as a present fact. There is no sign-in, no
-plan and no price. The terms and privacy pages are the base text that every Efolusi product shares, with Trady's own
-part placed in it. `/pricing` redirects to the landing page of the language.
+The landing page shows the whole product as it ships: what the released command line does, and the rest of the
+command line and the paid plan (the apps and a hosted service) labelled "Coming soon". Every capability carries a label,
+"Available now" or "Coming soon", and nothing coming soon is written as a present fact. No visitor-facing text says
+sample, example, placeholder or planned, and none names a price (`src/__tests__/visitor-words.test.tsx`). There is no
+sign-in. `/en/pricing` and `/id/pricing` are the pricing page: the free command line, and the paid plan as "Coming
+soon" with no price; `/pricing` goes to the one of the visitor's language, as `/` does. The terms and privacy pages are
+the base text that every Efolusi product shares, with Trady's own part placed in it.
 
 - `src/app/en`, `src/app/id`: one root layout and one set of pages for each language, so `<html lang>` is fixed by the
-  folder and every page is prerendered. `/` has no page: `src/middleware.ts` sends it to `/en` or `/id`.
+  folder and every page is prerendered. `/` and `/pricing` have no page: `src/middleware.ts` sends them to the page of
+  the visitor's language.
 - `src/lib/i18n.ts`: the text of the site, typed so both languages have the same keys.
 - `src/lib/legal.ts`: the terms and the privacy notice. `legal-en.ts` and `legal-id.ts` hold Trady's part of each
   and name where each fact comes from; the base text is in the four copies named under "License".
 - `src/lib/cli-facts.ts`: every number, address and file name a sentence states about the command line, each with the
   file and line of the Go source it was read from.
-- `src/lib/sample-run.ts` and `src/lib/sample-run/`: the sample run the page shows, the JSON the released command line
+- `src/lib/demo-run.ts` and `src/lib/demo-run/`: the demo run the page shows, the JSON the released command line
   printed for a recording made for the page (a talk we wrote, read by a synthetic voice). The clip it cut and a frame
-  of it are in `public/brand/sample/`.
+  of it are in `public/brand/demo/`.
 - `src/app/healthz/route.ts`: `GET /healthz` answers `{ ok, release }`, the commit the build ran on, never cached.
 
 ## What the page was checked against

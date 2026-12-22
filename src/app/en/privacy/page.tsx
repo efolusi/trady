@@ -13,5 +13,5 @@ export const metadata = pageMetadata({
 })
 
 export default function EnglishPrivacyPage() {
-  return <LegalDocument doc={doc} locale="en" />
+  return <LegalDocument doc={doc} locale="en" path="/privacy" />
 }

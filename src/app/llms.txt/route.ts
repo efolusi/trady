@@ -19,10 +19,10 @@ import { siteUrl } from '@/lib/site'
 /**
  * /llms.txt: a plain-text brief for AI answer engines.
  *
- * Every line outside "Planned" is a claim about what the command line does at
+ * Every line outside "Coming soon" is a claim about what the command line does at
  * CHECKED_COMMIT, built from the same constants as the landing page, because a
- * model will repeat it verbatim. The planned lines say so in their heading and in
- * their last sentence, as the landing page labels them. A route handler rather than a public file so the origin comes from
+ * model will repeat it verbatim. The lines under "Coming soon" say so in their heading,
+ * as the landing page labels them. A route handler rather than a public file so the origin comes from
  * the same siteUrl() the sitemap and robots use. Prerendered at build time.
  */
 export const dynamic = 'force-static'
@@ -53,7 +53,7 @@ export function GET(): Response {
   \`trady agent skill install\` teaches Claude Code, Codex, Cursor and Gemini CLI to
   use it; \`trady schema\` prints every command, exit code and error code.
 
-## Planned, not built yet
+## Coming soon
 - A speech model chosen by measured accuracy in Indonesian and English; clips
   cropped to 9:16 that follow the speaker; motion graphics from built-in
   templates; scripts and audio from the same transcript; a local MCP server so
@@ -61,7 +61,6 @@ export function GET(): Response {
   formula that brings ffmpeg and whisper.cpp along with Trady.
 - A paid plan: apps for Mac, iPhone and iPad, an editor for motion graphics,
   rendering on a hosted service for a slow computer, review links and sync.
-  None of it is available, and nothing is for sale.
 
 ## What it needs
 - ffmpeg and ffprobe to read and cut. whisper-cli (whisper.cpp) and a model
@@ -71,7 +70,7 @@ export function GET(): Response {
 - burning in captions needs an ffmpeg built with libass: \`ffmpeg -filters\` lists
   \`subtitles\`. Homebrew's ffmpeg formula has no libass, so there the captions
   are saved as an .srt beside each clip; Homebrew's ffmpeg-full has libass, and the
-  sample on the landing page was cut with it. Debian 13's ffmpeg package has it.
+  demo on the landing page was cut with it. Debian 13's ffmpeg package has it.
   \`trady doctor\` says when the ffmpeg it found has no libass.
 
 ## Privacy

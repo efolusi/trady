@@ -13,5 +13,5 @@ export const metadata = pageMetadata({
 })
 
 export default function IndonesianTermsPage() {
-  return <LegalDocument doc={doc} locale="id" />
+  return <LegalDocument doc={doc} locale="id" path="/terms" />
 }

@@ -12,6 +12,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     { path: '/en', priority: 1 },
     { path: '/id', priority: 1 },
+    { path: '/en/pricing', priority: 0.6 },
+    { path: '/id/pricing', priority: 0.6 },
     { path: '/en/terms', priority: 0.3 },
     { path: '/id/terms', priority: 0.3 },
     { path: '/en/privacy', priority: 0.3 },

@@ -12,10 +12,10 @@ import {
   pick,
   pickedMoment,
   RAW,
-  SAMPLE_CLIP,
-  SAMPLE_RECORDING,
+  DEMO_CLIP,
+  DEMO_RECORDING,
   SHOWN,
-} from '../sample-run'
+} from '../demo-run'
 
 /**
  * The outputs on the page are what the released command line printed, held to the files it
@@ -23,10 +23,10 @@ import {
  * does not have, a moment the scorer could not have picked, or a private path in a file, fails
  * here.
  */
-const DIR = join(process.cwd(), 'src/lib/sample-run')
+const DIR = join(process.cwd(), 'src/lib/demo-run')
 const files = readdirSync(DIR).filter((f) => f.endsWith('.json'))
 
-describe('the files of the sample run', () => {
+describe('the files of the demo run', () => {
   it('are JSON the command line printed: ok, its command, and the release that printed it', () => {
     expect(files.sort()).toEqual(['clip-create.json', 'clip-list.json', 'moment-list.json', 'source-add.json'])
     for (const file of files) {
@@ -36,7 +36,7 @@ describe('the files of the sample run', () => {
     }
   })
 
-  it('name no person: every path is under the shared sample folder', () => {
+  it('name no person: every path is under the shared folder of the run', () => {
     for (const file of files) {
       const text = readFileSync(join(DIR, file), 'utf8')
       for (const path of text.match(/"\/[^"]*"/g) ?? []) {
@@ -83,14 +83,14 @@ describe('the run agrees with the command line', () => {
   it('measured the recording the page says it measured', () => {
     const source = ['data', 'sources', 0]
     expect(at(RAW.sourceAdd, ['data', 'count'])).toBe(1)
-    expect(at(RAW.sourceAdd, [...source, 'path'])).toBe(`/Users/Shared/trady-sample/${SAMPLE_RECORDING.file}`)
-    expect(at(RAW.sourceAdd, [...source, 'duration_sec'])).toBe(SAMPLE_RECORDING.durationSec)
-    expect(at(RAW.sourceAdd, [...source, 'width'])).toBe(SAMPLE_CLIP.width)
-    expect(at(RAW.sourceAdd, [...source, 'height'])).toBe(SAMPLE_CLIP.height)
+    expect(at(RAW.sourceAdd, [...source, 'path'])).toBe(`/Users/Shared/trady-sample/${DEMO_RECORDING.file}`)
+    expect(at(RAW.sourceAdd, [...source, 'duration_sec'])).toBe(DEMO_RECORDING.durationSec)
+    expect(at(RAW.sourceAdd, [...source, 'width'])).toBe(DEMO_CLIP.width)
+    expect(at(RAW.sourceAdd, [...source, 'height'])).toBe(DEMO_CLIP.height)
   })
 
   it('picked as many moments as the scorer looks for in a recording that long (score.go line 264)', () => {
-    expect(moments).toHaveLength(momentCount(SAMPLE_RECORDING.durationSec))
+    expect(moments).toHaveLength(momentCount(DEMO_RECORDING.durationSec))
     expect(at(RAW.clipCreate, ['data', 'result', 'moment_count'])).toBe(moments.length)
   })
 
@@ -115,7 +115,7 @@ describe('the run agrees with the command line', () => {
   })
 
   it('publishes the clip and a frame of it beside the page', () => {
-    for (const file of [SAMPLE_CLIP.video, SAMPLE_CLIP.poster]) {
+    for (const file of [DEMO_CLIP.video, DEMO_CLIP.poster]) {
       expect(existsSync(join(process.cwd(), 'public', file)), file).toBe(true)
     }
   })

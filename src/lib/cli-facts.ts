@@ -87,6 +87,6 @@ export const MODEL_COMMANDS = [
 
 /**
  * Homebrew's `ffmpeg` has no libass, so its clips get an .srt beside them; `ffmpeg-full` has it
- * (internal/cli/engine.go:81, the command `trady doctor` prints on macOS). The sample run used it.
+ * (internal/cli/engine.go:81, the command `trady doctor` prints on macOS). The demo run used it.
  */
 export const BREW_COMMAND = 'brew install ffmpeg-full whisper-cpp'

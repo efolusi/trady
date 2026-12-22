@@ -1,5 +1,5 @@
 /**
- * The sample run the page shows: what the released command line printed for one recording.
+ * The demo run the page shows: what the released command line printed for one recording.
  *
  * The recording is a talk written for this page and read by a synthetic voice (macOS `say`,
  * voice Samantha) over a plain moving background, so it holds no person's voice and no music,
@@ -8,35 +8,35 @@
  * `transcript create`, `moment create`, `clip create`, `clip list` and `moment list`, with
  * Homebrew's ffmpeg-full (it has libass, so the captions are burned in) and whisper-cli with
  * ggml-base.bin. Everything ran under /Users/Shared/trady-sample, so the paths it printed name no
- * person. The clip under /brand/sample is the file `clip create` wrote, and its poster is the
+ * person. The clip under /brand/demo is the file `clip create` wrote, and its poster is the
  * frame 20.2 seconds in, while the word "honestly" fills with colour.
  *
- * The files under ./sample-run are the JSON the command line printed, byte for byte. The page
- * shows a few fields of each and says so ("trimmed"); sample-run.test.ts holds every field shown
+ * The files under ./demo-run are the JSON the command line printed, byte for byte. The page
+ * shows a few fields of each and says so ("trimmed"); demo-run.test.ts holds every field shown
  * to the file it came from and to the rules of the command line.
  */
-import clipCreate from './sample-run/clip-create.json'
-import clipList from './sample-run/clip-list.json'
-import momentList from './sample-run/moment-list.json'
-import sourceAdd from './sample-run/source-add.json'
-import type { SampleOutput } from './i18n'
+import clipCreate from './demo-run/clip-create.json'
+import clipList from './demo-run/clip-list.json'
+import momentList from './demo-run/moment-list.json'
+import sourceAdd from './demo-run/source-add.json'
+import type { DemoOutput } from './i18n'
 
 /** The recording, as ffprobe measured it in `source add`. */
-export const SAMPLE_RECORDING = {
+export const DEMO_RECORDING = {
   file: 'kitchen-notes.mp4',
   durationSec: 151.84,
 } as const
 
-/** The clip the run rendered, and a frame of it, as published under /brand/sample. */
-export const SAMPLE_CLIP = {
-  video: '/brand/sample/kitchen-notes-clip.mp4',
-  poster: '/brand/sample/kitchen-notes-clip.jpg',
+/** The clip the run rendered, and a frame of it, as published under /brand/demo. */
+export const DEMO_CLIP = {
+  video: '/brand/demo/kitchen-notes-clip.mp4',
+  poster: '/brand/demo/kitchen-notes-clip.jpg',
   width: 1280,
   height: 720,
 } as const
 
 /** The raw outputs, by the step that printed them. */
-export const RAW: Record<SampleOutput | 'moments' | 'sourceAdd' | 'clipList', unknown> = {
+export const RAW: Record<DemoOutput | 'moments' | 'sourceAdd' | 'clipList', unknown> = {
   sourceAdd,
   clipCreate,
   clipList,
@@ -45,7 +45,7 @@ export const RAW: Record<SampleOutput | 'moments' | 'sourceAdd' | 'clipList', un
 }
 
 /** The fields of each output the page shows, as paths into the JSON. */
-export const SHOWN: Record<SampleOutput, readonly (readonly (string | number)[])[]> = {
+export const SHOWN: Record<DemoOutput, readonly (readonly (string | number)[])[]> = {
   clipCreate: [
     ['data', 'status'],
     ['data', 'result', 'style'],
@@ -116,10 +116,10 @@ export function jsonLines(value: unknown, depth = 0, open = 2): string[] {
 }
 
 /** How many levels of each output are opened, one key to a line. */
-const OPEN: Record<SampleOutput, number> = { clipCreate: 3, agent: 1 }
+const OPEN: Record<DemoOutput, number> = { clipCreate: 3, agent: 1 }
 
 /** The lines of a trimmed output. */
-export function outputLines(output: SampleOutput): string[] {
+export function outputLines(output: DemoOutput): string[] {
   return jsonLines(pick(RAW[output], SHOWN[output]), 0, OPEN[output])
 }
 

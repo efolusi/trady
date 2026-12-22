@@ -34,6 +34,11 @@ describe('marketing header language switch', () => {
     expect(langSwitch('id')).toContain('hrefLang="en"')
   })
 
+  it.each(['/pricing', '/privacy', '/terms'] as const)('keeps the reader on %s in the other language', (path) => {
+    const markup = renderToStaticMarkup(<MarketingHeader t={dictionaries.en} locale="en" path={path} />)
+    expect(/<a[^>]*class="mk-header__lang"[^>]*>/.exec(markup)?.[0]).toContain(`href="/id${path}"`)
+  })
+
   it('is a plain anchor, so the document reloads and re-declares its language', () => {
     // next/link renders an <a> too, but with its own router props; what this
     // pins is that the element carries no client-router attributes at all.

@@ -7,27 +7,32 @@ import {
   REPO_URL,
   RELEASES_URL,
 } from '@/lib/cli-facts'
-import type { Capability, Dictionary, Locale } from '@/lib/i18n'
-import { outputLines, pickedMoment, SAMPLE_CLIP, SAMPLE_RECORDING } from '@/lib/sample-run'
+import { Icon } from '@efolusi/meridian'
+import { DEMO_CLIP, DEMO_RECORDING, outputLines, pickedMoment } from '@/lib/demo-run'
+import type { Dictionary, Locale } from '@/lib/i18n'
+import { CAPABILITY_ICONS, PAID_ICONS } from '@/lib/icons'
+import { ArrowRight } from './ArrowRight'
 import { Commands, Output } from './Commands'
 import { Container } from './Container'
 import { FaqSection } from './FaqSection'
 import { Inline, plain } from './Inline'
 import styles from './landing.module.css'
 import { MarketingShell } from './MarketingShell'
+import { RecordingIllustration } from './RecordingIllustration'
 import { Section } from './Section'
+import { StatusLabel } from './StatusLabel'
 
 /**
  * The page a visitor lands on: what Trady is for, what one recording becomes, a real run of the
  * released command line, what the paid plan adds, what stays on the machine, and how to install.
  *
  * Every sentence is in lib/i18n.ts. A capability marked `today` is a claim about the command line
- * at the commit named in lib/cli-facts.ts; one marked `planned` is a goal and is shown with its
- * label. Every output on the page is what the released command line printed for the sample
- * recording (lib/sample-run.ts).
+ * at the commit named in lib/cli-facts.ts; one marked `soon` carries the "Coming soon" label.
+ * Every output on the page is what the released command line printed for the demo recording
+ * (lib/demo-run.ts).
  *
- * A server component with no client code: the clip opens in the browser's own player, and the
- * questions open as native <details>.
+ * A server component: the clip opens in the browser's own player. The questions are the one
+ * client part (FaqSection).
  */
 
 /**
@@ -63,41 +68,12 @@ function PlayIcon() {
   )
 }
 
-/** A 16px arrow for the text-link call to action. Decorative. */
-function ArrowRight() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12h14" />
-      <path d="m13 6 6 6-6 6" />
-    </svg>
-  )
-}
-
-/** The label every capability carries. The word says it; the shape only repeats it. */
-function StatusLabel({ status, t }: { status: Capability['status']; t: Dictionary }) {
-  return (
-    <span className={status === 'today' ? styles.today : styles.planned} data-status={status}>
-      {t.status[status]}
-    </span>
-  )
-}
-
 /**
  * The whole recording as a bar, with the stretch the command line picked marked on it. The times
- * are the sample's own: the recording's length from `source add`, the moment's from `moment list`.
+ * are the demo's own: the recording's length from `source add`, the moment's from `moment list`.
  */
 function RecordingBar({ start, end, t }: { start: number; end: number; t: Dictionary['hero'] }) {
-  const total = SAMPLE_RECORDING.durationSec
+  const total = DEMO_RECORDING.durationSec
   const fill = (text: string) =>
     text.replace('{start}', clock(start)).replace('{end}', clock(end)).replace('{total}', clock(total))
   // An SVG rather than a styled span: the share of the bar comes from the data, and the
@@ -122,6 +98,7 @@ function RecordingBar({ start, end, t }: { start: number; end: number; t: Dictio
 export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
   const moment = pickedMoment()
   const momentLines = JSON.stringify(moment, null, 2).split('\n')
+  const seconds = Math.round(Number(moment.end_sec) - Number(moment.start_sec))
   return (
     <MarketingShell t={t} locale={locale}>
       <Section className={styles.heroSection}>
@@ -143,23 +120,27 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
 
             <figure className={styles.clip}>
               <div className={styles.frame}>
-                <span className={styles.badge}>{t.sample.badge}</span>
+                <span className={styles.badge}>{t.demo.badge}</span>
                 {/* A frame of the clip with its caption burned in, drawn at once. The clip itself
                     opens in the browser's own player from the link below, so nothing covers the
                     caption and nothing loads before someone asks for it. */}
                 <img
                   className={styles.poster}
-                  src={SAMPLE_CLIP.poster}
-                  width={SAMPLE_CLIP.width}
-                  height={SAMPLE_CLIP.height}
+                  src={DEMO_CLIP.poster}
+                  width={DEMO_CLIP.width}
+                  height={DEMO_CLIP.height}
                   alt={t.hero.clipLabel}
                   fetchPriority="high"
                   decoding="async"
                 />
               </div>
-              <a className={styles.play} href={SAMPLE_CLIP.video} type="video/mp4">
+              <a className={styles.play} href={DEMO_CLIP.video} type="video/mp4">
                 <PlayIcon />
-                {t.hero.play.replace('{seconds}', String(Math.round(Number(moment.end_sec) - Number(moment.start_sec))))}
+                {t.demo.action}
+                <span className={styles.playLength} aria-hidden="true">
+                  {clock(seconds)}
+                </span>
+                <span className="sr-only">, {t.hero.clipLength.replace('{seconds}', String(seconds))}</span>
               </a>
               <RecordingBar start={Number(moment.start_sec)} end={Number(moment.end_sec)} t={t.hero} />
               <Output lines={momentLines} label={t.hero.momentLabel} />
@@ -170,22 +151,30 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
 
       <Section id="what-it-makes" tone="rule" className={styles.anchored}>
         <Container>
-          <div className={styles.head}>
-            <h2 className={styles.title}>{t.makes.title}</h2>
-            <p className="mk-prose">{t.makes.lede}</p>
+          <div className={styles.headSplit}>
+            <div className={styles.head}>
+              <h2 className={styles.title}>{t.makes.title}</h2>
+              <p className="mk-prose">{t.makes.lede}</p>
+            </div>
+            <RecordingIllustration />
           </div>
           <div className={styles.groups}>
-            {t.makes.groups.map((group) => (
+            {t.makes.groups.map((group, g) => (
               <div key={group.title} className={styles.group}>
                 <h3 className={styles.groupTitle}>{group.title}</h3>
                 <ul className={styles.items}>
-                  {group.items.map((item) => (
+                  {group.items.map((item, i) => (
                     <li key={item.title} className={styles.item} data-status={item.status}>
-                      <StatusLabel status={item.status} t={t} />
-                      <h4 className={styles.itemTitle}>{item.title}</h4>
-                      <p className={styles.itemBody}>
-                        <Inline text={item.body} />
-                      </p>
+                      <span className={styles.itemIcon}>
+                        <Icon name={CAPABILITY_ICONS[g]?.[i] ?? 'circle'} size={20} />
+                      </span>
+                      <div className={styles.itemCopy}>
+                        <StatusLabel status={item.status} t={t} />
+                        <h4 className={styles.itemTitle}>{item.title}</h4>
+                        <p className={styles.itemBody}>
+                          <Inline text={item.body} />
+                        </p>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -200,11 +189,14 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
           <div className={styles.head}>
             <h2 className={styles.title}>{t.run.title}</h2>
             <p className="mk-prose">{t.run.lede}</p>
-            <p className={styles.note}>{t.sample.note}</p>
+            <p className={styles.note}>{t.demo.note}</p>
           </div>
           <ol className={styles.steps}>
-            {t.run.steps.map((step) => (
+            {t.run.steps.map((step, index) => (
               <li key={step.title} className={styles.step}>
+                <span className={styles.stepMark} aria-hidden="true">
+                  {index + 1}
+                </span>
                 <div className={styles.stepCopy}>
                   <h3 className={styles.stepTitle}>{step.title}</h3>
                   <p className="mk-prose">
@@ -225,12 +217,21 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
         <Container>
           <div className={styles.paidHead}>
             <h2 className={styles.title}>{t.paid.title}</h2>
-            <StatusLabel status="planned" t={t} />
+            <StatusLabel status="soon" t={t} />
           </div>
-          <p className={styles.paidLede}>{t.paid.lede}</p>
+          <div className={styles.paidIntro}>
+            <p className={styles.paidLede}>{t.paid.lede}</p>
+            <a href={`/${locale}/pricing`} className="mk-btn mk-btn--cream">
+              {t.paid.link}
+              <ArrowRight />
+            </a>
+          </div>
           <ul className={styles.paid}>
-            {t.paid.items.map((item) => (
-              <li key={item.title}>
+            {t.paid.items.map((item, i) => (
+              <li key={item.title} className={styles.paidCard}>
+                <span className={styles.paidIcon}>
+                  <Icon name={PAID_ICONS[i] ?? 'circle'} size={20} />
+                </span>
                 <h3 className={styles.paidTitle}>{item.title}</h3>
                 <p>{item.body}</p>
               </li>
@@ -278,7 +279,12 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
             </div>
           </div>
           <details className={styles.needs}>
-            <summary className={styles.needsSummary}>{t.install.needs.summary}</summary>
+            <summary className={styles.needsSummary}>
+              <span>{t.install.needs.summary}</span>
+              <span className={styles.faqMark} aria-hidden="true">
+                <Icon name="chevron-down" size={16} />
+              </span>
+            </summary>
             <div className={styles.needsBody}>
               <p className="mk-prose">
                 <Inline text={t.install.needs.lede} />

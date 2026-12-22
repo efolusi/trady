@@ -7,10 +7,10 @@ import config, { CONTENT_SECURITY_POLICY, releaseOf } from '../../next.config'
 /**
  * The routes the site has and the ones it no longer has.
  *
- * Pricing sold a hosted plan that does not exist, so it is gone: the address
- * answers with a redirect to the landing page of the same language, and no page
- * of it is left in the tree. Both are pinned here, because a pricing page that
- * quietly came back would be a price list for a service nobody can buy.
+ * The old pricing page sold a hosted plan that did not exist. The pricing page now
+ * is a page of each language with no price: the free command line and the paid
+ * plan as "Coming soon" (visitor-words.test.tsx holds it to that). It answers
+ * at its own address, so no redirect sends it to the landing page any more.
  */
 const ROOT = process.cwd()
 
@@ -25,12 +25,8 @@ describe('redirects', async () => {
   const redirects = await (config.redirects?.() ?? [])
   const find = (source: string) => redirects.find((r) => r.source === source)
 
-  it.each([
-    ['/pricing', '/en'],
-    ['/en/pricing', '/en'],
-    ['/id/pricing', '/id'],
-  ])('sends %s to the landing page %s, temporarily', (source, destination) => {
-    expect(find(source)).toMatchObject({ destination, permanent: false })
+  it.each(['/pricing', '/en/pricing', '/id/pricing'])('does not redirect %s: the pricing page answers it', (source) => {
+    expect(find(source)).toBeUndefined()
   })
 
   it('keeps the old unprefixed legal addresses working', () => {
@@ -46,13 +42,13 @@ describe('redirects', async () => {
 describe('pages', () => {
   const files = walk(join(ROOT, 'src/app'))
 
-  it('has no pricing page, no sign-in page and no app route left in the tree', () => {
-    expect(files.filter((f) => /pricing|signin|\/projects|\/clips|\/usage|\/editor|\/social/.test(f))).toEqual([])
+  it('has no sign-in page and no app route left in the tree', () => {
+    expect(files.filter((f) => /signin|\/projects|\/clips|\/usage|\/editor|\/social/.test(f))).toEqual([])
   })
 
   it('has a root layout and a landing page for each language, and none above them', () => {
     for (const language of ['en', 'id']) {
-      for (const file of ['layout.tsx', 'page.tsx', 'privacy/page.tsx', 'terms/page.tsx', 'error.tsx']) {
+      for (const file of ['layout.tsx', 'page.tsx', 'pricing/page.tsx', 'privacy/page.tsx', 'terms/page.tsx', 'error.tsx']) {
         expect(existsSync(join(ROOT, 'src/app', language, file)), `${language}/${file}`).toBe(true)
       }
     }

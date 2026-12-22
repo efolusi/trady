@@ -72,9 +72,9 @@ function Block({ block, locale }: { block: LegalBlock; locale: Locale }) {
   throw new Error(`The legal page cannot draw this block: ${JSON.stringify(block)}`)
 }
 
-export function LegalDocument({ doc, locale }: { doc: LegalDoc; locale: Locale }) {
+export function LegalDocument({ doc, locale, path }: { doc: LegalDoc; locale: Locale; path: '/privacy' | '/terms' }) {
   return (
-    <LegalPage locale={locale} metaLine={doc.metaLine} t={dictionaries[locale]} title={doc.title}>
+    <LegalPage locale={locale} metaLine={doc.metaLine} path={path} t={dictionaries[locale]} title={doc.title}>
       <div className={styles.intro}>
         {doc.intro.map((block, i) => (
           <Block block={block} key={i} locale={locale} />
