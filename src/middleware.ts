@@ -2,9 +2,10 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { siteUrl } from './lib/site'
 
 /**
- * Sends a first-time Indonesian visitor from `/` to the Indonesian landing page.
+ * Sends a first-time Indonesian visitor from `/` to the Indonesian landing page, and from
+ * `/pricing` to the Indonesian pricing page.
  *
- * `/` has no page of its own, so this is the only thing that answers it.
+ * `/` and `/pricing` have no page of their own, so this is the only thing that answers them.
  * Cloudflare resolves the country at the edge (`cf-ipcountry`), so this costs
  * no lookup and no third-party call. A choice wins over the guess: visiting
  * either language writes `lang`, and that cookie decides every later visit.
@@ -43,14 +44,14 @@ export function middleware(request: NextRequest) {
   // the validated site origin so an internal address can never escape into a
   // Location header.
   const url = new URL(siteUrl())
-  url.pathname = `/${locale}`
+  url.pathname = pathname === '/pricing' ? `/${locale}/pricing` : `/${locale}`
   url.search = request.nextUrl.search
   // 307: the destination depends on who is asking and must not be cached as a
   // fact about this URL.
   return NextResponse.redirect(url, 307)
 }
 
-/** Only `/` and the two language trees. A literal, because Next reads it statically. */
+/** Only `/`, `/pricing` and the two language trees. A literal, because Next reads it statically. */
 export const config = {
-  matcher: ['/', '/en/:path*', '/id/:path*'],
+  matcher: ['/', '/pricing', '/en/:path*', '/id/:path*'],
 }

@@ -1013,6 +1013,13 @@ html:has(.mk-site) {
   color: var(--text-primary);
 }
 
+/* The page the reader is on: filled, so it shows without colour alone. */
+.mk-site .mk-header__nav a[aria-current="page"] {
+  background: var(--surface-sunken);
+  border-color: var(--text-muted);
+  color: var(--text-primary);
+}
+
 .mk-site .mk-header__actions {
   gap: 8px;
 }

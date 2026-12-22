@@ -85,9 +85,9 @@ describe('a capability', () => {
 })
 
 describe('control edges', () => {
-  it('draws the quiet button and the planned label with --text-muted, which measures over 3:1 in both themes', () => {
+  it('draws the quiet button with --text-muted, which measures over 3:1 in both themes, and the coming-soon label with --accent-edge', () => {
     expect(globals).toMatch(/\.mk-site \.mk-btn--quiet \{[^}]*border-color:\s*var\(--text-muted\)/)
-    expect(rule(module_, '.planned')).toMatch(/border:\s*1px dashed var\(--text-muted\)/)
+    expect(rule(module_, '.soon')).toMatch(/border:\s*1px solid var\(--accent-edge\)/)
   })
 
   it('draws the copper primary button with --accent-edge, as Meridian draws its own, since copper on the light page is under 3:1', () => {

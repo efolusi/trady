@@ -51,6 +51,12 @@ describe('landing language routing', () => {
     expect(redirectUrl(middleware(request('/'))).pathname).toBe('/en')
   })
 
+  it('sends /pricing to the pricing page of the same language', () => {
+    expect(redirectUrl(middleware(request('/pricing', { country: 'ID' }))).pathname).toBe('/id/pricing')
+    expect(redirectUrl(middleware(request('/pricing', { cookies: { lang: 'en' }, country: 'ID' }))).pathname).toBe('/en/pricing')
+    expect(redirectUrl(middleware(request('/pricing'))).pathname).toBe('/en/pricing')
+  })
+
   it('lets a stored choice win over the country, both ways', () => {
     expect(redirectUrl(middleware(request('/', { country: 'ID', cookies: { lang: 'en' } }))).pathname).toBe('/en')
     expect(redirectUrl(middleware(request('/', { country: 'DE', cookies: { lang: 'id' } }))).pathname).toBe('/id')
@@ -96,8 +102,8 @@ describe('remembering the language', () => {
 })
 
 describe('what the middleware runs on', () => {
-  it('is `/` and the two language trees, and nothing else', () => {
-    expect(config.matcher).toEqual(['/', '/en/:path*', '/id/:path*'])
+  it('is `/`, `/pricing` and the two language trees, and nothing else', () => {
+    expect(config.matcher).toEqual(['/', '/pricing', '/en/:path*', '/id/:path*'])
   })
 
   it('has no redirect to an app host any more', () => {

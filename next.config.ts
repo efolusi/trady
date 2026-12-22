@@ -62,11 +62,6 @@ const config: NextConfig = {
   experimental: { optimizePackageImports: ['@efolusi/meridian'], globalNotFound: true },
   async redirects() {
     return [
-      // Pricing sold a hosted plan that does not exist. The landing page says
-      // what does; temporary, because a price list may come back with a service.
-      { source: '/pricing', destination: '/en', permanent: false },
-      { source: '/en/pricing', destination: '/en', permanent: false },
-      { source: '/id/pricing', destination: '/id', permanent: false },
       // Old unprefixed legal addresses. `/` itself is answered by the middleware, which picks the language.
       { source: '/terms', destination: '/en/terms', permanent: false },
       { source: '/privacy', destination: '/en/privacy', permanent: false },

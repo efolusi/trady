@@ -1,0 +1,98 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+
+import { GET as llmsTxt } from '@/app/llms.txt/route'
+import { dictionaries, LOCALES, type Locale } from '@/lib/i18n'
+import { LEGAL, PARTS } from '@/lib/legal'
+
+/**
+ * The site shows the product as it ships. A visitor never reads that something is a sample, an
+ * example, a placeholder or planned, and never sees a price: what is not open yet says "Coming
+ * soon" and nothing else.
+ *
+ * What is read: every string of the dictionary in both languages, every page rendered (its text,
+ * its alt text, its labels and its title), and /llms.txt. The legal pages are read as Trady's own
+ * part: the base text around it is PT Efolusi Dunia Teknologi's, copied unchanged under its licence
+ * and pinned by hash in legal.test.ts, and changes only in efolusi/efolusi.
+ */
+vi.mock('@efolusi/meridian/styles.css', () => ({}))
+vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
+vi.mock('@/components/marketing/ThemeCycle', () => ({ ThemeCycle: () => null }))
+vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
+
+/** The words that say a thing is not real or not built. Whole words, any case. */
+export const NOT_READY = /\b(planned|sample[sd]?|samples|contoh|example[sd]?|placeholders?|direncanakan)\b/i
+
+/** A price: a currency with an amount, or an amount by the month or the year. */
+export const PRICE =
+  /[$€£]\s?\d|\b(Rp|IDR|USD|EUR)\.?\s?\d|\d\s?(\/|per |a |sebulan|setahun)\s?(mo|month|year|user|bulan|tahun|pengguna)\b|\bper (bulan|tahun)\b/i
+
+function strings(value: unknown, path = ''): Array<[string, string]> {
+  if (typeof value === 'string') return [[path, value]]
+  if (Array.isArray(value)) return value.flatMap((v, i) => strings(v, `${path}[${i}]`))
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([k, v]) => strings(v, path ? `${path}.${k}` : k))
+  }
+  return []
+}
+
+/** What a visitor reads on a rendered page: the text, and the alt, title, label and meta texts. */
+function visible(html: string): string {
+  const attrs = [...html.matchAll(/\s(?:alt|title|aria-label|content)="([^"]*)"/g)].map((m) => m[1])
+  const text = html.replace(/<[^>]+>/g, ' ')
+  return [text, ...attrs].join('\n').replaceAll('&#x27;', "'").replaceAll('&amp;', '&')
+}
+
+const PAGES = {
+  '': { en: () => import('@/app/en/page'), id: () => import('@/app/id/page') },
+  '/pricing': { en: () => import('@/app/en/pricing/page'), id: () => import('@/app/id/pricing/page') },
+} as const
+
+async function rendered(path: keyof typeof PAGES, locale: Locale) {
+  const page = await PAGES[path][locale]()
+  const title = page.metadata.title
+  const html = renderToStaticMarkup(<page.default />)
+  return { html, title: typeof title === 'string' ? title : JSON.stringify(title) }
+}
+
+function expectReady(where: string, text: string) {
+  expect(text, where).not.toMatch(NOT_READY)
+  expect(text, where).not.toMatch(PRICE)
+}
+
+describe('words a visitor reads', () => {
+  it.each(LOCALES)('the dictionary in %s says nothing is a sample or planned, and names no price', (locale) => {
+    for (const [path, text] of strings(dictionaries[locale])) expectReady(`${locale} ${path}`, text)
+  })
+
+  it.each(LOCALES)('every page in %s, with its title and alt text, says it neither', async (locale) => {
+    for (const path of Object.keys(PAGES) as Array<keyof typeof PAGES>) {
+      const { html, title } = await rendered(path, locale)
+      expectReady(`${locale} ${path || '/'}`, `${title}\n${visible(html)}`)
+    }
+  })
+
+  it.each(LOCALES)('Trady’s own part of the legal pages in %s says it neither', (locale) => {
+    for (const kind of ['terms', 'privacy'] as const) {
+      for (const [path, text] of strings(PARTS[locale][kind])) expectReady(`${locale} ${kind} ${path}`, text)
+      expectReady(`${locale} ${kind} title`, LEGAL[locale][kind].meta.title)
+    }
+  })
+
+  it('/llms.txt says it neither', async () => {
+    expectReady('llms.txt', await llmsTxt().text())
+  })
+
+  it('catches each word and each price it is meant to catch, and lets the rest through', () => {
+    for (const bad of ['Planned', 'a Sample', 'Contoh', 'for example', 'placeholder', 'Direncanakan', 'samples']) {
+      expect(bad).toMatch(NOT_READY)
+    }
+    for (const price of ['$9', '$ 15', 'Rp 50.000', 'Rp50.000', 'IDR 100', '9 a month', '15 per user', '10/month', 'Rp 9 per bulan']) {
+      expect(price).toMatch(PRICE)
+    }
+    for (const fine of ['Coming soon', 'Segera hadir', 'Demo', 'free and open source', 'No account and no price', '52 second clip', 'AES-256-GCM']) {
+      expect(fine).not.toMatch(NOT_READY)
+      expect(fine).not.toMatch(PRICE)
+    }
+  })
+})

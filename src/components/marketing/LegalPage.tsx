@@ -79,6 +79,7 @@ export function LegalPage({
   title,
   metaLine,
   locale,
+  path,
   t,
   children,
 }: {
@@ -87,11 +88,13 @@ export function LegalPage({
   metaLine: string
   /** Which language the reader asked for; picks the header, footer and chrome. */
   locale: Locale
+  /** `/privacy` or `/terms`, so the language switch stays on this document. */
+  path: '/privacy' | '/terms'
   t: Dictionary
   children: ReactNode
 }) {
   return (
-    <MarketingShell t={t} locale={locale}>
+    <MarketingShell t={t} locale={locale} path={path}>
       <Section>
         <Container width="text">
           <header className={styles.header}>

@@ -6,12 +6,12 @@
  * comes from ./cli-facts, which pins each of them to the command line's source;
  * none is typed into a sentence by hand.
  *
- * The page tells the whole product: what the released command line does today
- * (LATEST_RELEASE at CHECKED_COMMIT in ./cli-facts) and where Trady is going. Every capability
- * carries a `status`. One marked `today` is a claim about the code and is held
- * to it by the tests; one marked `planned` is a goal, rendered with its label,
- * and never written as a present fact. There is no price, no date and no
- * sign-up, because none exists.
+ * The page shows the whole product as it ships: what the released command line does
+ * (LATEST_RELEASE at CHECKED_COMMIT in ./cli-facts), and the rest labelled "Coming soon". Every
+ * capability carries a `status`. One marked `today` is a claim about the code and is held to it by
+ * the tests; one marked `soon` carries the "Coming soon" label and is never written as a present
+ * fact. There is no price, no date and no sign-up, because none exists; no visitor-facing string
+ * says sample, example, placeholder or planned (src/__tests__/visitor-words.test.tsx).
  */
 
 import {
@@ -43,8 +43,8 @@ export function isLocale(value: string | undefined | null): value is Locale {
 export const MOMENT_CATEGORIES = ['hot_take', 'informational', 'story', 'quotable'] as const
 export type MomentCategory = (typeof MOMENT_CATEGORIES)[number]
 
-/** Whether a capability runs in the released command line, or is where the product is going. */
-export type Status = 'today' | 'planned'
+/** Whether a capability runs in the released command line, or is coming soon. */
+export type Status = 'today' | 'soon'
 
 /** One thing Trady makes or does, labelled. */
 export interface Capability {
@@ -53,15 +53,15 @@ export interface Capability {
   body: string
 }
 
-/** The outputs of the sample run the page shows (lib/sample-run.ts). */
-export type SampleOutput = 'clipCreate' | 'agent'
+/** The outputs of the demo run the page shows (lib/demo-run.ts). */
+export type DemoOutput = 'clipCreate' | 'agent'
 
-/** One step of the sample run: a title, a sentence or two, the commands, and what they printed. */
+/** One step of the demo run: a title, a sentence or two, the commands, and what they printed. */
 export interface RunStep {
   title: string
   body: string
   commands: readonly string[]
-  output: SampleOutput
+  output: DemoOutput
 }
 
 export interface Dictionary {
@@ -74,6 +74,7 @@ export interface Dictionary {
     makes: string
     run: string
     install: string
+    pricing: string
     github: string
   }
   hero: {
@@ -82,10 +83,10 @@ export interface Dictionary {
     lede: string
     ctaPrimary: string
     ctaSecondary: string
-    /** Alt text of the frame of the sample clip. */
+    /** Alt text of the frame of the demo clip. */
     clipLabel: string
-    /** The link that plays the clip. `{seconds}`. */
-    play: string
+    /** The length of the clip, beside the link that plays it, for a screen reader. `{seconds}`. */
+    clipLength: string
     /** The heading over the moment the command line picked. */
     momentLabel: string
     /** The picked stretch on the recording bar. `{start} {end}` as m:ss. */
@@ -93,9 +94,9 @@ export interface Dictionary {
     /** The bar in one sentence for a screen reader. `{start} {end} {total}` as m:ss. */
     rangeSpoken: string
   }
-  /** The sample recording: how it was made, and the label on everything that comes from it. */
-  sample: { badge: string; note: string }
-  /** The two labels every capability carries. A goal is never written as a present fact: it carries `planned`. */
+  /** The demo recording: the label on the clip, the link that plays it, and how it was made. */
+  demo: { badge: string; action: string; note: string }
+  /** The two labels every capability carries. What is not built yet carries `soon`, never a present-tense claim. */
   status: Record<Status, string>
   /** The light and dark switch in the header. `{theme}` is the name of the theme now shown. */
   theme: { aria: string; title: string; light: string; dark: string }
@@ -108,13 +109,13 @@ export interface Dictionary {
     /** The two lines on the social card. */
     card: { line: string; foot: string }
   }
-  /** The whole product, grouped by what it does for a person, each item labelled as working today or planned. */
+  /** The whole product, grouped by what it does for a person, each item labelled as available now or coming soon. */
   makes: {
     title: string
     lede: string
     groups: Array<{ title: string; items: Capability[] }>
   }
-  /** The sample run: what the command line did, with the output it printed. */
+  /** The demo run: what the command line did, with the output it printed. */
   run: {
     title: string
     lede: string
@@ -124,8 +125,16 @@ export interface Dictionary {
     outputLabel: string
     steps: RunStep[]
   }
-  /** What the apps and the hosted service add. All of it is planned. */
-  paid: { title: string; lede: string; items: Array<{ title: string; body: string }> }
+  /** What the apps and the hosted service add. All of it is coming soon. */
+  paid: { title: string; lede: string; link: string; items: Array<{ title: string; body: string }> }
+  /** The pricing page: the free command line, and the paid plan with no price. */
+  pricing: {
+    meta: { title: string; description: string }
+    title: string
+    lede: string
+    free: { name: string; price: string; body: string; points: string[]; cta: string; source: string }
+    paid: { name: string; body: string }
+  }
   data: { title: string; lede: string; quote: string; downloads: string }
   install: {
     title: string
@@ -176,6 +185,7 @@ const en: Dictionary = {
     makes: 'What it makes',
     run: 'See it run',
     install: 'Install',
+    pricing: 'Pricing',
     github: 'GitHub',
   },
   hero: {
@@ -183,17 +193,18 @@ const en: Dictionary = {
     lede: 'Trady finds the minutes worth sharing in a long recording, cuts them and captions them on your computer. Nothing is uploaded, and your AI agent can run the same commands you do.',
     ctaPrimary: 'Install the command line',
     ctaSecondary: 'Read the source',
-    clipLabel: 'A frame of the clip Trady cut from the sample recording, with its caption burned in: So what changed, honestly. The words spoken so far are yellow.',
-    play: 'Play the {seconds} second clip',
+    clipLabel: 'A frame of the demo clip Trady cut, with its caption burned in: So what changed, honestly. The words spoken so far are yellow.',
+    clipLength: '{seconds} second clip',
     momentLabel: 'Why it picked this minute',
     range: '{start} to {end}',
     rangeSpoken: 'Trady picked {start} to {end} of a {total} recording.',
   },
-  sample: {
-    badge: 'Sample',
-    note: 'The sample is a talk we wrote and had a synthetic voice read on a Mac, so it can be published. Every output here is what the released command line printed for it.',
+  demo: {
+    badge: 'Demo',
+    action: 'See how it works',
+    note: 'The demo is a talk we wrote and had a synthetic voice read. Every output here is what the released command line printed for it.',
   },
-  status: { today: 'Works today', planned: 'Planned' },
+  status: { today: 'Available now', soon: 'Coming soon' },
   theme: { aria: 'Colour theme: {theme}. Change it.', title: 'Theme: {theme}', light: 'Light', dark: 'Dark' },
   meta: {
     title: 'Trady · Turn what you said into what you post',
@@ -207,7 +218,7 @@ const en: Dictionary = {
   },
   makes: {
     title: 'What one recording becomes',
-    lede: 'A talk, a podcast or a stream already holds the posts. Some of this works today and the rest is where Trady is going; each line says which.',
+    lede: 'A talk, a podcast or a stream already holds the posts. Each line says whether it is available now or coming soon.',
     groups: [
       {
         title: 'Find the minutes worth sharing',
@@ -223,7 +234,7 @@ const en: Dictionary = {
             body: 'Read the transcript with `trady transcript read`, mark a stretch with `trady moment add`, and `trady clip create` cuts exactly the stretches you marked.',
           },
           {
-            status: 'planned',
+            status: 'soon',
             title: 'A title, a hook and hashtags from your agent',
             body: 'A local MCP server, so an agent reads the transcript and writes a title, a hook and hashtags beside each clip.',
           },
@@ -240,22 +251,22 @@ const en: Dictionary = {
               ' has one built-in style, `highlight`: a line holds up to four words, and each word fills with colour as it is spoken. Burning them in needs an ffmpeg built with libass, the subtitle library; without it the captions are saved as an .srt beside each clip.',
           },
           {
-            status: 'planned',
+            status: 'soon',
             title: 'A speech model chosen by measured accuracy',
             body: 'The model Trady suggests, picked by measured accuracy in Indonesian and English.',
           },
           {
-            status: 'planned',
+            status: 'soon',
             title: 'Vertical clips that follow the speaker',
             body: 'Cropped to 9:16 and following the face that is talking, tracked on your computer.',
           },
           {
-            status: 'planned',
+            status: 'soon',
             title: 'Motion graphics from a moment',
             body: 'A title card, quote, lower third, audiogram, list or counter from built-in templates, filled with what was said.',
           },
           {
-            status: 'planned',
+            status: 'soon',
             title: 'Scripts and audio',
             body: 'Written scripts and audio pieces from the same transcript.',
           },
@@ -270,7 +281,7 @@ const en: Dictionary = {
             body: `With \`${AGENT_ENV}\` it never stops to ask, and \`-o json\` gives one JSON result for each command. \`trady agent skill install\` teaches Claude Code, Codex, Cursor and Gemini CLI to use it.`,
           },
           {
-            status: 'planned',
+            status: 'soon',
             title: 'One install for everything it needs',
             body: 'A Homebrew formula that brings ffmpeg and whisper.cpp along with Trady.',
           },
@@ -306,7 +317,8 @@ const en: Dictionary = {
   },
   paid: {
     title: 'What the paid plan adds',
-    lede: 'The command line stays free. The paid plan is for a screen instead of a terminal, or a faster computer than your own. None of it is available yet, and there is nothing to buy.',
+    lede: 'The command line stays free. The paid plan is for a screen instead of a terminal, or a faster computer than your own.',
+    link: 'See pricing',
     items: [
       {
         title: 'Apps for Mac, iPhone and iPad',
@@ -325,6 +337,31 @@ const en: Dictionary = {
         body: 'Share a clip for someone to review, and keep projects in step across your devices.',
       },
     ],
+  },
+  pricing: {
+    meta: {
+      title: 'Pricing',
+      description: `Trady's command line is free and open source under ${LICENSE_NAME}, with no account. The paid plan, with apps and rendering on our computers, is coming soon.`,
+    },
+    title: 'The command line is free',
+    lede: `Free and open source under ${LICENSE_NAME}, with no account. The paid plan adds a screen instead of a terminal, and a faster computer than your own.`,
+    free: {
+      name: 'Command line',
+      price: 'Free',
+      body: 'Finds the minutes worth sharing in a long recording, cuts them and captions them on your computer.',
+      points: [
+        'Moments picked from the transcript, or by you or your agent',
+        'Clips with captions timed word by word',
+        'JSON for your AI agent, and a skill for Claude Code, Codex, Cursor and Gemini CLI',
+        'Nothing is uploaded',
+      ],
+      cta: 'Install the command line',
+      source: 'Read the source',
+    },
+    paid: {
+      name: 'Paid plan',
+      body: 'For a screen instead of a terminal, or a faster computer than your own.',
+    },
   },
   data: {
     title: 'The command line never uploads your footage',
@@ -373,7 +410,7 @@ const en: Dictionary = {
       get: {
         mac: {
           title: 'macOS',
-          body: 'Homebrew’s `ffmpeg` formula is built without libass, so with it the captions are saved as an .srt beside each clip instead of burned in. `ffmpeg-full` has libass, and the sample on this page was cut with it. That formula is not linked into Homebrew’s own `bin` folder, so put the `bin` folder of `brew --prefix ffmpeg-full` at the front of your `PATH`. `trady doctor` shows which ffmpeg it found, and says when it has no libass.',
+          body: 'Homebrew’s `ffmpeg` formula is built without libass, so with it the captions are saved as an .srt beside each clip instead of burned in. `ffmpeg-full` has libass, and the demo on this page was cut with it. That formula is not linked into Homebrew’s own `bin` folder, so put the `bin` folder of `brew --prefix ffmpeg-full` at the front of your `PATH`. `trady doctor` shows which ffmpeg it found, and says when it has no libass.',
         },
         linux: {
           title: 'Linux (Debian, Ubuntu)',
@@ -396,7 +433,7 @@ const en: Dictionary = {
     items: [
       {
         question: 'Why a command line first?',
-        answer: 'Because it does the whole job on its own, and an agent can run it as easily as a person. The apps and the hosted service come after it.',
+        answer: 'Because it does the whole job on its own, and an agent can run it as easily as a person. The apps and the hosted service are coming soon.',
       },
       {
         question: 'Which languages does it work with?',
@@ -435,6 +472,7 @@ const id: Dictionary = {
     makes: 'Hasilnya',
     run: 'Lihat jalannya',
     install: 'Pasang',
+    pricing: 'Harga',
     github: 'GitHub',
   },
   hero: {
@@ -442,17 +480,18 @@ const id: Dictionary = {
     lede: 'Trady mencari menit yang layak dibagikan dalam rekaman panjang, lalu memotong dan memberinya caption di komputer sendiri. Tidak ada yang diunggah, dan agen AI bisa menjalankan perintah yang sama.',
     ctaPrimary: 'Pasang program baris perintahnya',
     ctaSecondary: 'Baca kode sumbernya',
-    clipLabel: 'Satu bingkai dari klip yang dipotong Trady dari rekaman contoh, dengan caption yang menyatu: So what changed, honestly. Kata yang sudah diucapkan berwarna kuning.',
-    play: 'Putar klip {seconds} detik',
+    clipLabel: 'Satu bingkai dari klip demo yang dipotong Trady, dengan caption yang menyatu: So what changed, honestly. Kata yang sudah diucapkan berwarna kuning.',
+    clipLength: 'klip {seconds} detik',
     momentLabel: 'Alasan menit ini dipilih',
     range: '{start} sampai {end}',
     rangeSpoken: 'Trady memilih {start} sampai {end} dari rekaman sepanjang {total}.',
   },
-  sample: {
-    badge: 'Contoh',
-    note: 'Contohnya ceramah yang kami tulis dan bacakan dengan suara sintetis di Mac agar boleh diterbitkan. Setiap keluaran di sini dicetak program versi rilis untuk rekaman itu.',
+  demo: {
+    badge: 'Demo',
+    action: 'Lihat cara kerjanya',
+    note: 'Demo ini ceramah yang kami tulis dan bacakan dengan suara sintetis. Setiap keluaran di sini dicetak program versi rilis untuk rekaman itu.',
   },
-  status: { today: 'Sudah berjalan', planned: 'Direncanakan' },
+  status: { today: 'Sudah tersedia', soon: 'Segera hadir' },
   theme: { aria: 'Tema warna: {theme}. Ubah.', title: 'Tema: {theme}', light: 'Terang', dark: 'Gelap' },
   meta: {
     title: 'Trady · Ubah ucapan jadi unggahan',
@@ -466,7 +505,7 @@ const id: Dictionary = {
   },
   makes: {
     title: 'Hasil dari satu rekaman',
-    lede: 'Ceramah, siniar, atau siaran langsung sudah berisi bahan unggahan. Sebagian sudah berjalan hari ini dan sisanya arah Trady; setiap baris menyebut yang mana.',
+    lede: 'Ceramah, siniar, atau siaran langsung sudah berisi bahan unggahan. Setiap baris menyebut apakah sudah tersedia atau segera hadir.',
     groups: [
       {
         title: 'Temukan menit yang layak dibagikan',
@@ -482,7 +521,7 @@ const id: Dictionary = {
             body: 'Baca transkrip dengan `trady transcript read`, tandai satu bagian dengan `trady moment add`, lalu `trady clip create` memotong tepat bagian yang ditandai.',
           },
           {
-            status: 'planned',
+            status: 'soon',
             title: 'Judul, pembuka, dan tagar dari agen',
             body: 'Peladen MCP lokal, agar agen membaca transkrip dan menulis judul, pembuka, dan tagar per klip.',
           },
@@ -499,22 +538,22 @@ const id: Dictionary = {
               ' memiliki satu gaya bawaan, `highlight`: satu baris berisi paling banyak empat kata, dan setiap kata terisi warna saat diucapkan. Untuk menyatukan caption, ffmpeg wajib dibangun dengan libass, pustaka subtitle; tanpa libass, caption disimpan sebagai berkas .srt di samping tiap klip.',
           },
           {
-            status: 'planned',
+            status: 'soon',
             title: 'Model ucapan yang dipilih dari ketepatan terukur',
             body: 'Model yang disarankan Trady, dipilih dari ketepatan terukur bahasa Indonesia dan Inggris.',
           },
           {
-            status: 'planned',
+            status: 'soon',
             title: 'Klip tegak yang mengikuti pembicara',
             body: 'Dipangkas ke 9:16 dan mengikuti wajah yang berbicara, dilacak di komputer sendiri.',
           },
           {
-            status: 'planned',
+            status: 'soon',
             title: 'Grafik gerak dari sebuah momen',
             body: 'Kartu judul, kutipan, keterangan nama, audiogram, daftar, atau penghitung dari templat bawaan, berisi yang diucapkan.',
           },
           {
-            status: 'planned',
+            status: 'soon',
             title: 'Naskah dan audio',
             body: 'Naskah tertulis dan potongan audio dari transkrip yang sama.',
           },
@@ -529,7 +568,7 @@ const id: Dictionary = {
             body: `Dengan \`${AGENT_ENV}\` Trady tidak pernah bertanya, dan \`-o json\` memberi satu hasil JSON per perintah. \`trady agent skill install\` mengajari Claude Code, Codex, Cursor, dan Gemini CLI cara memakainya.`,
           },
           {
-            status: 'planned',
+            status: 'soon',
             title: 'Sekali pasang untuk semua kebutuhannya',
             body: 'Formula Homebrew yang membawa ffmpeg dan whisper.cpp bersama Trady.',
           },
@@ -565,7 +604,8 @@ const id: Dictionary = {
   },
   paid: {
     title: 'Isi paket berbayar',
-    lede: 'Program baris perintahnya tetap gratis. Paket berbayar untuk layar sebagai ganti terminal, atau komputer yang lebih cepat. Belum ada yang tersedia, dan belum ada yang bisa dibeli.',
+    lede: 'Program baris perintahnya tetap gratis. Paket berbayar untuk layar sebagai ganti terminal, atau komputer yang lebih cepat.',
+    link: 'Lihat harga',
     items: [
       {
         title: 'Aplikasi untuk Mac, iPhone, dan iPad',
@@ -584,6 +624,31 @@ const id: Dictionary = {
         body: 'Bagikan klip untuk ditinjau orang lain, dan jaga proyek tetap sama di semua perangkat.',
       },
     ],
+  },
+  pricing: {
+    meta: {
+      title: 'Harga',
+      description: `Program baris perintah Trady gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, tanpa akun. Paket berbayar, dengan aplikasi dan render di komputer kami, segera hadir.`,
+    },
+    title: 'Program baris perintahnya gratis',
+    lede: `Gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, tanpa akun. Paket berbayar menambahkan layar sebagai ganti terminal, dan komputer yang lebih cepat.`,
+    free: {
+      name: 'Program baris perintah',
+      price: 'Gratis',
+      body: 'Mencari menit yang layak dibagikan dalam rekaman panjang, lalu memotong dan memberinya caption di komputer sendiri.',
+      points: [
+        'Momen dipilih dari transkrip, atau oleh diri sendiri dan agen',
+        'Klip dengan caption kata demi kata',
+        'JSON untuk agen AI, dan skill untuk Claude Code, Codex, Cursor, dan Gemini CLI',
+        'Tidak ada yang diunggah',
+      ],
+      cta: 'Pasang program baris perintahnya',
+      source: 'Baca kode sumbernya',
+    },
+    paid: {
+      name: 'Paket berbayar',
+      body: 'Untuk layar sebagai ganti terminal, atau komputer yang lebih cepat.',
+    },
   },
   data: {
     title: 'Program ini tidak pernah mengunggah rekaman',
@@ -632,7 +697,7 @@ const id: Dictionary = {
       get: {
         mac: {
           title: 'macOS',
-          body: 'Formula `ffmpeg` dari Homebrew dibangun tanpa libass. Dengannya, caption disimpan sebagai berkas .srt di samping tiap klip, tidak disatukan. `ffmpeg-full` membawa libass, dan contoh di halaman ini dipotong dengannya. Formula itu tidak ditautkan ke map `bin` milik Homebrew, jadi taruh map `bin` dari `brew --prefix ffmpeg-full` paling depan di `PATH`. `trady doctor` menampilkan ffmpeg yang ditemukan, dan memberi tahu jika ffmpeg itu tidak memiliki libass.',
+          body: 'Formula `ffmpeg` dari Homebrew dibangun tanpa libass. Dengannya, caption disimpan sebagai berkas .srt di samping tiap klip, tidak disatukan. `ffmpeg-full` membawa libass, dan demo di halaman ini dipotong dengannya. Formula itu tidak ditautkan ke map `bin` milik Homebrew, jadi taruh map `bin` dari `brew --prefix ffmpeg-full` paling depan di `PATH`. `trady doctor` menampilkan ffmpeg yang ditemukan, dan memberi tahu jika ffmpeg itu tidak memiliki libass.',
         },
         linux: {
           title: 'Linux (Debian, Ubuntu)',
@@ -655,7 +720,7 @@ const id: Dictionary = {
     items: [
       {
         question: 'Mengapa baris perintah lebih dulu?',
-        answer: 'Karena program ini mengerjakan semuanya sendiri, dan agen bisa menjalankannya semudah manusia. Aplikasi dan layanan terkelola menyusul sesudahnya.',
+        answer: 'Karena program ini mengerjakan semuanya sendiri, dan agen bisa menjalankannya semudah manusia. Aplikasi dan layanan terkelola segera hadir.',
       },
       {
         question: 'Bahasa apa saja yang bisa dipakai?',

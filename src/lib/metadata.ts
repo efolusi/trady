@@ -4,6 +4,9 @@ import { siteUrl } from './site'
 
 const SITE_NAME = 'Trady'
 
+/** The part of a page's address after the language: `''` for the landing page. */
+export type SitePath = '' | '/pricing' | '/privacy' | '/terms'
+
 /** The social card of a language. Each page names the card of its own language. */
 export function cardPath(locale: Locale): string {
   return `/og/${locale}.png`
@@ -51,7 +54,7 @@ export function pageMetadata({
   type = 'website',
 }: {
   locale: Locale
-  path: '' | '/privacy' | '/terms'
+  path: SitePath
   title: string
   description: string
   absoluteTitle?: boolean

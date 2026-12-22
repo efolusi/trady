@@ -16,6 +16,7 @@ import {
   MODEL_COMMANDS,
 } from '@/lib/cli-facts'
 import { type Capability, type Dictionary, dictionaries, LOCALES, type Locale } from '@/lib/i18n'
+import { CAPABILITY_ICONS, PAID_ICONS } from '@/lib/icons'
 
 /**
  * What the landing page says, held to what the command line does and to what it does not do yet.
@@ -23,8 +24,8 @@ import { type Capability, type Dictionary, dictionaries, LOCALES, type Locale } 
  * What can go wrong, and the tests for it:
  *   - a command or flag on the page that the command line does not have
  *   - a number in a sentence that is not the one in the code
- *   - a goal written as a present fact: every capability carries a label, and the words of a
- *     planned one never appear in what the page says works today
+ *   - something not built yet written as a present fact: every capability carries a label, and
+ *     the words of one coming soon never appear in what the page says is available now
  *   - a price, a date, a sign-up, or something the old site sold coming back
  *   - the Indonesian page drifting from the English one, or keeping English by accident
  */
@@ -138,30 +139,32 @@ describe('a goal is never written as a present fact', () => {
     const html = pageHtml(locale)
     const items = capabilities(t)
     expect(items.filter((i) => i.status === 'today').length).toBeGreaterThan(0)
-    expect(items.filter((i) => i.status === 'planned').length).toBeGreaterThan(0)
+    expect(items.filter((i) => i.status === 'soon').length).toBeGreaterThan(0)
     for (const item of items) {
+      // The row's glyph, then its label and its title, inside the same <li>.
       const li = new RegExp(
-        `<li[^>]*data-status="${item.status}"[^>]*><span[^>]*>${t.status[item.status]}</span><h4[^>]*>${item.title}</h4>`,
+        `<li[^>]*data-status="${item.status}"[^>]*>(?:(?!<li)[\\s\\S])*?<span[^>]*data-status="${item.status}">${t.status[item.status]}</span><h4[^>]*>${item.title}</h4>`,
       )
       expect(html, `${locale}: ${item.title}`).toMatch(li)
     }
   })
 
-  it.each(LOCALES)('labels the paid plan as planned in %s, all of it', (locale) => {
+  it.each(LOCALES)('labels the paid plan as coming soon in %s, all of it, and links its pricing page', (locale) => {
     const t = dictionaries[locale]
     const paid = /<section id="paid"[\s\S]*?<\/section>/.exec(pageHtml(locale))?.[0] ?? ''
-    expect(paid).toContain(`data-status="planned">${t.status.planned}</span>`)
+    expect(paid).toContain(`data-status="soon">${t.status.soon}</span>`)
     expect(paid).not.toContain('data-status="today"')
+    expect(paid).toContain(`href="/${locale}/pricing"`)
   })
 
-  // The words that name a planned capability. None of them may appear where the page says what
+  // The words that name a capability coming soon. None of them may appear where the page says what
   // works today: the today items, the hero, the run, the privacy section and the install section.
   const PLANNED_WORDS = {
     en: ['measured accuracy', 'hook', 'hashtag', '9:16', 'MCP', 'Homebrew', 'motion graphic', 'template', 'script', 'audio piece', 'app', 'hosted'],
     id: ['ketepatan terukur', 'pembuka', 'tagar', '9:16', 'MCP', 'Homebrew', 'grafik gerak', 'templat', 'naskah', 'potongan audio', 'aplikasi', 'layanan terkelola'],
   } as const
 
-  it.each(LOCALES)('keeps the words of a planned capability out of what works today, in %s', (locale) => {
+  it.each(LOCALES)('keeps the words of a capability coming soon out of what is available now, in %s', (locale) => {
     const t = dictionaries[locale]
     const today = [
       ...capabilities(t)
@@ -183,9 +186,9 @@ describe('a goal is never written as a present fact', () => {
     }
   })
 
-  it('names in a planned item each thing the page promises later, so the list above is not empty talk', () => {
+  it('names in an item coming soon each thing the page promises later, so the list above is not empty talk', () => {
     const planned = capabilities(dictionaries.en)
-      .filter((i) => i.status === 'planned')
+      .filter((i) => i.status === 'soon')
       .map((i) => `${i.title} ${i.body}`)
       .join(' ')
     for (const word of ['measured accuracy', 'hashtags', '9:16', 'MCP', 'Homebrew', 'Motion graphics', 'Scripts']) {
@@ -202,8 +205,6 @@ describe('what the site used to sell does not come back', () => {
     'Sign up',
     'Masuk',
     'Daftar',
-    'Pricing',
-    'Harga',
     'OpenRouter',
     'Postgres',
     'trady-api.efolusi.com',
@@ -239,16 +240,11 @@ describe('what the site used to sell does not come back', () => {
     }
   })
 
-  it('says there is nothing to buy yet, in both languages', () => {
-    expect(dictionaries.en.paid.lede).toContain('None of it is available yet, and there is nothing to buy.')
-    expect(dictionaries.id.paid.lede).toContain('Belum ada yang tersedia, dan belum ada yang bisa dibeli.')
-  })
-
-  it('links only to the page itself, the language pages, the sample clip and the command line on GitHub', () => {
+  it('links only to the page itself, the language pages, the demo clip and the command line on GitHub', () => {
     for (const locale of LOCALES) {
       const hrefs = [...pageHtml(locale).matchAll(/href="([^"]*)"/g)].map((m) => m[1] as string)
       for (const href of hrefs) {
-        expect(href, `${locale}: ${href}`).toMatch(/^(#|\/en|\/id|\/brand\/sample\/|https:\/\/github\.com\/sgnd\/trady)/)
+        expect(href, `${locale}: ${href}`).toMatch(/^(#|\/en|\/id|\/brand\/demo\/|https:\/\/github\.com\/sgnd\/trady)/)
       }
     }
   })
@@ -261,27 +257,30 @@ describe('what the site used to sell does not come back', () => {
   })
 })
 
-describe('the sample', () => {
-  it.each(LOCALES)('is marked as a sample on the clip and explained beside the run, in %s', (locale) => {
+describe('the demo', () => {
+  it.each(LOCALES)('is marked as the demo on the clip, played by its action, and explained beside the run, in %s', (locale) => {
     const t = dictionaries[locale]
     const html = pageHtml(locale)
-    expect(html).toMatch(new RegExp(`<span class="[^"]*">${t.sample.badge}</span><img`))
-    expect(html).toContain(t.sample.note)
+    expect(html).toMatch(new RegExp(`<span class="[^"]*">${t.demo.badge}</span><img`))
+    expect(html).toMatch(new RegExp(`type="video/mp4"><svg[\\s\\S]*?</svg>${t.demo.action}<span`))
+    expect(html).toContain(t.demo.note)
   })
 
-  it('says how the recording was made: written for the page and read by a synthetic voice', () => {
-    expect(dictionaries.en.sample.note).toContain('synthetic voice')
-    expect(dictionaries.id.sample.note).toContain('suara sintetis')
+  it('says the demo is a talk we wrote and had a synthetic voice read, with the action to see it', () => {
+    expect(dictionaries.en.demo).toMatchObject({ badge: 'Demo', action: 'See how it works' })
+    expect(dictionaries.id.demo).toMatchObject({ badge: 'Demo', action: 'Lihat cara kerjanya' })
+    expect(dictionaries.en.demo.note).toContain('The demo is a talk we wrote and had a synthetic voice read.')
+    expect(dictionaries.id.demo.note).toContain('Demo ini ceramah yang kami tulis dan bacakan dengan suara sintetis.')
   })
 
   it('shows a real frame of the clip at once and plays the clip only when asked', () => {
     const html = pageHtml('en')
-    const img = /<img[^>]*src="\/brand\/sample\/kitchen-notes-clip\.jpg"[^>]*>/.exec(html)?.[0] ?? ''
+    const img = /<img[^>]*src="\/brand\/demo\/kitchen-notes-clip\.jpg"[^>]*>/.exec(html)?.[0] ?? ''
     expect(img).toMatch(/width="\d+"/)
     expect(img).toMatch(/height="\d+"/)
     expect(img).toContain('fetchPriority="high"')
     expect(img).not.toContain('loading="lazy"')
-    expect(html).toMatch(/<a class="[^"]*" href="\/brand\/sample\/kitchen-notes-clip\.mp4" type="video\/mp4">/)
+    expect(html).toMatch(/<a class="[^"]*" href="\/brand\/demo\/kitchen-notes-clip\.mp4" type="video\/mp4">/)
     expect(html).not.toMatch(/<video|autoplay/i)
   })
 })
@@ -305,7 +304,7 @@ describe('the Indonesian page', () => {
   })
 
   it('says in one sentence to a screen reader which stretch was picked and how long the whole recording is', () => {
-    // The sample: the moment runs 0 to 51.72 s of a 151.84 s recording.
+    // The demo: the moment runs 0 to 51.72 s of a 151.84 s recording.
     const en = pageHtml('en')
     expect(en).toContain('<p class="sr-only">Trady picked 0:00 to 0:51 of a 2:31 recording.</p>')
     expect(en).toMatch(/<p class="[^"]*" aria-hidden="true"><span>0:00 to 0:51<\/span><span>2:31<\/span><\/p>/)
@@ -434,9 +433,9 @@ describe('burning in captions needs an ffmpeg with libass', () => {
   })
 
   it.each([
-    ['en', 'Homebrew’s `ffmpeg` formula is built without libass', 'the sample on this page was cut with it'],
-    ['id', 'Formula `ffmpeg` dari Homebrew dibangun tanpa libass', 'contoh di halaman ini dipotong dengannya'],
-  ] as const)('says beside the Homebrew command that its ffmpeg has no libass, and that the sample was cut with ffmpeg-full, in %s', (locale, none, proved) => {
+    ['en', 'Homebrew’s `ffmpeg` formula is built without libass', 'the demo on this page was cut with it'],
+    ['id', 'Formula `ffmpeg` dari Homebrew dibangun tanpa libass', 'demo di halaman ini dipotong dengannya'],
+  ] as const)('says beside the Homebrew command that its ffmpeg has no libass, and that the demo was cut with ffmpeg-full, in %s', (locale, none, proved) => {
     const html = pageHtml(locale)
     const mac = dictionaries[locale].install.needs.get.mac
     expect(mac.body).toContain(none)
@@ -477,6 +476,17 @@ describe('burning in captions needs an ffmpeg with libass', () => {
   })
 })
 
+describe('the glyphs beside each item', () => {
+  it.each(LOCALES)('has one Meridian glyph for every capability and every paid item in %s', (locale) => {
+    // The glyphs Meridian ships, read from its generated table of SVGs.
+    const svgs = readFileSync(join(process.cwd(), 'node_modules/@efolusi/meridian/icons/_svg.js'), 'utf8')
+    const t = dictionaries[locale]
+    expect(CAPABILITY_ICONS.map((g) => g.length)).toEqual(t.makes.groups.map((g) => g.items.length))
+    expect(PAID_ICONS).toHaveLength(t.paid.items.length)
+    for (const name of [...CAPABILITY_ICONS.flat(), ...PAID_ICONS]) expect(svgs, name).toContain(`\n  "${name}": "<svg`)
+  })
+})
+
 describe('the page as a document', () => {
   it.each(LOCALES)('shows no raw backtick in %s: every code span is rendered as code', (locale) => {
     const html = pageHtml(locale).replace(/<script[\s\S]*?<\/script>/g, '')
@@ -511,6 +521,7 @@ describe('the page as a document', () => {
     const targets = [...nav.matchAll(/href="\/(?:en|id)#([^"]+)"/g)].map((m) => m[1] as string)
     expect(targets).toEqual(['what-it-makes', 'run', 'install'])
     for (const id of targets) expect(html, id).toContain(`id="${id}"`)
+    expect(nav).toContain(`href="/${locale}/pricing"`)
   })
 
   it.each(LOCALES)('repeats the header links in the footer in %s, where phones find them', (locale) => {
@@ -518,6 +529,7 @@ describe('the page as a document', () => {
     for (const id of ['what-it-makes', 'run', 'install']) {
       expect(footer, id).toContain(`href="/${locale}#${id}"`)
     }
+    expect(footer).toContain(`href="/${locale}/pricing"`)
   })
 
   it.each(LOCALES)('has no inline event-handler attribute in %s, which the policy `script-src-attr none` refuses', (locale) => {

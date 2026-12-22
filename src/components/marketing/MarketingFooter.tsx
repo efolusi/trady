@@ -18,6 +18,7 @@ export function MarketingFooter({ t, locale }: { t: Dictionary; locale: Locale }
     { href: `${home}#what-it-makes`, label: t.nav.makes, external: false },
     { href: `${home}#run`, label: t.nav.run, external: false },
     { href: `${home}#install`, label: t.nav.install, external: false },
+    { href: `${home}/pricing`, label: t.nav.pricing, external: false },
     { href: REPO_URL, label: t.nav.github, external: true },
     { href: `${home}/privacy`, label: t.footer.privacy, external: false },
     { href: `${home}/terms`, label: t.footer.terms, external: false },

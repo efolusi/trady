@@ -23,6 +23,7 @@ const PAGES = [
   { path: '', load: { en: () => import('../en/page'), id: () => import('../id/page') } },
   { path: '/privacy', load: { en: () => import('../en/privacy/page'), id: () => import('../id/privacy/page') } },
   { path: '/terms', load: { en: () => import('../en/terms/page'), id: () => import('../id/terms/page') } },
+  { path: '/pricing', load: { en: () => import('../en/pricing/page'), id: () => import('../id/pricing/page') } },
 ] as const
 
 describe.each(PAGES)('the page at /<language>$path', ({ path, load }) => {
@@ -81,7 +82,7 @@ describe('the legal pages', () => {
     const { LegalDocument } = await import('@/components/marketing/LegalDocument')
     for (const kind of KINDS) {
       const doc = LEGAL[locale][kind]
-      const html = renderToStaticMarkup(<LegalDocument doc={doc} locale={locale} />)
+      const html = renderToStaticMarkup(<LegalDocument doc={doc} locale={locale} path={`/${kind}`} />)
       expect(html).toContain(`<h1`)
       expect(html).toContain(doc.title)
       for (const section of doc.sections) {
@@ -94,7 +95,7 @@ describe('the legal pages', () => {
   it.each(LOCALES)('show the version and date of the base text, in %s', async (locale) => {
     const { LegalDocument } = await import('@/components/marketing/LegalDocument')
     for (const kind of KINDS) {
-      const html = renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} />)
+      const html = renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} path={`/${kind}`} />)
       expect(html).toContain(LEGAL_VERSION)
       expect(html).toContain(locale === 'en' ? 'Last updated 21 December 2026' : 'Terakhir diperbarui 21 Desember 2026')
     }
@@ -103,7 +104,7 @@ describe('the legal pages', () => {
   it.each(LOCALES)('leave no placeholder, token or retired notice in the page, in %s', async (locale) => {
     const { LegalDocument } = await import('@/components/marketing/LegalDocument')
     for (const kind of KINDS) {
-      const html = renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} />)
+      const html = renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} path={`/${kind}`} />)
       expect(html).not.toMatch(/<mark|\{lang\}|\{terms\}|\{privacy\}|\*\*|\]\(|TBD|TODO/)
       expect(html).not.toMatch(/hosted service|layanan daring yang dijelaskan/)
       // Each document links to the other, in the language of the page.
@@ -115,7 +116,7 @@ describe('the legal pages', () => {
     const { LegalDocument } = await import('@/components/marketing/LegalDocument')
     const doc = LEGAL.en.terms
     const broken = { ...doc, sections: [{ id: 'x', head: 'X', blocks: [{ table: { head: [], rows: [] } }] }] }
-    expect(() => renderToStaticMarkup(<LegalDocument doc={broken as unknown as typeof doc} locale="en" />)).toThrow(
+    expect(() => renderToStaticMarkup(<LegalDocument doc={broken as unknown as typeof doc} locale="en" path="/terms" />)).toThrow(
       /cannot draw/,
     )
   })
@@ -135,6 +136,8 @@ describe('what a crawler is told', () => {
     expect(urls).toEqual([
       'https://trady.efolusi.com/en',
       'https://trady.efolusi.com/id',
+      'https://trady.efolusi.com/en/pricing',
+      'https://trady.efolusi.com/id/pricing',
       'https://trady.efolusi.com/en/terms',
       'https://trady.efolusi.com/id/terms',
       'https://trady.efolusi.com/en/privacy',
@@ -164,11 +167,11 @@ describe('what a crawler is told', () => {
     expect(text).toContain('burning in captions needs an ffmpeg built with libass')
     expect(text).toContain("Homebrew's ffmpeg formula has no libass")
     expect(text).not.toMatch(/Pricing|price|sign-in|Sign in|OpenRouter|credits/)
-    // What is not built is named only under its own heading, which says it is not built.
-    const [today, planned = ''] = text.split('## Planned, not built yet')
+    // What is not built is named only under its own heading, which says it is coming soon.
+    const [today, soon = ''] = text.split('## Coming soon')
     expect(today).not.toMatch(/9:16|measured accuracy|MCP|hashtag|app for|hosted service renders|Homebrew formula/)
-    expect(planned).toMatch(/9:16/)
-    expect(planned).toContain('None of it is available, and nothing is for sale.')
+    expect(soon).toMatch(/9:16/)
+    expect(soon).toContain('A paid plan')
     expect(text).not.toMatch(/\u2014|\u2013/)
   })
 
