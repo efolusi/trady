@@ -58,15 +58,14 @@ export function MarketingHeader({
 
                 A plain <a>, never next/link: `<html lang>` lives in the root
                 layout of each language, so crossing languages has to be a full
-                document load. */}
-            <a
-              className="mk-header__lang"
-              href={other}
-              hrefLang={otherLocale}
-              lang={otherLocale}
-              aria-label={t.switchTo}
-            >
-              {locale === 'id' ? 'EN' : 'ID'}
+                document load.
+
+                Its name starts with the code it shows (WCAG 2.5.3), so a
+                voice-control user can say "ID"; the sentence after it is for a
+                screen reader. An aria-label would replace the code as the name. */}
+            <a className="mk-header__lang" href={other} hrefLang={otherLocale} lang={otherLocale}>
+              {otherLocale.toUpperCase()}
+              <span className="sr-only">, {t.switchTo}</span>
             </a>
             <ThemeCycle labels={t.theme} />
             <a href={REPO_URL} className="mk-btn mk-btn--quiet hide-xs">

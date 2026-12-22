@@ -115,8 +115,17 @@ describe('the run agrees with the command line', () => {
   })
 
   it('publishes the clip and a frame of it beside the page', () => {
-    for (const file of [DEMO_CLIP.video, DEMO_CLIP.poster]) {
+    for (const file of [DEMO_CLIP.video, DEMO_CLIP.poster, ...DEMO_CLIP.posterSizes.map((s) => s.file)]) {
       expect(existsSync(join(process.cwd(), 'public', file)), file).toBe(true)
     }
+  })
+
+  it('offers the frame at the widths it is drawn at, up to the full 1280 for a phone at 3x', () => {
+    // A phone draws it about 364px wide (1092px at 3x); a wide screen about 600px.
+    expect(DEMO_CLIP.posterSizes.map((s) => s.width)).toEqual([640, 960, 1280])
+    expect(DEMO_CLIP.posterSizes.at(-1)?.file).toBe(DEMO_CLIP.poster)
+    expect(DEMO_CLIP.srcSet).toBe(
+      '/brand/demo/kitchen-notes-clip-640.jpg 640w, /brand/demo/kitchen-notes-clip-960.jpg 960w, /brand/demo/kitchen-notes-clip.jpg 1280w',
+    )
   })
 })

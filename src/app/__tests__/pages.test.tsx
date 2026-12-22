@@ -53,6 +53,22 @@ describe.each(PAGES)('the page at /<language>$path', ({ path, load }) => {
     expect(en.description).toBeTruthy()
     expect(id.description).toBeTruthy()
     expect(id.description).not.toBe(en.description)
+    // A page that names no title of its own falls back to the layout's bare "Trady".
+    for (const title of [en.title, id.title]) {
+      const text = typeof title === 'string' ? title : (title as { absolute?: string } | null)?.absolute
+      expect(text?.trim(), 'no title of its own').toBeTruthy()
+    }
+  })
+})
+
+describe('every page of the site', () => {
+  // Lighthouse and search engines read the description; each of the eight pages needs one of its own.
+  it('has a description no other page has', async () => {
+    const all = await Promise.all(PAGES.flatMap(({ load }) => LOCALES.map(async (l) => (await load[l]()).metadata)))
+    const descriptions = all.map((m) => m.description)
+    expect(descriptions).toHaveLength(8)
+    for (const d of descriptions) expect(typeof d === 'string' && d.length >= 50, String(d)).toBe(true)
+    expect(new Set(descriptions).size).toBe(8)
   })
 })
 
@@ -97,8 +113,21 @@ describe('the legal pages', () => {
     for (const kind of KINDS) {
       const html = renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} path={`/${kind}`} />)
       expect(html).toContain(LEGAL_VERSION)
-      expect(html).toContain(locale === 'en' ? 'Last updated 21 December 2026' : 'Terakhir diperbarui 21 Desember 2026')
     }
+  })
+
+  it.each(LOCALES)('date the terms by the base text and the privacy notice by its last change, in %s', async (locale) => {
+    // The privacy notice changed on 23 December 2026 (it names Cloudflare Web Analytics). Its section
+    // "Changes to this notice" promises a new date with each change, so Trady's part sets its own date.
+    const { LegalDocument } = await import('@/components/marketing/LegalDocument')
+    const html = (kind: (typeof KINDS)[number]) =>
+      renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} path={`/${kind}`} />)
+    const base = locale === 'en' ? 'Last updated 21 December 2026' : 'Terakhir diperbarui 21 Desember 2026'
+    const part = locale === 'en' ? 'Last updated 23 December 2026' : 'Terakhir diperbarui 23 Desember 2026'
+    expect(html('terms')).toContain(base)
+    expect(html('privacy')).toContain(part)
+    expect(html('privacy')).not.toContain(base)
+    expect(LEGAL[locale].privacy.metaLine).toBe(LEGAL[locale].terms.metaLine.replace(base, part))
   })
 
   it.each(LOCALES)('leave no placeholder, token or retired notice in the page, in %s', async (locale) => {

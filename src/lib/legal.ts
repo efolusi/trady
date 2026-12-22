@@ -26,11 +26,13 @@ export type LegalPart = {
   scope: LegalBlock[]
   /** Placed between the base sections `before` and `after`. */
   sections: LegalSection[]
+  /** Replaces the base text's line of holder, version and date, when the part changed after the base. */
+  metaLine?: string
 }
 
 /** One page, as composeLegal builds it from the base and a part. */
 export type LegalDocument = {
-  /** The holder, the version and the date of the base text, in the language of the page. */
+  /** The holder, the version and the date, in the language of the page: the base text's, or the part's own. */
   metaLine: string
   contentsHead: string
   intro: LegalBlock[]

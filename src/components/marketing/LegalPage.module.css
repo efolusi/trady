@@ -61,6 +61,13 @@
   color: var(--text-secondary);
 }
 
+/* One link per row in a 23px line: each is a tap target of its own, so it gets the
+   24px floor of WCAG 2.5.8. A link that wraps keeps its lines together. */
+.contentsList a {
+  display: inline-block;
+  min-height: 24px;
+}
+
 /* --- Document body -------------------------------------------------------- */
 
 .section {

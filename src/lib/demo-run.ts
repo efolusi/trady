@@ -27,10 +27,25 @@ export const DEMO_RECORDING = {
   durationSec: 151.84,
 } as const
 
+/**
+ * The frame at each width the page offers. All three are the same frame, cut by
+ * `ffmpeg -ss 20.2 -i kitchen-notes-clip.mp4 -frames:v 1 -vf scale=<width>:-2:flags=lanczos -q:v 3`
+ * (the full width without the scale), so a phone gets a small file and a phone at 3x the full one.
+ */
+const POSTER_SIZES = [
+  { width: 640, file: '/brand/demo/kitchen-notes-clip-640.jpg' },
+  { width: 960, file: '/brand/demo/kitchen-notes-clip-960.jpg' },
+  { width: 1280, file: '/brand/demo/kitchen-notes-clip.jpg' },
+] as const
+
 /** The clip the run rendered, and a frame of it, as published under /brand/demo. */
 export const DEMO_CLIP = {
   video: '/brand/demo/kitchen-notes-clip.mp4',
   poster: '/brand/demo/kitchen-notes-clip.jpg',
+  posterSizes: POSTER_SIZES,
+  srcSet: POSTER_SIZES.map((s) => `${s.file} ${s.width}w`).join(', '),
+  /** How wide the frame is drawn: the page less its two edges (`.mk-container`) below 960px, about 600px above. */
+  sizes: '(max-width: 960px) calc(100vw - 2 * clamp(16px, 4vw, 32px)), 600px',
   width: 1280,
   height: 720,
 } as const

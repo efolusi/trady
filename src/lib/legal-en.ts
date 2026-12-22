@@ -10,8 +10,8 @@
  * only: when ffmpeg has no libass, Trady saves the captions as a plain .srt beside the clip
  * (internal/media/probe.go). Each fact about the
  * site is from its own code: src/middleware.ts (the `lang` cookie and the country), src/lib/theme.ts
- * (the storage key), next.config.ts (fonts, pictures and scripts from the site itself; Web Analytics
- * off, as its comment records, so it is not named) and wrangler.jsonc (served by Cloudflare, with
+ * (the storage key), next.config.ts (fonts, pictures and scripts from the site itself, and the Web Analytics
+ * beacon that Cloudflare adds, as its comment records) and wrangler.jsonc (served by Cloudflare, with
  * observability off, so the site keeps no request log of its own). A part names
  * nothing that is not built.
  */
@@ -23,6 +23,16 @@ import { composeLegal } from './legal-compose.js'
 import { THEME_STORAGE_KEY } from './theme'
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
+
+/**
+ * The base text's line of holder, version and date, with the date of the part's last change in place of
+ * the base date. The base section "Changes to this notice" promises a new date with every change. Throws
+ * when the base line no longer holds `baseDate`, so a new copy of the base cannot leave a stale date.
+ */
+export function datedLine(baseLine: string, baseDate: string, partDate: string): string {
+  if (!baseLine.includes(baseDate)) throw new Error(`The base line "${baseLine}" has no "${baseDate}"`)
+  return baseLine.replace(baseDate, partDate)
+}
 
 export const termsPart: LegalPart = {
   links: LINKS,
@@ -65,6 +75,8 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
+  // Changed on 23 December 2026: the notice names Cloudflare Web Analytics.
+  metaLine: datedLine(basePrivacy.metaLine, 'Last updated 21 December 2026', 'Last updated 23 December 2026'),
   meta: {
     title: 'Privacy notice',
     description:
@@ -93,14 +105,15 @@ export const privacyPart: LegalPart = {
         {
           ul: [
             '**Requests and security:** Cloudflare, our service provider, delivers the site (see [Who we share data with](#sharing)). It processes each request, with data such as your IP address and browser, to deliver and protect the site. The site keeps no request log of its own. When a page fails to load, your browser can send Cloudflare a short report of the failure. Legal basis: legitimate interests, to run and protect the site.',
+            '**Visit statistics:** Cloudflare Web Analytics runs on this website. For each page view it reports to Cloudflare the address of the page, the page you came from, your country, your browser, your operating system, the type of your device and how long the page took to load. It sets no cookie. Legal basis: legitimate interests, to see how the website is used and how fast it loads.',
             '**Language:** when you open trady.efolusi.com with no language in the address, the site picks English or Indonesian from the country that Cloudflare finds for your IP address. The site itself does not store that country. When you open a page in one language, a cookie named `lang` remembers that language for one year. Legal basis: legitimate interests, to show the site in your language.',
             `**Theme:** when you choose light, dark or the setting of your device with the switch at the top of the page, your browser keeps the choice in its own storage, under \`${THEME_STORAGE_KEY}\`. The choice stays in your browser and is not sent to us.`,
           ],
         },
-        'The pages load their fonts, pictures and scripts from trady.efolusi.com itself. The site has no form and no sign-in, so it collects nothing you type. A link to GitHub takes you to GitHub, which handles your visit under its own privacy policy.',
+        'The pages load their fonts, pictures and scripts from trady.efolusi.com itself, apart from the Web Analytics script, which comes from Cloudflare. The site has no form and no sign-in, so it collects nothing you type. A link to GitHub takes you to GitHub, which handles your visit under its own privacy policy.',
         'How long:',
         { ul: ['The `lang` cookie: one year.', 'The theme choice: until you clear the storage of your browser.'] },
-        'Service provider for trady.efolusi.com: Cloudflare (delivery and protection).',
+        'Service provider for trady.efolusi.com: Cloudflare (delivery, protection and visit statistics).',
       ],
     },
   ],

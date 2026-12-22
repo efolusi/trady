@@ -127,6 +127,8 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
                 <img
                   className={styles.poster}
                   src={DEMO_CLIP.poster}
+                  srcSet={DEMO_CLIP.srcSet}
+                  sizes={DEMO_CLIP.sizes}
                   width={DEMO_CLIP.width}
                   height={DEMO_CLIP.height}
                   alt={t.hero.clipLabel}
