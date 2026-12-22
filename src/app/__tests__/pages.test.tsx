@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
+import { commandExists, commandProblems, USAGE } from '@/lib/__tests__/cli-source'
 import { dictionaries, LOCALES, type Locale } from '@/lib/i18n'
 import { LEGAL } from '@/lib/legal'
 import { LEGAL_VERSION } from '@/lib/legal-base-en.js'
@@ -169,6 +170,22 @@ describe('what a crawler is told', () => {
     expect(planned).toMatch(/9:16/)
     expect(planned).toContain('None of it is available, and nothing is for sale.')
     expect(text).not.toMatch(/\u2014|\u2013/)
+  })
+
+  it('names only commands the command line has, each in backticks', async () => {
+    const { GET } = await import('../llms.txt/route')
+    const text = await GET().text()
+    const spans = [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1] as string).filter((s) => s.startsWith('trady '))
+    expect(spans.length).toBeGreaterThan(5)
+    for (const span of spans) {
+      // A bare name (`trady schema`) is checked as a command; a full line (with a flag) against its usage.
+      if (!commandExists(span)) expect(commandProblems(span), span).toEqual([])
+    }
+    // A command written in prose without backticks would escape the check above.
+    const prose = text.replace(/`[^`]+`/g, '')
+    const firstWords = new Set(Object.keys(USAGE).map((path) => path.split(' ')[0]))
+    const bare = [...prose.matchAll(/\btrady ([a-z]+)/g)].map((m) => m[1] as string).filter((w) => firstWords.has(w))
+    expect(bare).toEqual([])
   })
 })
 

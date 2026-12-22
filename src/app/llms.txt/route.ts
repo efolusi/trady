@@ -44,14 +44,14 @@ export function GET(): Response {
   one for every ${SECONDS_PER_MOMENT / 60} minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}. The edges
   of each moment move into a pause of the recording when one is close by.
 - A person or an agent can pick moments instead: read the transcript with
-  trady transcript read, mark a stretch with trady moment add.
+  \`trady transcript read\`, mark a stretch with \`trady moment add\`.
 - ffmpeg cuts each moment to an MP4 with captions burned in word by word: up to
   four words a line in the default style, each word filling with colour as it
   is spoken. Clips keep the picture size of the recording.
 - The ranking is not an AI judge and its cue words are English.
 - Text output for people; JSON for AI agents (${AGENT_ENV} and -o json).
-  trady agent skill install teaches Claude Code, Codex, Cursor and Gemini CLI to
-  use it; trady schema prints every command, exit code and error code.
+  \`trady agent skill install\` teaches Claude Code, Codex, Cursor and Gemini CLI to
+  use it; \`trady schema\` prints every command, exit code and error code.
 
 ## Planned, not built yet
 - A speech model chosen by measured accuracy in Indonesian and English; clips
@@ -66,8 +66,8 @@ export function GET(): Response {
 ## What it needs
 - ffmpeg and ffprobe to read and cut. whisper-cli (whisper.cpp) and a model
   file (${DEFAULT_MODEL_FILE}) for the transcript and the captions. Trady installs none of them;
-  trady doctor prints the command for each one that is missing, and
-  trady model install ${MODEL_NAME} --from ${DEFAULT_MODEL_FILE} checks a downloaded model and copies it in.
+  \`trady doctor\` prints the command for each one that is missing, and
+  \`trady model install ${MODEL_NAME} --from ${DEFAULT_MODEL_FILE}\` checks a downloaded model and copies it in.
 - burning in captions needs an ffmpeg built with libass: \`ffmpeg -filters\` lists
   \`subtitles\`. Homebrew's ffmpeg formula has no libass, so there the captions
   are saved as an .srt beside each clip; Homebrew's ffmpeg-full has libass, and the

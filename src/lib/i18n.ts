@@ -19,6 +19,7 @@ import {
   DEFAULT_MODEL_FILE,
   FALLBACK_CLIP_SECONDS,
   LARGER_MODELS,
+  LATEST_RELEASE,
   LICENSE_NAME,
   MAX_CLIP_SECONDS,
   MAX_MOMENTS,
@@ -89,6 +90,8 @@ export interface Dictionary {
     momentLabel: string
     /** The picked stretch on the recording bar. `{start} {end}` as m:ss. */
     range: string
+    /** The bar in one sentence for a screen reader. `{start} {end} {total}` as m:ss. */
+    rangeSpoken: string
   }
   /** The sample recording: how it was made, and the label on everything that comes from it. */
   sample: { badge: string; note: string }
@@ -184,6 +187,7 @@ const en: Dictionary = {
     play: 'Play the {seconds} second clip',
     momentLabel: 'Why it picked this minute',
     range: '{start} to {end}',
+    rangeSpoken: 'Trady picked {start} to {end} of a {total} recording.',
   },
   sample: {
     badge: 'Sample',
@@ -231,7 +235,9 @@ const en: Dictionary = {
           {
             status: 'today',
             title: 'Clips with captions timed word by word',
-            body: 'ffmpeg cuts each moment to an MP4 and burns in captions from a transcript whisper.cpp writes on your computer. In the default style a line holds up to four words, and each word fills with colour as it is spoken; `trady style list` shows the styles. Burning them in needs an ffmpeg built with libass, the subtitle library; without it the captions are saved as an .srt beside each clip.',
+            body: 'ffmpeg cuts each moment to an MP4 and burns in captions from a transcript whisper.cpp writes on your computer. ' +
+              LATEST_RELEASE +
+              ' has one built-in style, `highlight`: a line holds up to four words, and each word fills with colour as it is spoken. Burning them in needs an ffmpeg built with libass, the subtitle library; without it the captions are saved as an .srt beside each clip.',
           },
           {
             status: 'planned',
@@ -356,12 +362,12 @@ const en: Dictionary = {
         {
           tool: 'whisper-cli (whisper.cpp)',
           job: 'Turns speech into timed text.',
-          without: 'There is no transcript, so the moments are evenly spaced windows and the clips have no captions.',
+          without: '`trady transcript create` stops with ENGINE_MISSING. `trady moment create` and `trady clip create` still work: the moments are evenly spaced windows and the clips have no captions.',
         },
         {
           tool: 'A whisper model file',
           job: 'The speech model whisper-cli uses.',
-          without: 'The same as without whisper-cli.',
+          without: '`trady transcript create` stops with MODEL_MISSING. The rest is the same as without whisper-cli.',
         },
       ],
       get: {
@@ -440,6 +446,7 @@ const id: Dictionary = {
     play: 'Putar klip {seconds} detik',
     momentLabel: 'Alasan menit ini dipilih',
     range: '{start} sampai {end}',
+    rangeSpoken: 'Trady memilih {start} sampai {end} dari rekaman sepanjang {total}.',
   },
   sample: {
     badge: 'Contoh',
@@ -487,7 +494,9 @@ const id: Dictionary = {
           {
             status: 'today',
             title: 'Klip dengan caption kata demi kata',
-            body: 'ffmpeg memotong tiap momen menjadi MP4 dengan caption menyatu dari transkrip whisper.cpp di komputer sendiri. Dalam gaya bawaan, satu baris berisi paling banyak empat kata, dan setiap kata terisi warna saat diucapkan; `trady style list` menampilkan gaya yang ada. Untuk menyatukan caption, ffmpeg wajib dibangun dengan libass, pustaka subtitle; tanpa libass, caption disimpan sebagai berkas .srt di samping tiap klip.',
+            body: 'ffmpeg memotong tiap momen menjadi MP4 dengan caption menyatu dari transkrip whisper.cpp di komputer sendiri. ' +
+              LATEST_RELEASE +
+              ' memiliki satu gaya bawaan, `highlight`: satu baris berisi paling banyak empat kata, dan setiap kata terisi warna saat diucapkan. Untuk menyatukan caption, ffmpeg wajib dibangun dengan libass, pustaka subtitle; tanpa libass, caption disimpan sebagai berkas .srt di samping tiap klip.',
           },
           {
             status: 'planned',
@@ -612,12 +621,12 @@ const id: Dictionary = {
         {
           tool: 'whisper-cli (whisper.cpp)',
           job: 'Mengubah ucapan menjadi teks berpenanda waktu.',
-          without: 'Tidak ada transkrip, sehingga momennya berupa jendela waktu berjarak sama dan klipnya tanpa caption.',
+          without: '`trady transcript create` berhenti dengan ENGINE_MISSING. `trady moment create` dan `trady clip create` tetap berjalan: momennya berupa jendela waktu berjarak sama dan klipnya tanpa caption.',
         },
         {
           tool: 'Berkas model whisper',
           job: 'Model ucapan yang dipakai whisper-cli.',
-          without: 'Sama seperti tanpa whisper-cli.',
+          without: '`trady transcript create` berhenti dengan MODEL_MISSING. Selebihnya sama seperti tanpa whisper-cli.',
         },
       ],
       get: {

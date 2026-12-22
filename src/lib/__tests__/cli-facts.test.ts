@@ -220,6 +220,19 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/media/style.go', 37)).toContain('WordsPerLine: 4')
   })
 
+  it('has one built-in caption style, the page names it (style.go line 41)', () => {
+    expect(goLine('internal/media/style.go', 41)).toBe('var Styles = []Style{DefaultStyle}')
+  })
+
+  it('stops a transcript with ENGINE_MISSING without whisper-cli and MODEL_MISSING without a model (transcript.go lines 22 to 27)', () => {
+    expect(goLine('internal/cli/transcript.go', 22)).toContain('if media.WhisperPath() == "" {')
+    expect(goLine('internal/cli/transcript.go', 23)).toContain('codeEngineMissing')
+    expect(goLine('internal/cli/transcript.go', 26)).toContain('if media.ModelPath() == "" {')
+    expect(goLine('internal/cli/transcript.go', 27)).toContain('codeModelMissing')
+    expect(goLine('internal/cli/errcodes.go', 36)).toContain('"ENGINE_MISSING"')
+    expect(goLine('internal/cli/errcodes.go', 37)).toContain('"MODEL_MISSING"')
+  })
+
   it('needs ffmpeg to transcribe, and has no duration without ffprobe (transcript.go line 19, probe.go line 44)', () => {
     expect(goLine('internal/cli/transcript.go', 19)).toContain('needs ffmpeg, which is not installed')
     expect(goLine('internal/media/probe.go', 44)).toContain('ffprobe not found; duration unknown')

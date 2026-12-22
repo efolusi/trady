@@ -304,6 +304,14 @@ describe('the Indonesian page', () => {
     expect(pageHtml('id')).not.toMatch(/\d:\d\d to \d:\d\d/)
   })
 
+  it('says in one sentence to a screen reader which stretch was picked and how long the whole recording is', () => {
+    // The sample: the moment runs 0 to 51.72 s of a 151.84 s recording.
+    const en = pageHtml('en')
+    expect(en).toContain('<p class="sr-only">Trady picked 0:00 to 0:51 of a 2:31 recording.</p>')
+    expect(en).toMatch(/<p class="[^"]*" aria-hidden="true"><span>0:00 to 0:51<\/span><span>2:31<\/span><\/p>/)
+    expect(pageHtml('id')).toContain('<p class="sr-only">Trady memilih 0:00 sampai 0:51 dari rekaman sepanjang 2:31.</p>')
+  })
+
   it('uses the shared word list: berkas, map, peladen and the standard words', () => {
     const text = copyOf(dictionaries.id)
       .map(([, v]) => v)
@@ -435,8 +443,11 @@ describe('burning in captions needs an ffmpeg with libass', () => {
     expect(mac.body).toContain('`ffmpeg-full`')
     expect(mac.body).toContain(proved)
     expect(mac.body).toContain('`brew --prefix ffmpeg-full`')
-    // The note follows the Homebrew command in the same block.
-    const block = html.slice(html.indexOf(BREW_COMMAND))
+    // The note follows the Homebrew command in the same block. The text without tags: each word
+    // of a command is a span of its own.
+    const text = html.replace(/<[^>]+>/g, '')
+    expect(text).toContain(BREW_COMMAND)
+    const block = text.slice(text.indexOf(BREW_COMMAND))
     expect(block.indexOf('libass')).toBeGreaterThan(-1)
     expect(block.indexOf('libass')).toBeLessThan(block.indexOf(dictionaries[locale].install.needs.get.linux.title))
   })
@@ -528,6 +539,17 @@ describe('the page as a document', () => {
     expect(html).toMatch(/aria-hidden="true">\$<\/span>/)
     expect(html).toMatch(/<div class="[^"]*" role="group" aria-label="Command">/)
     expect(html).toMatch(/<div class="[^"]*" role="group" aria-label="Output, trimmed">/)
+  })
+
+  it('wraps a command in a box between words, never at the hyphen of a flag', () => {
+    // At 390 px "--to ./clips -o json" broke after the "-" of "-o", which read as a flag "-" and a word "o".
+    const boxes = [...pageHtml('en').matchAll(/role="group" aria-label="Command">([\s\S]*?)<\/div><\/div>/g)].map((m) => m[1])
+    expect(boxes.length).toBeGreaterThan(2)
+    for (const box of boxes) {
+      for (const code of [...(box ?? '').matchAll(/<code>([\s\S]*?)<\/code>/g)].map((m) => m[1] ?? '')) {
+        expect(code.replace(/<span class="[^"]*">[^<\s]+<\/span>/g, '').trim(), code).toMatch(/^\s*$/)
+      }
+    }
   })
 
   it.each(LOCALES)('adds no Tab stop for a code box in %s: no box scrolls, its lines wrap', (locale) => {
