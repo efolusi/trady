@@ -441,7 +441,7 @@ const en: Dictionary = {
       },
       {
         question: 'Does it cost anything, or need an account?',
-        answer: `The command line costs nothing and needs no account. Trady is open source under ${LICENSE_NAME}. A commercial licence exists for use that ${LICENSE_NAME} does not allow: see \`COMMERCIAL-LICENSE.md\` in the repository.`,
+        answer: `The command line costs nothing and needs no account. Trady is open source under ${LICENSE_NAME}. A commercial licence exists for use that ${LICENSE_NAME} does not allow: see \`COMMERCIAL_LICENSE.md\` in the repository.`,
       },
     ],
   },
@@ -728,7 +728,7 @@ const id: Dictionary = {
       },
       {
         question: 'Apakah berbayar atau perlu akun?',
-        answer: `Program baris perintahnya gratis dan tanpa akun. Trady bersumber terbuka di bawah ${LICENSE_NAME}. Ada lisensi komersial untuk penggunaan yang tidak diizinkan ${LICENSE_NAME}: lihat \`COMMERCIAL-LICENSE.md\` di repositori.`,
+        answer: `Program baris perintahnya gratis dan tanpa akun. Trady bersumber terbuka di bawah ${LICENSE_NAME}. Ada lisensi komersial untuk penggunaan yang tidak diizinkan ${LICENSE_NAME}: lihat \`COMMERCIAL_LICENSE.md\` di repositori.`,
       },
     ],
   },
