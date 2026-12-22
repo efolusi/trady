@@ -119,3 +119,15 @@ describe('the table of what it needs', () => {
     expect(phone).toMatch(/\.table tr\s*\{/)
   })
 })
+
+describe('the contents list of a legal page', () => {
+  // WCAG 2.5.8: each link was 14px text in a 23px line, stacked one per row, so a
+  // tap target stood under 24px with its neighbour 0px away. Lighthouse marked it.
+  const legal = readFileSync(join(root, 'src/components/marketing/LegalPage.module.css'), 'utf8')
+
+  it('gives every link a target at least 24px tall', () => {
+    const link = rule(legal, '.contentsList a')
+    expect(link).toMatch(/display:\s*inline-block/)
+    expect(link).toMatch(/min-height:\s*24px/)
+  })
+})
