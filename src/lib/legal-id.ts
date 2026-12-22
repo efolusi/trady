@@ -81,14 +81,15 @@ export const privacyPart: LegalPart = {
         {
           ul: [
             '**Permintaan dan keamanan:** situs ini disajikan oleh Cloudflare, penyedia layanan kami (lihat [Dengan siapa kami berbagi data](#sharing)). Cloudflare memproses setiap permintaan, dengan data seperti alamat IP dan peramban Anda, untuk menyajikan dan melindungi situs. Situs ini sendiri tidak menyimpan log permintaan. Saat sebuah halaman gagal dimuat, peramban Anda dapat mengirim laporan singkat tentang kegagalan itu kepada Cloudflare. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs.',
+            '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs web ini. Web Analytics melaporkan kunjungan halaman dan waktu muat halaman kepada Cloudflare dan tidak memasang cookie. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs web dipakai dan seberapa cepat situs web dimuat.',
             '**Bahasa:** saat Anda membuka trady.efolusi.com tanpa bahasa di alamatnya, situs memilih bahasa Inggris atau bahasa Indonesia dari negara yang ditemukan Cloudflare untuk alamat IP Anda. Situs ini sendiri tidak menyimpan negara itu. Saat Anda membuka halaman dalam satu bahasa, cookie bernama `lang` mengingat bahasa itu selama satu tahun. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dalam bahasa Anda.',
             `**Tema:** saat Anda memilih terang, gelap, atau pengaturan perangkat Anda dengan tombol tema di bagian atas halaman, peramban Anda menyimpan pilihan itu di penyimpanannya sendiri, dengan nama \`${THEME_STORAGE_KEY}\`. Pilihan itu tetap di peramban Anda dan tidak dikirim kepada kami.`,
           ],
         },
-        'Halaman situs ini memuat fon, gambar, dan skripnya dari trady.efolusi.com sendiri. Situs ini tidak punya formulir dan tidak punya fitur masuk, jadi tidak mengumpulkan apa pun yang Anda ketik. Tautan ke GitHub membawa Anda ke GitHub, yang menangani kunjungan Anda menurut kebijakan privasinya sendiri.',
+        'Halaman situs ini memuat fon, gambar, dan skripnya dari trady.efolusi.com sendiri, kecuali skrip Web Analytics, yang berasal dari Cloudflare. Situs ini tidak punya formulir dan tidak punya fitur masuk, jadi tidak mengumpulkan apa pun yang Anda ketik. Tautan ke GitHub membawa Anda ke GitHub, yang menangani kunjungan Anda menurut kebijakan privasinya sendiri.',
         'Lama penyimpanan:',
         { ul: ['Cookie `lang`: satu tahun.', 'Pilihan tema: sampai Anda menghapus penyimpanan peramban Anda.'] },
-        'Penyedia layanan untuk trady.efolusi.com: Cloudflare (penyajian dan perlindungan).',
+        'Penyedia layanan untuk trady.efolusi.com: Cloudflare (penyajian, perlindungan, dan statistik kunjungan).',
       ],
     },
   ],

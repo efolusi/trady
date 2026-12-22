@@ -145,14 +145,20 @@ describe.each(LOCALES)("Trady's part (%s)", (lang) => {
     expect(partText(lang, 'privacy')).toContain(`\`${THEME_STORAGE_KEY}\``)
   })
 
-  it('the config comment and the notice agree', () => {
-    // Web Analytics is switched on in the Cloudflare dashboard, outside this code, so no test here can
-    // see it. This one keeps the comment in next.config.ts, which records that it is off, and the
-    // notice, which names no visit statistics, in step.
-    expect(readFileSync('next.config.ts', 'utf8'), 'the config comment and the notice agree').toMatch(/It is not on today\./)
+  it('names Cloudflare Web Analytics, which runs on the site, and the config comment agrees', () => {
+    // Web Analytics is switched on for the zone in the Cloudflare dashboard, outside this code, and
+    // Cloudflare adds its beacon to every page it serves (seen in the live HTML on 2026-12-23). No test
+    // here can see that switch. This one keeps the notice and the comment in next.config.ts in step.
+    expect(readFileSync('next.config.ts', 'utf8')).toMatch(/It is on\./)
     const privacy = partText(lang, 'privacy')
-    expect(privacy, 'the config comment and the notice agree').not.toMatch(/analytics|statistic|statistik/i)
-    expect(privacy).toContain('Cloudflare')
+    expect(privacy).toContain(
+      lang === 'en'
+        ? '**Visit statistics:** Cloudflare Web Analytics runs on this website. It reports page views and page load times to Cloudflare and sets no cookie. Legal basis: legitimate interests, to see how the website is used and how fast it loads.'
+        : '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs web ini. Web Analytics melaporkan kunjungan halaman dan waktu muat halaman kepada Cloudflare dan tidak memasang cookie. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs web dipakai dan seberapa cepat situs web dimuat.',
+    )
+    // The one script that does not come from the site itself is named as such.
+    expect(privacy).toContain(lang === 'en' ? 'apart from the Web Analytics script' : 'kecuali skrip Web Analytics')
+    expect(privacy).toContain(lang === 'en' ? 'Cloudflare (delivery, protection and visit statistics)' : 'Cloudflare (penyajian, perlindungan, dan statistik kunjungan)')
   })
 
   it('says the site keeps no request log of its own while wrangler.jsonc has observability off', () => {
