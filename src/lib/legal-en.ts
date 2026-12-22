@@ -24,6 +24,16 @@ import { THEME_STORAGE_KEY } from './theme'
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
 
+/**
+ * The base text's line of holder, version and date, with the date of the part's last change in place of
+ * the base date. The base section "Changes to this notice" promises a new date with every change. Throws
+ * when the base line no longer holds `baseDate`, so a new copy of the base cannot leave a stale date.
+ */
+export function datedLine(baseLine: string, baseDate: string, partDate: string): string {
+  if (!baseLine.includes(baseDate)) throw new Error(`The base line "${baseLine}" has no "${baseDate}"`)
+  return baseLine.replace(baseDate, partDate)
+}
+
 export const termsPart: LegalPart = {
   links: LINKS,
   meta: {
@@ -65,6 +75,8 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
+  // Changed on 23 December 2026: the notice names Cloudflare Web Analytics.
+  metaLine: datedLine(basePrivacy.metaLine, 'Last updated 21 December 2026', 'Last updated 23 December 2026'),
   meta: {
     title: 'Privacy notice',
     description:

@@ -8,6 +8,7 @@ import { LICENSE_NAME, STORE_CIPHER } from './cli-facts'
 import type { LegalDocument, LegalPart } from './legal'
 import { privacy as basePrivacy, terms as baseTerms } from './legal-base-id.js'
 import { composeLegal } from './legal-compose.js'
+import { datedLine } from './legal-en'
 import { THEME_STORAGE_KEY } from './theme'
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
@@ -53,6 +54,8 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
+  // Changed on 23 December 2026, as in legal-en.ts.
+  metaLine: datedLine(basePrivacy.metaLine, 'Terakhir diperbarui 21 Desember 2026', 'Terakhir diperbarui 23 Desember 2026'),
   meta: {
     title: 'Pemberitahuan privasi',
     description:
