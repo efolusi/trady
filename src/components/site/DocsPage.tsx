@@ -2,7 +2,7 @@
 import { COMMAND_ROWS, DOCS } from '@/content/docs'
 import { dictionaries, type Locale } from '@/lib/i18n'
 import { docsArticle } from '@/lib/search'
-import { Brand, brandName, Glyph, Pic, Prompt, Term, Text } from './parts'
+import { Brand, brandName, Glyph, Pic, Prompt, Term, Text, Words } from './parts'
 import { SiteShell } from './SiteShell'
 
 const AGENTS = ['claude-code', 'codex', 'cursor', 'gemini'] as const
@@ -15,7 +15,7 @@ export function DocsPage({ locale }: { locale: Locale }) {
         <div className="wrap grid">
           <div className="c-6 sec-head">
             <h1 id="h1">{d.h1}</h1>
-            <p className="t-lead e">{d.lede}</p>
+            <p className="t-lead e"><Text text={d.lede} /></p>
             <div className="e">
               <Term title={d.quick}>
                 <Prompt command="trady source add ep1 ./episode.mp4" />
@@ -46,7 +46,9 @@ export function DocsPage({ locale }: { locale: Locale }) {
                 </span>
                 <Glyph name="arrow-up-right" className="go" />
                 <h3>{h}</h3>
-                <p className="t-body">{b}</p>
+                <p className="t-body">
+                  <Text text={b} />
+                </p>
               </a>
             ))}
           </div>
@@ -77,9 +79,13 @@ export function DocsPage({ locale }: { locale: Locale }) {
                   ...(COMMAND_ROWS[g] ?? []).map(([anchor, usage], i) => (
                     <tr id={anchor} key={anchor}>
                       <td>
-                        <code>{usage}</code>
+                        <code>
+                          <Words text={usage} />
+                        </code>
                       </td>
-                      <td>{texts[i]}</td>
+                      <td>
+                        <Text text={texts[i] ?? ''} />
+                      </td>
                     </tr>
                   )),
                 ])}

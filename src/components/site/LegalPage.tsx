@@ -70,7 +70,7 @@ export function LegalPage({ doc, locale, path }: { doc: LegalDocument; locale: L
               <span>{doc.meta.title}</span>
             </p>
             <h1 id="h1">{doc.title}</h1>
-            <p className="t-small">{doc.metaLine}</p>
+            <p className="t-small"><Text text={doc.metaLine} /></p>
           </div>
         </div>
       </section>

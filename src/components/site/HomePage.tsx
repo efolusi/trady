@@ -72,7 +72,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <h1 id="h1" className="ef-hero__title">
               {h.h1}
             </h1>
-            <p className="ef-hero__sub t-lead e">{h.lede}</p>
+            <p className="ef-hero__sub t-lead e"><Text text={h.lede} /></p>
             <div className="e">
               <Cmd command={BREW_INSTALL_COMMAND} t={t} id={id()} />
             </div>
@@ -196,7 +196,9 @@ export function HomePage({ locale }: { locale: Locale }) {
                       <span className="ef-counter__final">{value}</span>
                     </span>
                   )}
-                  <span className="ef-stat__hint">{hint}</span>
+                  <span className="ef-stat__hint">
+                    <Text text={hint} />
+                  </span>
                 </dd>
               </div>
             ))}
@@ -211,7 +213,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               <h2 id="h-demo" className="ef-section-head__title">
                 {h.demoTitle}
               </h2>
-              <p className="ef-section-head__lede">{h.demoLede}</p>
+              <p className="ef-section-head__lede"><Text text={h.demoLede} /></p>
             </div>
             <div className="spread-player">
               <div className="player">
@@ -247,7 +249,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <div className="spread-low">
               <div className="spread-note">
                 <h3>{h.lookingTitle}</h3>
-                <p className="t-body">{h.lookingBody}</p>
+                <p className="t-body"><Text text={h.lookingBody} /></p>
                 <ul className="mini-facts">
                   <li>
                     <Glyph name="captions" className="i-16" />
@@ -301,7 +303,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               <h2 id="h-cat" className="ef-section-head__title">
                 {h.catalogTitle}
               </h2>
-              <p className="ef-section-head__lede">{h.catalogLede}</p>
+              <p className="ef-section-head__lede"><Text text={h.catalogLede} /></p>
             </div>
             <div className="ef-stage cat-art">
               <Pic name="soon" locale={locale} alt={L ? 'Klip 16:9 hari ini, tersambung ke klip 9:16 yang digambar tembus pandang dan bertanda Segera hadir.' : 'A 16:9 clip today, linked to a 9:16 clip drawn see-through and marked Coming soon.'} />
@@ -371,7 +373,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <h2 id="h-share" className="ef-section-head__title">
               {h.shareTitle}
             </h2>
-            <p className="ef-section-head__lede">{h.shareLede}</p>
+            <p className="ef-section-head__lede"><Text text={h.shareLede} /></p>
             <div className="btn-row">
               <a className="btn btn-primary" href="https://kongkow.efolusi.com">
                 <Glyph name="external-link" className="i-18" />
@@ -406,7 +408,7 @@ export function HomePage({ locale }: { locale: Locale }) {
                   <EfBadge status="soon" t={t} label={h.fromTrady} />
                 </span>
               </div>
-              <p className="ef-postcard__text">{h.kongkowText}</p>
+              <p className="ef-postcard__text"><Text text={h.kongkowText} /></p>
               <dl className="ef-postcard__facts">
                 <div>
                   <dt>{h.kongkowPosts}</dt>
@@ -448,7 +450,9 @@ export function HomePage({ locale }: { locale: Locale }) {
                       <code>
                         <Words text={command} />
                       </code>
-                      <span className="t-small">{h.steps[i]}</span>
+                      <span className="t-small">
+                        <Text text={h.steps[i] ?? ''} />
+                      </span>
                     </span>
                     <span className="rail-time t-num">{L ? DEMO.stepTimes[i]?.replace('.', ',') : DEMO.stepTimes[i]}</span>
                     <Glyph name="arrow-up-right" className="go" />
@@ -571,7 +575,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <h2 id="h-private" className="ef-section-head__title">
               {h.privateTitle}
             </h2>
-            <p className="ef-section-head__lede">{h.privateLede}</p>
+            <p className="ef-section-head__lede"><Text text={h.privateLede} /></p>
           </div>
           <figure className="big-quote">
             <div className="q-head">
@@ -599,7 +603,9 @@ export function HomePage({ locale }: { locale: Locale }) {
                   </span>
                   <div>
                     <h3>{title}</h3>
-                    <p>{body}</p>
+                    <p>
+                      <Text text={body} />
+                    </p>
                   </div>
                 </li>
               ))}

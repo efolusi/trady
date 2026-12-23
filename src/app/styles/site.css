@@ -71,3 +71,7 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 .faq summary .faq-q{font:inherit;letter-spacing:inherit;color:inherit;margin:0;text-wrap:inherit}
 /* A copy the clipboard refused: the button's edge turns to the danger colour while it says so. */
 .copy.failed{border-color:var(--status-danger-border)}
+
+/* A command box on the narrowest phones (under 380px): the command wraps at its spaces instead of scrolling, so the
+   box never widens the page; words with a hyphen stay whole. */
+@media (max-width:380px){.cmd code{white-space:normal}}

@@ -92,19 +92,30 @@ export function Brand({ name }: { name: BrandName }) {
   )
 }
 
-/** Text with `code` and **strong** spans. */
+/**
+ * Text with `code` and **strong** spans. A word that holds a hyphen (`AGPL-3.0`, `whisper-cli`, `Undang-Undang`) is one
+ * unbreakable piece, so a line never breaks inside a word.
+ */
 export function Text({ text }: { text: string }) {
   return (
     <>
       {text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((part, i) => {
         if (part.startsWith('`') && part.endsWith('`') && part.length > 1)
-          // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one string never reorder
-          return <code key={i}>{part.slice(1, -1)}</code>
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one string never reorder
+            <code key={i}>
+              <Words text={part.slice(1, -1)} />
+            </code>
+          )
         if (part.startsWith('**') && part.endsWith('**') && part.length > 3)
-          // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one string never reorder
-          return <strong key={i}>{part.slice(2, -2)}</strong>
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one string never reorder
+            <strong key={i}>
+              <Words text={part.slice(2, -2)} />
+            </strong>
+          )
         // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one string never reorder
-        return <Fragment key={i}>{part}</Fragment>
+        return <Words key={i} text={part} />
       })}
     </>
   )

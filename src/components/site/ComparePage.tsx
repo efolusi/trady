@@ -24,7 +24,7 @@ export function ComparePage({ locale }: { locale: Locale }) {
         <div className="wrap grid">
           <div className="c-6 sec-head">
             <h1 id="h1">{c.h1}</h1>
-            <p className="t-lead e">{c.lede}</p>
+            <p className="t-lead e"><Text text={c.lede} /></p>
           </div>
           <div className="c-6 e-pic">
             <div className="ef-stage">
@@ -92,7 +92,9 @@ export function ComparePage({ locale }: { locale: Locale }) {
                   <StatusBadge status="soon" t={t} />
                 </span>
                 <h3>{h}</h3>
-                <p className="t-body">{b}</p>
+                <p className="t-body">
+                  <Text text={b} />
+                </p>
               </div>
             ))}
           </div>

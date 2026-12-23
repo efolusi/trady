@@ -32,7 +32,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
         <div className="wrap grid">
           <div className="c-6 sec-head">
             <h1 id="h1">{d.h1}</h1>
-            <p className="t-lead e">{d.lede}</p>
+            <p className="t-lead e"><Text text={d.lede} /></p>
             <div className="e">
               <Cmd command={BREW_INSTALL_COMMAND} t={t} id="c1" />
             </div>
@@ -55,7 +55,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
                 <Brand name="apple" />
               </span>
               <h3>macOS</h3>
-              <p className="t-body">{d.mac}</p>
+              <p className="t-body"><Text text={d.mac} /></p>
               <Cmd command={BREW_INSTALL_COMMAND} t={t} id="c2" />
               <Files names={['trady_darwin_arm64.tar.gz', 'trady_darwin_amd64.tar.gz']} />
             </div>
@@ -64,7 +64,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
                 <Brand name="linux-tux" />
               </span>
               <h3>Linux</h3>
-              <p className="t-body">{d.linux}</p>
+              <p className="t-body"><Text text={d.linux} /></p>
               <div className="cmd cmd-long">
                 <span className="prompt" aria-hidden="true">
                   $
@@ -85,7 +85,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
                 <Brand name="microsoft-windows-icon" />
               </span>
               <h3>Windows</h3>
-              <p className="t-body">{d.windows}</p>
+              <p className="t-body"><Text text={d.windows} /></p>
               <Term title="PowerShell">
                 {SCOOP_COMMANDS.map((command, i) => (
                   <span key={command}>
@@ -107,7 +107,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
         <div className="wrap">
           <div className="sec-head">
             <h2 id="h-needs">{d.needsTitle}</h2>
-            <p className="t-lead">{d.needsLede}</p>
+            <p className="t-lead"><Text text={d.needsLede} /></p>
           </div>
           {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a keyboard scrolls the table when it is wider than the page */}
           <div className="table-wrap" tabIndex={0} role="region" aria-labelledby="h-needs">
@@ -127,7 +127,9 @@ export function DownloadPage({ locale }: { locale: Locale }) {
                     <th scope="row">
                       <code>{program}</code>
                     </th>
-                    <td>{what}</td>
+                    <td>
+                      <Text text={what} />
+                    </td>
                     <td>
                       <Text text={how} />
                     </td>

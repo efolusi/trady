@@ -4,7 +4,7 @@ import { PRICING } from '@/content/pricing'
 import { RELEASES_URL, REPO_URL } from '@/lib/cli-facts'
 import { dictionaries, type Locale, pageHref } from '@/lib/i18n'
 import { Faq } from './HomePage'
-import { Glyph, Pic, StatusBadge } from './parts'
+import { Glyph, Pic, StatusBadge, Text } from './parts'
 import { SiteShell } from './SiteShell'
 
 export function PricingPage({ locale }: { locale: Locale }) {
@@ -18,7 +18,7 @@ export function PricingPage({ locale }: { locale: Locale }) {
         <div className="wrap grid">
           <div className="c-6 sec-head">
             <h1 id="h1">{p.h1}</h1>
-            <p className="t-lead e">{p.lede}</p>
+            <p className="t-lead e"><Text text={p.lede} /></p>
           </div>
           <div className="c-6 e-pic">
             <div className="ef-stage">
@@ -41,12 +41,14 @@ export function PricingPage({ locale }: { locale: Locale }) {
               {p.free}
               <small>{p.noAccount}</small>
             </p>
-            <p className="t-body">{p.cliBody}</p>
+            <p className="t-body"><Text text={p.cliBody} /></p>
             <ul>
               {p.points.map((point) => (
                 <li key={point}>
                   <Glyph name="check" />
-                  <span>{point}</span>
+                  <span>
+                    <Text text={point} />
+                  </span>
                 </li>
               ))}
             </ul>
@@ -70,14 +72,14 @@ export function PricingPage({ locale }: { locale: Locale }) {
             </div>
             <h2 className="t-h3">{p.paid}</h2>
             <p className="price">{t.status.soon}</p>
-            <p className="t-body">{p.paidBody}</p>
+            <p className="t-body"><Text text={p.paidBody} /></p>
             <ul className="paid-list">
               {paid.map((c) => (
                 <li key={c.en}>
                   <Glyph name={c.icon} />
                   <span>
                     <span className="soon-title">{L ? c.id : c.en}</span>
-                    {L ? c.did : c.den}
+                    <Text text={L ? c.did : c.den} />
                   </span>
                 </li>
               ))}
