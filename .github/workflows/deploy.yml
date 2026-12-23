@@ -5,6 +5,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      rollback:
+        description: Put an older release live on purpose
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,6 +41,25 @@ jobs:
       - run: pnpm test
       # Build before any secret is on disk or in the environment.
       - run: pnpm exec opennextjs-cloudflare build
+      # A deploy never goes backwards: the tag's commit must hold the commit the live site
+      # reports. An unreadable answer stops the deploy. A rollback is a manual run with
+      # "rollback" ticked (scripts/check-deploy.sh refuses it in a run a tag started).
+      - name: No deploy backwards
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+          LIVE_URL: https://trady.efolusi.com/healthz
+          ROLLBACK: ${{ inputs.rollback && '--rollback' || '' }}
+        run: |
+          if ! live=$(curl -fsS --proto '=https' --max-time 20 --retry 3 "$LIVE_URL" | jq -er .release); then
+            echo "::error::cannot read the live release from $LIVE_URL: no deploy"
+            exit 1
+          fi
+          sh scripts/check-deploy.sh "$TAG" "$live" ${ROLLBACK:+"$ROLLBACK"}
+          if [ -z "$ROLLBACK" ] && ! git merge-base --is-ancestor "$live" "$GITHUB_SHA"; then
+            echo "::error::the tag $TAG does not hold the live commit $live: no deploy"
+            exit 1
+          fi
       - run: pnpm exec opennextjs-cloudflare deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
