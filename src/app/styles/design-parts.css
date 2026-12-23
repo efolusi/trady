@@ -63,3 +63,27 @@
 .ef-bubble[data-variant="secondary"] .ef-bubble__content{background:var(--surface-sunken);color:var(--text-primary)}
 .no-js .ef-counter__final,.ef-counter[data-done] .ef-counter__final{opacity:1}
 .ef-counter[data-done] .ef-counter__live{visibility:hidden}
+
+/* Where the design's own base rules (unlayered) now meet Meridian's part rules (in @layer meridian), the values the
+   approved render had: the section's padding (base.css pads every <section>), the hero without its own padding and
+   title width, the tool call's label and body as blocks, the post card's meta at full width, the badge's 1px edge, the
+   feature card body pulled up to its title, the bubble without an edge. Each is a value to bring to Meridian. */
+.ef-section{padding-block:var(--section-y,var(--space-24))}
+.ef-hero{padding-block:0}
+.ef-hero__title{max-width:none}
+.ef-hero__actions{margin-top:0}
+.ef-toolcall__label{display:block}
+.ef-toolcall__body{display:block}
+.ef-toolcall__val{color:var(--text-primary)}
+.ef-postcard__meta{max-width:none}
+.ef-marquee__list{margin:-1px}
+.ef-badge{border-width:1px;border-style:solid}
+.ef-badge--success{border-color:transparent}
+.ef-feature-card__body{margin-top:calc(var(--space-2) - var(--space-4))}
+.ef-bubble{gap:normal}
+.ef-bubble__content{border:0;max-width:none}
+
+/* The approved dark render's colours for the brand band and the dark panel, its muted text, the stage and the large shadow, where
+   Meridian 2.18.0's dark values differ (Meridian's own reduced-motion and pressed tokens are left as they are). */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface-brand:#3A2418;--text-on-brand:#F4E9D2;--text-on-brand-muted:rgba(244,233,210,.75);--surface-stage:#2A1D15;--status-success-bg:#1C2B1F;--status-success-text:#5FB86E;--shadow-xl:0 0 0 1px #3A322A,0 24px 64px rgba(0,0,0,.5);--tone-band-dark-fill:#3A2418}}
+:root[data-theme="dark"]{--surface-brand:#3A2418;--text-on-brand:#F4E9D2;--text-on-brand-muted:rgba(244,233,210,.75);--surface-stage:#2A1D15;--status-success-bg:#1C2B1F;--status-success-text:#5FB86E;--shadow-xl:0 0 0 1px #3A322A,0 24px 64px rgba(0,0,0,.5);--tone-band-dark-fill:#3A2418}
