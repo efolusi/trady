@@ -78,3 +78,7 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 
 /* Under 360px a page title's longest word ("Pemberitahuan") fits the screen at the next size down, never broken. */
 @media (max-width:359px){.page-head h1{font-size:var(--text-4xl)}}
+
+/* Home, 761 to 1080px: the tool-call card ends 16px before the clip card, so the clip card never covers its state or
+   its log line (the design's home.css let the two overlap there). */
+@media (min-width:761px) and (max-width:1080px){.hero-tool{width:calc(100% - 280px - 2 * var(--space-6) - var(--space-4))}}

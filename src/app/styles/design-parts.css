@@ -87,3 +87,6 @@
    Meridian 2.18.0's dark values differ (Meridian's own reduced-motion and pressed tokens are left as they are). */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface-brand:#3A2418;--text-on-brand:#F4E9D2;--text-on-brand-muted:rgba(244,233,210,.75);--surface-stage:#2A1D15;--status-success-bg:#1C2B1F;--status-success-text:#5FB86E;--shadow-xl:0 0 0 1px #3A322A,0 24px 64px rgba(0,0,0,.5);--tone-band-dark-fill:#3A2418}}
 :root[data-theme="dark"]{--surface-brand:#3A2418;--text-on-brand:#F4E9D2;--text-on-brand-muted:rgba(244,233,210,.75);--surface-stage:#2A1D15;--status-success-bg:#1C2B1F;--status-success-text:#5FB86E;--shadow-xl:0 0 0 1px #3A322A,0 24px 64px rgba(0,0,0,.5);--tone-band-dark-fill:#3A2418}
+
+/* The strip of commands shows them as they are typed, lowercase (Meridian's Marquee sets capitals). */
+.ef-marquee__item{text-transform:none}

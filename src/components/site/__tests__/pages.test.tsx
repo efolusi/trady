@@ -123,6 +123,12 @@ describe('the catalog', () => {
   })
 })
 
+describe('the compare page', () => {
+  it.each(LOCALES)('names when another way fits without a hedge about time, in %s', (locale) => {
+    expect(decode(render('compare', locale))).not.toMatch(/for now|untuk sekarang/i)
+  })
+})
+
 describe('the facts of the catalog', () => {
   it('never says source add takes a folder: v1.0.0 refuses one (internal/cli/source.go)', () => {
     const sources = ROWS.find((r) => r.key === 'sources')?.cells ?? []

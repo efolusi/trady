@@ -33,7 +33,7 @@ const en: CompareText = {
     ['Cost', ['yes', 'Free, AGPL-3.0'], ['no', 'The service’s own plans'], ['no', 'The editor’s own price']],
   ],
   scrollHint: 'Scroll the table sideways',
-  fitTitle: 'When another way fits better, for now',
+  fitTitle: 'When another way fits better',
   fits: [
     ['smartphone', 'You need vertical clips today', 'Trady cuts at the size of the recording. 9:16 clips that follow the face are coming soon.'],
     ['link', 'You want to clip a YouTube or TikTok link', 'Today Trady cuts files on your disk. Links from YouTube and TikTok are coming soon.'],
@@ -57,7 +57,7 @@ const id: CompareText = {
     ['Biaya', ['yes', 'Gratis, AGPL-3.0'], ['no', 'Paket layanan itu sendiri'], ['no', 'Harga editor itu sendiri']],
   ],
   scrollHint: 'Geser tabel ke samping',
-  fitTitle: 'Saat cara lain lebih cocok, untuk sekarang',
+  fitTitle: 'Saat cara lain lebih cocok',
   fits: [
     ['smartphone', 'Butuh klip vertikal hari ini', 'Trady memotong dengan ukuran rekamannya. Klip 9:16 yang mengikuti wajah segera hadir.'],
     ['link', 'Ingin memotong tautan YouTube atau TikTok', 'Hari ini Trady memotong berkas di disk Anda. Tautan dari YouTube dan TikTok segera hadir.'],

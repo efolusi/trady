@@ -93,3 +93,15 @@ describe('the header between 1081 and 1240px', () => {
     expect(site).toContain('@media (min-width:1081px) and (max-width:1240px){.head-actions .btn-secondary.hide-s{display:none}}')
   })
 })
+
+describe('the strip of commands', () => {
+  it('shows the commands lowercase, as they are typed', () => {
+    expect(read('design-parts.css')).toContain('.ef-marquee__item{text-transform:none}')
+  })
+})
+
+describe('the home hero from 761 to 1080px', () => {
+  it('ends the tool-call card before the clip card, so they never overlap', () => {
+    expect(site).toContain('@media (min-width:761px) and (max-width:1080px){.hero-tool{width:calc(100% - 280px - 2 * var(--space-6) - var(--space-4))}}')
+  })
+})
