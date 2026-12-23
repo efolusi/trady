@@ -1,6 +1,7 @@
 'use client'
 
-import { Icon } from '@efolusi/meridian'
+import { Icon } from '@efolusi/meridian/icons/Icon.js'
+import { chevronDownGlyph } from '@efolusi/meridian/icons/chevron-down.js'
 import { type MouseEvent, useRef, useState } from 'react'
 import { type ToggleState, toggleAnswer } from '@/lib/faq-toggle'
 import { Inline } from './Inline'
@@ -43,7 +44,7 @@ export function FaqItem({ question, answer }: { question: string; answer: string
       <summary className={styles.faqQuestion} aria-expanded={open} onClick={toggle}>
         <span>{question}</span>
         <span className={styles.faqMark} aria-hidden="true">
-          <Icon name="chevron-down" size={16} />
+          <Icon name={chevronDownGlyph} size={16} />
         </span>
       </summary>
       <p className={styles.faqAnswer}>

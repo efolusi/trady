@@ -2,7 +2,7 @@
 
 // Rendered INSTEAD of the root layout, so it has to bring the document and the
 // stylesheets the layout would have imported.
-import '@efolusi/meridian/styles.css'
+import '@efolusi/meridian/base.css'
 import './globals.css'
 import { ErrorScreen } from '@/components/ErrorScreen'
 

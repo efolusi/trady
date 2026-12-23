@@ -1,4 +1,5 @@
-import { SkipLink } from '@efolusi/meridian'
+import '@efolusi/meridian/navigation/SkipLink.css'
+import { SkipLink } from '@efolusi/meridian/navigation/SkipLink.js'
 import type { Dictionary, Locale } from '@/lib/i18n'
 import type { SitePath } from '@/lib/metadata'
 import { MarketingFooter } from './MarketingFooter'

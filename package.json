@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@efolusi/meridian": "2.14.0",
+    "@efolusi/meridian": "2.18.0",
     "next": "15.5.24",
     "react": "19.3.1",
     "react-dom": "19.3.1"

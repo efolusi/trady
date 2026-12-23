@@ -7,7 +7,9 @@ import {
   REPO_URL,
   RELEASES_URL,
 } from '@/lib/cli-facts'
-import { Icon } from '@efolusi/meridian'
+import { Icon } from '@efolusi/meridian/icons/Icon.js'
+import { circleGlyph } from '@efolusi/meridian/icons/circle.js'
+import { chevronDownGlyph } from '@efolusi/meridian/icons/chevron-down.js'
 import { DEMO_CLIP, DEMO_RECORDING, outputLines, pickedMoment } from '@/lib/demo-run'
 import type { Dictionary, Locale } from '@/lib/i18n'
 import { CAPABILITY_ICONS, PAID_ICONS } from '@/lib/icons'
@@ -168,7 +170,7 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
                   {group.items.map((item, i) => (
                     <li key={item.title} className={styles.item} data-status={item.status}>
                       <span className={styles.itemIcon}>
-                        <Icon name={CAPABILITY_ICONS[g]?.[i] ?? 'circle'} size={20} />
+                        <Icon name={CAPABILITY_ICONS[g]?.[i] ?? circleGlyph} size={20} />
                       </span>
                       <div className={styles.itemCopy}>
                         <StatusLabel status={item.status} t={t} />
@@ -232,7 +234,7 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
             {t.paid.items.map((item, i) => (
               <li key={item.title} className={styles.paidCard}>
                 <span className={styles.paidIcon}>
-                  <Icon name={PAID_ICONS[i] ?? 'circle'} size={20} />
+                  <Icon name={PAID_ICONS[i] ?? circleGlyph} size={20} />
                 </span>
                 <h3 className={styles.paidTitle}>{item.title}</h3>
                 <p>{item.body}</p>
@@ -284,7 +286,7 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
             <summary className={styles.needsSummary}>
               <span>{t.install.needs.summary}</span>
               <span className={styles.faqMark} aria-hidden="true">
-                <Icon name="chevron-down" size={16} />
+                <Icon name={chevronDownGlyph} size={16} />
               </span>
             </summary>
             <div className={styles.needsBody}>

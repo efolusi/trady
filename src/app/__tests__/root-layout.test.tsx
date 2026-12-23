@@ -14,7 +14,7 @@ import { describe, expect, it, vi } from 'vitest'
  */
 
 // The layouts import the app's stylesheets; nothing here renders them.
-vi.mock('@efolusi/meridian/styles.css', () => ({}))
+vi.mock('@efolusi/meridian/base.css', () => ({}))
 vi.mock('@/app/globals.css', () => ({}))
 vi.mock('next/navigation', () => ({ usePathname: () => '/zz' }))
 vi.mock('@/components/marketing/ThemeCycle', () => ({ ThemeCycle: () => null }))

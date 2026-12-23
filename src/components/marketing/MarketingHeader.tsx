@@ -1,5 +1,7 @@
 import Link from 'next/link'
-import { Icon } from '@efolusi/meridian'
+import { Icon } from '@efolusi/meridian/icons/Icon.js'
+import { githubGlyph } from '@efolusi/meridian/icons/github.js'
+import { downloadGlyph } from '@efolusi/meridian/icons/download.js'
 import { BrandMark } from '@/components/BrandMark'
 import { REPO_URL } from '@/lib/cli-facts'
 import type { Dictionary, Locale } from '@/lib/i18n'
@@ -69,11 +71,11 @@ export function MarketingHeader({
             </a>
             <ThemeCycle labels={t.theme} />
             <a href={REPO_URL} className="mk-btn mk-btn--quiet hide-xs">
-              <Icon name="github" size={16} />
+              <Icon name={githubGlyph} size={16} />
               {t.nav.github}
             </a>
             <a href={`${home}#install`} className="mk-btn mk-btn--primary">
-              <Icon name="download" size={16} />
+              <Icon name={downloadGlyph} size={16} />
               {t.nav.install}
             </a>
           </div>
