@@ -90,3 +90,13 @@ export const MODEL_COMMANDS = [
  * (internal/cli/engine.go:81, the command `trady doctor` prints on macOS). The demo run used it.
  */
 export const BREW_COMMAND = 'brew install ffmpeg-full whisper-cpp'
+
+/** README.md of the command line, "Install": the other ways to get the same release. */
+export const BREW_INSTALL_COMMAND = 'brew install sgnd/tap/trady'
+export const SCOOP_COMMANDS = [
+  'scoop bucket add sgnd https://github.com/sgnd/scoop-bucket',
+  'scoop install sgnd/trady',
+] as const
+
+/** README.md of the command line, "Install": where Windows gets ffmpeg and whisper-cli. */
+export const WINGET_COMMAND = 'winget install Gyan.FFmpeg'

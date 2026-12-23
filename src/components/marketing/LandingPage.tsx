@@ -1,11 +1,14 @@
 import {
   BREW_COMMAND,
+  BREW_INSTALL_COMMAND,
   DOCS_CAPTIONS_URL,
   DOCS_INSTALL_URL,
   INSTALL_COMMAND,
   MODEL_COMMANDS,
   REPO_URL,
   RELEASES_URL,
+  SCOOP_COMMANDS,
+  WINGET_COMMAND,
 } from '@/lib/cli-facts'
 import { Icon } from '@efolusi/meridian/icons/Icon.js'
 import { circleGlyph } from '@efolusi/meridian/icons/circle.js'
@@ -266,6 +269,8 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
               <h3 className={styles.blockTitle}>{t.install.macLinux.title}</h3>
               <p className="mk-prose">{t.install.macLinux.body}</p>
               <Commands lines={[INSTALL_COMMAND]} label={t.run.commandLabel} />
+              <p className="mk-prose">{t.install.macLinux.homebrew}</p>
+              <Commands lines={[BREW_INSTALL_COMMAND]} label={t.run.commandLabel} />
               <p className="mk-prose">
                 <Inline text={t.install.check.body} />
               </p>
@@ -273,6 +278,8 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
             </div>
             <div className={styles.block}>
               <h3 className={styles.blockTitle}>{t.install.windows.title}</h3>
+              <p className="mk-prose">{t.install.windows.scoop}</p>
+              <Commands lines={SCOOP_COMMANDS} label={t.run.commandLabel} />
               <p className="mk-prose">
                 <Inline text={t.install.windows.body} />
               </p>
@@ -338,6 +345,7 @@ export function LandingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
                 </div>
                 <div className={styles.block}>
                   <h3 className={styles.blockTitle}>{t.install.needs.get.windows.title}</h3>
+                  <Commands lines={[WINGET_COMMAND]} label={t.run.commandLabel} />
                   <p className="mk-prose">
                     <Inline text={t.install.needs.get.windows.body} />
                   </p>

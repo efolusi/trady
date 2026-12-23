@@ -139,8 +139,8 @@ export interface Dictionary {
   install: {
     title: string
     lede: string
-    macLinux: { title: string; body: string }
-    windows: { title: string; body: string; link: string }
+    macLinux: { title: string; body: string; homebrew: string }
+    windows: { title: string; scoop: string; body: string; link: string }
     /** Said and shown in the macOS and Linux block, after the installer. */
     check: { body: string; commands: readonly string[] }
     fromSource: { body: string; link: string }
@@ -283,7 +283,7 @@ const en: Dictionary = {
           {
             status: 'soon',
             title: 'One install for everything it needs',
-            body: 'A Homebrew formula that brings ffmpeg and whisper.cpp along with Trady.',
+            body: 'A Homebrew install that also brings ffmpeg and whisper.cpp along with Trady.',
           },
         ],
       },
@@ -354,6 +354,7 @@ const en: Dictionary = {
         'Clips with captions timed word by word',
         'JSON for your AI agent, and a skill for Claude Code, Codex, Cursor and Gemini CLI',
         'Nothing is uploaded',
+        'Install with Homebrew, Scoop, the install script or a release archive',
       ],
       cta: 'Install the command line',
       source: 'Read the source',
@@ -367,7 +368,7 @@ const en: Dictionary = {
     title: 'The command line never uploads your footage',
     lede: `Trady makes no network calls. ffmpeg and whisper.cpp read files on your disk, and Trady’s records are sealed with ${STORE_CIPHER} in \`~/.trady\`. A test in the command line’s repository keeps network code out of the program, and \`trady doctor\` prints the rule:`,
     quote: NETWORK_LINE,
-    downloads: 'The only downloads are the installer and the speech model, and you run both.',
+    downloads: 'Trady itself downloads nothing. You fetch it with the install script, Homebrew, Scoop or a release archive, and you download the speech model once.',
   },
   install: {
     title: 'Install the command line',
@@ -375,10 +376,12 @@ const en: Dictionary = {
     macLinux: {
       title: 'macOS and Linux',
       body: 'The installer downloads the newest release from GitHub and installs it only when the checksum matches.',
+      homebrew: 'Or with Homebrew:',
     },
     windows: {
       title: 'Windows',
-      body: 'Download `trady_windows_amd64.zip` (or arm64) from the releases page and put `trady.exe` in a folder on your `PATH`.',
+      scoop: 'With Scoop:',
+      body: 'Or download `trady_windows_amd64.zip` (or arm64) from the releases page and put `trady.exe` in a folder on your `PATH`.',
       link: 'Releases on GitHub',
     },
     check: {
@@ -418,7 +421,7 @@ const en: Dictionary = {
         },
         windows: {
           title: 'Windows',
-          body: 'Put ffmpeg and whisper-cli in a folder on your `PATH`.',
+          body: 'winget installs ffmpeg. For whisper-cli, download `whisper-bin-x64.zip` from the whisper.cpp releases, unzip it and add its folder to your `PATH`.',
         },
         model: {
           title: 'The speech model',
@@ -570,7 +573,7 @@ const id: Dictionary = {
           {
             status: 'soon',
             title: 'Sekali pasang untuk semua kebutuhannya',
-            body: 'Formula Homebrew yang membawa ffmpeg dan whisper.cpp bersama Trady.',
+            body: 'Pemasangan lewat Homebrew yang juga membawa ffmpeg dan whisper.cpp bersama Trady.',
           },
         ],
       },
@@ -641,6 +644,7 @@ const id: Dictionary = {
         'Klip dengan caption kata demi kata',
         'JSON untuk agen AI, dan skill untuk Claude Code, Codex, Cursor, dan Gemini CLI',
         'Tidak ada yang diunggah',
+        'Pasang lewat Homebrew, Scoop, skrip pemasangan, atau arsip rilis',
       ],
       cta: 'Pasang gratis',
       source: 'Baca kode sumbernya',
@@ -654,7 +658,7 @@ const id: Dictionary = {
     title: 'Program ini tidak pernah mengunggah rekaman',
     lede: `Trady tidak melakukan panggilan jaringan. ffmpeg dan whisper.cpp membaca berkas di komputer, dan catatan Trady disegel dengan ${STORE_CIPHER} di \`~/.trady\`. Pengujian di repositori program menjaga kode jaringan tetap di luar, dan \`trady doctor\` mencetak aturannya:`,
     quote: NETWORK_LINE,
-    downloads: 'Unduhan hanya skrip pemasangan dan model ucapan, dan keduanya dijalankan sendiri.',
+    downloads: 'Trady sendiri tidak mengunduh apa pun. Program ini diambil lewat skrip pemasangan, Homebrew, Scoop, atau arsip rilis, dan model ucapan diunduh sendiri satu kali.',
   },
   install: {
     title: 'Pasang program baris perintahnya',
@@ -662,10 +666,12 @@ const id: Dictionary = {
     macLinux: {
       title: 'macOS dan Linux',
       body: 'Skrip pemasangan memasang rilis terbaru dari GitHub hanya jika checksum-nya cocok.',
+      homebrew: 'Atau lewat Homebrew:',
     },
     windows: {
       title: 'Windows',
-      body: 'Unduh `trady_windows_amd64.zip` (atau arm64) dari halaman rilis, lalu taruh `trady.exe` di map dalam `PATH`.',
+      scoop: 'Lewat Scoop:',
+      body: 'Atau unduh `trady_windows_amd64.zip` (atau arm64) dari halaman rilis, lalu taruh `trady.exe` di map dalam `PATH`.',
       link: 'Rilis di GitHub',
     },
     check: {
@@ -705,7 +711,7 @@ const id: Dictionary = {
         },
         windows: {
           title: 'Windows',
-          body: 'Taruh ffmpeg dan whisper-cli di map yang termasuk dalam `PATH`.',
+          body: 'winget memasang ffmpeg. Untuk whisper-cli, unduh `whisper-bin-x64.zip` dari rilis whisper.cpp, ekstrak, lalu tambahkan mapnya ke `PATH`.',
         },
         model: {
           title: 'Model ucapan',
