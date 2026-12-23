@@ -124,14 +124,15 @@ describe('the legal pages', () => {
     const { LegalPage: LegalDocument } = await import('@/components/site/LegalPage')
     const html = (kind: (typeof KINDS)[number]) =>
       renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} path={`/${kind}`} />)
-    // The base changed on 23 December 2026, after the terms part (21 December); the privacy part on the same day.
+    // The base changed on 23 December 2026, after the terms part (21 December); the privacy part changed on
+    // 24 December (the theme switch has two states now), so the privacy page shows that day.
     expect(PARTS[locale].terms.updated).toBe('2026-12-21')
-    expect(PARTS[locale].privacy.updated).toBe('2026-12-23')
-    const line = locale === 'en' ? 'Last updated 23 December 2026' : 'Terakhir diperbarui 23 Desember 2026'
-    for (const kind of KINDS) {
-      expect(LEGAL[locale][kind].updated).toBe('2026-12-23')
-      expect(html(kind)).toContain(line)
-    }
+    expect(PARTS[locale].privacy.updated).toBe('2026-12-24')
+    const day = (d: number) => (locale === 'en' ? `Last updated ${d} December 2026` : `Terakhir diperbarui ${d} Desember 2026`)
+    expect(LEGAL[locale].terms.updated).toBe('2026-12-23')
+    expect(html('terms')).toContain(day(23))
+    expect(LEGAL[locale].privacy.updated).toBe('2026-12-24')
+    expect(html('privacy')).toContain(day(24))
   })
 
   it.each(LOCALES)('leave no placeholder, token or retired notice in the page, in %s', async (locale) => {
