@@ -4,6 +4,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { GET as llmsTxt } from '@/app/llms.txt/route'
 import { dictionaries, LOCALES, type Locale } from '@/lib/i18n'
 import { LEGAL, PARTS } from '@/lib/legal'
+import { webAnalytics as baseWebAnalyticsEn } from '@/lib/legal-base-en.js'
+import { webAnalytics as baseWebAnalyticsId } from '@/lib/legal-base-id.js'
+
+const BASE_IN_PART: Record<Locale, string[]> = { en: [baseWebAnalyticsEn], id: [baseWebAnalyticsId] }
 
 /**
  * The site shows the product as it ships. A visitor never reads that something is a sample, an
@@ -13,9 +17,11 @@ import { LEGAL, PARTS } from '@/lib/legal'
  * What is read: every string of the dictionary in both languages, every page rendered (its text,
  * its alt text, its labels and its title), and /llms.txt. The legal pages are read as Trady's own
  * part: the base text around it is PT Efolusi Dunia Teknologi's, copied unchanged under its licence
- * and pinned by hash in legal.test.ts, and changes only in efolusi/efolusi.
+ * and pinned by hash in legal.test.ts, and changes only in efolusi/efolusi. So is the base's Web
+ * Analytics paragraph that the part places in its list as it is ("a sample of about 10 percent" is
+ * Cloudflare's statistics, not a sample of the product).
  */
-vi.mock('@efolusi/meridian/styles.css', () => ({}))
+vi.mock('@efolusi/meridian/base.css', () => ({}))
 vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
 vi.mock('@/components/marketing/ThemeCycle', () => ({ ThemeCycle: () => null }))
 vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
@@ -77,7 +83,9 @@ describe('words a visitor reads', () => {
 
   it.each(LOCALES)('Trady’s own part of the legal pages in %s says it neither', (locale) => {
     for (const kind of ['terms', 'privacy'] as const) {
-      for (const [path, text] of strings(PARTS[locale][kind])) expectReady(`${locale} ${kind} ${path}`, text)
+      for (const [path, text] of strings(PARTS[locale][kind])) {
+        if (!BASE_IN_PART[locale].includes(text)) expectReady(`${locale} ${kind} ${path}`, text)
+      }
       expectReady(`${locale} ${kind} title`, LEGAL[locale][kind].meta.title)
     }
   })

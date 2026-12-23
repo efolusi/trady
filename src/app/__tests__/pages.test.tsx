@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { commandExists, commandProblems, USAGE } from '@/lib/__tests__/cli-source'
 import { dictionaries, LOCALES, type Locale } from '@/lib/i18n'
-import { LEGAL } from '@/lib/legal'
+import { LEGAL, PARTS } from '@/lib/legal'
 import { LEGAL_VERSION } from '@/lib/legal-base-en.js'
 
 /**
@@ -14,7 +14,7 @@ import { LEGAL_VERSION } from '@/lib/legal-base-en.js'
  * so a page that left them out would announce the landing page's address. Every
  * page names its own, and the card of its own language.
  */
-vi.mock('@efolusi/meridian/styles.css', () => ({}))
+vi.mock('@efolusi/meridian/base.css', () => ({}))
 vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
 vi.mock('@/components/marketing/ThemeCycle', () => ({ ThemeCycle: () => null }))
 vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
@@ -116,18 +116,20 @@ describe('the legal pages', () => {
     }
   })
 
-  it.each(LOCALES)('date the terms by the base text and the privacy notice by its last change, in %s', async (locale) => {
-    // The privacy notice changed on 23 December 2026 (it names Cloudflare Web Analytics). Its section
-    // "Changes to this notice" promises a new date with each change, so Trady's part sets its own date.
+  it.each(LOCALES)('date each page by the later of the base text and its part, in %s', async (locale) => {
+    // The base's section "Changes to this notice" promises a new date with each change, so each part
+    // gives the day it last changed and composeLegal shows the later of that and the base's date.
     const { LegalDocument } = await import('@/components/marketing/LegalDocument')
     const html = (kind: (typeof KINDS)[number]) =>
       renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} path={`/${kind}`} />)
-    const base = locale === 'en' ? 'Last updated 21 December 2026' : 'Terakhir diperbarui 21 Desember 2026'
-    const part = locale === 'en' ? 'Last updated 23 December 2026' : 'Terakhir diperbarui 23 Desember 2026'
-    expect(html('terms')).toContain(base)
-    expect(html('privacy')).toContain(part)
-    expect(html('privacy')).not.toContain(base)
-    expect(LEGAL[locale].privacy.metaLine).toBe(LEGAL[locale].terms.metaLine.replace(base, part))
+    // The base changed on 23 December 2026, after the terms part (21 December); the privacy part on the same day.
+    expect(PARTS[locale].terms.updated).toBe('2026-12-21')
+    expect(PARTS[locale].privacy.updated).toBe('2026-12-23')
+    const line = locale === 'en' ? 'Last updated 23 December 2026' : 'Terakhir diperbarui 23 Desember 2026'
+    for (const kind of KINDS) {
+      expect(LEGAL[locale][kind].updated).toBe('2026-12-23')
+      expect(html(kind)).toContain(line)
+    }
   })
 
   it.each(LOCALES)('leave no placeholder, token or retired notice in the page, in %s', async (locale) => {

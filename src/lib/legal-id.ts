@@ -6,15 +6,15 @@
 
 import { LICENSE_NAME, STORE_CIPHER } from './cli-facts'
 import type { LegalDocument, LegalPart } from './legal'
-import { privacy as basePrivacy, terms as baseTerms } from './legal-base-id.js'
+import { privacy as basePrivacy, terms as baseTerms, webAnalytics } from './legal-base-id.js'
 import { composeLegal } from './legal-compose.js'
-import { datedLine } from './legal-en'
 import { THEME_STORAGE_KEY } from './theme'
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
 
 export const termsPart: LegalPart = {
   links: LINKS,
+  updated: '2026-12-21',
   meta: {
     title: 'Ketentuan layanan',
     description:
@@ -54,8 +54,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
-  // Changed on 23 December 2026, as in legal-en.ts.
-  metaLine: datedLine(basePrivacy.metaLine, 'Terakhir diperbarui 21 Desember 2026', 'Terakhir diperbarui 23 Desember 2026'),
+  updated: '2026-12-23',
   meta: {
     title: 'Pemberitahuan privasi',
     description:
@@ -84,7 +83,7 @@ export const privacyPart: LegalPart = {
         {
           ul: [
             '**Permintaan dan keamanan:** situs ini disajikan oleh Cloudflare, penyedia layanan kami (lihat [Dengan siapa kami berbagi data](#sharing)). Cloudflare memproses setiap permintaan, dengan data seperti alamat IP dan peramban Anda, untuk menyajikan dan melindungi situs. Situs ini sendiri tidak menyimpan log permintaan. Saat sebuah halaman gagal dimuat, peramban Anda dapat mengirim laporan singkat tentang kegagalan itu kepada Cloudflare. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs.',
-            '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs web ini. Untuk setiap kunjungan halaman, Web Analytics melaporkan kepada Cloudflare alamat halaman, halaman asal Anda, negara Anda, peramban Anda, sistem operasi Anda, jenis perangkat Anda, dan lama halaman dimuat. Web Analytics tidak memasang cookie. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs web dipakai dan seberapa cepat situs web dimuat.',
+            webAnalytics,
             '**Bahasa:** saat Anda membuka trady.efolusi.com tanpa bahasa di alamatnya, situs memilih bahasa Inggris atau bahasa Indonesia dari negara yang ditemukan Cloudflare untuk alamat IP Anda. Situs ini sendiri tidak menyimpan negara itu. Saat Anda membuka halaman dalam satu bahasa, cookie bernama `lang` mengingat bahasa itu selama satu tahun. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dalam bahasa Anda.',
             `**Tema:** saat Anda memilih terang, gelap, atau pengaturan perangkat Anda dengan tombol tema di bagian atas halaman, peramban Anda menyimpan pilihan itu di penyimpanannya sendiri, dengan nama \`${THEME_STORAGE_KEY}\`. Pilihan itu tetap di peramban Anda dan tidak dikirim kepada kami.`,
           ],
