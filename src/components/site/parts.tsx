@@ -3,6 +3,7 @@
  * code spans, the copyable command, the terminal and the badges. Server components: none of them ships
  * JavaScript; the copy button and the other controls get their behaviour from SiteScript.
  */
+import { Badge } from '@efolusi/meridian/display/Badge.js'
 import { createElement, Fragment, type ReactNode } from 'react'
 import { ART } from '@/lib/art'
 import { LATEST_RELEASE } from '@/lib/cli-facts'
@@ -91,12 +92,6 @@ export function Brand({ name }: { name: BrandName }) {
   )
 }
 
-/**
- * A word that holds a hyphen stays whole (`whisper-cli`, `--to`): the line breaks only at spaces. A
- * non-breaking hyphen (U+2011) looks the same and is copied as a plain one by SiteScript.
- */
-export const nbh = (text: string) => text.replace(/-/g, '\u2011')
-
 /** Text with `code` and **strong** spans. */
 export function Text({ text }: { text: string }) {
   return (
@@ -115,15 +110,35 @@ export function Text({ text }: { text: string }) {
   )
 }
 
-/** A command as words: each word that holds a hyphen is one unbreakable piece. */
-export function Words({ text }: { text: string }) {
+/**
+ * A command as words: the line breaks only at spaces, never at the hyphen of a flag or a name (`--to`, `whisper-cli`):
+ * each word that holds a hyphen is one unbreakable piece (`.nw`). The characters stay the ones a shell reads, so a
+ * command selected and copied by hand runs. With `slashes`, a long address may also break after each `/`.
+ */
+export function Words({ text, slashes = false }: { text: string; slashes?: boolean }) {
   return (
     <>
       {text.split(' ').map((word, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: the words of one command never reorder
         <Fragment key={i}>
           {i > 0 ? ' ' : null}
-          {word.includes('-') ? <span className="nw">{word}</span> : word}
+          {word.includes('-') ? (
+            <span className="nw">{word}</span>
+          ) : slashes && word.includes('/') ? (
+            word.split('/').map((part, j, all) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of one address never reorder
+              <Fragment key={j}>
+                {part}
+                {j < all.length - 1 ? (
+                  <>
+                    /<wbr />
+                  </>
+                ) : null}
+              </Fragment>
+            ))
+          ) : (
+            word
+          )}
         </Fragment>
       ))}
     </>
@@ -183,7 +198,10 @@ export function Term({ title, children, foot, id }: { title: string; children: R
 export function Prompt({ command, mark = '$' }: { command: string; mark?: string }) {
   return (
     <>
-      <span className="p">{mark}</span> <span className="c">{nbh(command)}</span>
+      <span className="p">{mark}</span>{' '}
+      <span className="c">
+        <Words text={command} />
+      </span>
     </>
   )
 }
@@ -203,17 +221,12 @@ export function StatusBadge({ status, t }: { status: Status; t: Dictionary }) {
   )
 }
 
-/** Meridian's Badge, size page: the success or the soon variant. */
+/** Meridian's Badge, size page: the success or the soon variant, with the site's glyph before the words. */
 export function EfBadge({ status, t, label }: { status: Status; t: Dictionary; label?: string }) {
-  return status === 'today' ? (
-    <span className="ef-badge ef-badge--success" data-size="page">
-      <Glyph name="check" />
-      {label ?? t.status.today}
-    </span>
-  ) : (
-    <span className="ef-badge ef-badge--soon" data-size="page">
-      <Glyph name="clock" />
-      {label ?? t.status.soon}
-    </span>
+  return (
+    <Badge variant={status === 'today' ? 'success' : 'soon'} size="page">
+      <Glyph name={status === 'today' ? 'check' : 'clock'} />
+      {label ?? t.status[status]}
+    </Badge>
   )
 }

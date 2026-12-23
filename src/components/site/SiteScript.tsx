@@ -10,7 +10,7 @@ import { nextTheme, THEME_STORAGE_KEY } from '@/lib/theme'
  * The pages are server components, so each control is plain markup this wires up; every part still reads and works as a document with JavaScript off (the menu,
  * theme and copy buttons are hidden then, and the clip keeps the browser's own controls).
  */
-export function SiteScript({ copy, copied }: { copy: string; copied: string }) {
+export function SiteScript({ copy, copied, failed }: { copy: string; copied: string; failed: string }) {
   useEffect(() => {
     const root = document.documentElement
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -56,19 +56,30 @@ export function SiteScript({ copy, copied }: { copy: string; copied: string }) {
       })
     }
 
-    // Copy a command: the text without the prompt, with plain hyphens; the label says Copied for 1.6 s.
+    // Copy a command (the text without the prompt). The label says Copied only once the clipboard took it, and says so
+    // when it did not; the status region tells a screen reader either way (WCAG 4.1.3).
+    const status = document.getElementById('copy-status')
     for (const button of document.querySelectorAll<HTMLButtonElement>('.copy[data-copy]')) {
       on(button, 'click', () => {
-        const source = document.getElementById(button.dataset.copy ?? '')
-        const text = source?.textContent?.replace(/\u2011/g, '-') ?? ''
-        navigator.clipboard?.writeText(text).catch(() => {})
+        const text = document.getElementById(button.dataset.copy ?? '')?.textContent ?? ''
         const lbl = button.querySelector('.lbl')
-        button.classList.add('done')
-        if (lbl) lbl.textContent = copied
-        setTimeout(() => {
-          button.classList.remove('done')
-          if (lbl) lbl.textContent = copy
-        }, 1600)
+        const show = (ok: boolean) => {
+          const word = ok ? copied : failed
+          button.classList.toggle('done', ok)
+          button.classList.toggle('failed', !ok)
+          if (lbl) lbl.textContent = word
+          if (status) status.textContent = word
+          setTimeout(() => {
+            button.classList.remove('done', 'failed')
+            if (lbl) lbl.textContent = copy
+            if (status) status.textContent = ''
+          }, 1600)
+        }
+        if (!navigator.clipboard) return show(false)
+        navigator.clipboard.writeText(text).then(
+          () => show(true),
+          () => show(false),
+        )
       })
     }
 
@@ -141,7 +152,6 @@ export function SiteScript({ copy, copied }: { copy: string; copied: string }) {
         true,
       )
     }
-    for (const el of document.querySelectorAll('[data-reveal]')) whenSeen(el, () => el.setAttribute('data-reveal', 'shown'))
     for (const el of document.querySelectorAll('.big-quote mark, .hand-line')) {
       if (still) el.classList.add('on')
       else
@@ -156,13 +166,10 @@ export function SiteScript({ copy, copied }: { copy: string; copied: string }) {
         )
     }
 
-    // The hero's entrance starts on the frame after the first paint.
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('m-go')))
-
     return () => {
       for (const fn of off) fn()
       for (const io of observers) io.disconnect()
     }
-  }, [copy, copied])
+  }, [copy, copied, failed])
   return null
 }

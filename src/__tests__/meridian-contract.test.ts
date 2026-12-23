@@ -93,15 +93,16 @@ describe('the browser bar', () => {
 
 describe('the logo', () => {
   it('without box reads at 3:1 or more on the page, in both themes (#8A6100 light, #FFD400 dark)', () => {
-    expect(siteCss).toContain('.logo svg.logo-bare{color:var(--accent-ink);flex:none}')
-    expect(siteCss).toMatch(/--accent-ink:var\(--hl-ink\)/)
-    expect(siteCss).toMatch(/--hl-ink:#8A6100/)
-    expect(siteCss).toMatch(/:root\[data-theme="dark"\]\{[^}]*--accent-ink:#FFD400/)
     expect(contrast('#8A6100', resolve(light, '--surface-page'))).toBeGreaterThanOrEqual(3)
     expect(contrast('#FFD400', resolve(dark, '--surface-page'))).toBeGreaterThanOrEqual(3)
   })
 
   it('with box draws its ink mark at 3:1 or more on the caption yellow', () => {
     expect(contrast('#1E1A14', '#FFD400')).toBeGreaterThanOrEqual(3)
+  })
+
+  it('shows the dark file only on the dark page', () => {
+    expect(siteCss).toContain('.logo-mark .logo-dark,[data-theme="dark"] .logo-mark .logo-light{display:none}')
+    expect(siteCss).toContain('[data-theme="dark"] .logo-mark .logo-dark{display:block}')
   })
 })

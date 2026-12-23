@@ -2,12 +2,12 @@
  * The download page: the four ways to install v1.0.0 (Homebrew, the install script, Scoop, the archives), what
  * else it needs, and the check. The three system cards are of even height, and the install script's whole
  * `curl` line shows: it wraps at its spaces and after each `/` of its address, never inside a word or at the
- * hyphen of a flag (non-breaking hyphens, copied as plain ones), and the box grows; nothing scrolls the end out of sight.
+ * hyphen of a flag (nowrap spans, plain hyphens, so a hand copy runs), and the box grows; nothing scrolls the end out of sight.
  */
 import { DOWNLOAD } from '@/content/download'
 import { BREW_INSTALL_COMMAND, INSTALL_COMMAND, LATEST_RELEASE, NETWORK_LINE, RELEASES_URL, SCOOP_COMMANDS } from '@/lib/cli-facts'
 import { dictionaries, type Locale } from '@/lib/i18n'
-import { Brand, Cmd, Glyph, nbh, Pic, Prompt, Term, Text } from './parts'
+import { Brand, Cmd, Glyph, Pic, Prompt, Term, Text, Words } from './parts'
 import { SiteShell } from './SiteShell'
 
 function Files({ names }: { names: readonly string[] }) {
@@ -70,17 +70,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
                   $
                 </span>
                 <code id="c3">
-                  {INSTALL_COMMAND.split('/').map((part, i, all) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of one command never reorder
-                    <span key={i}>
-                      {nbh(part)}
-                      {i < all.length - 1 ? (
-                        <>
-                          /<wbr />
-                        </>
-                      ) : null}
-                    </span>
-                  ))}
+                  <Words text={INSTALL_COMMAND} slashes />
                 </code>
                 <button className="copy" type="button" data-copy="c3" aria-label={t.copy.aria}>
                   <Glyph name="copy" className="i-16 i-copy" />
@@ -165,7 +155,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
             {'\n'}
             <span className="o">…</span>
             {'\n'}
-            <span className="o">{nbh(NETWORK_LINE)}</span>
+            <span className="o"><Words text={NETWORK_LINE} /></span>
           </Term>
         </div>
       </section>

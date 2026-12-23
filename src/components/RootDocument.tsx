@@ -1,10 +1,23 @@
-// Imported once per root layout: Meridian's tokens, fonts and base layer, then the site's
-// stylesheets in the order of the approved design: its base (trady's tokens and page parts),
-// the Meridian 2.18.0 parts it draws with (meridian-parts.css), the home page, and site.css,
-// which holds what the build adds on top of the design.
+// Imported once per root layout: Meridian's tokens, fonts and base layer, the stylesheets of the Meridian 2.18.0 parts
+// the pages draw with, then the site's own in the order of the approved design: its base (trady's tokens and page
+// parts), design-parts.css (the design's values for those parts, and the rules Meridian lacks), the home page, and
+// site.css, which holds what the build adds on top of the design.
 import '@efolusi/meridian/base.css'
+import '@efolusi/meridian/display/Badge.css'
+import '@efolusi/meridian/data/Stat.css'
+import '@efolusi/meridian/ai/Bubble.css'
+import '@efolusi/meridian/ai/ToolCall.css'
+import '@efolusi/meridian/marketing/Section.css'
+import '@efolusi/meridian/marketing/Hero.css'
+import '@efolusi/meridian/marketing/Stage.css'
+import '@efolusi/meridian/marketing/FeatureCard.css'
+import '@efolusi/meridian/marketing/PostCard.css'
+import '@efolusi/meridian/marketing/Thread.css'
+import '@efolusi/meridian/marketing/Counter.css'
+import '@efolusi/meridian/marketing/Reveal.css'
+import '@efolusi/meridian/marketing/Marquee.css'
 import '@/app/styles/base.css'
-import '@/app/styles/meridian-parts.css'
+import '@/app/styles/design-parts.css'
 import '@/app/styles/home.css'
 import '@/app/styles/site.css'
 import type { Locale } from '@/lib/i18n'
@@ -19,13 +32,15 @@ import { THEME_STORAGE_KEY } from '@/lib/theme'
  * blocking inline script is the only way to have the attribute set before the
  * browser paints. The content is a compile-time constant with no input in it.
  * It also marks the page as scripted (`js`: the controls that need JavaScript
- * show) and arms the hero's entrance (`m-enter`; SiteScript starts it).
+ * show) and plays the hero's entrance (`m-enter`, then `m-go` on the frame after the first paint), here and
+ * not in the page's script, so the hero never waits for a bundle that might not load.
  */
 const themeScript = `(function(){var r=document.documentElement;r.classList.add('js','m-enter');try{
 var stored=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});
 var dark=stored==='dark'||(stored!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
 r.dataset.theme=dark?'dark':'light';
-}catch(e){}})()`
+}catch(e){}
+requestAnimationFrame(function(){requestAnimationFrame(function(){r.classList.add('m-go')})});})()`
 
 /**
  * The document both languages share. Each language has its own root layout

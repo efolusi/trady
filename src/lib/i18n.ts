@@ -42,7 +42,7 @@ export interface Dictionary {
   /** Accessible name of the main navigation. */
   mainNav: string
   theme: { toDark: string; toLight: string }
-  copy: { label: string; done: string; aria: string }
+  copy: { label: string; done: string; failed: string; aria: string }
   status: Record<Status, string>
   demo: string
   /** The names of the five pages in the header, in NAV_PAGES order. */
@@ -80,7 +80,7 @@ const en: Dictionary = {
   menu: 'Menu',
   mainNav: 'Main',
   theme: { toDark: 'Switch to dark theme', toLight: 'Switch to light theme' },
-  copy: { label: 'Copy', done: 'Copied', aria: 'Copy the command' },
+  copy: { label: 'Copy', done: 'Copied', failed: 'Not copied: select the text', aria: 'Copy the command' },
   status: { today: 'Available now', soon: 'Coming soon' },
   demo: 'Demo',
   nav: ['Product', 'Pricing', 'Compare', 'Docs', 'Download'],
@@ -143,7 +143,7 @@ const id: Dictionary = {
   menu: 'Menu',
   mainNav: 'Utama',
   theme: { toDark: 'Ganti ke tema gelap', toLight: 'Ganti ke tema terang' },
-  copy: { label: 'Salin', done: 'Tersalin', aria: 'Salin perintah' },
+  copy: { label: 'Salin', done: 'Tersalin', failed: 'Gagal disalin: pilih teksnya', aria: 'Salin perintah' },
   status: { today: 'Sudah tersedia', soon: 'Segera hadir' },
   demo: 'Demo',
   nav: ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi', 'Unduh'],

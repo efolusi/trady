@@ -9,7 +9,10 @@ import { describe, expect, it } from 'vitest'
  */
 const dir = join(process.cwd(), 'src/app/styles')
 const read = (f: string) => readFileSync(join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-const css = ['base.css', 'meridian-parts.css', 'home.css', 'site.css'].map(read).join('\n')
+const meridian = ['marketing/Marquee.css', 'marketing/Thread.css', 'marketing/Reveal.css', 'marketing/Counter.css'].map((f) =>
+  readFileSync(join(process.cwd(), 'node_modules/@efolusi/meridian', f), 'utf8'),
+)
+const css = [...meridian, ...['base.css', 'design-parts.css', 'home.css', 'site.css'].map(read)].join('\n')
 const site = read('site.css')
 
 /** The body of the first rule whose selector is exactly `selector` (the top-level one; a later copy sits in an @media). */
@@ -82,5 +85,11 @@ describe('the download page', () => {
 describe('the home hero', () => {
   it('sets the clip card on the right edge line of the page', () => {
     expect(site).toContain('@media (min-width:1081px){.hero-post{inset-inline-end:0}}')
+  })
+})
+
+describe('the header between 1081 and 1240px', () => {
+  it('lets the GitHub button step out, so the tools stay inside the content edges', () => {
+    expect(site).toContain('@media (min-width:1081px) and (max-width:1240px){.head-actions .btn-secondary.hide-s{display:none}}')
   })
 })

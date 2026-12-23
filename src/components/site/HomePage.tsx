@@ -8,12 +8,14 @@
  * frame of the clip, so poster and clip are the same.
  */
 import { type CatalogCell, ROWS } from '@/content/catalog'
+import { Bubble, BubbleContent } from '@efolusi/meridian/ai/Bubble.js'
+import { Reveal } from '@efolusi/meridian/marketing/Reveal.js'
 import { CAPTION_WORDS, FLOW_COMMANDS, HOME, MARQUEE_COMMANDS } from '@/content/home'
 import { BREW_INSTALL_COMMAND, NETWORK_LINE, REPO_URL } from '@/lib/cli-facts'
 import { DEMO, DEMO_CLIP, DEMO_RECORDING, pickedMoment, RAW } from '@/lib/demo-run'
 import { dictionaries, type Locale, pageHref } from '@/lib/i18n'
 import { homeRecords } from '@/lib/search'
-import { Brand, brandName, Cmd, EfBadge, Glyph, nbh, Pic, Prompt, Term, Text, Version, Words } from './parts'
+import { Brand, brandName, Cmd, EfBadge, Glyph, Pic, Prompt, Term, Text, Version, Words } from './parts'
 import { SiteShell } from './SiteShell'
 
 const AGENTS = ['claude-code', 'codex', 'cursor', 'gemini'] as const
@@ -278,7 +280,7 @@ export function HomePage({ locale }: { locale: Locale }) {
                 {'\n'}
                 <Prompt command={`trady clip create ${DEMO_RECORDING.name} --to ./clips -o json`} />
                 {'\n'}
-                <span className="o">&quot;log&quot;:</span> <span className="s">&quot;…{nbh(DEMO.cutLine)}…&quot;</span>
+                <span className="o">&quot;log&quot;:</span> <span className="s">&quot;…<Words text={DEMO.cutLine} />…&quot;</span>
                 {'\n'}
                 <span className="o">&quot;style&quot;:</span> <span className="s">&quot;{DEMO.style}&quot;</span>
                 <span className="o">, &quot;rendered&quot;:</span> <span className="n">{DEMO.rendered}</span>
@@ -394,7 +396,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <div className="hand-line" aria-hidden="true">
               <span />
             </div>
-            <figure className="ef-postcard hand-to kongkow-card" data-reveal="pending">
+            <Reveal as="figure" className="ef-postcard hand-to kongkow-card">
               <div className="ef-postcard__head">
                 <span className="ef-postcard__disc">
                   <Glyph name="send" />
@@ -418,7 +420,7 @@ export function HomePage({ locale }: { locale: Locale }) {
                   </dd>
                 </div>
               </dl>
-            </figure>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -495,11 +497,11 @@ export function HomePage({ locale }: { locale: Locale }) {
                     </span>
                     {h.you}
                   </p>
-                  <div className="ef-bubble" data-variant="default">
-                    <div className="ef-bubble__content">
+                  <Bubble variant="default">
+                    <BubbleContent>
                       <Words text={h.ask} />
-                    </div>
-                  </div>
+                    </BubbleContent>
+                  </Bubble>
                 </li>
                 <li className="ef-thread__msg" data-from="agent">
                   <p className="ef-thread__who">
@@ -581,7 +583,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <blockquote>
               <code>
                 <mark>network: none</mark>
-                {nbh(NETWORK_LINE.slice('network: none'.length))}
+                <Words text={NETWORK_LINE.slice('network: none'.length)} />
               </code>
             </blockquote>
           </figure>
@@ -657,14 +659,14 @@ function clockOf(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
 }
 
-/** The questions: native details and summary, the first one open. */
+/** The questions: native details and summary, the first one open; each question is a heading (h3 under its h2). */
 export function Faq({ items }: { items: ReadonlyArray<readonly [string, string]> }) {
   return (
     <div className="faq">
       {items.map(([q, a], i) => (
         <details key={q} open={i === 0}>
           <summary>
-            {q}
+            <h3 className="faq-q">{q}</h3>
             <Glyph name="chevron-down" />
           </summary>
           <p className="a">

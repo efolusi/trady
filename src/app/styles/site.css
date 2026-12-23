@@ -1,14 +1,16 @@
-/* The site on top of the approved round-2 design (base.css, meridian-parts.css, home.css): what the build adds or
+/* The site on top of the approved round-2 design (Meridian's part stylesheets, base.css, design-parts.css, home.css): what the build adds or
    changes once the design was approved. Each rule names why. Loaded last. */
 
 /* With JavaScript off the controls that need it are hidden; the page still reads, the footer carries every page,
    and the clip keeps the browser's own controls. The head script adds .js before the first paint. */
 html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.js) .player-play{display:none}
 
-/* The logo (product logo colours plan, 2026-12-23): with box in the header (its own colours in both themes),
-   without box in the footer in the accent ink, #8A6100 on light and #FFD400 on dark. */
-.logo svg.logo-box{color:inherit;flex:none;border-radius:24%}
-.logo svg.logo-bare{color:var(--accent-ink);flex:none}
+/* The logo files of efolusi/efolusi brand/logos: with box in the header, without box in the footer; each form has a
+   light and a dark file, and the page's theme shows one. */
+.logo-mark{display:inline-flex;flex:none}
+.logo-mark img{display:block}
+.logo-mark .logo-dark,[data-theme="dark"] .logo-mark .logo-light{display:none}
+[data-theme="dark"] .logo-mark .logo-dark{display:block}
 
 /* The header (2026-12-24): the menu right beside the
    logo, 32px from the logo to the first link, as on the other product sites; the tools stay at the right. */
@@ -60,3 +62,12 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 .ef-hero__text>.e:nth-child(4){--d:2}
 .ef-hero__text>.e:nth-child(5){--d:3}
 .ef-marquee{--ef-marquee-duration:36s}
+
+/* The header between the menu's fold (1080px) and 1240px: the GitHub button steps out (the footer and the phone menu
+   carry it), so the menu and the tools stay inside the content edges in both languages. */
+@media (min-width:1081px) and (max-width:1240px){.head-actions .btn-secondary.hide-s{display:none}}
+
+/* The questions are headings (search plan, direct answers) that keep the look of the summary line they sit in. */
+.faq summary .faq-q{font:inherit;letter-spacing:inherit;color:inherit;margin:0;text-wrap:inherit}
+/* A copy the clipboard refused: the button's edge turns to the danger colour while it says so. */
+.copy.failed{border-color:var(--status-danger-border)}

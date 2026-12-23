@@ -24,7 +24,8 @@ reduced motion shows the finished frame.
 - `src/components/site`: the frame every page shares (`SiteShell`: header, footer, the logo with and without box), one
   component per page, the small parts they draw with (`parts.tsx`), and `SiteScript`, the one client part, which wires
   up the menu, the theme switch, copy, the clip's play button and the motion.
-- `src/app/styles`: the design's stylesheets (`base.css`, `meridian-parts.css`, `home.css`) and `site.css`, which holds
+- `src/app/styles`: the design's stylesheets (`base.css`, `home.css`), `design-parts.css` (the design's values for the
+  Meridian parts, whose own stylesheets come from `@efolusi/meridian`, and the rules Meridian lacks) and `site.css`, which holds
   what the build adds on top of the design, each rule with its reason.
 - `src/lib/i18n.ts`: the words every page shares (header, footer, titles and descriptions); `src/content/`: the words of
   each page. Both are typed so the two languages have the same keys.

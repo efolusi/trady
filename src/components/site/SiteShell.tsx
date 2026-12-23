@@ -48,7 +48,7 @@ export function SiteShell({
             {t.skipToContent}
           </a>
           <a className="logo" href={pageHref(locale, '')} aria-label="Trady">
-            <BrandMark boxed size={32} />
+            <BrandMark boxed size={32} eager />
             <span>Trady</span>
           </a>
           <nav className="nav-links" aria-label={t.mainNav}>
@@ -152,7 +152,9 @@ export function SiteShell({
           </div>
         </div>
       </footer>
-      <SiteScript copied={t.copy.done} copy={t.copy.label} />
+      {/* Where SiteScript says whether a command was copied; present from the start, so a screen reader hears it. */}
+      <p className="visually-hidden" id="copy-status" role="status" aria-live="polite" />
+      <SiteScript copied={t.copy.done} copy={t.copy.label} failed={t.copy.failed} />
     </>
   )
 }

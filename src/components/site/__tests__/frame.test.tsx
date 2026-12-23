@@ -59,13 +59,16 @@ describe('the header', () => {
     expect(links.filter((l) => l[2]?.includes('aria-current="page"')).map((l) => l[1])).toEqual([`/${locale}/docs`])
   })
 
-  it('shows the logo with box: the caption-yellow square, the ink mark at 70%, corners of 24%', () => {
+  it('shows the logo with box, from the files of efolusi/efolusi brand/logos, light and dark', () => {
     const header = /<header[\s\S]*?<\/header>/.exec(frame('en'))?.[0] ?? ''
     const logo = /<a class="logo"[^>]*>([\s\S]*?)<\/a>/.exec(header)?.[1] ?? ''
-    expect(logo).toContain('class="logo-box"')
-    expect(logo).toContain('<rect width="64" height="64" rx="15.36" fill="#FFD400">')
-    expect(logo).toContain('transform="translate(9.6 9.6) scale(0.7)"')
-    expect(logo).toContain('fill="#1E1A14"')
+    expect(logo).toContain('class="logo-mark logo-box"')
+    expect(logo).toContain('src="/brand/logos/trady-box-light.svg"')
+    expect(logo).toContain('src="/brand/logos/trady-box-dark.svg"')
+  })
+
+  it('has a status region from the start, where the copy button says whether it copied', () => {
+    expect(frame('en')).toMatch(/<p class="visually-hidden" id="copy-status" role="status" aria-live="polite"><\/p>/)
   })
 
   it('has no button that starts or pauses motion, on any page', () => {
@@ -77,11 +80,12 @@ describe('the header', () => {
 })
 
 describe('the footer', () => {
-  it('shows the logo without box, in the accent ink', () => {
+  it('shows the logo without box, from the light and the dark file', () => {
     const footer = /<footer[\s\S]*?<\/footer>/.exec(frame('en'))?.[0] ?? ''
-    expect(footer).toContain('class="logo-bare"')
-    expect(footer).toContain('fill="currentColor"')
-    expect(footer).not.toContain('logo-box')
+    expect(footer).toContain('class="logo-mark logo-bare"')
+    expect(footer).toContain('src="/brand/logos/trady-light.svg"')
+    expect(footer).toContain('src="/brand/logos/trady-dark.svg"')
+    expect(footer).not.toContain('trady-box')
   })
 
   it.each(LOCALES)('carries every page of the site, so the site reads without the phone menu, in %s', (locale) => {
