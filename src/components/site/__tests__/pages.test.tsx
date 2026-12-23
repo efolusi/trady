@@ -123,6 +123,15 @@ describe('the catalog', () => {
   })
 })
 
+describe('the facts of the catalog', () => {
+  it('never says source add takes a folder: v1.0.0 refuses one (internal/cli/source.go)', () => {
+    const sources = ROWS.find((r) => r.key === 'sources')?.cells ?? []
+    expect(sources.length).toBeGreaterThan(0)
+    for (const cell of sources) expect(`${cell.den} ${cell.did}`).not.toMatch(/folder|\bmap\b/i)
+    expect(commandProblems('trady source add ./talks/*.mp4')).toEqual([])
+  })
+})
+
 describe('the ways to install', () => {
   it.each(LOCALES)('are all on the download page: Homebrew, the script, Scoop, the archives and winget, in %s', (locale) => {
     const text = decode(render('download', locale))
