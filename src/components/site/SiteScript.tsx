@@ -152,6 +152,16 @@ export function SiteScript({ copy, copied, failed }: { copy: string; copied: str
         true,
       )
     }
+    // Meridian's Reveal states (its stylesheet): a part below the fold waits as "pending" and shows once it is seen.
+    // Set here, not by the Reveal component, whose fallback timer shows the part while it is still off screen and fades
+    // it in where nobody looks. Without a script, or with reduced motion, the part simply stands.
+    if (!still) {
+      for (const el of document.querySelectorAll<HTMLElement>('[data-reveal]')) {
+        if (el.getBoundingClientRect().top < innerHeight) continue
+        el.setAttribute('data-reveal', 'pending')
+        whenSeen(el, () => el.setAttribute('data-reveal', 'shown'))
+      }
+    }
     for (const el of document.querySelectorAll('.big-quote mark, .hand-line')) {
       if (still) el.classList.add('on')
       else

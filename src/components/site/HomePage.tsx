@@ -9,7 +9,6 @@
  */
 import { type CatalogCell, ROWS } from '@/content/catalog'
 import { Bubble, BubbleContent } from '@efolusi/meridian/ai/Bubble.js'
-import { Reveal } from '@efolusi/meridian/marketing/Reveal.js'
 import { CAPTION_WORDS, FLOW_COMMANDS, HOME, MARQUEE_COMMANDS } from '@/content/home'
 import { BREW_INSTALL_COMMAND, NETWORK_LINE, REPO_URL } from '@/lib/cli-facts'
 import { DEMO, DEMO_CLIP, DEMO_RECORDING, pickedMoment, RAW } from '@/lib/demo-run'
@@ -398,7 +397,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <div className="hand-line" aria-hidden="true">
               <span />
             </div>
-            <Reveal as="figure" className="ef-postcard hand-to kongkow-card">
+            <figure className="ef-postcard hand-to kongkow-card" data-reveal="">
               <div className="ef-postcard__head">
                 <span className="ef-postcard__disc">
                   <Glyph name="send" />
@@ -422,7 +421,7 @@ export function HomePage({ locale }: { locale: Locale }) {
                   </dd>
                 </div>
               </dl>
-            </Reveal>
+            </figure>
           </div>
         </div>
       </section>
