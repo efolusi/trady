@@ -131,3 +131,10 @@ describe('the check after a deploy', () => {
     expect(WORKFLOW.indexOf('check-live-pages.mjs https')).toBeGreaterThan(WORKFLOW.indexOf('opennextjs-cloudflare deploy'))
   })
 })
+
+describe('the pages the check reads', () => {
+  it('are every page of the site, in both languages', async () => {
+    const { LOCALES, PAGES: SITE_PAGES } = await import('@/lib/i18n')
+    expect([...PAGES].sort()).toEqual(SITE_PAGES.flatMap((path) => LOCALES.map((locale) => `/${locale}${path}`)).sort())
+  })
+})
