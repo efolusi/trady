@@ -72,3 +72,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      # The plain addresses must answer with this build for the last rounds of about 3 minutes of reads, with the
+      # page cache rule and no Cloudflare cache in front (scripts/check-live-pages.mjs, tested in
+      # src/__tests__/live-pages-check.test.ts). The build before may answer while the deployment spreads.
+      - name: Check that the pages are of this build
+        run: node scripts/check-live-pages.mjs https://trady.efolusi.com "$GITHUB_SHA" "$(cat .next/BUILD_ID)"
