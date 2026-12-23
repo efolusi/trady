@@ -75,3 +75,6 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 /* A command box on the narrowest phones (under 380px): the command wraps at its spaces instead of scrolling, so the
    box never widens the page; words with a hyphen stay whole. */
 @media (max-width:380px){.cmd code{white-space:normal}}
+
+/* Under 360px a page title's longest word ("Pemberitahuan") fits the screen at the next size down, never broken. */
+@media (max-width:359px){.page-head h1{font-size:var(--text-4xl)}}
