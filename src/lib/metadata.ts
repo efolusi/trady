@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from 'next'
-import { dictionaries, type Locale } from './i18n'
+import { dictionaries, type Locale, type SitePath } from './i18n'
 import { siteUrl } from './site'
 
 const SITE_NAME = 'Trady'
 
-/** The part of a page's address after the language: `''` for the landing page. */
-export type SitePath = '' | '/pricing' | '/privacy' | '/terms'
+export type { SitePath }
 
 /** The social card of a language. Each page names the card of its own language. */
 export function cardPath(locale: Locale): string {
@@ -24,7 +23,7 @@ export function siteMetadata(locale: Locale): Metadata {
   return {
     metadataBase: new URL(siteUrl()),
     title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
-    description: t.meta.description,
+    description: t.meta[''].description,
   }
 }
 

@@ -1,0 +1,169 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+
+import { ROWS } from '@/content/catalog'
+import { COMMAND_ROWS } from '@/content/docs'
+import { HOME } from '@/content/home'
+import { commandExists, commandProblems, USAGE } from '@/lib/__tests__/cli-source'
+import { BREW_INSTALL_COMMAND, INSTALL_COMMAND, LATEST_RELEASE, SCOOP_COMMANDS, WINGET_COMMAND } from '@/lib/cli-facts'
+import { clock, DEMO, DEMO_CLIP, DEMO_RECORDING, pickedMoment } from '@/lib/demo-run'
+import { dictionaries, LOCALES, type Locale } from '@/lib/i18n'
+
+/**
+ * The pages as a visitor gets them, rendered in both languages: every command they show is one the released
+ * command line has, the demo states what the run printed, the install ways are all there, and no button
+ * starts or pauses motion.
+ */
+vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
+
+const { HomePage } = await import('../HomePage')
+const { PricingPage } = await import('../PricingPage')
+const { ComparePage } = await import('../ComparePage')
+const { DocsPage } = await import('../DocsPage')
+const { DownloadPage } = await import('../DownloadPage')
+
+const PAGES = { home: HomePage, pricing: PricingPage, compare: ComparePage, docs: DocsPage, download: DownloadPage }
+type PageName = keyof typeof PAGES
+const render = (page: PageName, locale: Locale) => {
+  const Page = PAGES[page]
+  return renderToStaticMarkup(<Page locale={locale} />)
+}
+const decode = (s: string) =>
+  s
+    .replace(/<[^>]+>/g, '')
+    .replaceAll('&amp;', '&')
+    .replaceAll('&#x27;', "'")
+    .replaceAll('&quot;', '"')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&lt;', '<')
+    .replaceAll('\u2011', '-')
+
+/** Every command the page shows: code spans, terminal lines and tool calls that start with `trady` or a variable. */
+function commands(html: string): string[] {
+  const spans = [
+    ...html.matchAll(/<code[^>]*>([\s\S]*?)<\/code>/g),
+    ...html.matchAll(/<span class="c">([\s\S]*?)<\/span>/g),
+    ...html.matchAll(/<span class="ef-toolcall__label">([\s\S]*?)<\/span>/g),
+  ].map((m) => decode(m[1] ?? '').replace(/\s+/g, ' ').trim())
+  // `trady TYPE VERB NAME` is the form of a command, not a command.
+  return spans.filter((s) => /^(?:[A-Z_]+=\S+ )*trady\b/.test(s) && !/^trady TYPE VERB NAME$/.test(s))
+}
+
+describe('every command on a page', () => {
+  it.each(Object.keys(PAGES) as PageName[])('is one the command line has, with flags and arguments it takes, on %s', (page) => {
+    for (const locale of LOCALES) {
+      const found = commands(render(page, locale))
+      for (const line of found) {
+        const bare = line.replace(/^(?:[A-Z_]+=\S+ )+/, '')
+        if (!commandExists(bare)) expect(commandProblems(line), `${page} ${locale}: ${line}`).toEqual([])
+      }
+    }
+  })
+
+  it.each(Object.keys(PAGES) as PageName[])('is the same in both languages on %s', (page) => {
+    expect(commands(render(page, 'id'))).toEqual(commands(render(page, 'en')))
+  })
+
+  it('in the docs table is every command of table.go, once', () => {
+    const shown = COMMAND_ROWS.flat().map(([, usage]) => usage.replace(/^trady /, '').split(' ').filter((w) => /^[a-z]+$/.test(w)).join(' '))
+    expect(shown.sort()).toEqual(Object.keys(USAGE).sort())
+    expect(shown).toHaveLength(27)
+  })
+})
+
+describe('the demo', () => {
+  it.each(LOCALES)('states the times, the clip and the moment the run printed, in %s', (locale) => {
+    const html = render('home', locale)
+    const moment = pickedMoment()
+    expect(html).toContain(`>${DEMO.transcribeSec}</span>`)
+    expect(html).toContain(`>${DEMO.cutSec}</span>`)
+    expect(html).toContain(`>${clock(DEMO_RECORDING.durationSec)}</span>`)
+    for (const time of DEMO.stepTimes) expect(html).toContain(locale === 'id' ? time.replace('.', ',') : time)
+    expect(html).toContain(DEMO.clipFile)
+    expect(html).toContain(`${clock(moment.end_sec)} · ${HOME[locale].score} ${moment.score}`)
+    expect(decode(html)).toContain(DEMO.cutLine)
+    expect(html).not.toMatch(/16232eef|26 s/)
+  })
+
+  it('plays the real clip only when asked, its poster a real frame of it', () => {
+    const html = render('home', 'en')
+    const video = /<video[^>]*>/.exec(html)?.[0] ?? ''
+    expect(video).toContain('preload="none"')
+    expect(video).toContain(`poster="${DEMO_CLIP.poster}"`)
+    // The browser's controls stay for a page without JavaScript; SiteScript takes them off for the play button.
+    expect(video).toContain('controls')
+    expect(html).toContain(`<source src="${DEMO_CLIP.video}" type="video/mp4"/>`)
+    // Every clip card shows the same frame as the poster, never a drawing.
+    const frames = [...html.matchAll(/<div class="scene"><img src="([^"]*)"/g)].map((m) => m[1])
+    expect(frames.length).toBe(3)
+    for (const src of frames) expect(src).toBe(DEMO_CLIP.poster)
+    expect(html).not.toContain('scene.svg')
+  })
+
+  it.each(LOCALES)('has no button that starts or pauses motion, and keeps the play button of the clip, in %s', (locale) => {
+    for (const page of Object.keys(PAGES) as PageName[]) {
+      const html = render(page, locale)
+      expect(html, page).not.toMatch(/class="pause"|ef-marquee__pause|aria-pressed|pausable/)
+    }
+    expect(render('home', locale)).toContain('class="player-play"')
+  })
+})
+
+describe('the catalog', () => {
+  it.each(LOCALES)('labels every card with its state, in %s', (locale) => {
+    const html = render('home', locale)
+    const t = dictionaries[locale]
+    const cards = [...html.matchAll(/<article class="ef-feature-card[^"]*"[^>]*>([\s\S]*?)<\/article>/g)].map((m) => m[1] ?? '')
+    const cells = ['sources', 'clips', 'picks'].flatMap((key) => ROWS.find((r) => r.key === key)?.cells ?? [])
+    expect(cards).toHaveLength(cells.length)
+    cards.forEach((card, i) => {
+      const cell = cells[i]
+      expect(card).toContain(cell?.s === 'today' ? t.status.today : t.status.soon)
+    })
+  })
+})
+
+describe('the ways to install', () => {
+  it.each(LOCALES)('are all on the download page: Homebrew, the script, Scoop, the archives and winget, in %s', (locale) => {
+    const text = decode(render('download', locale))
+    for (const line of [BREW_INSTALL_COMMAND, INSTALL_COMMAND, ...SCOOP_COMMANDS, WINGET_COMMAND]) expect(text).toContain(line)
+    for (const os of ['darwin', 'linux']) for (const arch of ['arm64', 'amd64']) expect(text).toContain(`trady_${os}_${arch}.tar.gz`)
+    for (const arch of ['arm64', 'amd64']) expect(text).toContain(`trady_windows_${arch}.zip`)
+    expect(text).toContain(`trady ${LATEST_RELEASE}`)
+  })
+
+  it('show the whole install script line: it breaks after a slash of its address, never inside a word', () => {
+    const html = render('download', 'en')
+    const code = /<code id="c3">([\s\S]*?)<\/code>/.exec(html)?.[1] ?? ''
+    expect(decode(code)).toBe(INSTALL_COMMAND)
+    expect(code.match(/<wbr\/>/g)?.length).toBe(INSTALL_COMMAND.split('/').length - 1)
+  })
+
+  it.each(LOCALES)('start on the home page with Homebrew, in %s', (locale) => {
+    expect(decode(render('home', locale))).toContain(BREW_INSTALL_COMMAND)
+  })
+})
+
+describe('the Indonesian pages', () => {
+  it('say "pasang" for install everywhere, and never "instal", "instalasi" or "penginstal"', () => {
+    for (const page of Object.keys(PAGES) as PageName[]) {
+      // Outside code: a command such as `trady agent skill install` keeps its own word.
+      const prose = render(page, 'id').replace(/<code[\s\S]*?<\/code>|<pre[\s\S]*?<\/pre>|<span class="ef-toolcall__label">[\s\S]*?<\/span>|<span class="term-title">[\s\S]*?<\/span>|<span class="ef-marquee__item">[\s\S]*?<\/span>|<li>trady [^<]*<\/li>/g, ' ')
+      expect(decode(prose), page).not.toMatch(/\b(instal|instalasi|penginstal)\w*/i)
+    }
+  })
+})
+
+describe('the questions people ask first', () => {
+  it.each(LOCALES)('open with what Trady is, and answer the four in 40 to 60 words each, in %s', (locale) => {
+    const faq = HOME[locale].faq
+    expect(faq[0]?.[0]).toBe(locale === 'en' ? 'What is Trady?' : 'Apa itu Trady?')
+    // What is it, which systems, does my data leave, how does it differ: answers that stand on their own when quoted.
+    const direct = [0, 2, 3, 4].map((i) => faq[i]?.[1] ?? '')
+    for (const answer of direct) {
+      const words = answer.replaceAll('`', '').split(/\s+/).length
+      expect(words, answer).toBeGreaterThanOrEqual(40)
+      expect(words, answer).toBeLessThanOrEqual(60)
+    }
+  })
+})

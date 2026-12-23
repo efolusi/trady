@@ -17,7 +17,6 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@efolusi/meridian/base.css', () => ({}))
 vi.mock('@/app/globals.css', () => ({}))
 vi.mock('next/navigation', () => ({ usePathname: () => '/zz' }))
-vi.mock('@/components/marketing/ThemeCycle', () => ({ ThemeCycle: () => null }))
 vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
 
 const { default: EnglishLayout, metadata: enMetadata } = await import('../en/layout')
@@ -45,7 +44,7 @@ describe('root layouts', () => {
 
   it('carry the theme script before first paint, with no nonce to mint', () => {
     const html = renderToStaticMarkup(<EnglishLayout>{null}</EnglishLayout>)
-    expect(html).toMatch(/<head><script>\(function\(\)\{try\{/)
+    expect(html).toMatch(/<head><script>\(function\(\)\{var r=document\.documentElement;r\.classList\.add\('js','m-enter'\);try\{/)
     expect(html).toContain('trady-theme')
     expect(html).not.toContain('nonce')
   })

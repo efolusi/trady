@@ -1,0 +1,143 @@
+/**
+ * The words of the docs page: the guides on GitHub and the 27 commands of v1.0.0, grouped, each with the
+ * short text of internal/cli/table.go. Each row's id is the anchor the home page's rail links to.
+ */
+import type { GlyphName } from '@/lib/glyphs'
+import type { Locale } from '@/lib/i18n'
+
+const REPO = 'https://github.com/sgnd/trady'
+const DOC = (file: string) => `${REPO}/blob/main/docs/features/${file}`
+
+/** [anchor id, usage line] of each command, in the order of the table. */
+export const COMMAND_ROWS = [
+  [
+    ['list', 'trady list'],
+    ['status', 'trady status'],
+    ['version', 'trady version'],
+    ['schema', 'trady schema [COMMAND...]'],
+    ['doctor', 'trady doctor'],
+  ],
+  [
+    ['source-add', 'trady source add NAME PATH'],
+    ['source-list', 'trady source list'],
+    ['source-show', 'trady source show NAME'],
+    ['source-remove', 'trady source remove NAME'],
+  ],
+  [
+    ['transcript-create', 'trady transcript create NAME'],
+    ['transcript-read', 'trady transcript read NAME'],
+    ['transcript-remove', 'trady transcript remove NAME'],
+  ],
+  [
+    ['moment-create', 'trady moment create NAME'],
+    ['moment-add', 'trady moment add NAME --start SEC --end SEC'],
+    ['moment-list', 'trady moment list NAME'],
+    ['moment-remove', 'trady moment remove NAME ITEM'],
+  ],
+  [
+    ['clip-create', 'trady clip create NAME --to DIR'],
+    ['clip-list', 'trady clip list NAME'],
+    ['style-list', 'trady style list'],
+    ['style-show', 'trady style show NAME'],
+  ],
+  [
+    ['engine-list', 'trady engine list'],
+    ['engine-test', 'trady engine test [NAME...]'],
+    ['engine-install', 'trady engine install NAME'],
+    ['model-list', 'trady model list'],
+    ['model-test', 'trady model test [NAME...]'],
+    ['model-install', 'trady model install NAME --from FILE'],
+    ['agent-skill-install', 'trady agent skill install'],
+  ],
+] as const
+
+export interface DocsText {
+  h1: string
+  lede: string
+  quick: string
+  guidesTitle: string
+  cards: ReadonlyArray<readonly [GlyphName, string, string, string]>
+  commandsTitle: string
+  commandsLede: string
+  command: string
+  what: string
+  /** Group names and the text of each command, in COMMAND_ROWS order. */
+  groups: ReadonlyArray<readonly [string, readonly string[]]>
+  scrollHint: string
+  agentsTitle: string
+  agentsLede: string
+  skillComments: readonly [string, string]
+  art: string
+}
+
+const en: DocsText = {
+  h1: 'Trady docs',
+  lede: 'The guides live beside the code on GitHub, so they change in the same pull request as the command they describe.',
+  quick: 'quick start',
+  guidesTitle: 'The guides',
+  cards: [
+    ['rocket', 'First steps', 'Install, check, and cut the first clip.', `${REPO}#quick-start`],
+    ['download', 'Install', 'Homebrew, Scoop, the script, the archives, and building from source.', DOC('install.md')],
+    ['scissors', 'Clips', 'Moments, picks, long runs and where the files go.', DOC('clips.md')],
+    ['captions', 'Captions', 'whisper.cpp, the model, libass and the highlight style.', DOC('captions.md')],
+    ['lock', 'Store', '~/.trady, AES-256-GCM, and where the key lives.', DOC('store.md')],
+    ['wifi-off', 'Privacy', 'No network calls, and the test that holds the code to it.', DOC('privacy.md')],
+    ['code', 'Output', 'Text for people, JSON for agents, exit and error codes.', DOC('output.md')],
+    ['bot', 'For AI agents', 'What an agent reads when it reads no skills.', `${REPO}/blob/main/AGENTS.md`],
+    ['list-todo', 'Changelog', 'What changed in each release.', `${REPO}/blob/main/CHANGELOG.md`],
+  ],
+  commandsTitle: 'Which commands does Trady have?',
+  commandsLede: 'Trady v1.0.0 has the 27 commands below. A command is `trady TYPE VERB NAME`. Every command takes `-o json|text` and `--help`; every command that changes something takes `--dry-run`.',
+  command: 'Command',
+  what: 'What it does',
+  groups: [
+    ['General', ['List the recordings in trady’s list', 'Show the runs that go now and how the last ones ended', 'Show the version of trady', 'Show every command, exit code and error code as data', 'Check the store, the engines and the models, with what to do next']],
+    ['Recordings', ['Add a recording to trady’s list', 'List the recordings in trady’s list', 'Show a recording with its transcript, moments and clips', 'Take a recording and its records out of trady’s list']],
+    ['Transcript', ['Make the timed text of a recording with whisper.cpp', 'Print the transcript of a recording', 'Remove the transcript of a recording']],
+    ['Moments', ['Score the transcript and save the best moments', 'Pick a moment of a recording yourself', 'List the moments of a recording', 'Remove one moment, the picked moments or every moment']],
+    ['Clips and styles', ['Cut the moments of a recording into captioned clips', 'List the clips of a recording', 'List the caption styles', 'Show how a caption style looks: font, size, colours, place']],
+    ['Engines, models and agents', ['List the programs trady needs, found or missing', 'Run each program once to see that it works', 'Show the command that installs a program (person only)', 'List the whisper models, found or missing', 'Check that each whisper model has its SHA-256', 'Check a downloaded whisper model and copy it in (person only)', 'Teach Claude Code, Codex, Cursor and Gemini CLI to use trady']],
+  ],
+  scrollHint: 'Scroll the table sideways',
+  agentsTitle: 'How does an AI agent use Trady?',
+  agentsLede: 'An agent runs the same commands as you. Set `TRADY_AGENT=1`, prefer `-o json`, start with `trady doctor` and `trady schema`, and read `error.hint` when a command fails.',
+  skillComments: ['only the folder you are in', 'show where it would write'],
+  art: 'A terminal with trady schema linked to the guides in docs/features.',
+}
+
+const id: DocsText = {
+  h1: 'Dokumentasi Trady',
+  lede: 'Panduannya berada di samping kode di GitHub, jadi berubah dalam pull request yang sama dengan perintah yang dijelaskannya.',
+  quick: 'mulai cepat',
+  guidesTitle: 'Panduan',
+  cards: [
+    ['rocket', 'Langkah pertama', 'Pasang, periksa, dan potong klip pertama.', `${REPO}#quick-start`],
+    ['download', 'Pemasangan', 'Homebrew, Scoop, skrip, arsip, dan membangun dari kode sumber.', DOC('install.md')],
+    ['scissors', 'Klip', 'Momen, pilihan, proses panjang, dan lokasi berkas.', DOC('clips.md')],
+    ['captions', 'Caption', 'whisper.cpp, model, libass, dan gaya highlight.', DOC('captions.md')],
+    ['lock', 'Penyimpanan', '~/.trady, AES-256-GCM, dan lokasi kuncinya.', DOC('store.md')],
+    ['wifi-off', 'Privasi', 'Tanpa panggilan jaringan, dan pengujian yang menjaganya.', DOC('privacy.md')],
+    ['code', 'Keluaran', 'Teks untuk manusia, JSON untuk agen, kode keluar dan galat.', DOC('output.md')],
+    ['bot', 'Untuk agen AI', 'Yang dibaca agen jika tidak membaca skill.', `${REPO}/blob/main/AGENTS.md`],
+    ['list-todo', 'Catatan perubahan', 'Perubahan di setiap rilis.', `${REPO}/blob/main/CHANGELOG.md`],
+  ],
+  commandsTitle: 'Perintah apa saja yang dimiliki Trady?',
+  commandsLede: 'Trady v1.0.0 punya 27 perintah di bawah ini. Bentuk perintah adalah `trady TYPE VERB NAME`. Setiap perintah menerima `-o json|text` dan `--help`; setiap perintah yang mengubah sesuatu menerima `--dry-run`.',
+  command: 'Perintah',
+  what: 'Fungsinya',
+  groups: [
+    ['Umum', ['Menampilkan rekaman dalam daftar trady', 'Menampilkan proses yang berjalan dan hasil proses terakhir', 'Menampilkan versi trady', 'Menampilkan setiap perintah, kode keluar, dan kode galat sebagai data', 'Memeriksa penyimpanan, engine, dan model, beserta langkah berikutnya']],
+    ['Rekaman', ['Menambahkan rekaman ke daftar trady', 'Menampilkan rekaman dalam daftar trady', 'Menampilkan rekaman beserta transkrip, momen, dan klipnya', 'Mengeluarkan rekaman dan catatannya dari daftar trady']],
+    ['Transkrip', ['Membuat teks berpenanda waktu dengan whisper.cpp', 'Mencetak transkrip rekaman', 'Menghapus transkrip rekaman']],
+    ['Momen', ['Menilai transkrip dan menyimpan momen terbaik', 'Memilih momen rekaman sendiri', 'Menampilkan momen sebuah rekaman', 'Menghapus satu momen, momen pilihan, atau semua momen']],
+    ['Klip dan gaya', ['Memotong momen rekaman menjadi klip ber-caption', 'Menampilkan klip sebuah rekaman', 'Menampilkan gaya caption', 'Menampilkan tampilan gaya caption: huruf, ukuran, warna, posisi']],
+    ['Engine, model, dan agen', ['Menampilkan program yang dibutuhkan trady, ada atau tidak', 'Menjalankan tiap program sekali untuk memastikan berfungsi', 'Menampilkan perintah untuk memasang program (hanya manusia)', 'Menampilkan model whisper, ada atau tidak', 'Memeriksa SHA-256 tiap model whisper', 'Memeriksa model whisper yang diunduh lalu menyalinnya (hanya manusia)', 'Mengajari Claude Code, Codex, Cursor, dan Gemini CLI memakai trady']],
+  ],
+  scrollHint: 'Geser tabel ke samping',
+  agentsTitle: 'Bagaimana agen AI memakai Trady?',
+  agentsLede: 'Agen menjalankan perintah yang sama dengan Anda. Setel `TRADY_AGENT=1`, pakai `-o json`, mulai dengan `trady doctor` dan `trady schema`, dan baca `error.hint` saat perintah gagal.',
+  skillComments: ['hanya map saat ini', 'tampilkan lokasi tulisnya'],
+  art: 'Terminal dengan trady schema tersambung ke panduan di docs/features.',
+}
+
+export const DOCS: Record<Locale, DocsText> = { en, id }

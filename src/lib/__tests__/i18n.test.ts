@@ -40,7 +40,8 @@ describe('dictionaries', () => {
     // a whole section copied over, which is the mistake worth failing on.
     const en = new Map(leaves(dictionaries.en))
     const id = new Map(leaves(dictionaries.id))
-    const identical = [...en].filter(([k, v]) => id.get(k) === v).map(([k]) => k)
+    // An address (a page path or a link) is the same in both languages by nature.
+    const identical = [...en].filter(([k, v]) => id.get(k) === v && !/^(\/|https?:|$)/.test(v)).map(([k]) => k)
     expect(identical.length / en.size, `identical strings: ${identical.join(', ')}`).toBeLessThan(
       0.2,
     )

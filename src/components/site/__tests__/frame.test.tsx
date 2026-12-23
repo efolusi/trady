@@ -1,0 +1,93 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+
+import { dictionaries, LOCALES, NAV_PAGES } from '@/lib/i18n'
+
+/**
+ * The frame every page shares: the header, the language switch, the two forms of the logo and the footer.
+ */
+vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
+const { SiteShell } = await import('../SiteShell')
+
+const frame = (locale: 'en' | 'id', path: '' | '/pricing' | '/privacy' | '/terms' | '/docs' = '') =>
+  renderToStaticMarkup(
+    <SiteShell locale={locale} path={path}>
+      <p>page</p>
+    </SiteShell>,
+  )
+
+function langSwitch(markup: string) {
+  const match = /<a[^>]*class="lang"[^>]*>(.*?)<\/a>/.exec(markup)
+  expect(match, 'no language switch in the header').not.toBeNull()
+  return { open: match?.[0] ?? '', inner: match?.[1] ?? '' }
+}
+
+describe('the language switch', () => {
+  it('points at the other language and declares it', () => {
+    expect(langSwitch(frame('en')).open).toContain('href="/id"')
+    expect(langSwitch(frame('en')).open).toContain('hrefLang="id"')
+    expect(langSwitch(frame('id')).open).toContain('href="/en"')
+    expect(langSwitch(frame('id')).open).toContain('hrefLang="en"')
+  })
+
+  it.each(['/pricing', '/privacy', '/terms', '/docs'] as const)('keeps the reader on %s in the other language', (path) => {
+    expect(langSwitch(frame('en', path)).open).toContain(`href="/id${path}"`)
+  })
+
+  // WCAG 2.5.3 (label in name): a person using voice control says what they see, "ID" or "EN".
+  it.each([
+    ['en', 'ID', 'Ganti ke Bahasa Indonesia'],
+    ['id', 'EN', 'Switch to English'],
+  ] as const)('on the %s page is named by its visible code, then what it does', (locale, code, sentence) => {
+    const { open, inner } = langSwitch(frame(locale))
+    expect(open).not.toContain('aria-label')
+    expect(inner.replace(/<[^>]*>/g, '')).toBe(`${code}, ${sentence}`)
+  })
+
+  it('is a plain anchor, so the document reloads and re-declares its language', () => {
+    expect(langSwitch(frame('id')).open).not.toContain('data-prefetch')
+  })
+})
+
+describe('the header', () => {
+  it.each(LOCALES)('links the five pages in order, marks the one shown, in %s', (locale) => {
+    const html = frame(locale, '/docs')
+    const nav = /<nav class="nav-links"[^>]*>(.*?)<\/nav>/.exec(html)?.[1] ?? ''
+    const links = [...nav.matchAll(/<a href="([^"]*)"([^>]*)>([^<]*)<\/a>/g)]
+    expect(links.map((l) => l[1])).toEqual(NAV_PAGES.map((p) => `/${locale}${p}`))
+    expect(links.map((l) => l[3])).toEqual([...dictionaries[locale].nav])
+    expect(links.filter((l) => l[2]?.includes('aria-current="page"')).map((l) => l[1])).toEqual([`/${locale}/docs`])
+  })
+
+  it('shows the logo with box: the caption-yellow square, the ink mark at 70%, corners of 24%', () => {
+    const header = /<header[\s\S]*?<\/header>/.exec(frame('en'))?.[0] ?? ''
+    const logo = /<a class="logo"[^>]*>([\s\S]*?)<\/a>/.exec(header)?.[1] ?? ''
+    expect(logo).toContain('class="logo-box"')
+    expect(logo).toContain('<rect width="64" height="64" rx="15.36" fill="#FFD400">')
+    expect(logo).toContain('transform="translate(9.6 9.6) scale(0.7)"')
+    expect(logo).toContain('fill="#1E1A14"')
+  })
+
+  it('has no button that starts or pauses motion, on any page', () => {
+    for (const locale of LOCALES) {
+      const html = frame(locale)
+      expect(html).not.toMatch(/class="[^"]*\bpause\b|ef-marquee__pause|aria-pressed/)
+    }
+  })
+})
+
+describe('the footer', () => {
+  it('shows the logo without box, in the accent ink', () => {
+    const footer = /<footer[\s\S]*?<\/footer>/.exec(frame('en'))?.[0] ?? ''
+    expect(footer).toContain('class="logo-bare"')
+    expect(footer).toContain('fill="currentColor"')
+    expect(footer).not.toContain('logo-box')
+  })
+
+  it.each(LOCALES)('carries every page of the site, so the site reads without the phone menu, in %s', (locale) => {
+    const footer = /<footer[\s\S]*?<\/footer>/.exec(frame(locale))?.[0] ?? ''
+    for (const path of ['', '/pricing', '/compare', '/docs', '/download', '/privacy', '/terms']) {
+      expect(footer, path || '/').toContain(`href="/${locale}${path}"`)
+    }
+  })
+})

@@ -1,29 +1,44 @@
 # Trady site
 
-The website of Trady, in English and Indonesian: a landing page that presents the open-source command line
-([sgnd/trady](https://github.com/sgnd/trady)), and the privacy and terms pages.
-It is a Next.js site built with OpenNext and served by the Cloudflare Worker `trady` (`wrangler.jsonc`) on its own
-custom domain.
+The website of Trady, in English and Indonesian: seven pages that present the open-source command line
+([sgnd/trady](https://github.com/sgnd/trady)): the home page, pricing, compare, docs, download, and the privacy and
+terms pages. It is a Next.js site built with OpenNext and served by the Cloudflare Worker `trady` (`wrangler.jsonc`) on
+its own custom domain.
 
-The landing page shows the whole product as it ships: what the released command line does, and the rest of the
-command line and the paid plan (the apps and a hosted service) labelled "Coming soon". Every capability carries a label,
+The site shows the whole product as it ships: what the released command line does, and the rest of the command line
+and the paid plan (the apps and rendering on our computers) labelled "Coming soon". Every capability carries a label,
 "Available now" or "Coming soon", and nothing coming soon is written as a present fact. No visitor-facing text says
 sample, example, placeholder or planned, and none names a price (`src/__tests__/visitor-words.test.tsx`). There is no
-sign-in. `/en/pricing` and `/id/pricing` are the pricing page: the free command line, and the paid plan as "Coming
-soon" with no price; `/pricing` goes to the one of the visitor's language, as `/` does. The terms and privacy pages are
-the base text that every Efolusi product shares, with Trady's own part placed in it.
+sign-in. The pricing page shows the free command line and the paid plan as "Coming soon", with no price; `/` and
+`/pricing` go to the page of the visitor's language. The terms and privacy pages are the base text that every Efolusi
+product shares, with Trady's own part placed in it.
+
+The look is the approved round-2 design (2026-12-23), built with the parts and tokens of Meridian 2.18.0. Nothing moves
+for more than 5 seconds by itself and no button starts or pauses motion: the caption line and the pictures play once
+and again when pointed at or scrolled back to, the strip of commands moves only under the pointer or by hand, and
+reduced motion shows the finished frame.
 
 - `src/app/en`, `src/app/id`: one root layout and one set of pages for each language, so `<html lang>` is fixed by the
   folder and every page is prerendered. `/` and `/pricing` have no page: `src/middleware.ts` sends them to the page of
   the visitor's language.
-- `src/lib/i18n.ts`: the text of the site, typed so both languages have the same keys.
+- `src/components/site`: the frame every page shares (`SiteShell`: header, footer, the logo with and without box), one
+  component per page, the small parts they draw with (`parts.tsx`), and `SiteScript`, the one client part, which wires
+  up the menu, the theme switch, copy, the clip's play button and the motion.
+- `src/app/styles`: the design's stylesheets (`base.css`, `meridian-parts.css`, `home.css`) and `site.css`, which holds
+  what the build adds on top of the design, each rule with its reason.
+- `src/lib/i18n.ts`: the words every page shares (header, footer, titles and descriptions); `src/content/`: the words of
+  each page. Both are typed so the two languages have the same keys.
+- `src/lib/art.ts` and `src/lib/glyphs.ts`: the isometric pictures and the interface glyphs, generated from the
+  approved design.
+- `src/lib/search.ts`: the JSON-LD of each page and the day each page last changed (the sitemap reads it);
+  `/llms.txt` and `/llms-full.txt` brief AI assistants from the same words as the pages.
 - `src/lib/legal.ts`: the terms and the privacy notice. `legal-en.ts` and `legal-id.ts` hold Trady's part of each
   and name where each fact comes from; the base text is in the four copies named under "License".
 - `src/lib/cli-facts.ts`: every number, address and file name a sentence states about the command line, each with the
   file and line of the Go source it was read from.
-- `src/lib/demo-run.ts` and `src/lib/demo-run/`: the demo run the page shows, the JSON the released command line
-  printed for a recording made for the page (a talk we wrote, read by a synthetic voice). The clip it cut and a frame
-  of it are in `public/brand/demo/`.
+- `src/lib/demo-run.ts` and `src/lib/demo-run/`: the demo run the site shows, the JSON the released command line
+  printed for a recording made for the site (a talk we wrote, read by a synthetic voice, over the drawn kitchen-table
+  scene of the design). The clip it cut and a frame of it are in `public/brand/demo/`.
 - `src/app/healthz/route.ts`: `GET /healthz` answers `{ ok, release }`, the commit the build ran on, never cached.
 
 ## What the page was checked against

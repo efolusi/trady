@@ -1,9 +1,5 @@
 'use client'
 
-import '@efolusi/meridian/forms/Button.css'
-import { Button } from '@efolusi/meridian/forms/Button.js'
-import { refreshCwGlyph } from '@efolusi/meridian/icons/refresh-cw.js'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 /**
@@ -12,7 +8,7 @@ import { usePathname } from 'next/navigation'
  *
  * Next's own fallback is a bare "Application error" line on a white page,
  * which reads as the site being down and tells nobody what to do. This keeps
- * the product's type and buttons, offers the two things that help (try again,
+ * the site's type and buttons, offers the two things that help (try again,
  * go home) and never prints the error itself: messages and stacks are for the
  * server logs, and Next already strips them from production builds anyway.
  * The digest is shown because it is an opaque id support can match to a log
@@ -56,29 +52,30 @@ export function ErrorScreen({
   const home = `/${locale}`
 
   const content = (
-    <div className="mk-container">
-      <div className="mk-notfound" role="alert">
-        <span className="mk-eyebrow">{copy.eyebrow}</span>
-        <h1 className="mk-display-lg">{copy.title}</h1>
-        <p className="mk-prose">{copy.body}</p>
-        <div className="mk-notfound__actions">
-          <Button size="lg" iconLeft={refreshCwGlyph} onClick={onRetry}>
-            {copy.retry}
-          </Button>
-          <Link href={home} className="mk-btn mk-btn--outline mk-btn--lg">
-            {copy.home}
-          </Link>
+    <section className="page-head">
+      <div className="wrap">
+        <div className="sec-head" role="alert">
+          <p className="t-small">{copy.eyebrow}</p>
+          <h1>{copy.title}</h1>
+          <p className="t-lead">{copy.body}</p>
+          <div className="btn-row">
+            <button className="btn btn-primary" type="button" onClick={onRetry}>
+              {copy.retry}
+            </button>
+            <a href={home} className="btn btn-secondary">
+              {copy.home}
+            </a>
+          </div>
+          {digest ? (
+            <p className="t-small">
+              {copy.reference}: <code>{digest}</code>
+            </p>
+          ) : null}
         </div>
-        {digest ? (
-          <p className="muted">
-            {copy.reference}: <code>{digest}</code>
-          </p>
-        ) : null}
       </div>
-    </div>
+    </section>
   )
 
-  // Nothing wraps an error page on the site, so it brings its own landmark.
   return (
     <main id="main" tabIndex={-1}>
       {content}

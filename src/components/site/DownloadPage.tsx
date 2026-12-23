@@ -1,0 +1,174 @@
+/**
+ * The download page: the four ways to install v1.0.0 (Homebrew, the install script, Scoop, the archives), what
+ * else it needs, and the check. The three system cards are of even height, and the install script's whole
+ * `curl` line shows: it wraps at its spaces and after each `/` of its address, never inside a word or at the
+ * hyphen of a flag (non-breaking hyphens, copied as plain ones), and the box grows; nothing scrolls the end out of sight.
+ */
+import { DOWNLOAD } from '@/content/download'
+import { BREW_INSTALL_COMMAND, INSTALL_COMMAND, LATEST_RELEASE, NETWORK_LINE, RELEASES_URL, SCOOP_COMMANDS } from '@/lib/cli-facts'
+import { dictionaries, type Locale } from '@/lib/i18n'
+import { Brand, Cmd, Glyph, nbh, Pic, Prompt, Term, Text } from './parts'
+import { SiteShell } from './SiteShell'
+
+function Files({ names }: { names: readonly string[] }) {
+  return (
+    <ul className="files">
+      {names.map((n) => (
+        <li key={n}>
+          <Glyph name="package" className="i-16" />
+          {n}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function DownloadPage({ locale }: { locale: Locale }) {
+  const t = dictionaries[locale]
+  const d = DOWNLOAD[locale]
+  return (
+    <SiteShell locale={locale} path="/download">
+      <section className="page-head" data-enter aria-labelledby="h1">
+        <div className="wrap grid">
+          <div className="c-6 sec-head">
+            <h1 id="h1">{d.h1}</h1>
+            <p className="t-lead e">{d.lede}</p>
+            <div className="e">
+              <Cmd command={BREW_INSTALL_COMMAND} t={t} id="c1" />
+            </div>
+          </div>
+          <div className="c-6 e-pic">
+            <div className="ef-stage">
+              <Pic name="download" locale={locale} alt={d.art} />
+            </div>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="h-os">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 id="h-os">{d.osTitle}</h2>
+          </div>
+          <div className="os-cards">
+            <div className="card os">
+              <span className="brand">
+                <Brand name="apple" />
+              </span>
+              <h3>macOS</h3>
+              <p className="t-body">{d.mac}</p>
+              <Cmd command={BREW_INSTALL_COMMAND} t={t} id="c2" />
+              <Files names={['trady_darwin_arm64.tar.gz', 'trady_darwin_amd64.tar.gz']} />
+            </div>
+            <div className="card os">
+              <span className="brand">
+                <Brand name="linux-tux" />
+              </span>
+              <h3>Linux</h3>
+              <p className="t-body">{d.linux}</p>
+              <div className="cmd cmd-long">
+                <span className="prompt" aria-hidden="true">
+                  $
+                </span>
+                <code id="c3">
+                  {INSTALL_COMMAND.split('/').map((part, i, all) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of one command never reorder
+                    <span key={i}>
+                      {nbh(part)}
+                      {i < all.length - 1 ? (
+                        <>
+                          /<wbr />
+                        </>
+                      ) : null}
+                    </span>
+                  ))}
+                </code>
+                <button className="copy" type="button" data-copy="c3" aria-label={t.copy.aria}>
+                  <Glyph name="copy" className="i-16 i-copy" />
+                  <Glyph name="check" className="i-16 i-done" />
+                  <span className="lbl">{t.copy.label}</span>
+                </button>
+              </div>
+              <Files names={['trady_linux_arm64.tar.gz', 'trady_linux_amd64.tar.gz']} />
+            </div>
+            <div className="card os">
+              <span className="brand">
+                <Brand name="microsoft-windows-icon" />
+              </span>
+              <h3>Windows</h3>
+              <p className="t-body">{d.windows}</p>
+              <Term title="PowerShell">
+                {SCOOP_COMMANDS.map((command, i) => (
+                  <span key={command}>
+                    {i > 0 ? '\n' : null}
+                    <Prompt command={command} mark=">" />
+                  </span>
+                ))}
+              </Term>
+              <Files names={['trady_windows_amd64.zip', 'trady_windows_arm64.zip']} />
+              <a className="btn btn-secondary" href={`${RELEASES_URL}/tag/${LATEST_RELEASE}`}>
+                <Glyph name="external-link" className="i-18" />
+                {d.releases}
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="sec-tint" aria-labelledby="h-needs">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 id="h-needs">{d.needsTitle}</h2>
+            <p className="t-lead">{d.needsLede}</p>
+          </div>
+          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a keyboard scrolls the table when it is wider than the page */}
+          <div className="table-wrap" tabIndex={0} role="region" aria-labelledby="h-needs">
+            <table className="needs">
+              <thead>
+                <tr>
+                  {d.needsHead.map((h) => (
+                    <th scope="col" key={h}>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {d.needs.map(([program, what, how]) => (
+                  <tr key={program}>
+                    <th scope="row">
+                      <code>{program}</code>
+                    </th>
+                    <td>{what}</td>
+                    <td>
+                      <Text text={how} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section aria-labelledby="h-check">
+        <div className="wrap split">
+          <div className="sec-head">
+            <h2 id="h-check">{d.checkTitle}</h2>
+            <p className="t-lead">
+              <Text text={d.checkLede} />
+            </p>
+          </div>
+          <Term title={d.firstRun} foot={d.firstRunFoot}>
+            <Prompt command="trady version" />
+            {'\n'}
+            <span className="o">trady {LATEST_RELEASE}</span>
+            {'\n'}
+            <Prompt command="trady doctor" />
+            {'\n'}
+            <span className="o">…</span>
+            {'\n'}
+            <span className="o">{nbh(NETWORK_LINE)}</span>
+          </Term>
+        </div>
+      </section>
+    </SiteShell>
+  )
+}

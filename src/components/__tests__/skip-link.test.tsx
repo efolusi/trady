@@ -19,10 +19,9 @@ import { dictionaries } from '@/lib/i18n'
  * <textarea> or element with a non-negative tabindex.
  */
 vi.mock('next/navigation', () => ({ usePathname: () => '/projects' }))
-vi.mock('@/components/marketing/ThemeCycle', () => ({ ThemeCycle: () => null }))
 vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
 
-const { MarketingShell } = await import('../marketing/MarketingShell')
+const { SiteShell } = await import('../site/SiteShell')
 
 const FOCUSABLE =
   /<(a\s[^>]*href=|button[\s>]|input[\s>]|select[\s>]|textarea[\s>]|[a-z]+\s[^>]*tabindex="(?!-)[^"]*")[^>]*>/i
@@ -44,17 +43,17 @@ function expectTarget(html: string) {
 
 describe('skip link', () => {
   it.each(['en', 'id'] as const)(
-    'is the first focusable element of the marketing frame, in %s',
+    'is the first focusable element of the site frame, in %s',
     (locale) => {
       const t = dictionaries[locale]
       const html = renderToStaticMarkup(
-        <MarketingShell t={t} locale={locale}>
+        <SiteShell locale={locale} path="">
           <p>page</p>
-        </MarketingShell>,
+        </SiteShell>,
       )
       const first = firstFocusable(html)
       expect(first).toContain('href="#main"')
-      expect(first).toContain('ef-skip')
+      expect(first).toContain('skip-link')
       expect(html).toContain(`>${t.skipToContent}</a>`)
       expectTarget(html)
     },

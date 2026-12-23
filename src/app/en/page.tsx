@@ -1,17 +1,17 @@
-import { LandingPage } from '@/components/marketing/LandingPage'
+import { HomePage } from '@/components/site/HomePage'
 import { dictionaries } from '@/lib/i18n'
 import { pageMetadata } from '@/lib/metadata'
 
-const t = dictionaries.en
+const meta = dictionaries.en.meta['']
 
 export const metadata = pageMetadata({
   locale: 'en',
   path: '',
-  title: t.meta.title,
-  description: t.meta.description,
+  title: meta.title,
+  description: meta.description,
   absoluteTitle: true,
 })
 
 export default function EnglishLandingPage() {
-  return <LandingPage t={t} locale="en" />
+  return <HomePage locale="en" />
 }

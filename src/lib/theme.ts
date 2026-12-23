@@ -1,21 +1,13 @@
 /**
- * Theme preference. Three values, not two: "system" has to be storable, because
- * a reader who never touched the control and a reader who deliberately chose to
- * follow the OS want the same thing today and different things tomorrow.
+ * The theme switch. A visitor who never pressed it follows the system; one press stores the theme the page
+ * now shows the other of, under THEME_STORAGE_KEY, and that choice wins on every later visit.
  */
 
 export const THEME_STORAGE_KEY = 'trady-theme'
 
-export const THEME_PREFERENCES = ['system', 'light', 'dark'] as const
+export type Theme = 'light' | 'dark'
 
-export type ThemePreference = (typeof THEME_PREFERENCES)[number]
-
-export function isThemePreference(value: unknown): value is ThemePreference {
-  return (THEME_PREFERENCES as ReadonlyArray<unknown>).includes(value)
-}
-
-/** The attribute value Meridian reads. Only 'dark' is a real theme; anything else is the default. */
-export function resolveTheme(preference: ThemePreference, prefersDark: boolean): 'light' | 'dark' {
-  if (preference === 'system') return prefersDark ? 'dark' : 'light'
-  return preference
+/** The theme one press of the switch shows, from the one on the page now. */
+export function nextTheme(current: string | undefined): Theme {
+  return current === 'dark' ? 'light' : 'dark'
 }

@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
-import { Container } from '@/components/marketing/Container'
-import { MarketingShell } from '@/components/marketing/MarketingShell'
-import { Section } from '@/components/marketing/Section'
 import { RootDocument } from '@/components/RootDocument'
+import { SiteShell } from '@/components/site/SiteShell'
 import { dictionaries } from '@/lib/i18n'
 import { viewport as siteViewport } from '@/lib/metadata'
 
@@ -31,28 +29,28 @@ export const viewport = siteViewport
 export default function GlobalNotFound() {
   return (
     <RootDocument locale="en">
-      <MarketingShell t={en} locale="en">
-        <Section>
-          <Container>
-            <div className="mk-notfound">
-              <span className="mk-eyebrow">{en.notFound.eyebrow}</span>
-              <h1 className="mk-display-lg">{en.notFound.title}</h1>
-              <p className="mk-prose">{en.notFound.body}</p>
-              <div className="mk-notfound__actions">
-                <a href="/en" className="mk-btn mk-btn--primary mk-btn--lg">
+      <SiteShell locale="en" path="">
+        <section className="page-head">
+          <div className="wrap">
+            <div className="sec-head">
+              <p className="t-small">{en.notFound.eyebrow}</p>
+              <h1>{en.notFound.title}</h1>
+              <p className="t-lead">{en.notFound.body}</p>
+              <div className="btn-row">
+                <a href="/en" className="btn btn-primary">
                   {en.notFound.home}
                 </a>
-                <a href="/id" lang="id" hrefLang="id" className="mk-btn mk-btn--outline mk-btn--lg">
+                <a href="/id" lang="id" hrefLang="id" className="btn btn-secondary">
                   {id.notFound.home}
                 </a>
               </div>
-              <p className="mk-prose" lang="id">
+              <p className="t-lead" lang="id">
                 {id.notFound.title}
               </p>
             </div>
-          </Container>
-        </Section>
-      </MarketingShell>
+          </div>
+        </section>
+      </SiteShell>
     </RootDocument>
   )
 }
