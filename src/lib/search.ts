@@ -24,6 +24,9 @@ export const ORGANIZATION_ID = 'https://efolusi.com/#organization'
 
 type Json = Record<string, unknown>
 
+/** The holder of the command line, as the rights line of the footer names him. */
+const CLI_AUTHOR = { '@type': 'Person', name: 'Sugeng Agung Suganda' }
+
 /** The company, as every product site repeats it (search JSON-LD note): `@id`, name, legal name and address only. */
 const organization = {
   '@type': 'Organization',
@@ -59,6 +62,9 @@ export function homeRecords(locale: Locale): Json[] {
       license: LICENSE_URL,
       sameAs: [REPO_URL],
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
+      // The open-source command line is held by its author in person; the company publishes the site and the paid plan.
+      author: CLI_AUTHOR,
+      copyrightHolder: CLI_AUTHOR,
       publisher: { '@id': ORGANIZATION_ID },
     },
   ]

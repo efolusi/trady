@@ -43,6 +43,8 @@ export function GET(): Response {
 - Licence: ${LICENSE_NAME}, free of charge, no account. A paid plan is coming soon.
 - Systems: macOS, Linux and Windows, each on amd64 and arm64.
 - Version: ${LATEST_RELEASE}.
+- Made by: the command line by its author, Sugeng Agung Suganda (AGPL-3.0); this site and the paid plan by PT
+  Efolusi Dunia Teknologi.
 - Contact: hi@efolusi.com (PT Efolusi Dunia Teknologi).
 
 ## What it does

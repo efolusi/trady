@@ -96,6 +96,8 @@ describe('JSON-LD in the served page', () => {
       license: LICENSE_URL,
       sameAs: [REPO_URL],
       publisher: { '@id': ORGANIZATION_ID },
+      author: { '@type': 'Person', name: 'Sugeng Agung Suganda' },
+      copyrightHolder: { '@type': 'Person', name: 'Sugeng Agung Suganda' },
       description: dictionaries[locale].meta[''].description,
     })
     // Only what the page shows: no rating, review, award or count of users; no HowTo or FAQPage (the note leaves them out).
@@ -135,6 +137,8 @@ describe('llms.txt and llms-full.txt', () => {
     expect(text).toContain('Licence: AGPL-3.0')
     expect(text).toContain('Systems: macOS, Linux and Windows')
     expect(text).toContain('hi@efolusi.com')
+    // The command line is its author's; the site and the paid plan are the company's.
+    expect(text).toContain('Made by: the command line by its author, Sugeng Agung Suganda (AGPL-3.0); this site and the paid plan by PT\n  Efolusi Dunia Teknologi.')
     for (const path of ['/en/docs', '/en/download', '/llms-full.txt']) expect(text).toContain(`https://trady.efolusi.com${path}`)
     expect(text).toContain(`[Source](${REPO_URL})`)
   })
