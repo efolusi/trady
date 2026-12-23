@@ -75,6 +75,9 @@ pnpm preview    # builds with OpenNext and serves it with wrangler, the way Clou
 `.github/workflows/deploy.yml` deploys from a `v*` tag on `main`, with the `CLOUDFLARE_API_TOKEN` secret and the
 `CLOUDFLARE_ACCOUNT_ID` variable of the `production` environment. Every change reaches `main` through a pull request.
 The Worker is bound to `trady.efolusi.com` as a custom domain, so the deploy creates the DNS record itself.
+After the deploy, `scripts/check-live-pages.mjs` reads `/healthz` and the pages for about 3 minutes and fails when
+the build before still answers at the end. `worker.ts` wraps OpenNext's Worker so every page leaves with
+`public, max-age=0, must-revalidate` (`src/lib/page-cache.ts`) instead of OpenNext's one-year `s-maxage`.
 
 ## License
 
