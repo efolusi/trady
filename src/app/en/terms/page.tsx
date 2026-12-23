@@ -1,4 +1,4 @@
-import { LegalDocument } from '@/components/marketing/LegalDocument'
+import { LegalPage } from '@/components/site/LegalPage'
 import { LEGAL } from '@/lib/legal'
 import { pageMetadata } from '@/lib/metadata'
 
@@ -13,5 +13,5 @@ export const metadata = pageMetadata({
 })
 
 export default function EnglishTermsPage() {
-  return <LegalDocument doc={doc} locale="en" path="/terms" />
+  return <LegalPage doc={doc} locale="en" path="/terms" />
 }

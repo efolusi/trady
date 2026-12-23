@@ -66,7 +66,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
-  updated: '2026-12-23',
+  updated: '2026-12-24',
   meta: {
     title: 'Privacy notice',
     description:
@@ -97,7 +97,7 @@ export const privacyPart: LegalPart = {
             '**Requests and security:** Cloudflare, our service provider, delivers the site (see [Who we share data with](#sharing)). It processes each request, with data such as your IP address and browser, to deliver and protect the site. The site keeps no request log of its own. When a page fails to load, your browser can send Cloudflare a short report of the failure. Legal basis: legitimate interests, to run and protect the site.',
             webAnalytics,
             '**Language:** when you open trady.efolusi.com with no language in the address, the site picks English or Indonesian from the country that Cloudflare finds for your IP address. The site itself does not store that country. When you open a page in one language, a cookie named `lang` remembers that language for one year. Legal basis: legitimate interests, to show the site in your language.',
-            `**Theme:** when you choose light, dark or the setting of your device with the switch at the top of the page, your browser keeps the choice in its own storage, under \`${THEME_STORAGE_KEY}\`. The choice stays in your browser and is not sent to us.`,
+            `**Theme:** the page follows the setting of your device until you press the theme switch at the top of the page; then your browser keeps the choice in its own storage, under \`${THEME_STORAGE_KEY}\`. The choice stays in your browser and is not sent to us.`,
           ],
         },
         'The pages load their fonts, pictures and scripts from trady.efolusi.com itself, apart from the Web Analytics script, which comes from Cloudflare. The site has no form and no sign-in, so it collects nothing you type. A link to GitHub takes you to GitHub, which handles your visit under its own privacy policy.',

@@ -1,54 +1,16 @@
-import {
-  BRAND_MARK_PATH,
-  BRAND_MARK_RATIO,
-  BRAND_MARK_TRANSFORM,
-  BRAND_MARK_VIEWBOX,
-} from './brand-mark-path'
-
 /**
- * The product mark as it appears in UI: the bare otter silhouette, no tile.
- *
- * `size` is the mark box B (24 nav / 20 footer / 40 auth across products): the
- * side of a square with the same area as the rendered ink. The silhouette is
- * wide (ratio ~1.59), so width = size*sqrt(ratio), height = size/sqrt(ratio),
- * with no further multiplier.
- * Ink comes from `currentColor`, set to `var(--logo-mark)` by `.brand-mark` in
- * globals.css, which follows the theme (brand-800 light, brand-300 dark).
- *
- * `tile` is kept for a possible future use; no caller should pass it today.
- * Decorative: the wordmark text next to it carries the name.
+ * The Trady logo as efolusi/efolusi brand/logos draws it, served from public/brand/logos byte for byte: with box in
+ * the header (trady-box-light.svg, trady-box-dark.svg), without box in the footer (trady-light.svg in #8A6100,
+ * trady-dark.svg in #FFD400). Each form has its light and its dark file; the theme shows one. Decorative: the
+ * wordmark beside it carries the name.
  */
-export function BrandMark({
-  size = 24,
-  tile = false,
-  className,
-}: {
-  size?: number
-  tile?: boolean
-  className?: string
-}) {
-  const root = Math.sqrt(BRAND_MARK_RATIO)
-  const width = Math.round(size * root * 100) / 100
-  const height = Math.round((size / root) * 100) / 100
+export function BrandMark({ size = 28, boxed = false, eager = false }: { size?: number; boxed?: boolean; eager?: boolean }) {
+  const name = boxed ? 'trady-box' : 'trady'
+  const load = eager ? ({ fetchPriority: 'high' } as const) : ({ loading: 'lazy' } as const)
   return (
-    <span
-      className={['brand-mark', tile ? 'brand-mark--tile' : null, className]
-        .filter(Boolean)
-        .join(' ')}
-    >
-      <svg
-        className="brand-mark__glyph"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox={BRAND_MARK_VIEWBOX}
-        width={width}
-        height={height}
-        aria-hidden="true"
-        focusable="false"
-      >
-        <g transform={BRAND_MARK_TRANSFORM}>
-          <path d={BRAND_MARK_PATH} fill="currentColor" fillRule="evenodd" clipRule="evenodd" />
-        </g>
-      </svg>
+    <span className={boxed ? 'logo-mark logo-box' : 'logo-mark logo-bare'} aria-hidden="true">
+      <img className="logo-light" src={`/brand/logos/${name}-light.svg`} width={size} height={size} alt="" {...load} />
+      <img className="logo-dark" src={`/brand/logos/${name}-dark.svg`} width={size} height={size} alt="" {...load} />
     </span>
   )
 }

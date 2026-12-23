@@ -17,7 +17,11 @@
 // src/lib/page-cache.ts.
 import { pathToFileURL } from 'node:url'
 
-export const PAGES = ['/en', '/id', '/en/pricing', '/id/pricing']
+/** Every page of the site in both languages; src/__tests__/live-pages-check.test.ts holds it to the site's own list. */
+export const PAGES = [
+  '/en', '/id', '/en/pricing', '/id/pricing', '/en/compare', '/id/compare', '/en/docs', '/id/docs',
+  '/en/download', '/id/download', '/en/privacy', '/id/privacy', '/en/terms', '/id/terms',
+]
 export const PAGE_CACHE_RULE = /^public, max-age=0, must-revalidate$/i
 /** Cf-Cache-Status values that mean a Cloudflare cache answered instead of the Worker. */
 export const CACHED = ['HIT', 'STALE', 'UPDATING', 'REVALIDATED']

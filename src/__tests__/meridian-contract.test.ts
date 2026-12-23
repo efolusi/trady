@@ -9,10 +9,10 @@ import { viewport } from '@/lib/metadata'
  *
  * A `var()` of a token Meridian no longer defines fails without a word: the declaration
  * is dropped and the browser falls back to its default. A colour copied out of Meridian
- * by hand (the browser bar) stays behind when Meridian moves. And a band that must stay
- * dark in both themes goes light when the token under it changes meaning. Each of these
- * happened in the move from 1.21 to 2.x; each is pinned here against the package that is
- * installed, so the next bump fails here first.
+ * by hand (the browser bar) stays behind when Meridian moves. Both happened in the move
+ * from 1.21 to 2.x; each is pinned here against the package that is installed, so the next
+ * bump fails here first. The contrast of the round-2 design's colour pairs, light and dark,
+ * was measured with the design (its measure/contrast.txt) and is held by Lighthouse in the walk.
  */
 const ROOT = process.cwd()
 const MERIDIAN = join(ROOT, 'node_modules/@efolusi/meridian')
@@ -74,16 +74,6 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-/** The tokens one rule of the site's CSS reads for `property`. */
-function tokensOf(selector: string, property: string): string[] {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
-  const bodies = [...siteCss.matchAll(new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`, 'g'))].map((m) => m[1] ?? '')
-  expect(bodies.length, `no rule for ${selector}`).toBeGreaterThan(0)
-  return bodies.flatMap((body) =>
-    [...body.matchAll(new RegExp(`(?:^|\\n)\\s*${property}\\s*:\\s*var\\((--[a-zA-Z0-9-]+)\\)`, 'g'))].map((m) => m[1] as string),
-  )
-}
-
 describe('the tokens the site reads', () => {
   it('are each defined by the site or by the installed Meridian', () => {
     const defined = new Set([...definedIn(siteCss), ...definedIn(meridianCss)])
@@ -101,31 +91,18 @@ describe('the browser bar', () => {
   })
 })
 
-describe('the brown band', () => {
-  const fill = tokensOf('.mk-site .mk-section--brand', 'background')
-  const inks = [
-    ...tokensOf('.mk-site .mk-section--brand', 'color'),
-    ...tokensOf('.mk-site .mk-section--brand .mk-lede,\n.mk-site .mk-section--brand .mk-prose,\n.mk-site .mk-section--brand .mk-eyebrow', 'color'),
-    ...tokensOf('.paidLede', 'color'),
-    ...tokensOf('.paidHead .title', 'color'),
-    ...tokensOf('.paid p', 'color'),
-    ...tokensOf('.paidTitle', 'color'),
-  ]
-
-  it('is one dark fill, the same in both themes', () => {
-    expect(fill).toHaveLength(1)
-    const [token] = fill as [string]
-    expect(resolve(light, token)).toBe(resolve(dark, token))
-    expect(luminance(resolve(light, token))).toBeLessThan(0.05)
+describe('the logo', () => {
+  it('without box reads at 3:1 or more on the page, in both themes (#8A6100 light, #FFD400 dark)', () => {
+    expect(contrast('#8A6100', resolve(light, '--surface-page'))).toBeGreaterThanOrEqual(3)
+    expect(contrast('#FFD400', resolve(dark, '--surface-page'))).toBeGreaterThanOrEqual(3)
   })
 
-  it('carries text that reads at 4.5:1 or more on it, in both themes', () => {
-    const [token] = fill as [string]
-    expect(inks.length).toBeGreaterThanOrEqual(6)
-    for (const theme of [light, dark]) {
-      for (const ink of inks) {
-        expect(contrast(resolve(theme, ink), resolve(theme, token)), ink).toBeGreaterThanOrEqual(4.5)
-      }
-    }
+  it('with box draws its ink mark at 3:1 or more on the caption yellow', () => {
+    expect(contrast('#1E1A14', '#FFD400')).toBeGreaterThanOrEqual(3)
+  })
+
+  it('shows the dark file only on the dark page', () => {
+    expect(siteCss).toContain('.logo-mark .logo-dark,[data-theme="dark"] .logo-mark .logo-light{display:none}')
+    expect(siteCss).toContain('[data-theme="dark"] .logo-mark .logo-dark{display:block}')
   })
 })

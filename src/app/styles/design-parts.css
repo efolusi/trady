@@ -1,0 +1,92 @@
+/* The approved round-2 design's values for the Meridian 2.18.0 parts, on top of Meridian's own stylesheets (imported in
+   RootDocument from @efolusi/meridian), and the few rules for parts Meridian does not have. Every colour, space and
+   duration is a Meridian token where Meridian has one; each value here is one the design asks Meridian for.
+   Loaded after Meridian (which sits in @layer meridian), so these win. */
+
+/* Values the design sets where Meridian's part has another: type of section heads, cards, badges, post cards and the
+   thread; the tool call's rows; the stat; the marquee's item and edge. */
+.ef-section-head{max-width:720px;margin-bottom:var(--head-gap)}
+.ef-section-head__title{font-size:clamp(var(--text-3xl),3.4vw,var(--text-5xl));font-weight:700;line-height:1.1;letter-spacing:-.02em}
+.ef-section-head__lede{line-height:1.65}
+.ef-feature-card__title{font-size:var(--text-xl);font-weight:650;line-height:1.25;letter-spacing:-.01em}
+.ef-feature-card__body{line-height:1.5}
+.ef-badge{gap:6px;height:24px;padding:0 10px;border-radius:var(--radius-full);font:600 var(--text-xs)/1 var(--font-sans)}
+.ef-badge--outline{font-family:var(--font-mono);font-weight:var(--weight-medium)}
+.ef-postcard__disc{width:36px;height:36px}
+.ef-postcard__label{font-weight:var(--weight-semibold)}
+.ef-postcard__path{font-weight:var(--weight-medium)}
+.ef-postcard__text{line-height:1.5}
+.ef-postcard__media>img{display:block;width:100%}
+.ef-postcard__alt{background:var(--sand-950);color:var(--sand-50);font:700 10px/16px var(--font-sans);letter-spacing:.06em}
+.ef-postcard__facts dd{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.ef-thread__who{font-weight:var(--weight-semibold)}
+.ef-thread__disc{width:24px;height:24px}
+.ef-bubble{max-width:85%}
+.ef-bubble__content{line-height:1.65}
+.ef-toolcall__label{overflow-wrap:anywhere}
+.ef-toolcall__state{gap:var(--space-1);color:var(--ok)}
+.ef-toolcall__row{grid-template-columns:max-content minmax(0,1fr)}
+.ef-toolcall__val{overflow-wrap:anywhere}
+.ef-stat__label{font-weight:var(--weight-medium)}
+.ef-stat__value{font-weight:var(--weight-semibold);letter-spacing:-.01em}
+.ef-marquee{border-block:1px solid var(--border-default)}
+.ef-marquee__list{clip-path:inset(50%)}
+.ef-marquee__viewport{mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ef-marquee__item{font-weight:var(--weight-medium);letter-spacing:.06em}
+.ef-marquee__item::after{width:4px;height:4px;background:var(--hl-ink)}
+@media (prefers-reduced-motion:reduce){.ef-thread[data-animate] .ef-thread__msg{animation:none}}
+
+/* Rules Meridian's parts do not have: the section tones' buttons, focus ring and lede; a linked feature card's lift;
+   icon sizes of the site's own glyphs inside the parts; the tone card's badge and code; the thread's deal-in order;
+   the bubble's colours; the counter's live and final numbers. */
+.ef-section[data-tone="band-strong"] .btn-primary{background:var(--tone-band-strong-action);color:var(--tone-band-strong-on-action)}
+.ef-section[data-tone="band-strong"] .btn-secondary{background:transparent;border-color:var(--tone-band-strong-edge);color:var(--tone-band-strong-on-fill)}
+.ef-section[data-tone="band-strong"] :focus-visible{outline-color:var(--sand-950)}
+.ef-section[data-tone="band-dark"] :focus-visible{outline-color:var(--copper-400)}
+.ef-section[data-tone="band"] .ef-section-head__lede{color:var(--text-on-brand-muted)}
+.ef-section[data-tone="band-strong"] .ef-section-head__lede{color:var(--tone-band-strong-muted)}
+.ef-section[data-tone="band-dark"] .ef-section-head__lede{color:var(--tone-band-dark-muted)}
+@media (hover:hover){a.ef-feature-card:hover,a.ef-feature-card.is-hover{transform:translateY(-2px);box-shadow:var(--shadow-md);color:inherit}}
+.ef-feature-card__icon .i{width:22px;height:22px}
+.ef-feature-card[data-tone] .ef-feature-card__body{opacity:.86}
+.ef-feature-card[data-tone] .ef-badge--success{background:rgba(255,255,255,.7);color:var(--status-success-text)}
+.ef-feature-card :not(pre)>code{background:color-mix(in oklch,currentColor 8%,transparent);border-color:color-mix(in oklch,currentColor 16%,transparent);color:inherit}
+.ef-badge .i{width:14px;height:14px}
+.on-dark .ef-badge--outline,.ef-section[data-tone="band-dark"] .ef-badge--outline{border-color:var(--tone-band-dark-edge);color:var(--tone-band-dark-on-fill)}
+.ef-postcard__disc .i{width:18px;height:18px}
+.ef-thread__msg>:is(.ef-toolcall,.ef-postcard){width:100%}
+.ef-thread__disc .i{width:14px;height:14px}
+.ef-thread[data-animate] .ef-thread__msg:nth-child(2){animation-delay:400ms}
+.ef-thread[data-animate] .ef-thread__msg:nth-child(3){animation-delay:800ms}
+.ef-thread[data-animate] .ef-thread__msg:nth-child(4){animation-delay:1200ms}
+.ef-bubble[data-variant="default"] .ef-bubble__content{background:var(--accent);color:var(--accent-contrast)}
+.ef-bubble[data-variant="secondary"] .ef-bubble__content{background:var(--surface-sunken);color:var(--text-primary)}
+.no-js .ef-counter__final,.ef-counter[data-done] .ef-counter__final{opacity:1}
+.ef-counter[data-done] .ef-counter__live{visibility:hidden}
+
+/* Where the design's own base rules (unlayered) now meet Meridian's part rules (in @layer meridian), the values the
+   approved render had: the section's padding (base.css pads every <section>), the hero without its own padding and
+   title width, the tool call's label and body as blocks, the post card's meta at full width, the badge's 1px edge, the
+   feature card body pulled up to its title, the bubble without an edge. Each is a value to bring to Meridian. */
+.ef-section{padding-block:var(--section-y,var(--space-24))}
+.ef-hero{padding-block:0}
+.ef-hero__title{max-width:none}
+.ef-hero__actions{margin-top:0}
+.ef-toolcall__label{display:block}
+.ef-toolcall__body{display:block}
+.ef-toolcall__val{color:var(--text-primary)}
+.ef-postcard__meta{max-width:none}
+.ef-marquee__list{margin:-1px}
+.ef-badge{border-width:1px;border-style:solid}
+.ef-badge--success{border-color:transparent}
+.ef-feature-card__body{margin-top:calc(var(--space-2) - var(--space-4))}
+.ef-bubble{gap:normal}
+.ef-bubble__content{border:0;max-width:none}
+
+/* The approved dark render's colours for the brand band and the dark panel, its muted text, the stage and the large shadow, where
+   Meridian 2.18.0's dark values differ (Meridian's own reduced-motion and pressed tokens are left as they are). */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface-brand:#3A2418;--text-on-brand:#F4E9D2;--text-on-brand-muted:rgba(244,233,210,.75);--surface-stage:#2A1D15;--status-success-bg:#1C2B1F;--status-success-text:#5FB86E;--shadow-xl:0 0 0 1px #3A322A,0 24px 64px rgba(0,0,0,.5);--tone-band-dark-fill:#3A2418}}
+:root[data-theme="dark"]{--surface-brand:#3A2418;--text-on-brand:#F4E9D2;--text-on-brand-muted:rgba(244,233,210,.75);--surface-stage:#2A1D15;--status-success-bg:#1C2B1F;--status-success-text:#5FB86E;--shadow-xl:0 0 0 1px #3A322A,0 24px 64px rgba(0,0,0,.5);--tone-band-dark-fill:#3A2418}
+
+/* The strip of commands shows them as they are typed, lowercase (Meridian's Marquee sets capitals). */
+.ef-marquee__item{text-transform:none}

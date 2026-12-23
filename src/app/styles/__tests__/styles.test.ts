@@ -1,0 +1,107 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+/**
+ * What the stylesheets promise, read from the CSS as the browser gets it (the files in the order RootDocument
+ * loads them). Motion: nothing moves for more than 5 seconds by itself, nothing needs a button to stop, and
+ * reduced motion shows the finished frame.
+ */
+const dir = join(process.cwd(), 'src/app/styles')
+const read = (f: string) => readFileSync(join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const meridian = ['marketing/Marquee.css', 'marketing/Thread.css', 'marketing/Reveal.css', 'marketing/Counter.css'].map((f) =>
+  readFileSync(join(process.cwd(), 'node_modules/@efolusi/meridian', f), 'utf8'),
+)
+const css = [...meridian, ...['base.css', 'design-parts.css', 'home.css', 'site.css'].map(read)].join('\n')
+const site = read('site.css')
+
+/** The body of the first rule whose selector is exactly `selector` (the top-level one; a later copy sits in an @media). */
+function rule(source: string, selector: string): string {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const all = [...source.matchAll(new RegExp(`(?:^|[}/])\\s*${escaped}\\{([^}]*)\\}`, 'gm'))]
+  return all[0]?.[1] ?? ''
+}
+const seconds = (value: string) => (value.endsWith('ms') ? Number.parseFloat(value) / 1000 : Number.parseFloat(value))
+
+describe('motion comes to rest', () => {
+  it('shows the caption line finished at rest, and fills it once, ending within 5 seconds', () => {
+    expect(rule(site, '.karaoke span::after')).toContain('animation:none')
+    expect(rule(site, '.karaoke span::after')).toContain('clip-path:inset(0 0 0 0)')
+    const run = rule(site, '.karaoke.run span::after')
+    expect(run).toContain('animation-iteration-count:1')
+    expect(run).toContain('animation-fill-mode:both')
+    const duration = seconds(/animation-duration:([\d.]+m?s)/.exec(run)?.[1] ?? '99s')
+    const delays = [...css.matchAll(/\.karaoke span:nth-child\(\d\)::after\{animation-delay:([\d.]+m?s)\}/g)].map((m) => seconds(m[1] ?? '0'))
+    expect(delays.length).toBeGreaterThan(0)
+    expect(Math.max(0, ...delays) + duration).toBeLessThanOrEqual(5)
+  })
+
+  it('runs the dashes of a picture a few times and stops within 5 seconds', () => {
+    expect(rule(site, '.flow-line')).toBe('animation:none')
+    const [, dur, count] = /animation:flow ([\d.]+m?s) linear (\d+)/.exec(rule(site, '.ef-stage.run .flow-line')) ?? []
+    expect(seconds(dur ?? '99s') * Number(count)).toBeLessThanOrEqual(5)
+  })
+
+  it('stands the strip of commands still, and moves it only under the pointer or by hand', () => {
+    expect(rule(site, '.ef-marquee__track')).toBe('animation-play-state:paused')
+    expect(site).toMatch(/@media \(hover:hover\)\{\.ef-marquee:hover \.ef-marquee__track\{animation-play-state:running\}\}/)
+    expect(rule(site, '.ef-marquee__viewport')).toContain('overflow-x:auto')
+  })
+
+  it('loops nothing forever in the site’s own rules once site.css is applied', () => {
+    // The only infinite animation left is the marquee's track, which stands paused unless pointed at.
+    const infinite = [...css.matchAll(/([^{}]+)\{[^}]*animation:[^;}]*infinite[^}]*\}/g)].map((m) => (m[1] ?? '').trim())
+    for (const selector of infinite) expect(['.karaoke span::after', '.ef-marquee__track'], selector).toContain(selector)
+  })
+
+  it('shows the finished frame under reduced motion', () => {
+    // Every word of the caption line stands yellow, the last one too.
+    expect(site).toContain('@media (prefers-reduced-motion:reduce){.karaoke span:nth-child(n)::after{clip-path:inset(0 0 0 0)}}')
+    expect(site).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\.karaoke\.run span::after\{animation:none\}\.ef-stage\.run \.flow-line\{animation:none\}\}/)
+    expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\{[\s\S]*?\.ef-marquee__track\{animation:none\}/)
+  })
+})
+
+describe('the header', () => {
+  it('sets the first menu link 32px from the logo: the bar gap and the menu margin add up to 32', () => {
+    expect(rule(css, '.bar')).toContain('gap:var(--space-6)')
+    expect(rule(site, '.nav-links')).toBe('margin-inline-start:calc(32px - var(--space-6))')
+  })
+})
+
+describe('a page without JavaScript', () => {
+  it('hides the controls that need it, and keeps the page readable', () => {
+    expect(site).toContain('html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.js) .player-play{display:none}')
+  })
+})
+
+describe('the download page', () => {
+  it('draws the three system cards of even height and lets the install line wrap without cutting a word', () => {
+    expect(rule(site, '.os-cards')).toBe('align-items:stretch')
+    expect(rule(site, '.os .cmd-long code')).toBe('overflow-wrap:normal;word-break:normal;white-space:normal')
+  })
+})
+
+describe('the home hero', () => {
+  it('sets the clip card on the right edge line of the page', () => {
+    expect(site).toContain('@media (min-width:1081px){.hero-post{inset-inline-end:0}}')
+  })
+})
+
+describe('the header between 1081 and 1240px', () => {
+  it('lets the GitHub button step out, so the tools stay inside the content edges', () => {
+    expect(site).toContain('@media (min-width:1081px) and (max-width:1240px){.head-actions .btn-secondary.hide-s{display:none}}')
+  })
+})
+
+describe('the strip of commands', () => {
+  it('shows the commands lowercase, as they are typed', () => {
+    expect(read('design-parts.css')).toContain('.ef-marquee__item{text-transform:none}')
+  })
+})
+
+describe('the home hero from 761 to 1080px', () => {
+  it('ends the tool-call card before the clip card, so they never overlap', () => {
+    expect(site).toContain('@media (min-width:761px) and (max-width:1080px){.hero-tool{width:calc(100% - 280px - 2 * var(--space-6) - var(--space-4))}}')
+  })
+})

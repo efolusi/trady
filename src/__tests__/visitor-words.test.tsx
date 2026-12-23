@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
+import { GET as llmsFullTxt } from '@/app/llms-full.txt/route'
 import { GET as llmsTxt } from '@/app/llms.txt/route'
 import { dictionaries, LOCALES, type Locale } from '@/lib/i18n'
 import { LEGAL, PARTS } from '@/lib/legal'
@@ -15,7 +16,7 @@ const BASE_IN_PART: Record<Locale, string[]> = { en: [baseWebAnalyticsEn], id: [
  * soon" and nothing else.
  *
  * What is read: every string of the dictionary in both languages, every page rendered (its text,
- * its alt text, its labels and its title), and /llms.txt. The legal pages are read as Trady's own
+ * its alt text, its labels and its title, not its JSON-LD), /llms.txt and /llms-full.txt. The legal pages are read as Trady's own
  * part: the base text around it is PT Efolusi Dunia Teknologi's, copied unchanged under its licence
  * and pinned by hash in legal.test.ts, and changes only in efolusi/efolusi. So is the base's Web
  * Analytics paragraph that the part places in its list as it is ("a sample of about 10 percent" is
@@ -23,7 +24,6 @@ const BASE_IN_PART: Record<Locale, string[]> = { en: [baseWebAnalyticsEn], id: [
  */
 vi.mock('@efolusi/meridian/base.css', () => ({}))
 vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
-vi.mock('@/components/marketing/ThemeCycle', () => ({ ThemeCycle: () => null }))
 vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
 
 /**
@@ -48,13 +48,16 @@ function strings(value: unknown, path = ''): Array<[string, string]> {
 /** What a visitor reads on a rendered page: the text, and the alt, title, label and meta texts. */
 function visible(html: string): string {
   const attrs = [...html.matchAll(/\s(?:alt|title|aria-label|content)="([^"]*)"/g)].map((m) => m[1])
-  const text = html.replace(/<[^>]+>/g, ' ')
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ')
   return [text, ...attrs].join('\n').replaceAll('&#x27;', "'").replaceAll('&amp;', '&')
 }
 
 const PAGES = {
   '': { en: () => import('@/app/en/page'), id: () => import('@/app/id/page') },
   '/pricing': { en: () => import('@/app/en/pricing/page'), id: () => import('@/app/id/pricing/page') },
+  '/compare': { en: () => import('@/app/en/compare/page'), id: () => import('@/app/id/compare/page') },
+  '/docs': { en: () => import('@/app/en/docs/page'), id: () => import('@/app/id/docs/page') },
+  '/download': { en: () => import('@/app/en/download/page'), id: () => import('@/app/id/download/page') },
 } as const
 
 async function rendered(path: keyof typeof PAGES, locale: Locale) {
@@ -90,8 +93,9 @@ describe('words a visitor reads', () => {
     }
   })
 
-  it('/llms.txt says it neither', async () => {
+  it('/llms.txt and /llms-full.txt say it neither', async () => {
     expectReady('llms.txt', await llmsTxt().text())
+    expectReady('llms-full.txt', await llmsFullTxt().text())
   })
 
   it('catches each word and each price it is meant to catch, and lets the rest through', () => {

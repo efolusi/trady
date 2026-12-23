@@ -1,16 +1,16 @@
-import { PricingPage } from '@/components/marketing/PricingPage'
+import { PricingPage } from '@/components/site/PricingPage'
 import { dictionaries } from '@/lib/i18n'
 import { pageMetadata } from '@/lib/metadata'
 
-const t = dictionaries.id
+const meta = dictionaries.id.meta['/pricing']
 
 export const metadata = pageMetadata({
   locale: 'id',
   path: '/pricing',
-  title: t.pricing.meta.title,
-  description: t.pricing.meta.description,
+  title: meta.title,
+  description: meta.description,
 })
 
 export default function IndonesianPricingPage() {
-  return <PricingPage t={t} locale="id" />
+  return <PricingPage locale="id" />
 }

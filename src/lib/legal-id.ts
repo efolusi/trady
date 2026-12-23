@@ -54,7 +54,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
-  updated: '2026-12-23',
+  updated: '2026-12-24',
   meta: {
     title: 'Pemberitahuan privasi',
     description:
@@ -85,7 +85,7 @@ export const privacyPart: LegalPart = {
             '**Permintaan dan keamanan:** situs ini disajikan oleh Cloudflare, penyedia layanan kami (lihat [Dengan siapa kami berbagi data](#sharing)). Cloudflare memproses setiap permintaan, dengan data seperti alamat IP dan peramban Anda, untuk menyajikan dan melindungi situs. Situs ini sendiri tidak menyimpan log permintaan. Saat sebuah halaman gagal dimuat, peramban Anda dapat mengirim laporan singkat tentang kegagalan itu kepada Cloudflare. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs.',
             webAnalytics,
             '**Bahasa:** saat Anda membuka trady.efolusi.com tanpa bahasa di alamatnya, situs memilih bahasa Inggris atau bahasa Indonesia dari negara yang ditemukan Cloudflare untuk alamat IP Anda. Situs ini sendiri tidak menyimpan negara itu. Saat Anda membuka halaman dalam satu bahasa, cookie bernama `lang` mengingat bahasa itu selama satu tahun. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dalam bahasa Anda.',
-            `**Tema:** saat Anda memilih terang, gelap, atau pengaturan perangkat Anda dengan tombol tema di bagian atas halaman, peramban Anda menyimpan pilihan itu di penyimpanannya sendiri, dengan nama \`${THEME_STORAGE_KEY}\`. Pilihan itu tetap di peramban Anda dan tidak dikirim kepada kami.`,
+            `**Tema:** halaman mengikuti pengaturan perangkat Anda sampai Anda menekan tombol tema di bagian atas halaman; setelah itu peramban Anda menyimpan pilihan itu di penyimpanannya sendiri, dengan nama \`${THEME_STORAGE_KEY}\`. Pilihan itu tetap di peramban Anda dan tidak dikirim kepada kami.`,
           ],
         },
         'Halaman situs ini memuat fon, gambar, dan skripnya dari trady.efolusi.com sendiri, kecuali skrip Web Analytics, yang berasal dari Cloudflare. Situs ini tidak punya formulir dan tidak punya fitur masuk, jadi tidak mengumpulkan apa pun yang Anda ketik. Tautan ke GitHub membawa Anda ke GitHub, yang menangani kunjungan Anda menurut kebijakan privasinya sendiri.',

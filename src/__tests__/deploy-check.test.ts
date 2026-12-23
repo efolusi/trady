@@ -84,6 +84,8 @@ describe('the deploy workflow never goes backwards', () => {
     ['no release field', '{"ok":true}'],
     ['a build outside CI', '{"ok":true,"release":"dev"}'],
     ['"none"', '{"ok":true,"release":"none"}'],
+    ['a full sha that is not in the history', health('0123456789abcdef0123456789abcdef01234567')],
+    ['a short sha', health('abc1234')],
   ])('fails closed on %s', (_, answer) => {
     expect(deploy('next', answer).status).not.toBe(0)
   })

@@ -39,6 +39,14 @@ export function GET(): Response {
 > into short captioned clips on your own machine. It has no account and no hosted
 > service, and it costs nothing.
 
+## Facts
+- Licence: ${LICENSE_NAME}, free of charge, no account. A paid plan is coming soon.
+- Systems: macOS, Linux and Windows, each on amd64 and arm64.
+- Version: ${LATEST_RELEASE}.
+- Made and published by Sugeng Agung Suganda: the command line (AGPL-3.0). This site and the paid plan: PT Efolusi
+  Dunia Teknologi.
+- Contact: hi@efolusi.com (PT Efolusi Dunia Teknologi).
+
 ## What it does
 - It keeps the path of a recording and makes a transcript on your machine with
   whisper.cpp, with the time of each word.
@@ -61,7 +69,7 @@ export function GET(): Response {
   cropped to 9:16 that follow the speaker; motion graphics from built-in
   templates; scripts and audio from the same transcript; a local MCP server so
   an agent can write a title, a hook and hashtags for each clip; a Homebrew
-  install that also brings ffmpeg and whisper.cpp along with Trady.
+  install that brings ffmpeg and whisper.cpp with it.
 - A paid plan: apps for Mac, iPhone and iPad, an editor for motion graphics,
   rendering on a hosted service for a slow computer, review links and sync.
 
@@ -88,9 +96,11 @@ export function GET(): Response {
 - Checked against commit ${CHECKED_COMMIT} of ${REPO_URL}
 
 ## Links
-- English: ${base}/en
-- Indonesian: ${base}/id
-- Source: ${REPO_URL}
+- [Overview](${base}/en): what Trady does, the demo run and the questions people ask (Indonesian: ${base}/id)
+- [Docs](${base}/en/docs): the guides and all 27 commands; the full text for agents: ${base}/llms-full.txt
+- [Download](${base}/en/download): every way to install, and what else it needs
+- [The free command line and the paid plan](${base}/en/pricing), and [Trady beside other ways to get clips](${base}/en/compare)
+- [Source](${REPO_URL}), with the guides in docs/features and AGENTS.md
 `
   return new Response(body, {
     headers: {

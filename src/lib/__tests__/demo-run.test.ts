@@ -4,18 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { MAX_CLIP_SECONDS, MIN_CLIP_SECONDS, momentCount } from '../cli-facts'
 import { MOMENT_CATEGORIES } from '../i18n'
-import {
-  at,
-  jsonLines,
-  MOMENT_FIELDS,
-  outputLines,
-  pick,
-  pickedMoment,
-  RAW,
-  DEMO_CLIP,
-  DEMO_RECORDING,
-  SHOWN,
-} from '../demo-run'
+import { at, clock, DEMO, DEMO_CLIP, DEMO_RECORDING, MOMENT_FIELDS, pick, pickedMoment, RAW, seconds } from '../demo-run'
 
 /**
  * The outputs on the page are what the released command line printed, held to the files it
@@ -28,7 +17,14 @@ const files = readdirSync(DIR).filter((f) => f.endsWith('.json'))
 
 describe('the files of the demo run', () => {
   it('are JSON the command line printed: ok, its command, and the release that printed it', () => {
-    expect(files.sort()).toEqual(['clip-create.json', 'clip-list.json', 'moment-list.json', 'source-add.json'])
+    expect(files.sort()).toEqual([
+      'clip-create.json',
+      'clip-list.json',
+      'moment-create.json',
+      'moment-list.json',
+      'source-add.json',
+      'transcript-create.json',
+    ])
     for (const file of files) {
       const json = JSON.parse(readFileSync(join(DIR, file), 'utf8')) as { ok: boolean; meta: { version: string; contract: number } }
       expect(json.ok, file).toBe(true)
@@ -46,34 +42,41 @@ describe('the files of the demo run', () => {
   })
 })
 
-describe('what the page shows of them', () => {
-  it.each(Object.keys(SHOWN) as Array<keyof typeof SHOWN>)('has every field it shows for %s', (output) => {
-    for (const path of SHOWN[output]) {
-      expect(at(RAW[output], path), `${output}: ${path.join('.')}`).toBeDefined()
-    }
-    expect(outputLines(output).length).toBeGreaterThan(2)
-  })
-
+describe('what the pages show of them', () => {
   it('trims without changing a value', () => {
     const raw = { a: 1, b: { c: [{ d: 'x', e: 'y' }], f: 2 } }
     expect(pick(raw, [['a'], ['b', 'c', 0, 'd']])).toEqual({ a: 1, b: { c: [{ d: 'x' }] } })
     expect(pick(raw, [['missing']])).toBeUndefined()
   })
 
-  it('prints JSON that parses back to the trimmed value, two levels deep and compact below', () => {
-    const value = { ok: true, data: { model: 'm', segments: [{ text: 'a' }] } }
-    const lines = jsonLines(value)
-    expect(JSON.parse(lines.join('\n'))).toEqual(value)
-    expect(lines).toEqual(['{', '  "ok": true,', '  "data": {', '    "model": "m",', '    "segments": [{"text":"a"}]', '  }', '}'])
-    for (const output of Object.keys(SHOWN) as Array<keyof typeof SHOWN>) {
-      expect(JSON.parse(outputLines(output).join('\n'))).toEqual(pick(RAW[output], SHOWN[output]))
-    }
-  })
-
-  it('shows the moment the run picked, with the fields the hero names', () => {
+  it('shows the moment the run picked, with the fields the pages name', () => {
     const moment = pickedMoment()
     expect(Object.keys(moment)).toEqual([...MOMENT_FIELDS])
     expect(moment).toEqual(pick(at(RAW.moments, ['data', 'moments', 0]), MOMENT_FIELDS.map((f) => [f])))
+  })
+
+  it('states each time and name as the run printed it', () => {
+    // The figures the home page shows: 9 s to transcribe and 7 s to cut, 2:32 and 0:52, a3f1c884.mp4.
+    expect(DEMO.transcribeSec).toBe(Math.round(RAW.transcriptCreate.meta.duration_ms / 1000))
+    expect(DEMO.cutSec).toBe(Math.round(RAW.clipCreate.meta.duration_ms / 1000))
+    expect(DEMO.stepTimes).toEqual([
+      seconds(RAW.sourceAdd.meta.duration_ms),
+      seconds(RAW.transcriptCreate.meta.duration_ms),
+      seconds(RAW.momentCreate.meta.duration_ms),
+      seconds(RAW.clipCreate.meta.duration_ms),
+    ])
+    expect(clock(DEMO_RECORDING.durationSec)).toBe('2:32')
+    expect(clock(pickedMoment().end_sec)).toBe('0:52')
+    // A clip is named after the first 8 characters of its moment (moment.go lines 267 and 268).
+    expect(DEMO.clipFile).toBe(`${pickedMoment().id.slice(0, 8)}.mp4`)
+    expect(DEMO.cutLine).toContain(`moment ${pickedMoment().id.slice(0, 8)}`)
+  })
+
+  it('writes a short time with one decimal and a longer one in whole seconds', () => {
+    expect(seconds(376)).toBe('0.4 s')
+    expect(seconds(1788)).toBe('1.8 s')
+    expect(seconds(9029)).toBe('9 s')
+    expect(seconds(25614)).toBe('26 s')
   })
 })
 

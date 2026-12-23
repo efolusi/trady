@@ -16,7 +16,6 @@ import { LEGAL_VERSION } from '@/lib/legal-base-en.js'
  */
 vi.mock('@efolusi/meridian/base.css', () => ({}))
 vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
-vi.mock('@/components/marketing/ThemeCycle', () => ({ ThemeCycle: () => null }))
 vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
 
 const PAGES = [
@@ -24,6 +23,9 @@ const PAGES = [
   { path: '/privacy', load: { en: () => import('../en/privacy/page'), id: () => import('../id/privacy/page') } },
   { path: '/terms', load: { en: () => import('../en/terms/page'), id: () => import('../id/terms/page') } },
   { path: '/pricing', load: { en: () => import('../en/pricing/page'), id: () => import('../id/pricing/page') } },
+  { path: '/compare', load: { en: () => import('../en/compare/page'), id: () => import('../id/compare/page') } },
+  { path: '/docs', load: { en: () => import('../en/docs/page'), id: () => import('../id/docs/page') } },
+  { path: '/download', load: { en: () => import('../en/download/page'), id: () => import('../id/download/page') } },
 ] as const
 
 describe.each(PAGES)('the page at /<language>$path', ({ path, load }) => {
@@ -40,10 +42,10 @@ describe.each(PAGES)('the page at /<language>$path', ({ path, load }) => {
     expect(og.url).toBe(`/${locale}${path}`)
     expect(og.locale).toBe(locale === 'id' ? 'id_ID' : 'en_US')
     expect(og.alternateLocale).toEqual([other === 'id' ? 'id_ID' : 'en_US'])
-    expect(og.images.map((i) => i.url)).toEqual([`/og/${locale}.png`])
+    expect(og.images.map((i) => i.url)).toEqual([`/og/${locale}${path.replace('/', '-')}.png`])
     const twitter = metadata.twitter as { card: string; images: string[]; title: string; description: string }
     expect(twitter.card).toBe('summary_large_image')
-    expect(twitter.images).toEqual([`/og/${locale}.png`])
+    expect(twitter.images).toEqual([`/og/${locale}${path.replace('/', '-')}.png`])
     expect(twitter.title).toBe(og.title)
   })
 
@@ -62,13 +64,13 @@ describe.each(PAGES)('the page at /<language>$path', ({ path, load }) => {
 })
 
 describe('every page of the site', () => {
-  // Lighthouse and search engines read the description; each of the eight pages needs one of its own.
+  // Lighthouse and search engines read the description; each of the fourteen pages needs one of its own.
   it('has a description no other page has', async () => {
     const all = await Promise.all(PAGES.flatMap(({ load }) => LOCALES.map(async (l) => (await load[l]()).metadata)))
     const descriptions = all.map((m) => m.description)
-    expect(descriptions).toHaveLength(8)
+    expect(descriptions).toHaveLength(14)
     for (const d of descriptions) expect(typeof d === 'string' && d.length >= 50, String(d)).toBe(true)
-    expect(new Set(descriptions).size).toBe(8)
+    expect(new Set(descriptions).size).toBe(14)
   })
 })
 
@@ -76,16 +78,16 @@ describe('the landing page', () => {
   it('leads with its own name in the title, once, and says what it is', async () => {
     for (const locale of LOCALES) {
       const { metadata } = await (locale === 'en' ? import('../en/page') : import('../id/page'))
-      expect(metadata.title).toEqual({ absolute: dictionaries[locale].meta.title })
-      expect(dictionaries[locale].meta.title.match(/Trady/g)).toHaveLength(1)
-      expect(metadata.description).toBe(dictionaries[locale].meta.description)
+      expect(metadata.title).toEqual({ absolute: dictionaries[locale].meta[''].title })
+      expect(dictionaries[locale].meta[''].title.match(/Trady/g)).toHaveLength(1)
+      expect(metadata.description).toBe(dictionaries[locale].meta[''].description)
     }
   })
 
   it('does not sell a service in its description or its card', () => {
     for (const locale of LOCALES) {
       const { meta } = dictionaries[locale]
-      const text = [meta.title, meta.description, meta.imageAlt, meta.card.line, meta.card.foot].join(' ')
+      const text = [meta[''].title, meta[''].description, meta.imageAlt, meta.card.line, meta.card.foot].join(' ')
       expect(text).not.toMatch(/Start free|Mulai gratis|per minute|billed|credit|Pricing|Harga/)
     }
   })
@@ -95,7 +97,7 @@ describe('the legal pages', () => {
   const KINDS = ['terms', 'privacy'] as const
 
   it.each(LOCALES)('render every section of the composed document, with a contents list, in %s', async (locale) => {
-    const { LegalDocument } = await import('@/components/marketing/LegalDocument')
+    const { LegalPage: LegalDocument } = await import('@/components/site/LegalPage')
     for (const kind of KINDS) {
       const doc = LEGAL[locale][kind]
       const html = renderToStaticMarkup(<LegalDocument doc={doc} locale={locale} path={`/${kind}`} />)
@@ -109,7 +111,7 @@ describe('the legal pages', () => {
   })
 
   it.each(LOCALES)('show the version and date of the base text, in %s', async (locale) => {
-    const { LegalDocument } = await import('@/components/marketing/LegalDocument')
+    const { LegalPage: LegalDocument } = await import('@/components/site/LegalPage')
     for (const kind of KINDS) {
       const html = renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} path={`/${kind}`} />)
       expect(html).toContain(LEGAL_VERSION)
@@ -119,21 +121,22 @@ describe('the legal pages', () => {
   it.each(LOCALES)('date each page by the later of the base text and its part, in %s', async (locale) => {
     // The base's section "Changes to this notice" promises a new date with each change, so each part
     // gives the day it last changed and composeLegal shows the later of that and the base's date.
-    const { LegalDocument } = await import('@/components/marketing/LegalDocument')
+    const { LegalPage: LegalDocument } = await import('@/components/site/LegalPage')
     const html = (kind: (typeof KINDS)[number]) =>
       renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} path={`/${kind}`} />)
-    // The base changed on 23 December 2026, after the terms part (21 December); the privacy part on the same day.
+    // The base changed on 23 December 2026, after the terms part (21 December); the privacy part changed on
+    // 24 December (the theme switch has two states now), so the privacy page shows that day.
     expect(PARTS[locale].terms.updated).toBe('2026-12-21')
-    expect(PARTS[locale].privacy.updated).toBe('2026-12-23')
-    const line = locale === 'en' ? 'Last updated 23 December 2026' : 'Terakhir diperbarui 23 Desember 2026'
-    for (const kind of KINDS) {
-      expect(LEGAL[locale][kind].updated).toBe('2026-12-23')
-      expect(html(kind)).toContain(line)
-    }
+    expect(PARTS[locale].privacy.updated).toBe('2026-12-24')
+    const day = (d: number) => (locale === 'en' ? `Last updated ${d} December 2026` : `Terakhir diperbarui ${d} Desember 2026`)
+    expect(LEGAL[locale].terms.updated).toBe('2026-12-23')
+    expect(html('terms')).toContain(day(23))
+    expect(LEGAL[locale].privacy.updated).toBe('2026-12-24')
+    expect(html('privacy')).toContain(day(24))
   })
 
   it.each(LOCALES)('leave no placeholder, token or retired notice in the page, in %s', async (locale) => {
-    const { LegalDocument } = await import('@/components/marketing/LegalDocument')
+    const { LegalPage: LegalDocument } = await import('@/components/site/LegalPage')
     for (const kind of KINDS) {
       const html = renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} path={`/${kind}`} />)
       expect(html).not.toMatch(/<mark|\{lang\}|\{terms\}|\{privacy\}|\*\*|\]\(|TBD|TODO/)
@@ -144,7 +147,7 @@ describe('the legal pages', () => {
   })
 
   it('refuse a block they cannot draw, instead of dropping it', async () => {
-    const { LegalDocument } = await import('@/components/marketing/LegalDocument')
+    const { LegalPage: LegalDocument } = await import('@/components/site/LegalPage')
     const doc = LEGAL.en.terms
     const broken = { ...doc, sections: [{ id: 'x', head: 'X', blocks: [{ table: { head: [], rows: [] } }] }] }
     expect(() => renderToStaticMarkup(<LegalDocument doc={broken as unknown as typeof doc} locale="en" path="/terms" />)).toThrow(
@@ -161,19 +164,23 @@ describe('the legal pages', () => {
 })
 
 describe('what a crawler is told', () => {
-  it('lists the language pages and the legal pages, and no page that is gone', async () => {
+  it('lists every page in both languages, each with the day it changed and its language links', async () => {
     const { default: sitemap } = await import('../sitemap')
-    const urls = sitemap().map((entry) => entry.url)
-    expect(urls).toEqual([
-      'https://trady.efolusi.com/en',
-      'https://trady.efolusi.com/id',
-      'https://trady.efolusi.com/en/pricing',
-      'https://trady.efolusi.com/id/pricing',
-      'https://trady.efolusi.com/en/terms',
-      'https://trady.efolusi.com/id/terms',
-      'https://trady.efolusi.com/en/privacy',
-      'https://trady.efolusi.com/id/privacy',
-    ])
+    const entries = sitemap()
+    const site = 'https://trady.efolusi.com'
+    const paths = ['', '/pricing', '/compare', '/docs', '/download', '/privacy', '/terms']
+    expect(entries.map((e) => e.url)).toEqual(paths.flatMap((p) => [`${site}/en${p}`, `${site}/id${p}`]))
+    for (const entry of entries) {
+      const path = entry.url.replace(/^https:\/\/trady\.efolusi\.com\/(en|id)/, '')
+      expect(entry.lastModified, entry.url).toMatch(/^2026-\d\d-\d\d$/)
+      expect(entry.alternates?.languages, entry.url).toEqual({
+        en: `${site}/en${path}`,
+        id: `${site}/id${path}`,
+        'x-default': `${site}/en${path}`,
+      })
+    }
+    // A legal page is dated by its composed document, not by the build.
+    expect(entries.find((e) => e.url === `${site}/en/privacy`)?.lastModified).toBe(LEGAL.en.privacy.updated)
   })
 
   it('allows the production origin, and only that, except the framework error page', async () => {
@@ -224,13 +231,11 @@ describe('what a crawler is told', () => {
 })
 
 describe('the social cards', () => {
-  it('are two route files that each render the card of their own language', async () => {
+  it('are one static route that renders the card of each page and language', async () => {
     const { readFileSync } = await import('node:fs')
-    for (const locale of LOCALES) {
-      const source = readFileSync(`src/app/og/${locale}.png/route.tsx`, 'utf8')
-      expect(source).toContain(`cardResponse('${locale}')`)
-      expect(source).toContain("dynamic = 'force-static'")
-    }
+    const source = readFileSync('src/app/og/[card]/route.tsx', 'utf8')
+    expect(source).toContain("dynamic = 'force-static'")
+    expect(source).toContain('dynamicParams = false')
   })
 
   it('say something different in each language', () => {
