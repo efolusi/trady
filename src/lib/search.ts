@@ -62,10 +62,11 @@ export function homeRecords(locale: Locale): Json[] {
       license: LICENSE_URL,
       sameAs: [REPO_URL],
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
-      // The open-source command line is held by its author in person; the company publishes the site and the paid plan.
+      // The open-source command line is made and published by its author in person (the legal text says so); the
+      // company is the publisher of the site and the paid plan (the WebSite record).
       author: CLI_AUTHOR,
       copyrightHolder: CLI_AUTHOR,
-      publisher: { '@id': ORGANIZATION_ID },
+      publisher: CLI_AUTHOR,
     },
   ]
 }
