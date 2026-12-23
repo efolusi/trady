@@ -42,8 +42,8 @@ jobs:
       # Build before any secret is on disk or in the environment.
       - run: pnpm exec opennextjs-cloudflare build
       # A deploy never goes backwards: the tag's commit must hold the commit the live site
-      # reports. An unreadable answer stops the deploy. A rollback is a manual run with
-      # "rollback" ticked (scripts/check-deploy.sh refuses it in a run a tag started).
+      # reports, and an unreadable answer stops the deploy. A rollback is a manual run with
+      # "rollback" ticked: it does not read the live site, which may be down.
       - name: No deploy backwards
         shell: bash
         env:
@@ -51,12 +51,20 @@ jobs:
           LIVE_URL: https://trady.efolusi.com/healthz
           ROLLBACK: ${{ inputs.rollback && '--rollback' || '' }}
         run: |
+          if [ -n "$ROLLBACK" ]; then
+            if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+              echo "::error::a rollback is a run started by hand: no deploy"
+              exit 1
+            fi
+            echo "::warning::rollback: $TAG deploys without a comparison with the live release"
+            exit 0
+          fi
           if ! live=$(curl -fsS --proto '=https' --max-time 20 --retry 3 "$LIVE_URL" | jq -er .release); then
             echo "::error::cannot read the live release from $LIVE_URL: no deploy"
             exit 1
           fi
-          sh scripts/check-deploy.sh "$TAG" "$live" ${ROLLBACK:+"$ROLLBACK"}
-          if [ -z "$ROLLBACK" ] && ! git merge-base --is-ancestor "$live" "$GITHUB_SHA"; then
+          sh scripts/check-deploy.sh "$TAG" "$live"
+          if ! git merge-base --is-ancestor "$live" "$GITHUB_SHA"; then
             echo "::error::the tag $TAG does not hold the live commit $live: no deploy"
             exit 1
           fi

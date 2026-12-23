@@ -86,7 +86,14 @@ describe('the deploy workflow never goes backwards', () => {
     ['"none"', '{"ok":true,"release":"none"}'],
   ])('fails closed on %s', (_, answer) => {
     expect(deploy('next', answer).status).not.toBe(0)
-    expect(deploy('next', answer, true).status === 0).toBe(answer.includes('"none"'))
+  })
+
+  it('lets a rollback by hand go on while the site is down, and says so in the log', () => {
+    const run = deploy('old', '', true)
+    expect(run.status).toBe(0)
+    expect(run.stdout).toContain('without a comparison with the live release')
+    expect(deploy('old', '', true, 'push').status).not.toBe(0)
+    expect(deploy('old', '').status).not.toBe(0)
   })
 
   it('lets a rollback asked for by hand put an older release live', () => {

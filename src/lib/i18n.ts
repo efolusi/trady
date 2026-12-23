@@ -368,7 +368,7 @@ const en: Dictionary = {
     title: 'The command line never uploads your footage',
     lede: `Trady makes no network calls. ffmpeg and whisper.cpp read files on your disk, and Trady’s records are sealed with ${STORE_CIPHER} in \`~/.trady\`. A test in the command line’s repository keeps network code out of the program, and \`trady doctor\` prints the rule:`,
     quote: NETWORK_LINE,
-    downloads: 'The only downloads are the installer and the speech model, and you run both.',
+    downloads: 'Trady itself downloads nothing. You fetch it with the install script, Homebrew, Scoop or a release archive, and you download the speech model once.',
   },
   install: {
     title: 'Install the command line',
@@ -658,7 +658,7 @@ const id: Dictionary = {
     title: 'Program ini tidak pernah mengunggah rekaman',
     lede: `Trady tidak melakukan panggilan jaringan. ffmpeg dan whisper.cpp membaca berkas di komputer, dan catatan Trady disegel dengan ${STORE_CIPHER} di \`~/.trady\`. Pengujian di repositori program menjaga kode jaringan tetap di luar, dan \`trady doctor\` mencetak aturannya:`,
     quote: NETWORK_LINE,
-    downloads: 'Unduhan hanya skrip pemasangan dan model ucapan, dan keduanya dijalankan sendiri.',
+    downloads: 'Trady sendiri tidak mengunduh apa pun. Program ini diambil lewat skrip pemasangan, Homebrew, Scoop, atau arsip rilis, dan model ucapan diunduh sendiri satu kali.',
   },
   install: {
     title: 'Pasang program baris perintahnya',
