@@ -134,13 +134,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.play:focus-visible {
-  outline: 2px solid transparent;
-  box-shadow:
-    0 0 0 2px var(--surface-page),
-    0 0 0 4px var(--focus-ring-color);
-}
-
 /* "Demo" on the frame itself, so the label travels with the picture. */
 .badge {
   position: absolute;
@@ -757,18 +750,12 @@
   list-style: none;
   font-weight: var(--weight-semibold);
   color: var(--text-primary);
+  /* Rounds the corners of Meridian's focus ring; the row has no ground or edge of its own. */
+  border-radius: var(--radius-sm);
 }
 
 .needsSummary::-webkit-details-marker {
   display: none;
-}
-
-.needsSummary:focus-visible {
-  outline: 2px solid transparent;
-  border-radius: var(--radius-sm);
-  box-shadow:
-    0 0 0 2px var(--surface-page),
-    0 0 0 4px var(--focus-ring-color);
 }
 
 .needsBody {
@@ -833,6 +820,8 @@
   font-size: 16px;
   line-height: 24px;
   color: var(--text-primary);
+  /* Rounds the corners of Meridian's focus ring; the row has no ground or edge of its own. */
+  border-radius: var(--radius-sm);
 }
 
 .faqQuestion::-webkit-details-marker {
@@ -882,14 +871,6 @@
   .needsSummary:hover .faqMark {
     border-color: var(--text-primary);
   }
-}
-
-.faqQuestion:focus-visible {
-  outline: 2px solid transparent;
-  border-radius: var(--radius-sm);
-  box-shadow:
-    0 0 0 2px var(--surface-page),
-    0 0 0 4px var(--focus-ring-color);
 }
 
 .faqAnswer {

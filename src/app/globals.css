@@ -500,11 +500,6 @@ main[tabindex="-1"]:focus {
   text-decoration: none;
 }
 
-.mk-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 /* The rationed accent. One of these per view: the header carries it on the
    signed-out site, so a hero below it uses --quiet, not a second brand fill.
    --brand-700 rather than the timeline's --brand-500 because a white label on
@@ -693,12 +688,6 @@ main[tabindex="-1"]:focus {
   text-decoration: none;
 }
 
-.mk-wordmark:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-radius: var(--radius-sm);
-}
-
 /* --- Efolusi flagship conformance (signed-out site only) ------------------ */
 
 /* Everything below is scoped to `.mk-site`, the wrapper MarketingShell puts
@@ -790,8 +779,13 @@ html:has(.mk-site) {
 
 /* The brown band: Meridian's cocoa tone, one dark fill in both themes, with
    fixed cream ink. Not --surface-brand, which is a light band in the light theme
-   since Meridian 2.0. */
+   since Meridian 2.0. Meridian's focus ring turns cream on it, where the brown
+   ring would not show; --focus-ring is declared again so it reads these two
+   values here and not the page's. */
 .mk-site .mk-section--brand {
+  --focus-ring-color: var(--cream-50);
+  --focus-ring-offset: var(--tone-cocoa-fill);
+  --focus-ring: 0 0 0 2px var(--focus-ring-offset), 0 0 0 4px var(--focus-ring-color);
   background: var(--tone-cocoa-fill);
   color: var(--cream-50);
 }
@@ -840,13 +834,6 @@ html:has(.mk-site) {
 
 .mk-site .mk-btn:active {
   transform: scale(0.985);
-}
-
-.mk-site .mk-btn:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 2px var(--surface-card),
-    0 0 0 4px var(--focus-ring-color);
 }
 
 .mk-site .mk-btn svg {
@@ -915,12 +902,6 @@ html:has(.mk-site) {
   color: var(--brand-950);
 }
 
-.mk-site .mk-section--brand .mk-btn:focus-visible {
-  box-shadow:
-    0 0 0 2px var(--tone-cocoa-fill),
-    0 0 0 4px var(--cream-50);
-}
-
 /* The text-link secondary action, ending in an arrow. */
 .mk-site .mk-textlink {
   display: inline-flex;
@@ -940,13 +921,6 @@ html:has(.mk-site) {
 .mk-site .mk-textlink:hover {
   color: var(--text-link);
   text-decoration: none;
-}
-
-.mk-site .mk-textlink:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 2px var(--surface-page),
-    0 0 0 4px var(--focus-ring-color);
 }
 
 .mk-site .mk-textlink svg {
@@ -1056,16 +1030,6 @@ html:has(.mk-site) {
 .mk-site .theme-cycle:hover {
   background: var(--surface-sunken);
   color: var(--text-primary);
-}
-
-.mk-site .mk-header__nav a:focus-visible,
-.mk-site .mk-header__lang:focus-visible,
-.mk-site .theme-cycle:focus-visible,
-.mk-site .mk-footer a:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 2px var(--surface-page),
-    0 0 0 4px var(--focus-ring-color);
 }
 
 .mk-site .theme-cycle svg {
@@ -1347,11 +1311,6 @@ html:has(.mk-site) {
   background: var(--surface-sunken);
   color: var(--text-primary);
   text-decoration: none;
-}
-
-.topbar__credits:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 .topbar__credits-label {

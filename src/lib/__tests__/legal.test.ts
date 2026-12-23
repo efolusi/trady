@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { LICENSE_NAME, STORE_CIPHER } from '../cli-facts'
 import { LOCALES } from '../i18n'
 import { LEGAL, PARTS } from '../legal'
+import { webAnalytics as baseWebAnalyticsEn } from '../legal-base-en.js'
+import { webAnalytics as baseWebAnalyticsId } from '../legal-base-id.js'
 import { legalLinks } from '../legal-inline.js'
 import { THEME_STORAGE_KEY } from '../theme'
 
@@ -15,7 +17,7 @@ import { THEME_STORAGE_KEY } from '../theme'
  * that both languages have the same section ids and the same facts.
  */
 
-const BASE_COMMIT = '1f9b9f802ce95589740dd1c6f91ae54112341180'
+const BASE_COMMIT = 'dbab8599a17146f9ec6ff49d80ab1f8d98e04681'
 
 /**
  * SHA-256 of each file as efolusi/efolusi has it at BASE_COMMIT, without our header. Taken from the
@@ -23,9 +25,9 @@ const BASE_COMMIT = '1f9b9f802ce95589740dd1c6f91ae54112341180'
  * fails. A new base commit changes these together with BASE_COMMIT.
  */
 const BASE_SHA256: Record<string, string> = {
-  'legal-base-en.js': '53a90a8757f09232ec2aaf071fe86f00dab4e577cf3c91195f309f9367742545',
-  'legal-base-id.js': 'aeb25b50a8e823238f718fea9b4daa8ffb93d1d66934c32ea4ef07e3a76d887c',
-  'legal-compose.js': '5f7069bc8767d3ec06bc5f8fd1f2d6f49a7996550998014b5d654cf5bf3ed3f6',
+  'legal-base-en.js': '9e1ea66d989a136571186d8493afb5d5a30ec343873d0ed24b83adda3e3e10ea',
+  'legal-base-id.js': 'a78878a1df9b1dd6576ca7d0a1848a68832afc2eac7fadbae1cd404d2da8022a',
+  'legal-compose.js': '2ba0085d8ab918555c37c781f7d9f71135dd963a508d1b509e69688121f53596',
   'legal-inline.js': 'a03aba067fe9df78873d2e5d7513aa3454235ed44658cc420bc71068d92a5deb',
 }
 const COPIES = Object.keys(BASE_SHA256)
@@ -145,17 +147,20 @@ describe.each(LOCALES)("Trady's part (%s)", (lang) => {
     expect(partText(lang, 'privacy')).toContain(`\`${THEME_STORAGE_KEY}\``)
   })
 
-  it('names Cloudflare Web Analytics, which runs on the site, and the config comment agrees', () => {
+  it("names Cloudflare Web Analytics with the base text's own paragraph, and the config comment agrees", () => {
     // Web Analytics is switched on for the zone in the Cloudflare dashboard, outside this code, and
     // Cloudflare adds its beacon to every page it serves (seen in the live HTML on 2026-12-23). No test
     // here can see that switch. This one keeps the notice and the comment in next.config.ts in step.
     expect(readFileSync('next.config.ts', 'utf8')).toMatch(/It is on\./)
+    // The base's paragraph, as it is, in the list of what the site processes (docs/legal-base.md of
+    // efolusi/efolusi, "Cloudflare Web Analytics"), and no paragraph of Trady's own beside it.
+    const base = lang === 'en' ? baseWebAnalyticsEn : baseWebAnalyticsId
+    expect(base).toMatch(lang === 'en' ? /^\*\*Visit statistics:\*\* Cloudflare Web Analytics/ : /^\*\*Statistik kunjungan:\*\* Web Analytics milik Cloudflare/)
+    const site = PARTS[lang].privacy.sections.find((s) => s.id === 'site')
+    const list = site?.blocks.find((b): b is { ul: string[] } => typeof b === 'object' && 'ul' in b)
+    expect(list?.ul).toContain(base)
     const privacy = partText(lang, 'privacy')
-    expect(privacy).toContain(
-      lang === 'en'
-        ? '**Visit statistics:** Cloudflare Web Analytics runs on this website. For each page view it reports to Cloudflare the address of the page, the page you came from, your country, your browser, your operating system, the type of your device and how long the page took to load. It sets no cookie. Legal basis: legitimate interests, to see how the website is used and how fast it loads.'
-        : '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs web ini. Untuk setiap kunjungan halaman, Web Analytics melaporkan kepada Cloudflare alamat halaman, halaman asal Anda, negara Anda, peramban Anda, sistem operasi Anda, jenis perangkat Anda, dan lama halaman dimuat. Web Analytics tidak memasang cookie. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs web dipakai dan seberapa cepat situs web dimuat.',
-    )
+    expect(privacy.split(lang === 'en' ? '**Visit statistics:**' : '**Statistik kunjungan:**')).toHaveLength(2)
     // The one script that does not come from the site itself is named as such.
     expect(privacy).toContain(lang === 'en' ? 'apart from the Web Analytics script' : 'kecuali skrip Web Analytics')
     expect(privacy).toContain(lang === 'en' ? 'Cloudflare (delivery, protection and visit statistics)' : 'Cloudflare (penyajian, perlindungan, dan statistik kunjungan)')

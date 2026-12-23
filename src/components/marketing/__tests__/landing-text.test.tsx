@@ -492,7 +492,9 @@ describe('the glyphs beside each item', () => {
     const t = dictionaries[locale]
     expect(CAPABILITY_ICONS.map((g) => g.length)).toEqual(t.makes.groups.map((g) => g.items.length))
     expect(PAID_ICONS).toHaveLength(t.paid.items.length)
-    for (const name of [...CAPABILITY_ICONS.flat(), ...PAID_ICONS]) expect(svgs, name).toContain(`\n  "${name}": "<svg`)
+    for (const glyph of [...CAPABILITY_ICONS.flat(), ...PAID_ICONS]) {
+      expect(svgs, glyph.name).toContain(`\n  "${glyph.name}": ${JSON.stringify(glyph.svg)}`)
+    }
   })
 })
 

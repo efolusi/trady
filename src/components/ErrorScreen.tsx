@@ -1,6 +1,8 @@
 'use client'
 
-import { Button } from '@efolusi/meridian'
+import '@efolusi/meridian/forms/Button.css'
+import { Button } from '@efolusi/meridian/forms/Button.js'
+import { refreshCwGlyph } from '@efolusi/meridian/icons/refresh-cw.js'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -60,7 +62,7 @@ export function ErrorScreen({
         <h1 className="mk-display-lg">{copy.title}</h1>
         <p className="mk-prose">{copy.body}</p>
         <div className="mk-notfound__actions">
-          <Button size="lg" iconLeft="refresh-cw" onClick={onRetry}>
+          <Button size="lg" iconLeft={refreshCwGlyph} onClick={onRetry}>
             {copy.retry}
           </Button>
           <Link href={home} className="mk-btn mk-btn--outline mk-btn--lg">

@@ -1,8 +1,7 @@
-// Imported once per root layout. This is the only Meridian stylesheet: it pulls in
-// the six token files (fonts, colors, typography, spacing, effects, base).
-// Individual components inject their own CSS at runtime, so nothing else needs
-// importing here.
-import '@efolusi/meridian/styles.css'
+// Imported once per root layout: Meridian's tokens, fonts and base layer, without
+// the component CSS. Each Meridian component's stylesheet is imported beside the
+// component, so a page carries only the CSS of the parts it draws.
+import '@efolusi/meridian/base.css'
 import '@/app/globals.css'
 import type { Locale } from '@/lib/i18n'
 import { dictionaries } from '@/lib/i18n'

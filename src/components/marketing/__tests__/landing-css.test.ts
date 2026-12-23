@@ -68,11 +68,21 @@ describe('a line of a command or an output is never cut off', () => {
 })
 
 describe('focus', () => {
-  it('keeps an outline on every focus ring in the module, so forced-colors mode still draws one', () => {
+  const base = readFileSync(join(root, 'node_modules/@efolusi/meridian/tokens/base.css'), 'utf8')
+
+  it("draws no focus ring of its own: Meridian's brand ring, with its outline for forced colours, is the one", () => {
+    expect(base).toMatch(/:focus-visible\{outline:2px solid var\(--focus-ring-color[^}]*box-shadow:var\(--focus-ring/)
+    expect(module_).not.toMatch(/:focus-visible/)
+    expect(globals).not.toMatch(/:focus-visible/)
     expect(module_).not.toMatch(/outline:\s*none/)
-    for (const [, body] of module_.matchAll(/:focus-visible\s*\{([^}]*)\}/g)) {
-      expect(body).toMatch(/outline:\s*2px solid transparent/)
-    }
+  })
+
+  it('paints the ring in cream on the cocoa band, where the brown ring would not show', () => {
+    const band = rule(globals, '.mk-site .mk-section--brand')
+    expect(band).toMatch(/--focus-ring-color:\s*var\(--cream-50\);\s*--focus-ring-offset:\s*var\(--tone-cocoa-fill\);/)
+    // A custom property resolves its var() where it is declared: without this line the band would
+    // inherit the ring the root computed, a white gap and a brown ring under the cream outline.
+    expect(band).toMatch(/--focus-ring:\s*0 0 0 2px var\(--focus-ring-offset\),\s*0 0 0 4px var\(--focus-ring-color\);/)
   })
 })
 

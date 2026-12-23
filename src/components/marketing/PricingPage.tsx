@@ -1,4 +1,7 @@
-import { Icon } from '@efolusi/meridian'
+import { Icon } from '@efolusi/meridian/icons/Icon.js'
+import { circleGlyph } from '@efolusi/meridian/icons/circle.js'
+import { checkGlyph } from '@efolusi/meridian/icons/check.js'
+import { downloadGlyph } from '@efolusi/meridian/icons/download.js'
 import { REPO_URL } from '@/lib/cli-facts'
 import type { Dictionary, Locale } from '@/lib/i18n'
 import { PAID_ICONS } from '@/lib/icons'
@@ -41,7 +44,7 @@ export function PricingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
                 {p.free.points.map((point) => (
                   <li key={point}>
                     <span className={styles.planCheck}>
-                      <Icon name="check" size={16} />
+                      <Icon name={checkGlyph} size={16} />
                     </span>
                     {point}
                   </li>
@@ -49,7 +52,7 @@ export function PricingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
               </ul>
               <div className={styles.planActions}>
                 <a href={`/${locale}#install`} className="mk-btn mk-btn--primary mk-btn--lg">
-                  <Icon name="download" size={16} />
+                  <Icon name={downloadGlyph} size={16} />
                   {p.free.cta}
                 </a>
                 <a href={REPO_URL} className="mk-textlink">
@@ -71,7 +74,7 @@ export function PricingPage({ t, locale }: { t: Dictionary; locale: Locale }) {
                 {t.paid.items.map((item, i) => (
                   <li key={item.title}>
                     <span className={styles.itemIcon}>
-                      <Icon name={PAID_ICONS[i] ?? 'circle'} size={20} />
+                      <Icon name={PAID_ICONS[i] ?? circleGlyph} size={20} />
                     </span>
                     <div className={styles.itemCopy}>
                       <h3 className={styles.itemTitle}>{item.title}</h3>
