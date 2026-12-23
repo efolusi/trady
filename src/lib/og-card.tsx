@@ -1,9 +1,5 @@
 import { ImageResponse } from 'next/og'
-import {
-  BRAND_MARK_PATH,
-  BRAND_MARK_TRANSFORM,
-  BRAND_MARK_VIEWBOX,
-} from '@/components/brand-mark-path'
+import { BRAND_BOX, BRAND_BOX_TRANSFORM, BRAND_MARK_PATH, BRAND_MARK_VIEWBOX } from '@/components/brand-mark-path'
 import { dictionaries, type Locale } from './i18n'
 
 /**
@@ -16,8 +12,9 @@ import { dictionaries, type Locale } from './i18n'
  */
 export const CARD_SIZE = { width: 1200, height: 630 } as const
 
-const BRAND = '#7c4a1e'
-const INK = '#f6efe6'
+/** The page's dark ground and its text; the logo with box keeps its own caption yellow and ink. */
+const GROUND = '#1C1814'
+const INK = '#F3EFE7'
 
 export function cardResponse(locale: Locale): ImageResponse {
   const { card } = dictionaries[locale].meta
@@ -30,7 +27,7 @@ export function cardResponse(locale: Locale): ImageResponse {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '80px',
-        background: `linear-gradient(135deg, #1c140d 0%, ${BRAND} 100%)`,
+        background: GROUND,
         color: INK,
         fontFamily: 'sans-serif',
       }}
@@ -40,10 +37,9 @@ export function cardResponse(locale: Locale): ImageResponse {
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 40 }}>
-          <svg viewBox={BRAND_MARK_VIEWBOX} width={188} height={120} role="img" aria-label="Trady">
-            <g transform={BRAND_MARK_TRANSFORM}>
-              <path d={BRAND_MARK_PATH} fill={INK} fillRule="evenodd" clipRule="evenodd" />
-            </g>
+          <svg viewBox={BRAND_MARK_VIEWBOX} width={132} height={132} role="img" aria-label="Trady">
+            <rect width="64" height="64" rx={BRAND_BOX.radius} fill={BRAND_BOX.fill} />
+            <path transform={BRAND_BOX_TRANSFORM} d={BRAND_MARK_PATH} fill={BRAND_BOX.ink} />
           </svg>
           <div style={{ display: 'flex', fontSize: 132, fontWeight: 800, lineHeight: 1 }}>
             Trady
