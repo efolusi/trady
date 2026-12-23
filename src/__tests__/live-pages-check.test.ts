@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PAGE_CACHE_CONTROL } from '@/lib/page-cache'
 // @ts-ignore -- a plain Node script; its types come from its JSDoc.
-import { checkLivePages, PAGE_CACHE_RULE, PAGES, ROUNDS, SETTLED, INTERVAL_MS } from '../../scripts/check-live-pages.mjs'
+import { checkLivePages, pageStart, PAGE_CACHE_RULE, PAGES, ROUNDS, SETTLED, INTERVAL_MS } from '../../scripts/check-live-pages.mjs'
 
 /**
  * The check after a deploy, against a stand-in site: the test says which build answers each read, the way the
@@ -12,14 +12,14 @@ import { checkLivePages, PAGE_CACHE_RULE, PAGES, ROUNDS, SETTLED, INTERVAL_MS } 
  */
 const SITE = 'https://site.invalid'
 const SHA = '0123456789abcdef0123456789abcdef01234567'
-const NEW = 'newBuild_123'
+const NEW = 'new-Build_123'
 const OLD = 'oldBuild_456'
 const WORKFLOW = readFileSync(join(process.cwd(), '.github/workflows/deploy.yml'), 'utf8')
 
 type Answer = { build?: string; status?: number; cacheControl?: string; cfCache?: string; fail?: boolean }
 
 const page = (a: Answer) =>
-  new Response(`<!DOCTYPE html><!--${a.build ?? NEW}--><html lang="en"><body>page</body></html>`, {
+  new Response(`${pageStart(a.build ?? NEW)}<html lang="en"><body>page</body></html>`, {
     status: a.status ?? 200,
     headers: {
       'content-type': 'text/html; charset=utf-8',
@@ -34,7 +34,8 @@ async function run(answer: (round: number, path: string) => Answer, rounds = 6, 
   const sleeps: number[] = []
   const urls: string[] = []
   let round = 0
-  const fetchFn = async (url: string) => {
+  const fetchFn = async (input: string | URL | Request) => {
+    const url = String(input)
     urls.push(url)
     const path = url.slice(SITE.length)
     if (path === '/healthz') round++
@@ -108,6 +109,12 @@ describe('the check after a deploy', () => {
     expect(SETTLED).toBeGreaterThanOrEqual(3)
     expect(SETTLED).toBeLessThan(ROUNDS / 2)
     expect(PAGE_CACHE_RULE.test(PAGE_CACHE_CONTROL)).toBe(true)
+  })
+
+  it('finds the build id as Next writes it after the doctype: 24 characters at most, "-" as "_"', () => {
+    // As in .next/server/app/en.html of a local build on 2026-12-24, whose .next/BUILD_ID was 3q-BsuUMr7XO4PCDc9eRw.
+    expect(pageStart('3q-BsuUMr7XO4PCDc9eRw')).toBe('<!DOCTYPE html><!--3q_BsuUMr7XO4PCDc9eRw-->')
+    expect(pageStart('a-b'.repeat(10))).toBe(`<!DOCTYPE html><!--${'a_b'.repeat(8)}-->`)
   })
 
   it('refuses arguments it cannot use', () => {

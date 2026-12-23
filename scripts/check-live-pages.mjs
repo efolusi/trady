@@ -5,7 +5,8 @@
 //   node scripts/check-live-pages.mjs <site> <commit> <build id>
 //
 // <build id> is .next/BUILD_ID of the build that was deployed. Next writes it into every page as the comment
-// right after the doctype (`<!DOCTYPE html><!--<build id>-->`), so a page tells which build answered it. A new
+// right after the doctype, its first 24 characters with "-" as "_" (`escapeBuildId` in next's
+// output-export-prefetch-encoding.js), so a page tells which build answered it. A new
 // deployment takes a while to reach every Cloudflare location, and until then a request may still be answered by
 // the version before, also at 100% of traffic (developers.cloudflare.com/workers/versions-and-deployments/version-skew/).
 // Seen after v0.9.1: one /healthz named the new commit while plain reads of /en still came from the build before.
@@ -29,6 +30,9 @@ const REQUEST_TIMEOUT_MS = 20000
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
+/** The start of a page of build `buildId`, as Next writes it. */
+export const pageStart = (buildId) => `<!DOCTYPE html><!--${buildId.slice(0, 24).replace(/-/g, '_')}-->`
+
 class CachedError extends Error {}
 
 /** What is wrong with one answer, as a phrase that follows the path; '' when nothing is. */
@@ -49,7 +53,7 @@ async function judge(fetchFn, site, path, sha, buildId) {
   const cached = (response.headers.get('cf-cache-status') ?? '').toUpperCase()
   if (CACHED.includes(cached)) throw new CachedError(`${path} was answered by a Cloudflare cache: cf-cache-status: ${cached}`)
   if (response.status !== 200) return `answered ${response.status}`
-  if (!body.includes(`<!--${buildId}-->`)) {
+  if (!body.startsWith(pageStart(buildId))) {
     const other = /^<!DOCTYPE html><!--([\w-]+)-->/i.exec(body)?.[1]
     return other ? `is the page of build ${other}` : 'carries no build id'
   }
