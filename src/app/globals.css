@@ -779,8 +779,13 @@ html:has(.mk-site) {
 
 /* The brown band: Meridian's cocoa tone, one dark fill in both themes, with
    fixed cream ink. Not --surface-brand, which is a light band in the light theme
-   since Meridian 2.0. */
+   since Meridian 2.0. Meridian's focus ring turns cream on it, where the brown
+   ring would not show; --focus-ring is declared again so it reads these two
+   values here and not the page's. */
 .mk-site .mk-section--brand {
+  --focus-ring-color: var(--cream-50);
+  --focus-ring-offset: var(--tone-cocoa-fill);
+  --focus-ring: 0 0 0 2px var(--focus-ring-offset), 0 0 0 4px var(--focus-ring-color);
   background: var(--tone-cocoa-fill);
   color: var(--cream-50);
 }
@@ -895,12 +900,6 @@ html:has(.mk-site) {
 .mk-site .mk-btn--cream:hover {
   background: #ffffff;
   color: var(--brand-950);
-}
-
-/* Meridian's brand ring, in cream on the cocoa band, where the brown ring would not show. */
-.mk-site .mk-section--brand {
-  --focus-ring-color: var(--cream-50);
-  --focus-ring-offset: var(--tone-cocoa-fill);
 }
 
 /* The text-link secondary action, ending in an arrow. */

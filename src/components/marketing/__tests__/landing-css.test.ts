@@ -78,7 +78,11 @@ describe('focus', () => {
   })
 
   it('paints the ring in cream on the cocoa band, where the brown ring would not show', () => {
-    expect(rule(globals, '.mk-site .mk-section--brand')).toMatch(/--focus-ring-color:\s*var\(--cream-50\);\s*--focus-ring-offset:\s*var\(--tone-cocoa-fill\)/)
+    const band = rule(globals, '.mk-site .mk-section--brand')
+    expect(band).toMatch(/--focus-ring-color:\s*var\(--cream-50\);\s*--focus-ring-offset:\s*var\(--tone-cocoa-fill\);/)
+    // A custom property resolves its var() where it is declared: without this line the band would
+    // inherit the ring the root computed, a white gap and a brown ring under the cream outline.
+    expect(band).toMatch(/--focus-ring:\s*0 0 0 2px var\(--focus-ring-offset\),\s*0 0 0 4px var\(--focus-ring-color\);/)
   })
 })
 
