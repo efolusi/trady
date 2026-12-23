@@ -1,10 +1,11 @@
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { COMMAND_ROWS } from '@/content/docs'
-import { BRAND_BOX } from '@/components/brand-mark-path'
+import { BRAND_BOX, BRAND_INK } from '@/components/brand-mark-path'
 import { LATEST_RELEASE, LICENSE_URL, REPO_URL } from '@/lib/cli-facts'
 import { dictionaries, LOCALES, type Locale } from '@/lib/i18n'
 import { ORGANIZATION_ID, PAGE_UPDATED } from '@/lib/search'
@@ -30,11 +31,11 @@ type Path = keyof typeof ROUTES
 async function page(path: Path, locale: Locale) {
   const mod = await ROUTES[path][locale]()
   const html = renderToStaticMarkup(<mod.default />)
-  const records = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => {
-    const value = JSON.parse(m[1] ?? 'null') as unknown
-    return Array.isArray(value) ? value : [value]
-  }) as Array<Record<string, unknown>>
-  return { metadata: mod.metadata, html, records }
+  const scripts = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
+    (m) => JSON.parse(m[1] ?? 'null') as { '@context': string; '@graph': Array<Record<string, unknown>> },
+  )
+  const records = scripts.flatMap((s) => s['@graph'])
+  return { metadata: mod.metadata, html, records, scripts }
 }
 
 const fullTitle = (title: unknown) =>
@@ -63,27 +64,42 @@ describe('titles and descriptions', () => {
 })
 
 describe('JSON-LD in the served page', () => {
-  it.each(LOCALES)('describes the publisher, the site and the program on the home page, in %s', async (locale) => {
-    const { records } = await page('', locale)
+  it.each(LOCALES)('describes the publisher, the site and the program on the home page, in one graph, in %s', async (locale) => {
+    const { records, scripts } = await page('', locale)
+    // The shape of the shared search JSON-LD note: one script, one @graph, the company by its @id.
+    expect(scripts).toHaveLength(1)
+    expect(scripts[0]?.['@context']).toBe('https://schema.org')
     const byType = Object.fromEntries(records.map((r) => [r['@type'], r]))
-    expect(Object.keys(byType).sort()).toEqual(['HowTo', 'Organization', 'SoftwareApplication', 'WebSite'])
-    for (const r of records) expect(r['@context']).toBe('https://schema.org')
-    expect(byType.Organization).toMatchObject({ '@id': ORGANIZATION_ID, name: 'PT Efolusi Dunia Teknologi', url: 'https://efolusi.com' })
-    expect(byType.WebSite).toMatchObject({ name: 'Trady', url: 'https://trady.efolusi.com', publisher: { '@id': ORGANIZATION_ID } })
-    expect(byType.SoftwareApplication).toMatchObject({
+    expect(Object.keys(byType).sort()).toEqual(['Organization', 'SoftwareApplication', 'WebSite'])
+    expect(byType.Organization).toEqual({
+      '@type': 'Organization',
+      '@id': ORGANIZATION_ID,
+      name: 'Efolusi',
+      legalName: 'PT Efolusi Dunia Teknologi',
+      url: 'https://efolusi.com',
+    })
+    expect(byType.WebSite).toMatchObject({
+      '@id': 'https://trady.efolusi.com/#website',
       name: 'Trady',
+      url: 'https://trady.efolusi.com',
+      inLanguage: ['en', 'id'],
+      publisher: { '@id': ORGANIZATION_ID },
+    })
+    expect(byType.SoftwareApplication).toMatchObject({
+      '@id': 'https://trady.efolusi.com/#software',
+      name: 'Trady',
+      url: 'https://trady.efolusi.com',
       applicationCategory: 'MultimediaApplication',
       operatingSystem: 'macOS, Linux, Windows',
       softwareVersion: LATEST_RELEASE.replace(/^v/, ''),
-      offers: { '@type': 'Offer', price: '0' },
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
       license: LICENSE_URL,
       sameAs: [REPO_URL],
       publisher: { '@id': ORGANIZATION_ID },
       description: dictionaries[locale].meta[''].description,
     })
-    expect((byType.HowTo?.step as unknown[]).length).toBe(4)
-    // Only what the page shows: no rating, review, award or count of users.
-    expect(JSON.stringify(records)).not.toMatch(/aggregateRating|review|award|userInteractionCount/i)
+    // Only what the page shows: no rating, review, award or count of users; no HowTo or FAQPage (the note leaves them out).
+    expect(JSON.stringify(records)).not.toMatch(/aggregateRating|review|award|userInteractionCount|HowTo|FAQPage/i)
   })
 
   it.each(LOCALES)('gives every inner page its breadcrumb, and the docs an article with its date, in %s', async (locale) => {
@@ -95,12 +111,19 @@ describe('JSON-LD in the served page', () => {
       expect(items[1]?.name, path).toBeTruthy()
     }
     const { records } = await page('/docs', locale)
-    expect(records.find((r) => r['@type'] === 'TechArticle')).toMatchObject({ dateModified: PAGE_UPDATED['/docs'], inLanguage: locale })
+    expect(records.find((r) => r['@type'] === 'TechArticle')).toMatchObject({
+      dateModified: PAGE_UPDATED['/docs'],
+      inLanguage: locale,
+      url: `https://trady.efolusi.com/${locale}/docs`,
+      about: { '@id': 'https://trady.efolusi.com/#software' },
+      isPartOf: { '@id': 'https://trady.efolusi.com/#website' },
+      publisher: { '@id': ORGANIZATION_ID },
+    })
   })
 
   it('escapes < so no value can close the script', async () => {
     const { jsonLd } = await import('@/lib/search')
-    expect(jsonLd({ a: '</script><script>alert(1)</script>' })).not.toContain('<')
+    expect(jsonLd([{ a: '</script><script>alert(1)</script>' }])).not.toContain('<')
   })
 })
 
@@ -134,48 +157,61 @@ describe('robots.txt', () => {
   })
 })
 
-describe('the favicon set, from the logo with box', () => {
-  const app = (f: string) => join(process.cwd(), 'src/app', f)
-  const pub = (f: string) => join(process.cwd(), 'public', f)
-  const png = (path: string) => {
-    const b = readFileSync(path)
-    return { width: b.readUInt32BE(16), height: b.readUInt32BE(20), colourType: b.readUInt8(25) }
+describe('the logo files and the favicon set of efolusi/efolusi', () => {
+  // brand/logos and brand/logos/favicons/trady at 2c55a3e, copied byte for byte: a change there is a change here.
+  const FILES: Record<string, string> = {
+    'brand/logos/trady-box-dark.svg': '806b94b3050fdfa6d1a7220de921d8ca987a2eebb4d28cc7841b60265cef3d09',
+    'brand/logos/trady-box-light.svg': '806b94b3050fdfa6d1a7220de921d8ca987a2eebb4d28cc7841b60265cef3d09',
+    'brand/logos/trady-dark.svg': 'd07edea596f3377c3654f0a6de1d6c6408c56e4abd681b43874654c07bf8233f',
+    'brand/logos/trady-light.svg': '067a8274596f737bb0ab9fc5ec06a2d00c5ce99109e67bc245d9fcbd7546f7c5',
+    'favicon.ico': '8ef1244295738257e6076e779fd3f52bf510474f7e79f4d0a971e19904de158f',
+    'icon.svg': 'ca112795c1d70d94eac8eb99b46098ec40a6520dbf1c5d2be42443589346f208',
+    'apple-touch-icon.png': '1eb9ed25b456da2fce32f44d61d1ad88a4098e2ca4ef8684028433b63350efe0',
+    'icon-192.png': '5772785e3e7a81f0f5fb6b0ba0e87b24994f074c560f1112c10c374663a04c3e',
+    'icon-512.png': '11ca0c1d88f72b03b48c4ac621d5d47ac9da788de37cfbded9a99cc6526f07d7',
+    'icon-maskable-512.png': '45f6e2a2d3cf5e6637b487083dae4d1e63cfad9d1c67a6438040f1391e43cad7',
   }
 
-  it('has favicon.ico with 16, 32 and 48', () => {
-    const ico = readFileSync(app('favicon.ico'))
-    expect(ico.readUInt16LE(2)).toBe(1)
-    const count = ico.readUInt16LE(4)
-    const sizes = Array.from({ length: count }, (_, i) => ico.readUInt8(6 + 16 * i) || 256)
-    expect(sizes).toEqual([16, 32, 48])
+  it.each(Object.entries(FILES))('serves %s as the brand repository holds it', (file, hash) => {
+    const bytes = readFileSync(join(process.cwd(), 'public', file))
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(hash)
   })
 
-  it('has icon.svg: the caption-yellow box, corners of 24%, the ink mark at 70%', () => {
-    const svg = readFileSync(app('icon.svg'), 'utf8')
-    expect(svg).toContain(`<rect width="64" height="64" rx="${BRAND_BOX.radius}" fill="${BRAND_BOX.fill}"/>`)
-    expect(svg).toContain(`transform="translate(9.6 9.6) scale(0.7)" fill="${BRAND_BOX.ink}"`)
+  it('draws none of its own: no icon file in src/app, which Next would serve beside the copied set', () => {
+    for (const name of ['favicon.ico', 'icon.svg', 'icon.png', 'apple-icon.png']) expect(existsSync(join(process.cwd(), 'src/app', name)), name).toBe(false)
   })
 
-  it('has a 180 apple touch icon with no transparent corners, and 192, 512 and a maskable 512 in the manifest', async () => {
-    const apple = png(app('apple-icon.png'))
-    expect([apple.width, apple.height]).toEqual([180, 180])
-    // Colour type 2 is RGB with no alpha channel; 6 is RGBA. A square from ffmpeg is RGB or RGBA with full alpha.
-    expect([2, 6]).toContain(apple.colourType)
-    for (const [file, size] of [['icon-192.png', 192], ['icon-512.png', 512], ['icon-maskable-512.png', 512]] as const) {
-      expect(existsSync(pub(file)), file).toBe(true)
-      expect(png(pub(file)).width, file).toBe(size)
-    }
+  it('links the set in the head of every page with its version, and the manifest icons too', async () => {
+    const { siteMetadata, ICONS_VERSION } = await import('@/lib/metadata')
+    const icons = siteMetadata('en').icons as { icon: Array<{ url: string; sizes?: string; type?: string }>; apple: string }
+    expect(icons.icon).toEqual([
+      { url: `/favicon.ico?v=${ICONS_VERSION}`, sizes: '32x32' },
+      { url: `/icon.svg?v=${ICONS_VERSION}`, type: 'image/svg+xml' },
+    ])
+    expect(icons.apple).toBe(`/apple-touch-icon.png?v=${ICONS_VERSION}`)
     const { default: manifest } = await import('@/app/manifest')
-    const icons = manifest().icons ?? []
-    expect(icons.map((i) => i.purpose)).toEqual(['any', 'any', 'maskable', 'any'])
-    // Each address carries a version, so a browser fetches the new icon.
-    for (const icon of icons) expect(icon.src).toMatch(/\?v=\d{4}-\d\d-\d\d$/)
+    expect(manifest().icons).toEqual([
+      { src: `/icon-192.png?v=${ICONS_VERSION}`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: `/icon-512.png?v=${ICONS_VERSION}`, sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: `/icon-maskable-512.png?v=${ICONS_VERSION}`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    ])
   })
 
-  it('puts the logo with box on the share picture of each language', () => {
-    const card = readFileSync(join(process.cwd(), 'src/lib/og-card.tsx'), 'utf8')
-    expect(card).toContain('fill={BRAND_BOX.fill}')
-    expect(card).toContain('fill={BRAND_BOX.ink}')
-    for (const locale of LOCALES) expect(dictionaries[locale].meta.card.line).toBeTruthy()
+  it('draws the share picture from the same two paths as trady-box-light.svg', () => {
+    const svg = readFileSync(join(process.cwd(), 'public/brand/logos/trady-box-light.svg'), 'utf8')
+    expect(svg).toContain(`<path fill="${BRAND_BOX.fill}" d="${BRAND_BOX.path}"/>`)
+    expect(svg).toContain(`<path fill="${BRAND_INK.fill}" d="${BRAND_INK.path}"/>`)
+  })
+})
+
+describe('the share pictures', () => {
+  it('are one per page and language, each carrying the page title', async () => {
+    const { CARDS, cardTitle } = await import('@/lib/og-card')
+    expect(CARDS).toHaveLength(14)
+    const titles = CARDS.map(({ locale, path }) => cardTitle(locale, path))
+    expect(new Set(titles).size).toBe(14)
+    expect(cardTitle('en', '/pricing')).toBe(dictionaries.en.meta['/pricing'].title)
+    const { generateStaticParams } = await import('@/app/og/[card]/route')
+    expect(generateStaticParams().map((p) => p.card)).toContain('id-download.png')
   })
 })

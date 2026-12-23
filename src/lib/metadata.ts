@@ -6,9 +6,14 @@ const SITE_NAME = 'Trady'
 
 export type { SitePath }
 
-/** The social card of a language. Each page names the card of its own language. */
-export function cardPath(locale: Locale): string {
-  return `/og/${locale}.png`
+/** The file name of a page's share picture: `en.png` for the home page, `en-pricing.png` for /en/pricing. */
+export function cardFile(locale: Locale, path: SitePath): string {
+  return `${locale}${path.replace('/', '-')}.png`
+}
+
+/** The share picture of a page: its own, in its own language (lib/og-card.tsx). */
+export function cardPath(locale: Locale, path: SitePath): string {
+  return `/og/${cardFile(locale, path)}`
 }
 
 /**
@@ -24,8 +29,20 @@ export function siteMetadata(locale: Locale): Metadata {
     metadataBase: new URL(siteUrl()),
     title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
     description: t.meta[''].description,
+    // The favicon set of efolusi/efolusi brand/logos/favicons/trady, copied into public/ as it is. `?v=` names the
+    // release of those files, so a browser fetches the new icons; /favicon.ico also answers without it.
+    icons: {
+      icon: [
+        { url: `/favicon.ico?v=${ICONS_VERSION}`, sizes: '32x32' },
+        { url: `/icon.svg?v=${ICONS_VERSION}`, type: 'image/svg+xml' },
+      ],
+      apple: `/apple-touch-icon.png?v=${ICONS_VERSION}`,
+    },
   }
 }
+
+/** The release of the logo files the favicon set comes from (efolusi/efolusi 2c55a3e). */
+export const ICONS_VERSION = '2026-12-24'
 
 /** Browser chrome colour, matched to Meridian's --surface-page in each theme (a test reads the package). */
 export const viewport: Viewport = {
@@ -62,7 +79,7 @@ export function pageMetadata({
   const t = dictionaries[locale]
   const url = `/${locale}${path}`
   const fullTitle = absoluteTitle ? title : `${title} · ${SITE_NAME}`
-  const image = { url: cardPath(locale), width: 1200, height: 630, alt: t.meta.imageAlt }
+  const image = { url: cardPath(locale, path), width: 1200, height: 630, alt: t.meta.imageAlt }
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,

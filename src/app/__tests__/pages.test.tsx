@@ -42,10 +42,10 @@ describe.each(PAGES)('the page at /<language>$path', ({ path, load }) => {
     expect(og.url).toBe(`/${locale}${path}`)
     expect(og.locale).toBe(locale === 'id' ? 'id_ID' : 'en_US')
     expect(og.alternateLocale).toEqual([other === 'id' ? 'id_ID' : 'en_US'])
-    expect(og.images.map((i) => i.url)).toEqual([`/og/${locale}.png`])
+    expect(og.images.map((i) => i.url)).toEqual([`/og/${locale}${path.replace('/', '-')}.png`])
     const twitter = metadata.twitter as { card: string; images: string[]; title: string; description: string }
     expect(twitter.card).toBe('summary_large_image')
-    expect(twitter.images).toEqual([`/og/${locale}.png`])
+    expect(twitter.images).toEqual([`/og/${locale}${path.replace('/', '-')}.png`])
     expect(twitter.title).toBe(og.title)
   })
 
@@ -231,13 +231,11 @@ describe('what a crawler is told', () => {
 })
 
 describe('the social cards', () => {
-  it('are two route files that each render the card of their own language', async () => {
+  it('are one static route that renders the card of each page and language', async () => {
     const { readFileSync } = await import('node:fs')
-    for (const locale of LOCALES) {
-      const source = readFileSync(`src/app/og/${locale}.png/route.tsx`, 'utf8')
-      expect(source).toContain(`cardResponse('${locale}')`)
-      expect(source).toContain("dynamic = 'force-static'")
-    }
+    const source = readFileSync('src/app/og/[card]/route.tsx', 'utf8')
+    expect(source).toContain("dynamic = 'force-static'")
+    expect(source).toContain('dynamicParams = false')
   })
 
   it('say something different in each language', () => {

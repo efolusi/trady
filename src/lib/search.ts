@@ -1,12 +1,9 @@
 /**
  * What the site tells search engines and AI assistants beside the page itself (the search and AI visibility
  * plan of 2026-12-24): the day each page's content last changed, and the JSON-LD records each page carries.
- * Every record states only what the page shows: no rating, review, award or user number.
- *
- * The Organization record is the shared one of efolusi.com. Its `@id` is the plan's
- * (https://efolusi.com/#organization): landing's main had no `@id` yet on 2026-12-24.
+ * Every record states only what the page shows: no rating, review, award or user number. The shape is the one of
+ * the shared search JSON-LD note: one `@graph` a page, the company by its `@id`, no HowTo and no FAQPage.
  */
-import { FLOW_COMMANDS, HOME } from '@/content/home'
 import { LATEST_RELEASE, LICENSE_URL, REPO_URL } from './cli-facts'
 import { dictionaries, type Locale, type SitePath } from './i18n'
 import { LEGAL } from './legal'
@@ -25,61 +22,44 @@ export const PAGE_UPDATED: Record<SitePath, string> = {
 
 export const ORGANIZATION_ID = 'https://efolusi.com/#organization'
 
+type Json = Record<string, unknown>
+
+/** The company, as every product site repeats it (search JSON-LD note): `@id`, name, legal name and address only. */
 const organization = {
   '@type': 'Organization',
   '@id': ORGANIZATION_ID,
-  name: 'PT Efolusi Dunia Teknologi',
-  alternateName: 'Efolusi',
+  name: 'Efolusi',
+  legalName: 'PT Efolusi Dunia Teknologi',
   url: 'https://efolusi.com',
 }
 
-type Json = Record<string, unknown>
-
-/** The records of the home page: the publisher, the site, the program, and the four commands as steps. */
+/** The records of the home page: the publisher, the site and the program. */
 export function homeRecords(locale: Locale): Json[] {
   const base = siteUrl()
   const t = dictionaries[locale]
-  const h = HOME[locale]
-  const url = `${base}/${locale}`
   return [
-    { '@context': 'https://schema.org', ...organization },
+    organization,
     {
-      '@context': 'https://schema.org',
       '@type': 'WebSite',
       '@id': `${base}/#website`,
-      name: 'Trady',
       url: base,
+      name: 'Trady',
       inLanguage: ['en', 'id'],
       publisher: { '@id': ORGANIZATION_ID },
     },
     {
-      '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
       '@id': `${base}/#software`,
       name: 'Trady',
       description: t.meta[''].description,
-      url,
+      url: base,
       applicationCategory: 'MultimediaApplication',
       operatingSystem: 'macOS, Linux, Windows',
       softwareVersion: LATEST_RELEASE.replace(/^v/, ''),
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       license: LICENSE_URL,
       sameAs: [REPO_URL],
-      downloadUrl: `${REPO_URL}/releases/tag/${LATEST_RELEASE}`,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
       publisher: { '@id': ORGANIZATION_ID },
-      inLanguage: locale,
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: h.flowTitle,
-      inLanguage: locale,
-      step: FLOW_COMMANDS.map(([, command], i) => ({
-        '@type': 'HowToStep',
-        position: i + 1,
-        name: command,
-        text: h.steps[i],
-      })),
     },
   ]
 }
@@ -88,7 +68,6 @@ export function homeRecords(locale: Locale): Json[] {
 export function breadcrumb(locale: Locale, path: Exclude<SitePath, ''>, name: string): Json {
   const base = siteUrl()
   return {
-    '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Trady', item: `${base}/${locale}` },
@@ -100,22 +79,22 @@ export function breadcrumb(locale: Locale, path: Exclude<SitePath, ''>, name: st
 /** The docs page as an article, with the day its content last changed. */
 export function docsArticle(locale: Locale, headline: string, description: string): Json {
   return {
-    '@context': 'https://schema.org',
     '@type': 'TechArticle',
     headline,
     description,
+    url: `${siteUrl()}/${locale}/docs`,
     inLanguage: locale,
     dateModified: PAGE_UPDATED['/docs'],
-    url: `${siteUrl()}/${locale}/docs`,
-    publisher: { '@id': ORGANIZATION_ID },
     about: { '@id': `${siteUrl()}/#software` },
+    isPartOf: { '@id': `${siteUrl()}/#website` },
+    publisher: { '@id': ORGANIZATION_ID },
   }
 }
 
 /**
- * The records as the text of a <script type="application/ld+json">: JSON with `<` written as \u003c, so no
- * value can close the script.
+ * A page's records as the text of its one <script type="application/ld+json">: one `@graph`, JSON with `<` written
+ * as \u003c, so no value can close the script.
  */
-export function jsonLd(records: Json | Json[]): string {
-  return JSON.stringify(records).replace(/</g, '\\u003c')
+export function jsonLd(records: Json[]): string {
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': records }).replace(/</g, '\\u003c')
 }
