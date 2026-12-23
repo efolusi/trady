@@ -1,5 +1,6 @@
 import {
   AGENT_ENV,
+  BREW_INSTALL_COMMAND,
   CHECKED_COMMIT,
   DEFAULT_MODEL_FILE,
   INSTALL_COMMAND,
@@ -11,7 +12,9 @@ import {
   MIN_MOMENTS,
   MODEL_NAME,
   NETWORK_LINE,
+  RELEASES_URL,
   REPO_URL,
+  SCOOP_COMMANDS,
   SECONDS_PER_MOMENT,
 } from '@/lib/cli-facts'
 import { siteUrl } from '@/lib/site'
@@ -58,7 +61,7 @@ export function GET(): Response {
   cropped to 9:16 that follow the speaker; motion graphics from built-in
   templates; scripts and audio from the same transcript; a local MCP server so
   an agent can write a title, a hook and hashtags for each clip; a Homebrew
-  formula that brings ffmpeg and whisper.cpp along with Trady.
+  install that also brings ffmpeg and whisper.cpp along with Trady.
 - A paid plan: apps for Mac, iPhone and iPad, an editor for motion graphics,
   rendering on a hosted service for a slow computer, review links and sync.
 
@@ -79,6 +82,9 @@ export function GET(): Response {
 
 ## Install
 - Newest release: ${LATEST_RELEASE}. macOS and Linux: ${INSTALL_COMMAND}
+- Homebrew (macOS and Linux): ${BREW_INSTALL_COMMAND}
+- Scoop (Windows): ${SCOOP_COMMANDS.join(', then ')}
+- Release archives for macOS, Linux and Windows: ${RELEASES_URL}
 - Checked against commit ${CHECKED_COMMIT} of ${REPO_URL}
 
 ## Links
