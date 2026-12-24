@@ -17,16 +17,29 @@
  * deployment has reached it (version skew). The check after a deploy waits that out and fails when an old page is
  * still answered at its end (scripts/check-live-pages.mjs).
  */
+import { LOCALES } from './i18n'
+
 export const PAGE_CACHE_CONTROL = 'public, max-age=0, must-revalidate'
 export const STATIC_CACHE_CONTROL = 'public, max-age=31536000, immutable'
 
 /** The types of a page, of the RSC payload a link prefetches, and of the text routes. */
 const PAGE_TYPES = ['text/html', 'text/x-component', 'text/plain', 'text/xml', 'application/xml', 'application/manifest+json']
 
-/** A page, generated text or a share picture leaves with PAGE_CACHE_CONTROL; anything else (JSON) as it is. */
+/** The text routes; scripts/check-live-pages.mjs reads the same list. */
+export const TEXT_ROUTES = ['/llms.txt', '/llms-full.txt', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest']
+
+/**
+ * The addresses whose every answer takes the page rule: the pages (and their RSC payloads), the text routes and the
+ * share pictures. A 304 Not Modified carries no content type, and OpenNext sends it with `s-maxage=31536000`, so
+ * the type alone would let a shared cache keep it for a year.
+ */
+const pagePath = (path: string) =>
+  TEXT_ROUTES.includes(path) || path.startsWith('/og/') || LOCALES.some((l) => path === `/${l}` || path.startsWith(`/${l}/`))
+
+/** A page, generated text or a share picture leaves with PAGE_CACHE_CONTROL, a 304 too; anything else as it is. */
 export function withPageCache(response: Response, path: string): Response {
   const type = (response.headers.get('content-type') ?? '').replace(/;.*/, '').trim().toLowerCase()
-  if (!PAGE_TYPES.includes(type) && !path.startsWith('/og/')) return response
+  if (!PAGE_TYPES.includes(type) && !pagePath(path)) return response
   const headers = new Headers(response.headers)
   headers.set('Cache-Control', PAGE_CACHE_CONTROL)
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
