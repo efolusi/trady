@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { GET as llmsFullTxt } from '@/app/llms-full.txt/route'
 import { GET as llmsTxt } from '@/app/llms.txt/route'
+import { ROWS } from '@/content/catalog'
 import { dictionaries, LOCALES, type Locale } from '@/lib/i18n'
 import { LEGAL, PARTS } from '@/lib/legal'
 import { webAnalytics as baseWebAnalyticsEn } from '@/lib/legal-base-en.js'
@@ -36,6 +37,33 @@ export const NOT_READY = /\b(planned|sample[sd]?|samples|sampel\w*|contoh\w*|exa
 export const PRICE =
   /[$€£]\s?\d|\d\s?[$€£]|\b(Rp|IDR|USD|EUR)\.?\s?\d|\d\s?(Rp|IDR|USD|EUR|rupiah|dollars?|euros?)\b|\d\s?(\/|per |a |sebulan|setahun)\s?(mo|month|year|user|bulan|tahun|pengguna)\b|\bper (bulan|tahun)\b/i
 
+/**
+ * Indonesian words the site does not use: the audience says file, folder, browser, backup, restore, offline, database,
+ * plugin, invoice and email, and "ubah" for edit. One word per thing. "Pemberitahuan" stays for a notice.
+ */
+export const WORD_FAULT =
+  /\b(berkas\w*|map|peramban|penjelajah|luring|pemakai|peladen|basis data|pangkalan data|pengaya|cadangan\w*|bekap|pulihkan|dipulihkan|memulihkan|faktur|surel|imel|\w*sunting\w*|frasa sandi)\b/i
+
+/**
+ * A claim that Trady takes a live stream. v1.0.0 takes a recording file; a live source is coming soon. So a stream is
+ * "a recorded stream" ("rekaman siaran"), and a stream or "siaran langsung" appears only in a sentence that says it
+ * comes later, or in a catalog cell marked Coming soon.
+ */
+export const LIVE_STREAM = /\blive[- ]?stream|(?<!recorded )\bstreams?\b(?! recording)|siaran langsung|(?<!rekaman )\bsiaran\b/i
+export const LATER = /coming soon|come next|segera hadir|menyusul/i
+
+/** The words of the catalog cells marked Coming soon, as the page shows them (code marks dropped). */
+const SOON_CELLS = ROWS.flatMap((row) => row.cells.filter((cell) => cell.s === 'soon'))
+  .flatMap((cell) => [cell.en, cell.id, cell.den, cell.did])
+  .map((text) => text.replaceAll('`', ''))
+
+/** Each sentence of `text` that says Trady takes a stream today. */
+function liveClaims(text: string): string[] {
+  let rest = text
+  for (const cell of SOON_CELLS) rest = rest.replaceAll(cell, ' ')
+  return rest.split(/(?<=[.!?])\s+|\n+/).filter((sentence) => LIVE_STREAM.test(sentence) && !LATER.test(sentence))
+}
+
 function strings(value: unknown, path = ''): Array<[string, string]> {
   if (typeof value === 'string') return [[path, value]]
   if (Array.isArray(value)) return value.flatMap((v, i) => strings(v, `${path}[${i}]`))
@@ -67,29 +95,31 @@ async function rendered(path: keyof typeof PAGES, locale: Locale) {
   return { html, title: typeof title === 'string' ? title : JSON.stringify(title) }
 }
 
-function expectReady(where: string, text: string) {
+function expectReady(where: string, text: string, locale?: Locale) {
   expect(text, where).not.toMatch(NOT_READY)
   expect(text, where).not.toMatch(PRICE)
+  expect(liveClaims(text), where).toEqual([])
+  if (locale === 'id') expect(text, where).not.toMatch(WORD_FAULT)
 }
 
 describe('words a visitor reads', () => {
   it.each(LOCALES)('the dictionary in %s says nothing is a sample or planned, and names no price', (locale) => {
-    for (const [path, text] of strings(dictionaries[locale])) expectReady(`${locale} ${path}`, text)
+    for (const [path, text] of strings(dictionaries[locale])) expectReady(`${locale} ${path}`, text, locale)
   })
 
   it.each(LOCALES)('every page in %s, with its title and alt text, says it neither', async (locale) => {
     for (const path of Object.keys(PAGES) as Array<keyof typeof PAGES>) {
       const { html, title } = await rendered(path, locale)
-      expectReady(`${locale} ${path || '/'}`, `${title}\n${visible(html)}`)
+      expectReady(`${locale} ${path || '/'}`, `${title}\n${visible(html)}`, locale)
     }
   })
 
   it.each(LOCALES)('Trady’s own part of the legal pages in %s says it neither', (locale) => {
     for (const kind of ['terms', 'privacy'] as const) {
       for (const [path, text] of strings(PARTS[locale][kind])) {
-        if (!BASE_IN_PART[locale].includes(text)) expectReady(`${locale} ${kind} ${path}`, text)
+        if (!BASE_IN_PART[locale].includes(text)) expectReady(`${locale} ${kind} ${path}`, text, locale)
       }
-      expectReady(`${locale} ${kind} title`, LEGAL[locale][kind].meta.title)
+      expectReady(`${locale} ${kind} title`, LEGAL[locale][kind].meta.title, locale)
     }
   })
 
@@ -108,6 +138,38 @@ describe('words a visitor reads', () => {
     for (const fine of ['Coming soon', 'Segera hadir', 'Demo', 'free and open source', 'needs no account', '52 second clip', 'AES-256-GCM']) {
       expect(fine).not.toMatch(NOT_READY)
       expect(fine).not.toMatch(PRICE)
+    }
+  })
+
+  it('catches a live stream claimed for today, and lets a recorded stream or one that comes later through', () => {
+    for (const claim of [
+      'Give Trady a talk, a podcast or a stream, on your own computer.',
+      'Berikan ceramah, siniar, atau siaran langsung ke Trady.',
+      'Trady clips your live stream.',
+      'Trady memotong siaran Anda.',
+    ]) {
+      expect(liveClaims(claim), claim).toEqual([claim])
+    }
+    for (const fine of [
+      'Give Trady a talk, a podcast or a recorded stream, on your own computer.',
+      'Berikan ceramah, siniar, atau rekaman siaran ke Trady.',
+      'Trady cuts a stream recording.',
+      'Links from YouTube and TikTok, streams and meetings come next.',
+      'Siaran langsung segera hadir.',
+      'Streams, meetings, screen and camera',
+      'Siaran, rapat, layar, dan kamera',
+      'upstream and downstream',
+    ]) {
+      expect(liveClaims(fine), fine).toEqual([])
+    }
+  })
+
+  it('catches each Indonesian word the site does not use, and lets the right one and a notice through', () => {
+    for (const fault of ['berkas', 'Berkasnya', 'map pilihan', 'peramban', 'luring', 'basis data', 'pengaya', 'cadangan', 'pulihkan', 'faktur', 'surel', 'menyunting', 'frasa sandi', 'pemakai']) {
+      expect(fault).toMatch(WORD_FAULT)
+    }
+    for (const fine of ['file', 'filenya', 'folder', 'browser', 'backup', 'restore', 'offline', 'database', 'plugin', 'invoice', 'email', 'ubah', 'passphrase', 'Pemberitahuan privasi', 'pengguna', 'mapan', 'peta']) {
+      expect(fine).not.toMatch(WORD_FAULT)
     }
   })
 })

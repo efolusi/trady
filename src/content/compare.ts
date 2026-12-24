@@ -60,7 +60,7 @@ const id: CompareText = {
   fitTitle: 'Saat cara lain lebih cocok',
   fits: [
     ['smartphone', 'Butuh klip vertikal hari ini', 'Trady memotong dengan ukuran rekamannya. Klip 9:16 yang mengikuti wajah segera hadir.'],
-    ['link', 'Ingin memotong tautan YouTube atau TikTok', 'Hari ini Trady memotong berkas di disk Anda. Tautan dari YouTube dan TikTok segera hadir.'],
+    ['link', 'Ingin memotong tautan YouTube atau TikTok', 'Hari ini Trady memotong file di disk Anda. Tautan dari YouTube dan TikTok segera hadir.'],
     ['layers', 'Butuh grafik gerak', 'Kartu judul, kutipan, dan audiogram dari templat segera hadir.'],
   ],
   art: 'Rekaman dan klipnya, keduanya di dalam garis putus-putus komputer Anda.',

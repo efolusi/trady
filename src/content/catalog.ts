@@ -17,7 +17,7 @@ export const ROWS: CatalogRow[] = [
   {
     key: 'sources', icon: 'file', en: 'What goes in', id: 'Yang masuk',
     cells: [
-      { s: 'today', icon: 'video', tone: '', en: 'A recording you already have', id: 'Rekaman yang sudah Anda punya', den: 'Any video file ffprobe can read, or several at once, such as `trady source add ./talks/*.mp4`.', did: 'Berkas video apa pun yang terbaca ffprobe, atau beberapa sekaligus, misalnya `trady source add ./talks/*.mp4`.', src: 'plan:Works today; cli:internal/cli/table.go (source add PATH...), internal/cli/source.go (a folder is refused)' },
+      { s: 'today', icon: 'video', tone: '', en: 'A recording you already have', id: 'Rekaman yang sudah Anda punya', den: 'Any video file ffprobe can read, or several at once, such as `trady source add ./talks/*.mp4`.', did: 'File video apa pun yang terbaca ffprobe, atau beberapa sekaligus, misalnya `trady source add ./talks/*.mp4`.', src: 'plan:Works today; cli:internal/cli/table.go (source add PATH...), internal/cli/source.go (a folder is refused)' },
       { s: 'soon', icon: 'link', tone: 'sand', en: 'A link from YouTube', id: 'Tautan dari YouTube', den: 'Give Trady the link and it fetches that one video, then cuts it on your computer. For videos you own or may use.', did: 'Berikan tautannya, Trady mengambil video itu saja lalu memotongnya di komputer Anda. Untuk video milik Anda atau yang boleh Anda pakai.', src: 'scope of 2026-12-23' },
       { s: 'soon', icon: 'link', tone: 'sand', en: 'A link from TikTok', id: 'Tautan dari TikTok', den: 'The same for a TikTok video. For videos you own or may use.', did: 'Sama untuk video TikTok. Untuk video milik Anda atau yang boleh Anda pakai.', src: 'scope of 2026-12-23' },
       { s: 'soon', icon: 'monitor', tone: 'sand', en: 'Streams, meetings, screen and camera', id: 'Siaran, rapat, layar, dan kamera', den: 'Recorded straight into Trady in the Mac, iPhone and iPad apps.', did: 'Direkam langsung ke Trady di aplikasi Mac, iPhone, dan iPad.', src: 'plan:Paid plan' },
@@ -34,7 +34,7 @@ export const ROWS: CatalogRow[] = [
     key: 'clips', icon: 'film', en: 'The clips it makes', id: 'Klip yang dibuat',
     cells: [
       { s: 'today', icon: 'captions', tone: '', en: 'Horizontal 16:9, captions word by word', id: 'Horizontal 16:9, caption kata demi kata', den: 'One MP4 per moment at the recording\u2019s own size; each word fills with yellow as it is spoken.', did: 'Satu MP4 per momen dengan ukuran rekamannya; tiap kata terisi kuning saat diucapkan.', src: 'plan:Works today; cli:internal/media/style.go' },
-      { s: 'today', icon: 'file-text', tone: '', en: 'Captions as a file', id: 'Caption sebagai berkas', den: '`--captions file` writes an .srt beside each clip instead of burning it in.', did: '`--captions file` menulis .srt di samping tiap klip, tidak disatukan.', src: 'cli:internal/cli/table.go (clip create --captions burn|file|off)' },
+      { s: 'today', icon: 'file-text', tone: '', en: 'Captions as a file', id: 'Caption sebagai file', den: '`--captions file` writes an .srt beside each clip instead of burning it in.', did: '`--captions file` menulis .srt di samping tiap klip, tidak disatukan.', src: 'cli:internal/cli/table.go (clip create --captions burn|file|off)' },
       { s: 'soon', icon: 'smartphone', tone: 'sand', en: 'Vertical 9:16 that follows the speaker', id: 'Vertikal 9:16 yang mengikuti pembicara', den: 'A crop that tracks the face of the person talking, on your computer.', did: 'Potongan yang mengikuti wajah orang yang sedang bicara, di komputer Anda.', src: 'plan:Comes next' },
       { s: 'soon', icon: 'sliders-horizontal', tone: 'sand', en: 'Templates and caption styles', id: 'Templat dan gaya caption', den: 'Your own look, saved by name, at the start or end of every clip.', did: 'Tampilan Anda sendiri, disimpan dengan nama, di awal atau akhir setiap klip.', src: 'plan:Comes next' },
       { s: 'soon', icon: 'layers', tone: 'sand', en: 'Motion graphics', id: 'Grafik gerak', den: 'Title card, quote, name bar, audiogram, list and counter, rendered with ffmpeg.', did: 'Kartu judul, kutipan, name bar, audiogram, daftar, dan penghitung, dirender dengan ffmpeg.', src: 'plan:Comes next' },
@@ -43,14 +43,14 @@ export const ROWS: CatalogRow[] = [
   {
     key: 'share', icon: 'send', en: 'Where clips go', id: 'Ke mana klip pergi',
     cells: [
-      { s: 'today', icon: 'folder', tone: '', en: 'A folder you choose', id: 'Map pilihan Anda', den: '`--to DIR`, each clip named after its moment.', did: '`--to DIR`, tiap klip dinamai sesuai momennya.', src: 'cli:internal/cli/table.go (clip create --to DIR)' },
+      { s: 'today', icon: 'folder', tone: '', en: 'A folder you choose', id: 'Folder pilihan Anda', den: '`--to DIR`, each clip named after its moment.', did: '`--to DIR`, tiap klip dinamai sesuai momennya.', src: 'cli:internal/cli/table.go (clip create --to DIR)' },
       { s: 'soon', icon: 'send', tone: 'cocoa', en: 'Posted with kongkow', id: 'Diunggah dengan kongkow', den: 'kongkow, our command line for social media, takes the clips and posts them to your channels.', did: 'kongkow, program baris perintah kami untuk media sosial, menerima klip lalu mengunggahnya ke kanal Anda.', src: 'plan:Comes next' },
     ],
   },
   {
     key: 'runs', icon: 'laptop', en: 'Where it runs', id: 'Tempat berjalan',
     cells: [
-      { s: 'today', icon: 'laptop', tone: '', en: 'Your computer', id: 'Komputer Anda', den: 'One file for macOS, Linux and Windows, each on amd64 and arm64, from Homebrew, Scoop, the install script or the archives. No account.', did: 'Satu berkas untuk macOS, Linux, dan Windows, masing-masing untuk amd64 dan arm64, lewat Homebrew, Scoop, skrip pemasangan, atau arsip. Tanpa akun.', src: 'plan:Works today; release v1.0.0 assets: darwin, linux and windows, each amd64 and arm64' },
+      { s: 'today', icon: 'laptop', tone: '', en: 'Your computer', id: 'Komputer Anda', den: 'One file for macOS, Linux and Windows, each on amd64 and arm64, from Homebrew, Scoop, the install script or the archives. No account.', did: 'Satu file untuk macOS, Linux, dan Windows, masing-masing untuk amd64 dan arm64, lewat Homebrew, Scoop, skrip pemasangan, atau arsip. Tanpa akun.', src: 'plan:Works today; release v1.0.0 assets: darwin, linux and windows, each amd64 and arm64' },
       { s: 'soon', icon: 'monitor', tone: 'sand', en: 'Mac, iPhone and iPad apps', id: 'Aplikasi Mac, iPhone, dan iPad', den: 'Pick moments while you watch and drag captions into place.', did: 'Pilih momen sambil menonton dan geser caption ke tempatnya.', src: 'plan:Paid plan' },
       { s: 'soon', icon: 'cloud', tone: 'sand', en: 'Rendering on our computers', id: 'Render di komputer kami', den: 'For a laptop too slow for a long recording. Nothing is sent unless you send it.', did: 'Untuk laptop yang terlalu lambat. Tidak ada yang terkirim kecuali Anda mengirimnya.', src: 'plan:Paid plan' },
     ],
