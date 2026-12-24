@@ -14,9 +14,9 @@
 // string, and logs every wrong answer. An old page, an error or a failed request in the first rounds is the
 // deployment still on its way. Any wrong answer in the last SETTLED rounds fails the check: the old build is still
 // served at the end. A page a Cloudflare cache answered fails at once, and every page and text route must carry the
-// cache rule of src/lib/page-cache.ts, and so must the share picture /og/en.png. The first /_next/static file the page /en names must carry the year-long rule
-// of public/_headers: a file a browser asks for again on every visit is a slow site, not a broken one, but it is
-// caught here too.
+// cache rule of src/lib/page-cache.ts, and so must the share picture /og/en.png. The first /_next/static file the
+// page /en names must carry the year-long rule of public/_headers: a file a browser asks for again on every visit
+// is a slow site, not a broken one, but it is caught here too.
 import { pathToFileURL } from 'node:url'
 
 /** Every page of the site in both languages; src/__tests__/live-pages-check.test.ts holds it to the site's own list. */

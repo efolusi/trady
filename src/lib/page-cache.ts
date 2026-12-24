@@ -22,8 +22,8 @@ import { LOCALES } from './i18n'
 export const PAGE_CACHE_CONTROL = 'public, max-age=0, must-revalidate'
 export const STATIC_CACHE_CONTROL = 'public, max-age=31536000, immutable'
 
-/** The types of a page, of the RSC payload a link prefetches, and of the text routes. */
-const PAGE_TYPES = ['text/html', 'text/x-component', 'text/plain', 'text/xml', 'application/xml', 'application/manifest+json']
+/** The types a path cannot tell: the 404 page, at any address, and the RSC payload a link prefetches. */
+const PAGE_TYPES = ['text/html', 'text/x-component']
 
 /** The text routes; scripts/check-live-pages.mjs reads the same list. */
 export const TEXT_ROUTES = ['/llms.txt', '/llms-full.txt', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest']
@@ -34,7 +34,9 @@ export const TEXT_ROUTES = ['/llms.txt', '/llms-full.txt', '/sitemap.xml', '/rob
  * the type alone would let a shared cache keep it for a year.
  */
 const pagePath = (path: string) =>
-  TEXT_ROUTES.includes(path) || path.startsWith('/og/') || LOCALES.some((l) => path === `/${l}` || path.startsWith(`/${l}/`))
+  TEXT_ROUTES.includes(path) ||
+  path.startsWith('/og/') ||
+  LOCALES.some((locale) => path === `/${locale}` || path.startsWith(`/${locale}/`))
 
 /** A page, generated text or a share picture leaves with PAGE_CACHE_CONTROL, a 304 too; anything else as it is. */
 export function withPageCache(response: Response, path: string): Response {

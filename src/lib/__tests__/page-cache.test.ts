@@ -12,22 +12,30 @@ const answer = (type: string, body = 'x') =>
   new Response(body, { status: 200, headers: { 'content-type': type, 'cache-control': OPENNEXT_RULE, etag: '"e1"' } })
 
 describe('the page cache rule', () => {
-  // Each class of answer the Worker sends, with the type it leaves with (curl -sI of the live site, 2026-12-24).
-  const ROUTES: [string, string][] = [
-    ['a page', 'text/html; charset=utf-8'],
-    ['the RSC payload of a page', 'text/x-component'],
-    ['/llms.txt and /llms-full.txt', 'text/plain; charset=utf-8'],
-    ['/robots.txt', 'text/plain'],
-    ['/sitemap.xml', 'application/xml'],
-    ['/manifest.webmanifest', 'application/manifest+json'],
+  // Each class of answer the Worker sends, at its path, with the type it leaves with (curl -sI of the live site,
+  // 2026-12-24). /nope is no page path: there only the type decides (the 404 page, an RSC request).
+  const ROUTES: [string, string, number][] = [
+    ['/en', 'text/html; charset=utf-8', 200],
+    ['/id/pricing', 'text/x-component', 200],
+    ['/nope', 'text/html; charset=utf-8', 404],
+    ['/nope', 'text/x-component', 404],
+    ['/llms.txt', 'text/plain; charset=utf-8', 200],
+    ['/llms-full.txt', 'text/plain; charset=utf-8', 200],
+    ['/robots.txt', 'text/plain', 200],
+    ['/sitemap.xml', 'application/xml', 200],
+    ['/manifest.webmanifest', 'application/manifest+json', 200],
   ]
 
-  it.each(ROUTES)('replaces the one-year shared-cache lifetime of %s', async (_, type) => {
-    const out = withPageCache(answer(type, 'body'), '/en')
+  it.each(ROUTES)('replaces the one-year shared-cache lifetime of %s (%s, %i)', async (path, type, status) => {
+    const original = new Response('body', {
+      status,
+      headers: { 'content-type': type, 'cache-control': OPENNEXT_RULE, etag: '"e1"' },
+    })
+    const out = withPageCache(original, path)
     expect(out.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate')
     expect(out.headers.get('etag')).toBe('"e1"')
     expect(out.headers.get('content-type')).toBe(type)
-    expect(out.status).toBe(200)
+    expect(out.status).toBe(status)
     expect(await out.text()).toBe('body')
   })
 
@@ -45,7 +53,10 @@ describe('the page cache rule', () => {
   it.each(['/en', '/id/pricing', '/llms.txt', '/sitemap.xml', '/og/en.png'])(
     'replaces the year-long shared-cache lifetime of a 304 for %s, which carries no content type',
     (path) => {
-      const notModified = new Response(null, { status: 304, headers: { 'cache-control': 's-maxage=31536000', etag: '"e1"' } })
+      const notModified = new Response(null, {
+        status: 304,
+        headers: { 'cache-control': 's-maxage=31536000', etag: '"e1"' },
+      })
       const out = withPageCache(notModified, path)
       expect(out.status).toBe(304)
       expect(out.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate')
@@ -62,7 +73,8 @@ describe('the page cache rule', () => {
     ['/apple-touch-icon.png', 'image/png'],
     ['/english', 'image/png'],
     ['/healthz', ''],
-    ['/nope', 'text/plainish'],
+    ['/nope', 'text/plain'],
+    ['/nope', 'text/htmlish'],
   ])('leaves %s (%s) as it is', (path, type) => {
     const original = answer(type)
     expect(withPageCache(original, path)).toBe(original)
