@@ -13,8 +13,10 @@
 // So the check reads /healthz and every page ROUNDS times, INTERVAL_MS apart (about 3 minutes), without a query
 // string, and logs every wrong answer. An old page, an error or a failed request in the first rounds is the
 // deployment still on its way. Any wrong answer in the last SETTLED rounds fails the check: the old build is still
-// served at the end. A page a Cloudflare cache answered fails at once, and every page must carry the cache rule of
-// src/lib/page-cache.ts.
+// served at the end. A page a Cloudflare cache answered fails at once, and every page and text route must carry the
+// cache rule of src/lib/page-cache.ts. The first /_next/static file the page /en names must carry the year-long rule
+// of public/_headers: a file a browser asks for again on every visit is a slow site, not a broken one, but it is
+// caught here too.
 import { pathToFileURL } from 'node:url'
 
 /** Every page of the site in both languages; src/__tests__/live-pages-check.test.ts holds it to the site's own list. */
@@ -22,7 +24,12 @@ export const PAGES = [
   '/en', '/id', '/en/pricing', '/id/pricing', '/en/compare', '/id/compare', '/en/docs', '/id/docs',
   '/en/download', '/id/download', '/en/privacy', '/id/privacy', '/en/terms', '/id/terms',
 ]
+/** The text routes the site writes; each must leave with the page cache rule. */
+export const TEXT_ROUTES = ['/llms.txt', '/llms-full.txt', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest']
 export const PAGE_CACHE_RULE = /^public, max-age=0, must-revalidate$/i
+export const STATIC_CACHE_RULE = /^public, max-age=31536000, immutable$/i
+/** A file under /_next/static that a page names: its name is its content. */
+const STATIC_FILE = /\/_next\/static\/[\w./-]+\.(?:js|css)/
 /** Cf-Cache-Status values that mean a Cloudflare cache answered instead of the Worker. */
 export const CACHED = ['HIT', 'STALE', 'UPDATING', 'REVALIDATED']
 /** 20 rounds, 9 s apart: about 3 minutes. */
@@ -39,8 +46,13 @@ export const pageStart = (buildId) => `<!DOCTYPE html><!--${buildId.slice(0, 24)
 
 class CachedError extends Error {}
 
-/** What is wrong with one answer, as a phrase that follows the path; '' when nothing is. */
+/** What is wrong with one answer, as a phrase that follows the path ('' when nothing is), and its body. */
 async function judge(fetchFn, site, path, sha, buildId) {
+  const result = await read(fetchFn, site, path, sha, buildId)
+  return typeof result === 'string' ? { problem: result, body: '' } : result
+}
+
+async function read(fetchFn, site, path, sha, buildId) {
   let response
   let body
   try {
@@ -54,15 +66,23 @@ async function judge(fetchFn, site, path, sha, buildId) {
     if (!response.ok) return `answered ${response.status}`
     return body.includes(`"release":"${sha}"`) ? '' : `answered ${body.slice(0, 120)}`
   }
+  const rule = response.headers.get('cache-control') ?? ''
+  if (path.startsWith('/_next/static/')) {
+    if (response.status !== 200) return `answered ${response.status}`
+    return STATIC_CACHE_RULE.test(rule) ? '' : `lacks the static cache rule: cache-control: ${rule}`
+  }
   const cached = (response.headers.get('cf-cache-status') ?? '').toUpperCase()
   if (CACHED.includes(cached)) throw new CachedError(`${path} was answered by a Cloudflare cache: cf-cache-status: ${cached}`)
   if (response.status !== 200) return `answered ${response.status}`
+  if (TEXT_ROUTES.includes(path)) {
+    return PAGE_CACHE_RULE.test(rule) ? '' : `lacks the page cache rule: cache-control: ${rule}`
+  }
   if (!body.startsWith(pageStart(buildId))) {
     const other = /^<!DOCTYPE html><!--([\w-]+)-->/i.exec(body)?.[1]
     return other ? `is the page of build ${other}` : 'carries no build id'
   }
-  const rule = response.headers.get('cache-control') ?? ''
-  return PAGE_CACHE_RULE.test(rule) ? '' : `lacks the page cache rule: cache-control: ${rule}`
+  if (!PAGE_CACHE_RULE.test(rule)) return `lacks the page cache rule: cache-control: ${rule}`
+  return { problem: '', body }
 }
 
 /**
@@ -85,13 +105,21 @@ export async function checkLivePages({
   const late = []
   let early = 0
   for (let round = 1; round <= rounds; round++) {
-    for (const path of ['/healthz', ...PAGES]) {
-      const problem = await judge(fetchFn, site, path, sha, buildId)
-      if (!problem) continue
+    let staticFile = ''
+    const note = (path, problem) => {
       log(`round ${round} of ${rounds}: ${path} ${problem}`)
       if (round > rounds - settled) late.push(`round ${round}: ${path} ${problem}`)
       else early++
     }
+    for (const path of ['/healthz', ...PAGES, ...TEXT_ROUTES]) {
+      const { problem, body } = await judge(fetchFn, site, path, sha, buildId)
+      if (path === PAGES[0]) staticFile = STATIC_FILE.exec(body)?.[0] ?? ''
+      if (problem) note(path, problem)
+    }
+    if (staticFile) {
+      const { problem } = await judge(fetchFn, site, staticFile, sha, buildId)
+      if (problem) note(staticFile, problem)
+    } else note(PAGES[0], 'names no /_next/static file')
     if (round < rounds) await sleep(intervalMs)
   }
   if (late.length > 0) {
