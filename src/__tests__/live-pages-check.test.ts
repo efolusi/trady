@@ -130,6 +130,15 @@ describe('the check after a deploy', () => {
     )
     expect(WORKFLOW.indexOf('check-live-pages.mjs https')).toBeGreaterThan(WORKFLOW.indexOf('opennextjs-cloudflare deploy'))
   })
+
+  it('has a time limit in the workflow: room for every round, but no hour-long wait on reads that hang', () => {
+    const limit = /- name: Check that the pages are of this build\n\s+timeout-minutes: (\d+)\n/.exec(WORKFLOW)?.[1]
+    expect(limit, 'timeout-minutes on the check step').toBeDefined()
+    const minutes = Number(limit)
+    // The rounds alone take ROUNDS - 1 waits; reads of every page each round come on top.
+    expect(minutes).toBeGreaterThanOrEqual(3 * Math.ceil(((ROUNDS - 1) * INTERVAL_MS) / 60000))
+    expect(minutes).toBeLessThanOrEqual(10)
+  })
 })
 
 describe('the pages the check reads', () => {
