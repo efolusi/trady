@@ -39,10 +39,10 @@ export const PRICE =
 
 /**
  * Indonesian words the site does not use: the audience says file, folder, browser, backup, restore, offline, database,
- * plugin, invoice and email, and "ubah" for edit. One word per thing. "Pemberitahuan" stays for a notice.
+ * plugin, invoice, email and podcast, and "ubah" for edit. One word per thing. "Pemberitahuan" stays for a notice.
  */
 export const WORD_FAULT =
-  /\b(berkas\w*|map|peramban|penjelajah|luring|pemakai|peladen|basis data|pangkalan data|pengaya|cadangan\w*|bekap|pulihkan|dipulihkan|memulihkan|faktur|surel|imel|\w*(?:s|ny)unting\w*|frasa sandi)\b/i
+  /\b(berkas\w*|map|peramban|penjelajah|luring|pemakai|peladen|basis data|pangkalan data|pengaya|cadangan\w*|bekap|pulihkan|dipulihkan|memulihkan|faktur|surel|imel|\w*(?:s|ny)unting\w*|frasa sandi|siniar\w*)\b/i
 
 /**
  * A claim that Trady takes a live stream. v1.0.0 takes a recording file; a live source is coming soon. So a stream is
@@ -144,7 +144,7 @@ describe('words a visitor reads', () => {
   it('catches a live stream claimed for today, and lets a recorded stream or one that comes later through', () => {
     for (const claim of [
       'Give Trady a talk, a podcast or a stream, on your own computer.',
-      'Berikan ceramah, siniar, atau siaran langsung ke Trady.',
+      'Berikan ceramah, podcast, atau siaran langsung ke Trady.',
       'Trady clips your live stream.',
       'Trady memotong siaran Anda.',
     ]) {
@@ -152,7 +152,7 @@ describe('words a visitor reads', () => {
     }
     for (const fine of [
       'Give Trady a talk, a podcast or a recorded stream, on your own computer.',
-      'Berikan ceramah, siniar, atau rekaman siaran ke Trady.',
+      'Berikan ceramah, podcast, atau rekaman siaran ke Trady.',
       'Trady cuts a stream recording.',
       'Links from YouTube and TikTok, streams and meetings come next.',
       'Siaran langsung segera hadir.',
@@ -165,10 +165,10 @@ describe('words a visitor reads', () => {
   })
 
   it('catches each Indonesian word the site does not use, and lets the right one and a notice through', () => {
-    for (const fault of ['berkas', 'Berkasnya', 'map pilihan', 'peramban', 'luring', 'basis data', 'pengaya', 'cadangan', 'pulihkan', 'faktur', 'surel', 'menyunting', 'frasa sandi', 'pemakai']) {
+    for (const fault of ['berkas', 'Berkasnya', 'map pilihan', 'peramban', 'luring', 'basis data', 'pengaya', 'cadangan', 'pulihkan', 'faktur', 'surel', 'menyunting', 'frasa sandi', 'pemakai', 'siniar']) {
       expect(fault).toMatch(WORD_FAULT)
     }
-    for (const fine of ['file', 'filenya', 'folder', 'browser', 'backup', 'restore', 'offline', 'database', 'plugin', 'invoice', 'email', 'ubah', 'passphrase', 'Pemberitahuan privasi', 'pengguna', 'mapan', 'peta']) {
+    for (const fine of ['file', 'filenya', 'folder', 'browser', 'backup', 'restore', 'offline', 'database', 'plugin', 'invoice', 'email', 'ubah', 'passphrase', 'Pemberitahuan privasi', 'pengguna', 'mapan', 'peta', 'podcast']) {
       expect(fine).not.toMatch(WORD_FAULT)
     }
   })
