@@ -42,7 +42,7 @@ export const PRICE =
  * plugin, invoice and email, and "ubah" for edit. One word per thing. "Pemberitahuan" stays for a notice.
  */
 export const WORD_FAULT =
-  /\b(berkas\w*|map|peramban|penjelajah|luring|pemakai|peladen|basis data|pangkalan data|pengaya|cadangan\w*|bekap|pulihkan|dipulihkan|memulihkan|faktur|surel|imel|\w*sunting\w*|frasa sandi)\b/i
+  /\b(berkas\w*|map|peramban|penjelajah|luring|pemakai|peladen|basis data|pangkalan data|pengaya|cadangan\w*|bekap|pulihkan|dipulihkan|memulihkan|faktur|surel|imel|\w*(?:s|ny)unting\w*|frasa sandi)\b/i
 
 /**
  * A claim that Trady takes a live stream. v1.0.0 takes a recording file; a live source is coming soon. So a stream is
