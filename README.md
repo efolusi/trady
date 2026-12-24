@@ -77,8 +77,13 @@ pnpm preview    # builds with OpenNext and serves it with wrangler, the way Clou
 `CLOUDFLARE_ACCOUNT_ID` variable of the `production` environment. Every change reaches `main` through a pull request.
 The Worker is bound to `trady.efolusi.com` as a custom domain, so the deploy creates the DNS record itself.
 After the deploy, `scripts/check-live-pages.mjs` reads `/healthz` and the pages for about 3 minutes and fails when
-the build before still answers at the end. `worker.ts` wraps OpenNext's Worker so every page leaves with
-`public, max-age=0, must-revalidate` (`src/lib/page-cache.ts`) instead of OpenNext's one-year `s-maxage`.
+the build before still answers at the end. `worker.ts` wraps OpenNext's Worker so every page and text route
+(`/llms.txt`, `/llms-full.txt`, `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`) leaves with
+`public, max-age=0, must-revalidate` (`src/lib/page-cache.ts`) instead of OpenNext's one-year `s-maxage`; so do the
+share pictures under `/og/`, whose names stay the same when they change. A 304 for any of these addresses carries no
+content type, so the rule goes by path there. The files
+under `/_next/static`, named by their content, never reach the Worker: `public/_headers` gives them
+`public, max-age=31536000, immutable` in the static assets. The check reads both rules.
 
 ## License
 

@@ -16,6 +16,6 @@ type Context = { waitUntil(promise: Promise<unknown>): void; passThroughOnExcept
 // for bindings this site does not declare; export them again here if wrangler.jsonc ever does.
 export default {
   async fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
-    return withPageCache(await handler.fetch(request, env, ctx))
+    return withPageCache(await handler.fetch(request, env, ctx), new URL(request.url).pathname)
   },
 }

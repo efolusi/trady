@@ -102,10 +102,5 @@ export function GET(): Response {
 - [The free command line and the paid plan](${base}/en/pricing), and [Trady beside other ways to get clips](${base}/en/compare)
 - [Source](${REPO_URL}), with the guides in docs/features and AGENTS.md
 `
-  return new Response(body, {
-    headers: {
-      'content-type': 'text/plain; charset=utf-8',
-      'cache-control': 'public, max-age=3600',
-    },
-  })
+  return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8' } })
 }
