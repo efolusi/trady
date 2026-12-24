@@ -76,8 +76,9 @@ describe('a page without JavaScript', () => {
 })
 
 describe('the download page', () => {
-  it('draws the three system cards of even height and lets the install line wrap without cutting a word', () => {
-    expect(rule(site, '.os-cards')).toBe('align-items:stretch')
+  it('draws each system card as tall as its content, top-aligned, with the files right under the command, and lets the install line wrap without cutting a word', () => {
+    expect(rule(site, '.os-cards')).toBe('align-items:start')
+    expect(site).not.toMatch(/\.card\.os>\.files\{[^}]*margin-top:auto/)
     expect(rule(site, '.os .cmd-long code')).toBe('overflow-wrap:normal;word-break:normal;white-space:normal')
   })
 })

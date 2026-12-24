@@ -38,11 +38,11 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 .ef-marquee__viewport::-webkit-scrollbar{display:none}
 @media (prefers-reduced-motion:reduce){.karaoke.run span::after{animation:none}.ef-stage.run .flow-line{animation:none}}
 
-/* Download: the three system cards of even height, the release link at the foot of its card, and
-   the install script's whole line: it wraps at spaces and after each / of the address, and its box grows. */
-.os-cards{align-items:stretch}
+/* Download: each system card as tall as its own content and aligned at the top, the file list right under the
+   command with no empty band between, and the install script's whole line: it wraps at spaces and after each / of
+   the address, and its box grows. */
+.os-cards{align-items:start}
 .card.os{display:flex;flex-direction:column}
-.card.os>.files{margin-top:auto}
 .os .cmd-long code{overflow-wrap:normal;word-break:normal;white-space:normal}
 
 /* Home: the hero's clip card sits on the page's right edge line, not 16px past it. */
