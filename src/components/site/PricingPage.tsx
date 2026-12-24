@@ -1,6 +1,8 @@
 /** The pricing page: the free command line and the paid plan, Coming soon, with no price. */
+import '@efolusi/meridian/marketing/FeatureMatrix.css'
+import { FeatureMatrix } from '@efolusi/meridian/marketing/FeatureMatrix.js'
 import { ROWS } from '@/content/catalog'
-import { PRICING } from '@/content/pricing'
+import { PRICING, planValues } from '@/content/pricing'
 import { RELEASES_URL, REPO_URL } from '@/lib/cli-facts'
 import { dictionaries, type Locale, pageHref } from '@/lib/i18n'
 import { Faq } from './HomePage'
@@ -12,6 +14,14 @@ export function PricingPage({ locale }: { locale: Locale }) {
   const p = PRICING[locale]
   const L = locale === 'id'
   const paid = (ROWS.find((r) => r.key === 'runs')?.cells ?? []).filter((c) => c.s === 'soon')
+  const plans = [
+    { id: 'cli', name: p.cli, note: `${p.free}, ${p.noAccount}` },
+    { id: 'paid', name: p.paid, note: t.status.soon },
+  ]
+  const groups = ROWS.map((r) => ({ id: r.key, label: L ? r.id : r.en }))
+  const features = ROWS.flatMap((r) =>
+    r.cells.map((c) => ({ id: `${r.key}:${c.en}`, name: L ? c.id : c.en, group: r.key, values: planValues(c) })),
+  )
   return (
     <SiteShell locale={locale} path="/pricing">
       <section className="page-head" data-enter aria-labelledby="h1">
@@ -91,6 +101,14 @@ export function PricingPage({ locale }: { locale: Locale }) {
               </a>
             </div>
           </div>
+        </div>
+      </section>
+      <section aria-labelledby="h-matrix">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 id="h-matrix">{p.matrixTitle}</h2>
+          </div>
+          <FeatureMatrix plans={plans} features={features} groups={groups} label={p.matrixTitle} lang={locale} />
         </div>
       </section>
       <section className="sec-tint" aria-labelledby="h-faq">
