@@ -113,7 +113,7 @@ const id: DocsText = {
   cards: [
     ['rocket', 'Langkah pertama', 'Pasang, periksa, dan potong klip pertama.', `${REPO}#quick-start`],
     ['download', 'Pemasangan', 'Homebrew, Scoop, skrip, arsip, dan membangun dari kode sumber.', DOC('install.md')],
-    ['scissors', 'Klip', 'Momen, pilihan, proses panjang, dan lokasi berkas.', DOC('clips.md')],
+    ['scissors', 'Klip', 'Momen, pilihan, proses panjang, dan lokasi file.', DOC('clips.md')],
     ['captions', 'Caption', 'whisper.cpp, model, libass, dan gaya highlight.', DOC('captions.md')],
     ['lock', 'Penyimpanan', '~/.trady, AES-256-GCM, dan lokasi kuncinya.', DOC('store.md')],
     ['wifi-off', 'Privasi', 'Tanpa panggilan jaringan, dan pengujian yang menjaganya.', DOC('privacy.md')],
@@ -136,7 +136,7 @@ const id: DocsText = {
   scrollHint: 'Geser tabel ke samping',
   agentsTitle: 'Bagaimana agen AI memakai Trady?',
   agentsLede: 'Agen menjalankan perintah yang sama dengan Anda. Setel `TRADY_AGENT=1`, pakai `-o json`, mulai dengan `trady doctor` dan `trady schema`, dan baca `error.hint` saat perintah gagal.',
-  skillComments: ['hanya map saat ini', 'tampilkan lokasi tulisnya'],
+  skillComments: ['hanya folder saat ini', 'tampilkan lokasi tulisnya'],
   art: 'Terminal dengan trady schema tersambung ke panduan di docs/features.',
 }
 

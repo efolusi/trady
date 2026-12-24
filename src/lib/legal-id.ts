@@ -46,7 +46,7 @@ export const termsPart: LegalPart = {
       head: 'Situs ini',
       blocks: [
         'Situs trady.efolusi.com menjelaskan Trady. PT Efolusi Dunia Teknologi membuat dan menjalankannya, serta memegang hak atasnya. Di situs ini Anda tidak bisa masuk ke akun atau mengirim formulir, dan situs ini tidak menjual apa pun. Kami berupaya menjaga informasinya tetap akurat, tetapi tidak menjaminnya.',
-        'Kode sumbernya diterbitkan di [github.com/efolusi/trady](https://github.com/efolusi/trady) di bawah Efolusi Reference License dalam berkas LICENSE-nya. Lisensi itu mengizinkan Anda membaca kode dan menjalankan situs di komputer Anda sendiri. Lisensi itu tidak mengizinkan Anda menyalin situs, atau bagian substansial darinya, ke situs atau produk lain, dan tidak mencakup nama Trady, logo, maupun teksnya. Meridian, design system yang dipakai situs ini, tetap berada di bawah Apache License 2.0.',
+        'Kode sumbernya diterbitkan di [github.com/efolusi/trady](https://github.com/efolusi/trady) di bawah Efolusi Reference License dalam file LICENSE-nya. Lisensi itu mengizinkan Anda membaca kode dan menjalankan situs di komputer Anda sendiri. Lisensi itu tidak mengizinkan Anda menyalin situs, atau bagian substansial darinya, ke situs atau produk lain, dan tidak mencakup nama Trady, logo, maupun teksnya. Meridian, design system yang dipakai situs ini, tetap berada di bawah Apache License 2.0.',
       ],
     },
   ],
@@ -71,9 +71,9 @@ export const privacyPart: LegalPart = {
       id: 'trady',
       head: 'Trady',
       blocks: [
-        `Trady berjalan di komputer Anda sendiri, jadi bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Rekaman Anda tetap berada di tempat Anda menyimpannya. Transkrip dan momen yang dibuat Trady, serta catatannya tentang setiap proses, disimpan di \`~/.trady\`, atau di map yang ditunjuk \`TRADY_HOME\`, dalam keadaan terenkripsi dengan ${STORE_CIPHER}. Kuncinya tetap berada di komputer itu: di rantai kunci macOS, di berkas kunci dalam map itu, atau diturunkan dari frasa sandi yang Anda tetapkan. Kami tidak memegang kunci apa pun. Klip, serta berkas caption yang disimpan Trady di sampingnya saat ffmpeg tidak bisa menyatukan caption, tidak dienkripsi: semuanya disimpan di map yang Anda pilih, atau di \`exports\` dalam map itu.`,
-        'Trady tidak melakukan panggilan jaringan apa pun. Trady hanya memberikan berkas di komputer Anda kepada ffmpeg dan whisper.cpp, dan tidak mengirim apa pun kepada kami atau ke layanan AI. Jadi kami tidak menerima rekaman, transkrip, klip, atau data pemakaian apa pun dari Trady, dan kami tidak memegang data pribadi apa pun darinya.',
-        'Untuk menghapus apa yang disimpan Trady, hapus `~/.trady`, atau map yang ditunjuk `TRADY_HOME`. Di macOS, hapus juga item rantai kunci yang namanya diawali `trady vault`. Klip dan berkas caption yang Anda simpan di map lain tetap ada sampai Anda menghapusnya. Hal yang menjadi tanggung jawab Anda saat memakai Trady dijelaskan dalam [ketentuan]({terms}#trady).',
+        `Trady berjalan di komputer Anda sendiri, jadi bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Rekaman Anda tetap berada di tempat Anda menyimpannya. Transkrip dan momen yang dibuat Trady, serta catatannya tentang setiap proses, disimpan di \`~/.trady\`, atau di folder yang ditunjuk \`TRADY_HOME\`, dalam keadaan terenkripsi dengan ${STORE_CIPHER}. Kuncinya tetap berada di komputer itu: di rantai kunci macOS, di file kunci dalam folder itu, atau diturunkan dari passphrase yang Anda tetapkan. Kami tidak memegang kunci apa pun. Klip, serta file caption yang disimpan Trady di sampingnya saat ffmpeg tidak bisa menyatukan caption, tidak dienkripsi: semuanya disimpan di folder yang Anda pilih, atau di \`exports\` dalam folder itu.`,
+        'Trady tidak melakukan panggilan jaringan apa pun. Trady hanya memberikan file di komputer Anda kepada ffmpeg dan whisper.cpp, dan tidak mengirim apa pun kepada kami atau ke layanan AI. Jadi kami tidak menerima rekaman, transkrip, klip, atau data pemakaian apa pun dari Trady, dan kami tidak memegang data pribadi apa pun darinya.',
+        'Untuk menghapus apa yang disimpan Trady, hapus `~/.trady`, atau folder yang ditunjuk `TRADY_HOME`. Di macOS, hapus juga item rantai kunci yang namanya diawali `trady vault`. Klip dan file caption yang Anda simpan di folder lain tetap ada sampai Anda menghapusnya. Hal yang menjadi tanggung jawab Anda saat memakai Trady dijelaskan dalam [ketentuan]({terms}#trady).',
       ],
     },
     {
@@ -82,15 +82,15 @@ export const privacyPart: LegalPart = {
       blocks: [
         {
           ul: [
-            '**Permintaan dan keamanan:** situs ini disajikan oleh Cloudflare, penyedia layanan kami (lihat [Dengan siapa kami berbagi data](#sharing)). Cloudflare memproses setiap permintaan, dengan data seperti alamat IP dan peramban Anda, untuk menyajikan dan melindungi situs. Situs ini sendiri tidak menyimpan log permintaan. Saat sebuah halaman gagal dimuat, peramban Anda dapat mengirim laporan singkat tentang kegagalan itu kepada Cloudflare. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs.',
+            '**Permintaan dan keamanan:** situs ini disajikan oleh Cloudflare, penyedia layanan kami (lihat [Dengan siapa kami berbagi data](#sharing)). Cloudflare memproses setiap permintaan, dengan data seperti alamat IP dan browser Anda, untuk menyajikan dan melindungi situs. Situs ini sendiri tidak menyimpan log permintaan. Saat sebuah halaman gagal dimuat, browser Anda dapat mengirim laporan singkat tentang kegagalan itu kepada Cloudflare. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs.',
             webAnalytics,
             '**Bahasa:** saat Anda membuka trady.efolusi.com tanpa bahasa di alamatnya, situs memilih bahasa Inggris atau bahasa Indonesia dari negara yang ditemukan Cloudflare untuk alamat IP Anda. Situs ini sendiri tidak menyimpan negara itu. Saat Anda membuka halaman dalam satu bahasa, cookie bernama `lang` mengingat bahasa itu selama satu tahun. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dalam bahasa Anda.',
-            `**Tema:** halaman mengikuti pengaturan perangkat Anda sampai Anda menekan tombol tema di bagian atas halaman; setelah itu peramban Anda menyimpan pilihan itu di penyimpanannya sendiri, dengan nama \`${THEME_STORAGE_KEY}\`. Pilihan itu tetap di peramban Anda dan tidak dikirim kepada kami.`,
+            `**Tema:** halaman mengikuti pengaturan perangkat Anda sampai Anda menekan tombol tema di bagian atas halaman; setelah itu browser Anda menyimpan pilihan itu di penyimpanannya sendiri, dengan nama \`${THEME_STORAGE_KEY}\`. Pilihan itu tetap di browser Anda dan tidak dikirim kepada kami.`,
           ],
         },
         'Halaman situs ini memuat fon, gambar, dan skripnya dari trady.efolusi.com sendiri, kecuali skrip Web Analytics, yang berasal dari Cloudflare. Situs ini tidak punya formulir dan tidak punya fitur masuk, jadi tidak mengumpulkan apa pun yang Anda ketik. Tautan ke GitHub membawa Anda ke GitHub, yang menangani kunjungan Anda menurut kebijakan privasinya sendiri.',
         'Lama penyimpanan:',
-        { ul: ['Cookie `lang`: satu tahun.', 'Pilihan tema: sampai Anda menghapus penyimpanan peramban Anda.'] },
+        { ul: ['Cookie `lang`: satu tahun.', 'Pilihan tema: sampai Anda menghapus penyimpanan browser Anda.'] },
         'Penyedia layanan untuk trady.efolusi.com: Cloudflare (penyajian, perlindungan, dan statistik kunjungan).',
       ],
     },

@@ -74,6 +74,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       # The plain addresses must answer with this build for the last rounds of about 3 minutes of reads, with the
       # page cache rule and no Cloudflare cache in front (scripts/check-live-pages.mjs, tested in
-      # src/__tests__/live-pages-check.test.ts). The build before may answer while the deployment spreads.
+      # src/__tests__/live-pages-check.test.ts). The build before may answer while the deployment spreads. Each read
+      # may wait 20 s, so reads that hang would hold the job for over an hour: the step stops after 10 minutes.
       - name: Check that the pages are of this build
+        timeout-minutes: 10
         run: node scripts/check-live-pages.mjs https://trady.efolusi.com "$GITHUB_SHA" "$(cat .next/BUILD_ID)"

@@ -47,7 +47,7 @@ const en: DownloadText = {
 
 const id: DownloadText = {
   h1: 'Unduh Trady',
-  lede: 'Satu berkas, gratis dan bersumber terbuka di bawah AGPL-3.0. Versi 1.0.0, dirilis 22 Desember 2026, diperiksa dengan checksum-nya sebelum dipasang.',
+  lede: 'Satu file, gratis dan bersumber terbuka di bawah AGPL-3.0. Versi 1.0.0, dirilis 22 Desember 2026, diperiksa dengan checksum-nya sebelum dipasang.',
   osTitle: 'Pilih sistem Anda',
   mac: 'Homebrew memasang arsip rilis dan memeriksa SHA-256-nya.',
   linux: 'Skrip memasang rilis terbaru hanya jika unduhan cocok dengan checksums.txt.',
@@ -65,7 +65,7 @@ const id: DownloadText = {
   checkLede: '`trady doctor` menampilkan setiap program yang ditemukan dan model yang dipakai, serta mencetak perintah untuk yang kurang.',
   firstRun: 'jalankan pertama',
   firstRunFoot: 'Baris di antaranya bergantung pada komputer Anda',
-  art: 'Satu arsip, diperiksa dengan checksums.txt, menjadi satu berkas: trady.',
+  art: 'Satu arsip, diperiksa dengan checksums.txt, menjadi satu file: trady.',
 }
 
 export const DOWNLOAD: Record<Locale, DownloadText> = { en, id }
