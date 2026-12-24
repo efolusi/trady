@@ -4,7 +4,8 @@
  * Pages and generated text: OpenNext answers a prerendered page with `s-maxage=31536000,
  * stale-while-revalidate=2592000` (its cache interception, `computeCacheControl`): a shared cache may then keep the
  * old page for a year after a deploy. The same holds for any text a route writes (llms.txt, sitemap.xml, robots.txt,
- * the web manifest). They are small and the Worker answers them from its own static assets, so keeping them gains
+ * the web manifest), and of the share pictures under /og/, whose names stay the same when the picture changes. They
+ * are small and the Worker answers them from its own static assets, so keeping them gains
  * nothing: every cache asks again (a 304 when nothing changed), and a deploy is seen at once.
  *
  * Files under /_next/static do not pass through the Worker: the static assets answer them, with the rule of
@@ -22,10 +23,10 @@ export const STATIC_CACHE_CONTROL = 'public, max-age=31536000, immutable'
 /** The types of a page, of the RSC payload a link prefetches, and of the text routes. */
 const PAGE_TYPES = ['text/html', 'text/x-component', 'text/plain', 'text/xml', 'application/xml', 'application/manifest+json']
 
-/** A page or generated text leaves with PAGE_CACHE_CONTROL; anything else (JSON, images) as it is. */
-export function withPageCache(response: Response): Response {
+/** A page, generated text or a share picture leaves with PAGE_CACHE_CONTROL; anything else (JSON) as it is. */
+export function withPageCache(response: Response, path: string): Response {
   const type = (response.headers.get('content-type') ?? '').replace(/;.*/, '').trim().toLowerCase()
-  if (!PAGE_TYPES.includes(type)) return response
+  if (!PAGE_TYPES.includes(type) && !path.startsWith('/og/')) return response
   const headers = new Headers(response.headers)
   headers.set('Cache-Control', PAGE_CACHE_CONTROL)
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers })

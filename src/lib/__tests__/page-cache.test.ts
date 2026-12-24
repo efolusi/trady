@@ -21,7 +21,7 @@ describe('the page cache rule', () => {
   ]
 
   it.each(ROUTES)('replaces the one-year shared-cache lifetime of %s', async (_, type) => {
-    const out = withPageCache(answer(type, 'body'))
+    const out = withPageCache(answer(type, 'body'), '/en')
     expect(out.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate')
     expect(out.headers.get('etag')).toBe('"e1"')
     expect(out.headers.get('content-type')).toBe(type)
@@ -29,13 +29,24 @@ describe('the page cache rule', () => {
     expect(await out.text()).toBe('body')
   })
 
+  it('replaces the year-long immutable rule of a share picture, whose name stays the same', async () => {
+    const picture = new Response('png', {
+      headers: { 'content-type': 'image/png', 'cache-control': 'public, immutable, no-transform, max-age=31536000' },
+    })
+    const out = withPageCache(picture, '/og/id-pricing.png')
+    expect(out.headers.get('cache-control')).toBe('public, max-age=0, must-revalidate')
+    expect(out.headers.get('content-type')).toBe('image/png')
+    expect(await out.text()).toBe('png')
+  })
+
   it.each([
     ['/healthz', 'application/json'],
-    ['a share picture', 'image/png'],
-    ['a type that only starts like a text type', 'text/plainish'],
-  ])('leaves %s as it is', (_, type) => {
+    ['/apple-touch-icon.png', 'image/png'],
+    ['/en/og', 'image/png'],
+    ['/en', 'text/plainish'],
+  ])('leaves %s (%s) as it is', (path, type) => {
     const original = answer(type)
-    expect(withPageCache(original)).toBe(original)
+    expect(withPageCache(original, path)).toBe(original)
   })
 
   it('lets no shared cache keep a page', () => {
@@ -61,6 +72,6 @@ describe('the page cache rule', () => {
     expect(wrangler.main).toBe('worker.ts')
     const worker = readFileSync(join(ROOT, 'worker.ts'), 'utf8')
     expect(worker).toContain("import handler from './.open-next/worker.js'")
-    expect(worker).toContain('return withPageCache(await handler.fetch(request, env, ctx))')
+    expect(worker).toContain('return withPageCache(await handler.fetch(request, env, ctx), new URL(request.url).pathname)')
   })
 })

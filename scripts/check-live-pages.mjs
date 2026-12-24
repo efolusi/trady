@@ -14,7 +14,7 @@
 // string, and logs every wrong answer. An old page, an error or a failed request in the first rounds is the
 // deployment still on its way. Any wrong answer in the last SETTLED rounds fails the check: the old build is still
 // served at the end. A page a Cloudflare cache answered fails at once, and every page and text route must carry the
-// cache rule of src/lib/page-cache.ts. The first /_next/static file the page /en names must carry the year-long rule
+// cache rule of src/lib/page-cache.ts, and so must the share picture /og/en.png. The first /_next/static file the page /en names must carry the year-long rule
 // of public/_headers: a file a browser asks for again on every visit is a slow site, not a broken one, but it is
 // caught here too.
 import { pathToFileURL } from 'node:url'
@@ -26,6 +26,8 @@ export const PAGES = [
 ]
 /** The text routes the site writes; each must leave with the page cache rule. */
 export const TEXT_ROUTES = ['/llms.txt', '/llms-full.txt', '/sitemap.xml', '/robots.txt', '/manifest.webmanifest']
+/** A share picture: its name stays the same when it changes, so it leaves with the page cache rule too. */
+export const SHARE_PICTURE = '/og/en.png'
 export const PAGE_CACHE_RULE = /^public, max-age=0, must-revalidate$/i
 export const STATIC_CACHE_RULE = /^public, max-age=31536000, immutable$/i
 /** A file under /_next/static that a page names: its name is its content. */
@@ -74,7 +76,7 @@ async function read(fetchFn, site, path, sha, buildId) {
   const cached = (response.headers.get('cf-cache-status') ?? '').toUpperCase()
   if (CACHED.includes(cached)) throw new CachedError(`${path} was answered by a Cloudflare cache: cf-cache-status: ${cached}`)
   if (response.status !== 200) return `answered ${response.status}`
-  if (TEXT_ROUTES.includes(path)) {
+  if (TEXT_ROUTES.includes(path) || path === SHARE_PICTURE) {
     return PAGE_CACHE_RULE.test(rule) ? '' : `lacks the page cache rule: cache-control: ${rule}`
   }
   if (!body.startsWith(pageStart(buildId))) {
@@ -111,7 +113,7 @@ export async function checkLivePages({
       if (round > rounds - settled) late.push(`round ${round}: ${path} ${problem}`)
       else early++
     }
-    for (const path of ['/healthz', ...PAGES, ...TEXT_ROUTES]) {
+    for (const path of ['/healthz', ...PAGES, ...TEXT_ROUTES, SHARE_PICTURE]) {
       const { problem, body } = await judge(fetchFn, site, path, sha, buildId)
       if (path === PAGES[0]) staticFile = STATIC_FILE.exec(body)?.[0] ?? ''
       if (problem) note(path, problem)

@@ -12,6 +12,7 @@ import {
   ROUNDS,
   SETTLED,
   INTERVAL_MS,
+  SHARE_PICTURE,
   STATIC_CACHE_RULE,
   TEXT_ROUTES,
 } from '../../scripts/check-live-pages.mjs'
@@ -58,6 +59,7 @@ async function run(answer: (round: number, path: string) => Answer, rounds = 6, 
     if (path === '/healthz') return Response.json({ ok: true, release: a.build === OLD ? 'f'.repeat(40) : SHA })
     if (path === STATIC) return file('text/javascript', a.cacheControl ?? STATIC_CACHE_CONTROL, a.status)
     if (TEXT_ROUTES.includes(path)) return file('text/plain', a.cacheControl ?? PAGE_CACHE_CONTROL, a.status)
+    if (path === SHARE_PICTURE) return file('image/png', a.cacheControl ?? PAGE_CACHE_CONTROL, a.status)
     return page(a)
   }
   const result = checkLivePages({
@@ -78,7 +80,8 @@ describe('the check after a deploy', () => {
   it('passes when every read is of the new build, and reads /healthz, every page, text route and a static file each round', async () => {
     const { result, lines, sleeps, urls } = await run(() => ({}))
     await expect(result).resolves.toBeUndefined()
-    expect(urls).toHaveLength(6 * (2 + PAGES.length + TEXT_ROUTES.length))
+    expect(urls).toHaveLength(6 * (3 + PAGES.length + TEXT_ROUTES.length))
+    expect(urls.filter((u) => u === `${SITE}${SHARE_PICTURE}`)).toHaveLength(6)
     expect(urls.filter((u) => u === `${SITE}${STATIC}`)).toHaveLength(6)
     expect(urls.filter((u) => u === `${SITE}/sitemap.xml`)).toHaveLength(6)
     expect(urls.every((u) => !u.includes('?'))).toBe(true)
@@ -126,6 +129,17 @@ describe('the check after a deploy', () => {
       round === 6 && path === route ? { cacheControl: 'public, s-maxage=31536000, stale-while-revalidate=2592000' } : {},
     )
     await expect(result).rejects.toThrow(`round 6: ${route} lacks the page cache rule: cache-control: public, s-maxage=31536000`)
+  })
+
+  it('fails when the share picture at the end leaves with a year and immutable, though its name is not hashed', async () => {
+    const year = 'public, immutable, no-transform, max-age=31536000'
+    const { result } = await run((round, path) => (round === 6 && path === SHARE_PICTURE ? { cacheControl: year } : {}))
+    await expect(result).rejects.toThrow(`round 6: ${SHARE_PICTURE} lacks the page cache rule: cache-control: ${year}`)
+  })
+
+  it('reads a share picture the site has', async () => {
+    const { CARDS } = await import('@/lib/og-card')
+    expect(CARDS.map(({ file }: { file: string }) => `/og/${file}`)).toContain(SHARE_PICTURE)
   })
 
   it('fails when the /_next/static file of /en at the end leaves with max-age=0, the assets default', async () => {
