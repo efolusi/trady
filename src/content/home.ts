@@ -145,7 +145,7 @@ const en: HomeText = {
 
 const id: HomeText = {
   h1: 'Ubah rekaman panjang jadi klip ber-caption',
-  lede: `Berikan ceramah, siniar, atau rekaman siaran ke Trady, di komputer Anda sendiri. Trady mentranskripsinya, menilai setiap bagian ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik, lalu memotong yang terbaik dengan caption yang menyala kata demi kata. Filenya tidak pernah keluar dari disk Anda, dan agen AI Anda bisa menjalankan setiap langkah.`,
+  lede: `Berikan ceramah, podcast, atau rekaman siaran ke Trady, di komputer Anda sendiri. Trady mentranskripsinya, menilai setiap bagian ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik, lalu memotong yang terbaik dengan caption yang menyala kata demi kata. Filenya tidak pernah keluar dari disk Anda, dan agen AI Anda bisa menjalankan setiap langkah.`,
   install: 'Pasang Trady',
   watch: `Tonton klip ${clipSeconds} detik`,
   proofFree: 'Gratis dan bersumber terbuka, AGPL-3.0',
