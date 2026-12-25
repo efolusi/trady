@@ -208,7 +208,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <section className="ef-section demo-sec" data-tone="band-dark" id="demo" aria-labelledby="h-demo">
         <div className="wrap">
           <div className="ef-section__panel on-dark-panel">
-            <div className="ef-section-head" data-align="center">
+            <div className="ef-section-head">
               <h2 id="h-demo" className="ef-section-head__title">
                 {h.demoTitle}
               </h2>
