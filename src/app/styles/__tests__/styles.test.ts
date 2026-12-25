@@ -62,6 +62,13 @@ describe('motion comes to rest', () => {
   })
 })
 
+describe('what stays on screen while the page scrolls', () => {
+  it('is only the site header and the docs contents, never a section heading', () => {
+    const sticky = [...css.matchAll(/([^{}]+)\{[^}]*position:sticky[^}]*\}/g)].map((m) => (m[1] ?? '').trim())
+    expect(sticky.sort()).toEqual(['.site-header', '.toc'])
+  })
+})
+
 describe('the header', () => {
   it('sets the first menu link 32px from the logo: the bar gap and the menu margin add up to 32', () => {
     expect(rule(css, '.bar')).toContain('gap:var(--space-6)')

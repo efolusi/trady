@@ -182,3 +182,20 @@ describe('the questions people ask first', () => {
     }
   })
 })
+
+describe('a section heading', () => {
+  // The heading block is the first thing in the page width, and the content follows it underneath: no column of
+  // its own beside the numbers or the questions.
+  const stacked = (head: string, id: string, content: string) =>
+    new RegExp(`<div class="wrap"><div class="${head}"><h2 id="${id}"[^>]*>(?:(?!<div)[\\s\\S])*?</div><${content}`)
+
+  it.each(LOCALES)('stands above the demo numbers and above the questions on the home page, in %s', (locale) => {
+    const html = render('home', locale)
+    expect(html).toMatch(stacked('ef-section-head', 'h-num', 'dl class="stat-row"'))
+    expect(html).toMatch(stacked('ef-section-head', 'h-faq', 'div class="faq"'))
+  })
+
+  it.each(LOCALES)('stands above the questions on the pricing page, in %s', (locale) => {
+    expect(render('pricing', locale)).toMatch(stacked('sec-head', 'h-faq', 'div class="faq"'))
+  })
+})

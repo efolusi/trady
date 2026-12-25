@@ -173,7 +173,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       </div>
 
       <section className="ef-section stats-sec" data-tone="band" aria-labelledby="h-num">
-        <div className="wrap stats-grid">
+        <div className="wrap">
           <div className="ef-section-head">
             <h2 id="h-num" className="ef-section-head__title">
               {h.numbersTitle}
@@ -614,8 +614,8 @@ export function HomePage({ locale }: { locale: Locale }) {
       </section>
 
       <section className="ef-section" data-ruled aria-labelledby="h-faq">
-        <div className="wrap faq-grid">
-          <div className="ef-section-head faq-side">
+        <div className="wrap">
+          <div className="ef-section-head">
             <h2 id="h-faq" className="ef-section-head__title">
               {h.faqTitle}
             </h2>

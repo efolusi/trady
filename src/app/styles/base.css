@@ -272,9 +272,8 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
 @media (max-width:1080px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
 .split{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:var(--space-12) var(--gap);align-items:center}
-.split.r{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .split.l{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
-@media (max-width:1080px){.split,.split.r,.split.l{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1080px){.split,.split.l{grid-template-columns:minmax(0,1fr)}}
 .points{display:grid;gap:var(--space-5);margin-top:var(--space-8)}
 .points li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-4);align-items:start}
 .points h3{font-size:var(--text-lg);line-height:1.4;font-family:var(--font-sans);font-weight:700}
