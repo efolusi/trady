@@ -39,5 +39,15 @@ jobs:
       - run: pnpm test
         env:
           TRADY_CLI_DIR: ${{ github.workspace }}/trady-cli
+      # The tests again as deploy.yml runs them: its workflow name, a tag ref, no Go source. A run that fails
+      # or never exits there fails the pull request first. Dummy values, no secrets.
+      - name: Tests as the deploy job runs them
+        timeout-minutes: 5
+        run: >-
+          env -u TRADY_CLI_DIR GITHUB_WORKFLOW=Deploy GITHUB_EVENT_NAME=push
+          GITHUB_REF=refs/tags/v0.0.0 GITHUB_REF_NAME=v0.0.0 GITHUB_REF_TYPE=tag
+          pnpm test
       - run: pnpm run build
+      # The Worker build deploy.yml runs, so a change that breaks it fails here and not at the deploy.
+      - run: pnpm exec opennextjs-cloudflare build
 
