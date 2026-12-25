@@ -349,7 +349,7 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
 /* ---------- page heads of the inner pages */
 .page-head{padding-block:var(--space-20) var(--space-12)}
 .page-head .grid{align-items:center}
-.page-head .sec-head{margin-bottom:0}
+.page-head .sec-head,.split>.sec-head{margin-bottom:0}
 .page-head+section:not(.sec-tint){padding-top:var(--space-8)}
 .crumb{display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);color:var(--text-muted)}
 .crumb a{color:var(--text-muted)}
