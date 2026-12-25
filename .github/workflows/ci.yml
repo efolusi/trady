@@ -40,4 +40,6 @@ jobs:
         env:
           TRADY_CLI_DIR: ${{ github.workspace }}/trady-cli
       - run: pnpm run build
+      # The Worker build deploy.yml runs, so a change that breaks it fails here and not at the deploy.
+      - run: pnpm exec opennextjs-cloudflare build
 
