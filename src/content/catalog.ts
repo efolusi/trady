@@ -44,7 +44,7 @@ export const ROWS: CatalogRow[] = [
     key: 'share', icon: 'send', en: 'Where clips go', id: 'Ke mana klip pergi',
     cells: [
       { s: 'today', icon: 'folder', tone: '', en: 'A folder you choose', id: 'Folder pilihan Anda', den: '`--to DIR`, each clip named after its moment.', did: '`--to DIR`, tiap klip dinamai sesuai momennya.', src: 'cli:internal/cli/table.go (clip create --to DIR)' },
-      { s: 'soon', icon: 'send', tone: 'cocoa', en: 'Posted with kongkow', id: 'Diunggah dengan kongkow', den: 'kongkow, our command line for social media, takes the clips and posts them to your channels.', did: 'kongkow, program baris perintah kami untuk media sosial, menerima klip lalu mengunggahnya ke kanal Anda.', src: 'plan:Comes next' },
+      { s: 'soon', icon: 'send', tone: 'cocoa', en: 'Posted with Kongkow', id: 'Diunggah dengan Kongkow', den: 'Kongkow, our command line for social media, takes the clips and posts them to your channels.', did: 'Kongkow, program baris perintah kami untuk media sosial, menerima klip lalu mengunggahnya ke kanal Anda.', src: 'plan:Comes next' },
     ],
   },
   {

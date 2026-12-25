@@ -402,7 +402,7 @@ export function HomePage({ locale }: { locale: Locale }) {
                 <span className="ef-postcard__disc">
                   <Glyph name="send" />
                 </span>
-                <span className="ef-postcard__label">kongkow</span>
+                <span className="ef-postcard__label">Kongkow</span>
                 <span className="ef-postcard__meta">
                   <EfBadge status="soon" t={t} label={h.fromTrady} />
                 </span>
@@ -489,7 +489,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           </div>
           <div className="agent-art">
             <div className="ef-stage agent-stage">
-              <Pic name="agent" locale={locale} alt={L ? 'Anda dan agen dengan TRADY_AGENT=1 sama-sama mengirim perintah ke trady, yang menjawab dengan satu hasil JSON.' : 'You and an agent with TRADY_AGENT=1 both send commands to trady, which answers with one JSON result.'} />
+              <Pic name="agent" locale={locale} alt={L ? 'Anda dan agen dengan TRADY_AGENT=1 sama-sama mengirim perintah ke Trady, yang menjawab dengan satu hasil JSON.' : 'You and an agent with TRADY_AGENT=1 both send commands to Trady, which answers with one JSON result.'} />
             </div>
             <div className="ef-thread" data-animate role="group" aria-label={h.threadLabel}>
               <ol className="ef-thread__list">
