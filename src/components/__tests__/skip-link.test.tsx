@@ -61,6 +61,6 @@ describe('skip link', () => {
 
   it('is labelled in both languages', () => {
     expect(dictionaries.en.skipToContent).toBe('Skip to content')
-    expect(dictionaries.id.skipToContent).toBe('Langsung ke konten')
+    expect(dictionaries.id.skipToContent).toBe('Lewati ke konten')
   })
 })

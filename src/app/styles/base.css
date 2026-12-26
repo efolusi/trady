@@ -146,25 +146,35 @@ h4,.t-h4{font-family:var(--font-display);font-weight:650;font-size:var(--text-xl
 .badge-ver{background:var(--surface-card);color:var(--text-secondary);border-color:var(--border-strong);font-family:var(--font-mono);font-weight:500;font-size:var(--text-xs)}
 .on-dark .badge-ver{background:transparent;color:var(--code-dim);border-color:var(--code-edge)}
 /* ---------- header */
-.site-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface-page) 92%,transparent);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--border-default)}
-.bar{display:flex;align-items:center;gap:var(--space-6);height:72px}
+/* The header every Efolusi product site shares (one standard, 2026-12-26): an even, opaque ground; four links; then
+   language, theme, GitHub and the one Download button, each 44px high, the three boxes edged in --border-control. */
+.site-header{position:sticky;top:0;z-index:20;background:var(--surface-page);border-bottom:1px solid var(--border-default)}
+.bar{display:flex;align-items:center;gap:var(--space-6);height:76px}
 .logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--text-primary);text-decoration:none;font:700 var(--text-2xl)/1 var(--font-display);letter-spacing:-.01em}
 .logo svg{color:var(--logo-mark)}
 .nav-links{display:flex;gap:var(--space-1);margin-inline-start:var(--space-4)}
-.nav-links a{display:inline-flex;align-items:center;height:40px;padding:0 var(--space-3);border-radius:var(--radius-full);color:var(--text-secondary);text-decoration:none;font-weight:500;font-size:var(--text-md);transition:color var(--dur-fast),background-color var(--dur-fast)}
+.nav-links a{display:inline-flex;align-items:center;padding:var(--space-2-5) 14px;border-radius:var(--radius-full);color:var(--text-secondary);text-decoration:none;font-weight:500;font-size:var(--text-md);transition:color var(--dur-fast),background-color var(--dur-fast)}
 .nav-links a:hover{color:var(--text-primary);background:var(--surface-sunken)}
 .nav-links a[aria-current="page"]{color:var(--text-primary);font-weight:600;background:var(--surface-sunken);box-shadow:inset 0 -2px 0 var(--accent)}
 .head-actions{margin-inline-start:auto;display:flex;align-items:center;gap:var(--space-2)}
-.lang{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 var(--space-3);border-radius:var(--radius-full);border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-primary);text-decoration:none;font:600 var(--text-sm)/1 var(--font-sans)}
-.lang:hover{border-color:var(--border-hover)}
+.lang{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1-5);height:44px;min-width:44px;padding:0 var(--space-2-5);border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface-card);color:var(--text-primary);text-decoration:none;font:600 var(--text-sm)/1 var(--font-sans)}
+.site-header .icon-btn{border-radius:var(--radius-md);border-color:var(--border-control)}
+.lang:hover,.site-header .icon-btn:hover{border-color:var(--border-control-hover)}
+.head-download,.mnav-download{--h:44px;padding:0 var(--space-4);border-radius:var(--radius-md);font-size:var(--text-md)}
 .menu-btn{display:none}
 .mnav{border-top:1px solid var(--border-default);background:var(--surface-page);padding:var(--space-4) 0 var(--space-6)}
 .mnav nav{display:grid;gap:var(--space-1)}
 .mnav nav a{display:flex;align-items:center;gap:var(--space-3);min-height:48px;padding:0 var(--space-3);border-radius:var(--radius-sm);color:var(--text-primary);text-decoration:none;font-weight:600}
 .mnav nav a[aria-current="page"]{background:var(--surface-sunken);box-shadow:inset 3px 0 0 var(--accent)}
-.mnav-actions{display:grid;gap:var(--space-3);margin-top:var(--space-4)}
-@media (max-width:1080px){.nav-links{display:none}.menu-btn{display:inline-grid}.hide-s{display:none}}
-@media (max-width:760px){.bar{height:64px;gap:var(--space-3)}.lang .lang-name{display:none}}
+/* The phone menu: the links as rows, then Download full width, then language, theme and GitHub in one row. */
+.mnav-download{display:flex;width:100%;margin-top:var(--space-4)}
+.mnav-tools{display:flex;gap:var(--space-2);margin-top:var(--space-3)}
+/* Up to 1080px the links fold into the menu; below 860px (a phone) the bar keeps the logo and the menu button, and
+   the tools move into the menu. Without JavaScript there is no menu, so the bar keeps the language switch. */
+@media (max-width:1080px){.nav-links{display:none}.menu-btn{display:inline-grid}}
+@media (min-width:860px){.mnav-download,.mnav-tools{display:none}}
+@media (max-width:859px){.js .head-actions>:not(.menu-btn){display:none}html:not(.js) .head-actions>:not(.lang){display:none}}
+@media (max-width:760px){.bar{height:64px;gap:var(--space-3)}}
 /* ---------- sections */
 main>section{padding-block:var(--sec)}
 .sec-head{display:grid;gap:var(--space-4);margin-bottom:var(--head-gap);max-width:760px}

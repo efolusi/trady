@@ -113,13 +113,42 @@ describe('the home hero', () => {
   })
 })
 
-describe('the header above 1080px', () => {
-  // With four links and the one Download button the header fits from 1081px: by the fonts' advance widths it leaves
-  // 98px (English) and 47px (Indonesian) at 1081px, so the links stay out and the menu stays folded away.
-  it('shows the links and no menu button, and keeps every tool', () => {
-    expect(css).toContain('@media (max-width:1080px){.nav-links{display:none}.menu-btn{display:inline-grid}.hide-s{display:none}}')
+describe('the header standard', () => {
+  // With four links and the standard's tools the header fits from 1081px: by the fonts' advance widths it leaves 77px
+  // (English) and 26px (Indonesian) at 1081px, so the links stay out there and fold into the menu only up to 1080px.
+  it('folds the links into the menu up to 1080px, and moves the tools into it below 860px', () => {
+    expect(css).toContain('@media (max-width:1080px){.nav-links{display:none}.menu-btn{display:inline-grid}}')
     expect(css).not.toMatch(/min-width:1081px\)[^{]*\{[^}]*\.nav-links\{display:none\}/)
-    expect(css).not.toMatch(/btn-secondary\.hide-s\{display:none\}/)
+    expect(css).toContain('@media (min-width:860px){.mnav-download,.mnav-tools{display:none}}')
+    expect(css).toContain('@media (max-width:859px){.js .head-actions>:not(.menu-btn){display:none}html:not(.js) .head-actions>:not(.lang){display:none}}')
+  })
+
+  it('keeps the logo word at every width', () => {
+    expect(css).not.toMatch(/\.logo>span[^{]*\{display:none\}/)
+  })
+
+  it('draws the bar 76px high on an even, opaque ground', () => {
+    expect(rule(css, '.bar')).toContain('height:76px')
+    const ground = rule(css, '.site-header')
+    expect(ground).toContain('background:var(--surface-page)')
+    expect(ground).not.toMatch(/color-mix|transparent|backdrop-filter|opacity/)
+  })
+
+  it('makes every tool 44px high: language, theme and GitHub edged in --border-control with --radius-md', () => {
+    expect(rule(css, '.icon-btn')).toContain('width:var(--tap);height:var(--tap)')
+    expect(css).toMatch(/--tap:44px/)
+    expect(rule(css, '.site-header .icon-btn')).toBe('border-radius:var(--radius-md);border-color:var(--border-control)')
+    const lang = rule(css, '.lang')
+    for (const part of ['height:44px', 'min-width:44px', 'padding:0 var(--space-2-5)', 'border-radius:var(--radius-md)', 'border:1px solid var(--border-control)', 'font:600 var(--text-sm)/1 var(--font-sans)'])
+      expect(lang).toContain(part)
+    expect(rule(css, '.head-download,.mnav-download')).toBe('--h:44px;padding:0 var(--space-4);border-radius:var(--radius-md);font-size:var(--text-md)')
+    expect(rule(css, '.btn')).toContain('height:var(--h)')
+  })
+
+  it('spaces the tools 8px apart and the links 4px apart with 10 by 14px padding', () => {
+    expect(rule(css, '.head-actions')).toContain('gap:var(--space-2)')
+    expect(rule(css, '.nav-links')).toContain('gap:var(--space-1)')
+    expect(rule(css, '.nav-links a')).toContain('padding:var(--space-2-5) 14px')
   })
 })
 

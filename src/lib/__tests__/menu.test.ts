@@ -55,6 +55,8 @@ function page() {
   const text = doc.body.child()
   const field = doc.body.child()
   menu.setAttribute('aria-expanded', 'false')
+  menu.setAttribute('data-open', 'Open menu')
+  menu.setAttribute('data-close', 'Close menu')
   panel.hidden = true
   const stop = wireMenu(menu as unknown as HTMLElement, panel as unknown as HTMLElement, doc as unknown as Document)
   const open = () => {
@@ -66,6 +68,14 @@ function page() {
 }
 
 describe('the phone menu', () => {
+  it('names the button, and its tooltip, by what a press does next', () => {
+    const { menu, open } = page()
+    open()
+    for (const attr of ['aria-label', 'title', 'data-tip']) expect(menu.getAttribute(attr), attr).toBe('Close menu')
+    menu.dispatchEvent(new Event('click'))
+    for (const attr of ['aria-label', 'title', 'data-tip']) expect(menu.getAttribute(attr), attr).toBe('Open menu')
+  })
+
   it('opens and closes on its button', () => {
     const { menu, panel, open } = page()
     open()

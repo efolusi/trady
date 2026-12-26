@@ -55,10 +55,6 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 .ef-hero__text>.e:nth-child(4){--d:2}
 .ef-hero__text>.e:nth-child(5){--d:3}
 
-/* The header on the narrowest phones (380px and under): the logo keeps its mark and drops its word (the link keeps
-   the name Trady), so the language, theme, GitHub and menu tools fit inside the content edges. */
-@media (max-width:380px){.site-header .logo>span:not(.logo-mark){display:none}}
-
 /* A tooltip on keyboard focus for an icon-only control (data-tip holds its name; title shows it on hover), in the
    look of Meridian's Tooltip bubble, below the control. */
 .tip{position:relative}

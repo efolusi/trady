@@ -1,5 +1,6 @@
 /**
- * The phone menu: aria-expanded says its state. Escape, or a pointer down anywhere outside the panel and the
+ * The phone menu: aria-expanded says its state, and the button's name and tooltip say what a press does next
+ * (data-open while closed, data-close while open). Escape, or a pointer down anywhere outside the panel and the
  * button, closes it and gives focus back to the button. A tap on plain text makes the browser move focus to the
  * page before the click, so the click that follows that tap gives it back again; a tap on a control outside keeps
  * the focus the browser gave that control. Returns the function that takes the listeners off again.
@@ -7,6 +8,8 @@
 export function wireMenu(menu: HTMLElement, panel: HTMLElement, doc: Document): () => void {
   const set = (open: boolean) => {
     menu.setAttribute('aria-expanded', String(open))
+    const name = menu.getAttribute(open ? 'data-close' : 'data-open')
+    if (name) for (const attr of ['aria-label', 'title', 'data-tip']) menu.setAttribute(attr, name)
     panel.hidden = !open
   }
   const close = () => {

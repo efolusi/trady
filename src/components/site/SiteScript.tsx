@@ -25,12 +25,17 @@ export function SiteScript({ copy, copied, failed }: { copy: string; copied: str
     const panel = document.getElementById('mnav')
     if (menu && panel) off.push(wireMenu(menu, panel, document))
 
-    // The theme switch: transitions are held for one frame, so the colours change at once.
-    const theme = document.querySelector<HTMLButtonElement>('.theme-btn')
-    if (theme) {
-      const label = () =>
-        theme.setAttribute('aria-label', root.dataset.theme === 'dark' ? (theme.dataset.toLight ?? '') : (theme.dataset.toDark ?? ''))
-      label()
+    // The theme switch, in the bar and in the phone menu: transitions are held for one frame, so the colours change at
+    // once. Each button's name and tooltip say the theme a press gives.
+    const themes = [...document.querySelectorAll<HTMLButtonElement>('.theme-btn')]
+    const label = () => {
+      for (const theme of themes) {
+        const name = root.dataset.theme === 'dark' ? (theme.dataset.toLight ?? '') : (theme.dataset.toDark ?? '')
+        for (const attr of ['aria-label', 'title', 'data-tip']) theme.setAttribute(attr, name)
+      }
+    }
+    label()
+    for (const theme of themes)
       on(theme, 'click', () => {
         root.classList.add('no-t')
         const value = nextTheme(root.dataset.theme)
@@ -42,7 +47,6 @@ export function SiteScript({ copy, copied, failed }: { copy: string; copied: str
         getComputedStyle(root).color
         requestAnimationFrame(() => root.classList.remove('no-t'))
       })
-    }
 
     // Copy a command (the text without the prompt). The label says Copied only once the clipboard took it, and says so
     // when it did not; the status region tells a screen reader either way (WCAG 4.1.3).

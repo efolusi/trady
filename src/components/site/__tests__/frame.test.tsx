@@ -17,7 +17,7 @@ const frame = (locale: 'en' | 'id', path: '' | '/pricing' | '/privacy' | '/terms
   )
 
 function langSwitch(markup: string) {
-  const match = /<a[^>]*class="lang"[^>]*>(.*?)<\/a>/.exec(markup)
+  const match = /<a[^>]*class="lang tip"[^>]*>(.*?)<\/a>/.exec(markup)
   expect(match, 'no language switch in the header').not.toBeNull()
   return { open: match?.[0] ?? '', inner: match?.[1] ?? '' }
 }
@@ -34,14 +34,18 @@ describe('the language switch', () => {
     expect(langSwitch(frame('en', path)).open).toContain(`href="/id${path}"`)
   })
 
-  // WCAG 2.5.3 (label in name): a person using voice control says what they see, "ID" or "EN".
+  // The header standard: the globe and the code it switches to; named by the language with the visible code in it
+  // (WCAG 2.5.3, label in name: a person using voice control says what they see), the language alone as tooltip.
   it.each([
-    ['en', 'ID', 'Ganti ke Bahasa Indonesia'],
-    ['id', 'EN', 'Switch to English'],
-  ] as const)('on the %s page is named by its visible code, then what it does', (locale, code, sentence) => {
+    ['en', 'ID', 'Bahasa Indonesia (ID)', 'Bahasa Indonesia'],
+    ['id', 'EN', 'English (EN)', 'English'],
+  ] as const)('on the %s page shows the code %s, named and titled by the language', (locale, code, name, tip) => {
     const { open, inner } = langSwitch(frame(locale))
-    expect(open).not.toContain('aria-label')
-    expect(inner.replace(/<[^>]*>/g, '')).toBe(`${code}, ${sentence}`)
+    expect(inner.replace(/<[^>]*>/g, '')).toBe(code)
+    expect(inner).toMatch(/^<svg class="i"/)
+    expect(open).toContain(`aria-label="${name}"`)
+    expect(open).toContain(`title="${tip}"`)
+    expect(open).toContain(`data-tip="${tip}"`)
   })
 
   it('is a plain anchor, so the document reloads and re-declares its language', () => {
@@ -100,6 +104,51 @@ describe('the header', () => {
   })
 })
 
+/** The controls of a part of the header, in order: each <a> and <button>, by its class, words and attributes. */
+const controls = (part: string) =>
+  [...part.matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/g)].map(([, , attrs = '', inner = '']) => ({
+    cls: /class="([^"]*)"/.exec(attrs)?.[1] ?? '',
+    words: inner.replace(/<[^>]*>/g, ''),
+    attr: (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attrs)?.[1],
+    icon: /^<svg class="i[ "]/.test(inner),
+  }))
+
+// The header every product site shares (the standard of 2026-12-26), from its table: texts, names and tooltips.
+const STANDARD = {
+  en: { logo: 'Trady home', lang: ['ID', 'Bahasa Indonesia (ID)', 'Bahasa Indonesia'], theme: 'Switch to dark theme', themeLight: 'Switch to light theme', download: 'Download', open: 'Open menu', close: 'Close menu', links: ['Product', 'Pricing', 'Compare', 'Docs'] },
+  id: { logo: 'Beranda Trady', lang: ['EN', 'English (EN)', 'English'], theme: 'Ganti ke tema gelap', themeLight: 'Ganti ke tema terang', download: 'Unduh', open: 'Buka menu', close: 'Tutup menu', links: ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi'] },
+} as const
+
+describe('the header standard', () => {
+  it.each(LOCALES)('keeps the logo with its word, named as the way home, in %s', (locale) => {
+    const logo = controls(/<div class="wrap bar">[\s\S]*?<nav/.exec(frame(locale))?.[0] ?? '').find((c) => c.cls === 'logo')
+    expect(logo?.words).toBe('Trady')
+    expect(logo?.attr('aria-label')).toBe(STANDARD[locale].logo)
+  })
+
+  it.each(LOCALES)('has the four tools in order, then the menu button, with their names and tooltips, in %s', (locale) => {
+    const s = STANDARD[locale]
+    const tools = controls(/<div class="head-actions">[\s\S]*?<div class="mnav"/.exec(frame(locale))?.[0] ?? '')
+    expect(tools.map((c) => c.cls)).toEqual(['lang tip', 'icon-btn theme-btn tip', 'icon-btn tip', 'btn btn-primary head-download', 'icon-btn menu-btn tip'])
+    const [lang, theme, gh, download, menu] = tools
+    expect([lang?.words, lang?.attr('aria-label'), lang?.attr('title'), lang?.attr('data-tip')]).toEqual([s.lang[0], s.lang[1], s.lang[2], s.lang[2]])
+    expect([theme?.words, theme?.attr('aria-label'), theme?.attr('title'), theme?.attr('data-tip')]).toEqual(['', s.theme, s.theme, s.theme])
+    expect([theme?.attr('data-to-dark'), theme?.attr('data-to-light')]).toEqual([s.theme, s.themeLight])
+    expect([gh?.words, gh?.attr('aria-label'), gh?.attr('title'), gh?.attr('data-tip')]).toEqual(['', 'GitHub', 'GitHub', 'GitHub'])
+    expect([download?.words, download?.icon, download?.attr('href')]).toEqual([s.download, true, `/${locale}/download`])
+    expect([menu?.attr('aria-label'), menu?.attr('title'), menu?.attr('data-open'), menu?.attr('data-close')]).toEqual([s.open, s.open, s.open, s.close])
+    for (const c of [lang, theme, gh, download]) expect(c?.icon, c?.cls).toBe(true)
+  })
+
+  it.each(LOCALES)('opens a phone menu of the four links, Download full width, then language, theme and GitHub, in %s', (locale) => {
+    const s = STANDARD[locale]
+    const menu = controls(/<div class="mnav"[\s\S]*?<\/header>/.exec(frame(locale))?.[0] ?? '')
+    expect(menu.map((c) => c.words)).toEqual([...s.links, s.download, s.lang[0], '', ''])
+    expect(menu.slice(4).map((c) => c.cls)).toEqual(['btn btn-primary mnav-download', 'lang tip', 'icon-btn theme-btn tip', 'icon-btn tip'])
+    expect(/<div class="mnav-tools"><a class="lang tip"[\s\S]*?<\/button><a class="icon-btn tip"[^>]*><svg[\s\S]*?<\/a><\/div>/.test(frame(locale)), 'one row of tools').toBe(true)
+  })
+})
+
 describe('the GitHub link of the header', () => {
   const gh = (locale: 'en' | 'id') => {
     const header = /<div class="head-actions">[\s\S]*?<div class="mnav"/.exec(frame(locale))?.[0] ?? ''
@@ -109,9 +158,9 @@ describe('the GitHub link of the header', () => {
   }
 
   it.each([
-    ['en', 'Source on GitHub'],
-    ['id', 'Kode sumber di GitHub'],
-  ] as const)('is the icon alone, named and titled in the page language, in %s', (locale, name) => {
+    ['en', 'GitHub'],
+    ['id', 'GitHub'],
+  ] as const)('is the icon alone, named and titled %s, in %s', (locale, name) => {
     const { attrs, inner } = gh(locale)
     expect(inner.replace(/<[^>]*>/g, '').trim(), 'a visible word').toBe('')
     expect(inner).toContain('aria-hidden="true"')

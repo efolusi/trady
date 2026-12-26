@@ -33,12 +33,15 @@ export const NAV_PAGES = ['', '/pricing', '/compare', '/docs'] as const
 
 export interface Dictionary {
   htmlLang: string
-  /** The name of this language, in itself, and the label of the link to the other one. */
+  /** The name of this language, in itself: the tooltip of the other language's switch, and the start of its name. */
   languageName: string
+  /** The code of the other language, the visible text of the switch to it. */
   otherShort: string
-  switchTo: string
   skipToContent: string
-  menu: string
+  /** The name of the logo link to the home page. */
+  logoHome: string
+  /** The name and tooltip of the phone menu button, closed and open. */
+  menu: { open: string; close: string }
   /** Accessible name of the main navigation. */
   mainNav: string
   theme: { toDark: string; toLight: string }
@@ -49,7 +52,6 @@ export interface Dictionary {
   nav: readonly [string, string, string, string]
   /** The header's one download control, which is also the name of the download page. */
   download: string
-  github: string
   /** The name and tooltip of the header's GitHub icon, which shows no word. */
   githubSource: string
   footer: {
@@ -78,9 +80,9 @@ const en: Dictionary = {
   htmlLang: 'en',
   languageName: 'English',
   otherShort: 'ID',
-  switchTo: 'Ganti ke Bahasa Indonesia',
   skipToContent: 'Skip to content',
-  menu: 'Menu',
+  logoHome: 'Trady home',
+  menu: { open: 'Open menu', close: 'Close menu' },
   mainNav: 'Main',
   theme: { toDark: 'Switch to dark theme', toLight: 'Switch to light theme' },
   copy: { label: 'Copy', done: 'Copied', failed: 'Not copied: select the text', aria: 'Copy the command' },
@@ -88,8 +90,7 @@ const en: Dictionary = {
   demo: 'Demo',
   nav: ['Product', 'Pricing', 'Compare', 'Docs'],
   download: 'Download',
-  github: 'GitHub',
-  githubSource: 'Source on GitHub',
+  githubSource: 'GitHub',
   footer: {
     tag: 'Cuts a long recording into the clips worth posting, on your own computer, for you and your AI agent.',
     cols: [
@@ -142,9 +143,9 @@ const id: Dictionary = {
   htmlLang: 'id',
   languageName: 'Bahasa Indonesia',
   otherShort: 'EN',
-  switchTo: 'Switch to English',
-  skipToContent: 'Langsung ke konten',
-  menu: 'Menu',
+  skipToContent: 'Lewati ke konten',
+  logoHome: 'Beranda Trady',
+  menu: { open: 'Buka menu', close: 'Tutup menu' },
   mainNav: 'Utama',
   theme: { toDark: 'Ganti ke tema gelap', toLight: 'Ganti ke tema terang' },
   copy: { label: 'Salin', done: 'Tersalin', failed: 'Gagal disalin: pilih teksnya', aria: 'Salin perintah' },
@@ -152,8 +153,7 @@ const id: Dictionary = {
   demo: 'Demo',
   nav: ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi'],
   download: 'Unduh',
-  github: 'GitHub',
-  githubSource: 'Kode sumber di GitHub',
+  githubSource: 'GitHub',
   footer: {
     tag: 'Memotong rekaman panjang menjadi klip yang layak diunggah, di komputer sendiri, untuk Anda dan agen AI Anda.',
     cols: [
