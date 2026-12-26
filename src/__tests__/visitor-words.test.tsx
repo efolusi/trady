@@ -39,10 +39,10 @@ export const PRICE =
 
 /**
  * Indonesian words the site does not use: the audience says file, folder, browser, backup, restore, offline, database,
- * plugin, invoice, email and podcast, and "ubah" for edit. One word per thing. "Pemberitahuan" stays for a notice.
+ * plugin, invoice, email, podcast and error, and "ubah" for edit. One word per thing. "Pemberitahuan" stays for a notice.
  */
 export const WORD_FAULT =
-  /\b(berkas\w*|map|peramban|penjelajah|luring|pemakai|peladen|basis data|pangkalan data|pengaya|cadangan\w*|bekap|pulihkan|dipulihkan|memulihkan|faktur|surel|imel|\w*(?:s|ny)unting\w*|frasa sandi|siniar\w*)\b/i
+  /\b(berkas\w*|map|peramban|penjelajah|luring|pemakai|peladen|basis data|pangkalan data|pengaya|cadangan\w*|bekap|pulihkan|dipulihkan|memulihkan|faktur|surel|imel|\w*(?:s|ny)unting\w*|frasa sandi|siniar\w*|galat\w*)\b/i
 
 /**
  * A claim that Trady takes a live stream. v1.0.0 takes a recording file; a live source is coming soon. So a stream is
@@ -165,10 +165,10 @@ describe('words a visitor reads', () => {
   })
 
   it('catches each Indonesian word the site does not use, and lets the right one and a notice through', () => {
-    for (const fault of ['berkas', 'Berkasnya', 'map pilihan', 'peramban', 'luring', 'basis data', 'pengaya', 'cadangan', 'pulihkan', 'faktur', 'surel', 'menyunting', 'frasa sandi', 'pemakai', 'siniar']) {
+    for (const fault of ['berkas', 'Berkasnya', 'map pilihan', 'peramban', 'luring', 'basis data', 'pengaya', 'cadangan', 'pulihkan', 'faktur', 'surel', 'menyunting', 'frasa sandi', 'pemakai', 'siniar', 'galat', 'Galat 404', 'galatnya']) {
       expect(fault).toMatch(WORD_FAULT)
     }
-    for (const fine of ['file', 'filenya', 'folder', 'browser', 'backup', 'restore', 'offline', 'database', 'plugin', 'invoice', 'email', 'ubah', 'passphrase', 'Pemberitahuan privasi', 'pengguna', 'mapan', 'peta', 'podcast']) {
+    for (const fine of ['file', 'filenya', 'folder', 'browser', 'backup', 'restore', 'offline', 'database', 'plugin', 'invoice', 'email', 'ubah', 'passphrase', 'Pemberitahuan privasi', 'pengguna', 'mapan', 'peta', 'podcast', 'error', 'kode error', 'kesalahan']) {
       expect(fine).not.toMatch(WORD_FAULT)
     }
   })

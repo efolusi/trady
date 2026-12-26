@@ -58,7 +58,7 @@ export const ROWS: CatalogRow[] = [
   {
     key: 'agents', icon: 'bot', en: 'For your AI agent', id: 'Untuk agen AI Anda',
     cells: [
-      { s: 'today', icon: 'code', tone: '', en: 'JSON on every command', id: 'JSON di setiap perintah', den: '`-o json`, `TRADY_AGENT=1` and `trady schema` with every exit and error code.', did: '`-o json`, `TRADY_AGENT=1`, dan `trady schema` dengan semua kode keluar dan galat.', src: 'plan:Works today' },
+      { s: 'today', icon: 'code', tone: '', en: 'JSON on every command', id: 'JSON di setiap perintah', den: '`-o json`, `TRADY_AGENT=1` and `trady schema` with every exit and error code.', did: '`-o json`, `TRADY_AGENT=1`, dan `trady schema` dengan semua kode keluar dan kode error.', src: 'plan:Works today' },
       { s: 'today', icon: 'bot', tone: '', en: 'A skill for four agents', id: 'Skill untuk empat agen', den: '`trady agent skill install` teaches Claude Code, Codex, Cursor and Gemini CLI.', did: '`trady agent skill install` mengajari Claude Code, Codex, Cursor, dan Gemini CLI.', src: 'plan:Works today' },
       { s: 'soon', icon: 'plug', tone: 'sand', en: 'A local MCP server', id: 'Server MCP lokal', den: 'The same commands over MCP, on your computer.', did: 'Perintah yang sama lewat MCP, di komputer Anda.', src: 'plan:Comes next' },
     ],

@@ -190,7 +190,7 @@ const id: Dictionary = {
   },
   notFound: {
     documentTitle: 'Trady · halaman tidak ditemukan',
-    eyebrow: 'Galat 404',
+    eyebrow: 'Error 404',
     title: 'Halaman ini tidak ada.',
     body: 'Tautannya mungkin sudah lama, atau alamatnya salah ketik. Halaman utama hanya sekali klik.',
     home: 'Ke halaman utama',
