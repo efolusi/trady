@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import { dictionaries, LOCALES, NAV_PAGES } from '@/lib/i18n'
+import { dictionaries, LOCALES } from '@/lib/i18n'
 
 /**
  * The frame every page shares: the header, the language switch, the two forms of the logo and the footer.
@@ -50,13 +50,34 @@ describe('the language switch', () => {
 })
 
 describe('the header', () => {
-  it.each(LOCALES)('links the five pages in order, marks the one shown, in %s', (locale) => {
+  it.each(LOCALES)('links the four pages in order, marks the one shown, in %s', (locale) => {
     const html = frame(locale, '/docs')
     const nav = /<nav class="nav-links"[^>]*>(.*?)<\/nav>/.exec(html)?.[1] ?? ''
     const links = [...nav.matchAll(/<a href="([^"]*)"([^>]*)>([^<]*)<\/a>/g)]
-    expect(links.map((l) => l[1])).toEqual(NAV_PAGES.map((p) => `/${locale}${p}`))
+    expect(links.map((l) => l[1])).toEqual(['', '/pricing', '/compare', '/docs'].map((p) => `/${locale}${p}`))
     expect(links.map((l) => l[3])).toEqual([...dictionaries[locale].nav])
     expect(links.filter((l) => l[2]?.includes('aria-current="page"')).map((l) => l[1])).toEqual([`/${locale}/docs`])
+  })
+
+  // One download control in the bar: the filled button, named by what it does, and no Download link in the nav
+  // beside it. The phone menu, which takes the bar's place under 1080px, has one too, and no link either.
+  it.each([
+    ['en', 'Download'],
+    ['id', 'Unduh'],
+  ] as const)('has one download control, the filled button, and no Download link in either nav, in %s', (locale, word) => {
+    const html = frame(locale)
+    const bar = /<div class="wrap bar">[\s\S]*?<div class="mnav"/.exec(html)?.[0] ?? ''
+    const menu = /<div class="mnav"[\s\S]*?<\/header>/.exec(html)?.[0] ?? ''
+    for (const [where, part] of [
+      ['bar', bar],
+      ['phone menu', menu],
+    ] as const) {
+      const controls = [...part.matchAll(new RegExp(`<a class="([^"]*)" href="/${locale}/download">([\\s\\S]*?)</a>`, 'g'))]
+      expect(controls.length, `${where}: download controls`).toBe(1)
+      expect(controls[0]?.[1], where).toContain('btn-primary')
+      expect(controls[0]?.[2]?.replace(/<[^>]*>/g, ''), where).toBe(word)
+      expect([...part.matchAll(/<nav[\s\S]*?<\/nav>/g)].map((m) => m[0]).join(''), where).not.toContain('/download')
+    }
   })
 
   it('shows the logo with box, from the files of efolusi/efolusi brand/logos, light and dark', () => {

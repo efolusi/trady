@@ -1,9 +1,9 @@
 /**
- * The frame of every page: the header (logo with box, the five pages, language, theme, the GitHub icon, Get Trady,
- * the phone menu), the page in <main>, the footer (logo without box, four columns of links) and SiteScript.
+ * The frame of every page: the header (logo with box, four pages, language, theme, the GitHub icon, the one Download
+ * button, the phone menu), the page in <main>, the footer (logo without box, four columns of links) and SiteScript.
  *
  * Every link to a page of the site is a plain anchor, so a change of language reloads the document and
- * re-declares its language. Up to 1240px the header folds its links into the phone menu; with no
+ * re-declares its language. Up to 1080px the header folds its links into the phone menu; with no
  * JavaScript the menu button is hidden and the footer carries every page.
  */
 import { BrandMark } from '@/components/BrandMark'
@@ -14,7 +14,7 @@ import { breadcrumb, jsonLd } from '@/lib/search'
 import { Glyph } from './parts'
 import { SiteScript } from './SiteScript'
 
-const NAV_ICONS: readonly GlyphName[] = ['house', 'banknote', 'list-checks', 'book-open', 'download']
+const NAV_ICONS: readonly GlyphName[] = ['house', 'banknote', 'list-checks', 'book-open']
 const NAV = NAV_PAGES.map((path, i) => ({ path, icon: NAV_ICONS[i] ?? 'house' }))
 
 const href = (locale: Locale, path: string) => (path.startsWith('http') ? path : pageHref(locale, path))
@@ -28,7 +28,7 @@ export function SiteShell({
 }: {
   locale: Locale
   path: SitePath
-  /** The page's name in the breadcrumb of an inner page; a page of the header takes its header name. */
+  /** The page's name in the breadcrumb of an inner page; a page of the header's links takes its link name. */
   title?: string
   /** JSON-LD records of the page, beside the breadcrumb every inner page carries. */
   records?: Record<string, unknown>[]
@@ -81,7 +81,7 @@ export function SiteShell({
             </a>
             <a className="btn btn-m btn-primary hide-s" href={pageHref(locale, '/download')}>
               <Glyph name="download" className="i-16" />
-              {t.get}
+              {t.download}
             </a>
             <button
               className="icon-btn menu-btn"
@@ -108,7 +108,7 @@ export function SiteShell({
             <div className="mnav-actions">
               <a className="btn btn-primary" href={pageHref(locale, '/download')}>
                 <Glyph name="download" className="i-18" />
-                {t.get}
+                {t.download}
               </a>
               <a className="btn btn-secondary" href={REPO_URL}>
                 <Glyph name="github" className="i-18" />

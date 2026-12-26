@@ -27,7 +27,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
   const t = dictionaries[locale]
   const d = DOWNLOAD[locale]
   return (
-    <SiteShell locale={locale} path="/download">
+    <SiteShell locale={locale} path="/download" title={t.download}>
       <section className="page-head" data-enter aria-labelledby="h1">
         <div className="wrap grid">
           <div className="c-6 sec-head">

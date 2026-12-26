@@ -28,8 +28,8 @@ export type Status = 'today' | 'soon'
 /** The pages of the site, by the part of the address after the language. */
 export const PAGES = ['', '/pricing', '/compare', '/docs', '/download', '/privacy', '/terms'] as const
 export type SitePath = (typeof PAGES)[number]
-/** The five pages the header links to, in its order. */
-export const NAV_PAGES = ['', '/pricing', '/compare', '/docs', '/download'] as const
+/** The four pages the header links to, in its order; the download page is the header's Download button. */
+export const NAV_PAGES = ['', '/pricing', '/compare', '/docs'] as const
 
 export interface Dictionary {
   htmlLang: string
@@ -45,9 +45,10 @@ export interface Dictionary {
   copy: { label: string; done: string; failed: string; aria: string }
   status: Record<Status, string>
   demo: string
-  /** The names of the five pages in the header, in NAV_PAGES order. */
-  nav: readonly [string, string, string, string, string]
-  get: string
+  /** The names of the four pages in the header, in NAV_PAGES order. */
+  nav: readonly [string, string, string, string]
+  /** The header's one download control, which is also the name of the download page. */
+  download: string
   github: string
   /** The name and tooltip of the header's GitHub icon, which shows no word. */
   githubSource: string
@@ -85,8 +86,8 @@ const en: Dictionary = {
   copy: { label: 'Copy', done: 'Copied', failed: 'Not copied: select the text', aria: 'Copy the command' },
   status: { today: 'Available now', soon: 'Coming soon' },
   demo: 'Demo',
-  nav: ['Product', 'Pricing', 'Compare', 'Docs', 'Download'],
-  get: 'Get Trady',
+  nav: ['Product', 'Pricing', 'Compare', 'Docs'],
+  download: 'Download',
   github: 'GitHub',
   githubSource: 'Source on GitHub',
   footer: {
@@ -149,8 +150,8 @@ const id: Dictionary = {
   copy: { label: 'Salin', done: 'Tersalin', failed: 'Gagal disalin: pilih teksnya', aria: 'Salin perintah' },
   status: { today: 'Sudah tersedia', soon: 'Segera hadir' },
   demo: 'Demo',
-  nav: ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi', 'Unduh'],
-  get: 'Dapatkan Trady',
+  nav: ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi'],
+  download: 'Unduh',
   github: 'GitHub',
   githubSource: 'Kode sumber di GitHub',
   footer: {

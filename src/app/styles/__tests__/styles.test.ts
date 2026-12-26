@@ -121,9 +121,12 @@ describe('the home hero', () => {
   })
 })
 
-describe('the header between 1081 and 1240px', () => {
-  it('folds the links into the phone menu instead of hiding the GitHub icon', () => {
-    expect(site).toContain('@media (min-width:1081px) and (max-width:1240px){.nav-links{display:none}.menu-btn{display:inline-grid}}')
+describe('the header above 1080px', () => {
+  // With four links and the one Download button the header fits from 1081px: by the fonts' advance widths it leaves
+  // 98px (English) and 47px (Indonesian) at 1081px, so the links stay out and the menu stays folded away.
+  it('shows the links and no menu button, and keeps every tool', () => {
+    expect(css).toContain('@media (max-width:1080px){.nav-links{display:none}.menu-btn{display:inline-grid}.hide-s{display:none}}')
+    expect(css).not.toMatch(/min-width:1081px\)[^{]*\{[^}]*\.nav-links\{display:none\}/)
     expect(css).not.toMatch(/btn-secondary\.hide-s\{display:none\}/)
   })
 })
