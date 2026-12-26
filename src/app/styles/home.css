@@ -157,7 +157,6 @@
 .state-card{width:260px;min-height:0}
 .state-rail{display:flex}.state-rail .rail-step{width:340px}
 .rail-step.is-focus{outline:2px solid var(--focus-ring-color);outline-offset:2px}
-.state-rail::before{display:none}
 
 .ef-hero__proof .pf{display:inline-flex;align-items:center;gap:var(--space-2)}
 @media (max-width:760px){.ef-hero__proof .sep{display:none}.ef-hero__proof{flex-direction:column;align-items:flex-start}}
