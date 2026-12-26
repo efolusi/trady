@@ -27,7 +27,7 @@ const en: CompareText = {
   rows: [
     ['Where the recording goes', ['yes', 'Stays on your computer'], ['no', 'Uploaded to the service’s servers'], ['yes', 'Stays on your computer']],
     ['Who finds the moments', ['yes', 'Trady scores the transcript, with English or Indonesian cue words, plus loud peaks, chat spikes and scene changes if you ask; you or your agent can pick instead'], ['no', 'The service’s own method'], ['no', 'You, by watching it']],
-    ['Captions', ['yes', 'Burned in word by word, from a transcript made on your computer'], ['no', 'Depends on the service'], ['no', 'You add them in the editor']],
+    ['Captions', ['yes', 'Burned in word by word by default, from a transcript made on your computer; five built-in styles or your own style file'], ['no', 'Depends on the service'], ['no', 'You add them in the editor']],
     ['Your AI agent can run it', ['yes', 'Yes: `-o json`, `TRADY_AGENT=1`, a local MCP server, and a skill for Claude Code, Codex, Cursor and Gemini CLI'], ['no', 'Depends on the service'], ['no', 'As far as the editor allows']],
     ['Account', ['yes', 'None'], ['no', 'As the service asks'], ['no', 'As the editor asks']],
     ['Cost', ['yes', 'Free, AGPL-3.0'], ['no', 'The service’s own plans'], ['no', 'The editor’s own price']],
@@ -51,7 +51,7 @@ const id: CompareText = {
   rows: [
     ['Ke mana rekamannya pergi', ['yes', 'Tetap di komputer Anda'], ['no', 'Diunggah ke server layanan'], ['yes', 'Tetap di komputer Anda']],
     ['Siapa yang mencari momennya', ['yes', 'Trady menilai transkrip, dengan kata kunci Inggris atau Indonesia, ditambah suara keras, lonjakan obrolan, dan pergantian adegan jika diminta; Anda atau agen Anda bisa memilih sendiri'], ['no', 'Cara layanan itu sendiri'], ['no', 'Anda, dengan menontonnya']],
-    ['Caption', ['yes', 'Menyatu kata demi kata, dari transkrip yang dibuat di komputer Anda'], ['no', 'Tergantung layanannya'], ['no', 'Anda tambahkan sendiri di editor']],
+    ['Caption', ['yes', 'Secara standar menyatu kata demi kata, dari transkrip yang dibuat di komputer Anda; lima gaya bawaan atau file gaya Anda sendiri'], ['no', 'Tergantung layanannya'], ['no', 'Anda tambahkan sendiri di editor']],
     ['Agen AI bisa menjalankannya', ['yes', 'Ya: `-o json`, `TRADY_AGENT=1`, server MCP lokal, dan skill untuk Claude Code, Codex, Cursor, dan Gemini CLI'], ['no', 'Tergantung layanannya'], ['no', 'Sebatas yang ditawarkan editornya']],
     ['Akun', ['yes', 'Tidak perlu'], ['no', 'Sesuai permintaan layanan'], ['no', 'Sesuai permintaan editor']],
     ['Biaya', ['yes', 'Gratis, AGPL-3.0'], ['no', 'Paket layanan itu sendiri'], ['no', 'Harga editor itu sendiri']],

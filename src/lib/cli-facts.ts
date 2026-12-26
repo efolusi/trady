@@ -13,12 +13,12 @@
  */
 
 /** The commit of the command line the page was checked against. */
-export const CHECKED_COMMIT = 'd2ac55c'
+export const CHECKED_COMMIT = '70db36d'
 
 /** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
-export const LATEST_RELEASE = 'v1.4.0'
+export const LATEST_RELEASE = 'v1.5.0'
 
-/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.4.0 - 2026-12-27`). */
+/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.5.0 - 2026-12-27`). */
 export const LATEST_RELEASE_DATE = '2026-12-27'
 
 /** The release day as a sentence says it, in English or Indonesian: 26 December 2026, 26 Desember 2026. */
@@ -87,7 +87,10 @@ export const CHAT_FLAG = '--chat'
 /** The values of `--signals` (table.go:44); `words`, the transcript, is the default. */
 export const SIGNAL_NAMES = ['words', 'loudness', 'chat', 'scene'] as const
 
-/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:241). */
+/** The built-in caption styles (internal/media/styles/*.json); the first is the default of `--style`. */
+export const CAPTION_STYLES = ['highlight', 'karaoke', 'boxed', 'lower-third', 'minimal'] as const
+
+/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:244). */
 export const MCP_COMMAND = 'trady agent mcp start'
 
 /** internal/cli/doctor.go:224, what `trady doctor` prints on its network line (doctor.go:94). */

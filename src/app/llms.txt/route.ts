@@ -1,6 +1,7 @@
 import {
   AGENT_ENV,
   BREW_INSTALL_COMMAND,
+  CAPTION_STYLES,
   CHAT_FLAG,
   CHECKED_COMMIT,
   DEFAULT_MODEL_FILE,
@@ -73,13 +74,15 @@ export function GET(): Response {
   \`trady transcript read\`, mark a stretch with \`trady moment add\`.
 - ffmpeg cuts each moment to an MP4 with captions burned in word by word: up to
   four words a line in the default style, each word filling with colour as it
-  is spoken. Clips keep the picture size of the recording, or with \`--frame crop\`
+  is spoken. \`--style\` picks another built-in style (\`${CAPTION_STYLES.slice(1).join('\`, \`')}\`) or a
+  style file: \`trady style export NAME --to FILE\` writes one to change, and
+  \`trady style list\` and \`show\` print them. Clips keep the picture size of the recording, or with \`--frame crop\`
   or \`--frame blur\` are vertical 9:16 at ${VERTICAL_WIDTH}x${VERTICAL_HEIGHT}: filled from the middle of the
   picture, or the whole picture over a blurred copy of itself.
 - A JSON file beside each clip says what it is: the recording, the times, the
   moment, the frame, the captions and the words spoken. \`--sidecar off\` writes none.
 - On request a clip shows the moment's title as a heading at the top for its first
-  3 seconds (\`--heading on\`), and plays the moment's strongest 2 to 3 seconds of
+  3 seconds in the default style (\`--heading on\`), and plays the moment's strongest 2 to 3 seconds of
   speech before it as a teaser (\`--teaser on\`).
 - The ranking is not an AI judge. Its cue words are English or Indonesian, chosen by
   the language of the transcript; another language is scored without cue words.
