@@ -6,6 +6,22 @@ import { MAX_CLIP_SECONDS, MIN_CLIP_SECONDS, momentCount } from '../cli-facts'
 import { MOMENT_CATEGORIES } from '../i18n'
 import { at, clock, DEMO, DEMO_CLIP, DEMO_RECORDING, MOMENT_FIELDS, pick, pickedMoment, RAW, seconds } from '../demo-run'
 
+/** The kind of each track of an MP4 file: the handler type in every moov > trak > mdia > hdlr box. */
+function trackKinds(box: Buffer): string[] {
+  const kinds: string[] = []
+  for (let at = 0; at + 8 <= box.length; ) {
+    const size = box.readUInt32BE(at)
+    const type = box.toString('latin1', at + 4, at + 8)
+    // Sizes 0 (to the end) and 1 (64-bit) are not used by this small file: fail loudly, never skip a track.
+    if (size < 8) throw new Error(`box ${type} of size ${size}`)
+    const body = box.subarray(at + 8, at + size)
+    if (type === 'hdlr') kinds.push(body.toString('latin1', 8, 12))
+    else if (type === 'moov' || type === 'trak' || type === 'mdia') kinds.push(...trackKinds(body))
+    at += size
+  }
+  return kinds
+}
+
 /**
  * The outputs on the page are what the released command line printed, held to the files it
  * printed them into and to the rules of the command line. A field the page shows that the file
@@ -121,6 +137,11 @@ describe('the run agrees with the command line', () => {
     for (const file of [DEMO_CLIP.video, DEMO_CLIP.poster, ...DEMO_CLIP.posterSizes.map((s) => s.file)]) {
       expect(existsSync(join(process.cwd(), 'public', file)), file).toBe(true)
     }
+  })
+
+  // The clip is shown without sound, so its file holds one track and that track is the picture.
+  it('publishes the clip with a video track and no audio track', () => {
+    expect(trackKinds(readFileSync(join(process.cwd(), 'public', DEMO_CLIP.video)))).toEqual(['vide'])
   })
 
   it('offers the frame at the widths it is drawn at, up to the full 1280 for a phone at 3x', () => {

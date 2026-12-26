@@ -100,6 +100,16 @@ describe('the demo', () => {
     expect(html).not.toContain('scene.svg')
   })
 
+  it.each([
+    ['en', 'The clip is shown without sound.', 'This is that file without its sound.'],
+    ['id', 'Klip ini ditampilkan tanpa suara.', 'Inilah filenya, tanpa suaranya.'],
+  ] as const)('says the clip is shown without sound and claims no voice, in %s', (locale, note, lede) => {
+    const text = decode(render('home', locale))
+    expect(text).toContain(note)
+    expect(text).toContain(lede)
+    expect(text).not.toMatch(/synthetic voice|suara sintetis/i)
+  })
+
   it.each(LOCALES)('has no button that starts or pauses motion, and keeps the play button of the clip, in %s', (locale) => {
     for (const page of Object.keys(PAGES) as PageName[]) {
       const html = render(page, locale)
