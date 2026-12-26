@@ -33,11 +33,6 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 /* The dashes along each link of a picture run four times (4.4 s), then rest. */
 .flow-line{animation:none}
 .ef-stage.run .flow-line{animation:flow 1.1s linear 4}
-/* The strip of commands stands still; it moves under the pointer, and a finger or a trackpad moves it by hand. */
-.ef-marquee__track{animation-play-state:paused}
-@media (hover:hover){.ef-marquee:hover .ef-marquee__track{animation-play-state:running}}
-.ef-marquee__viewport{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
-.ef-marquee__viewport::-webkit-scrollbar{display:none}
 @media (prefers-reduced-motion:reduce){.karaoke.run span::after{animation:none}.ef-stage.run .flow-line{animation:none}}
 
 /* Download: each system card as tall as its own content and aligned at the top, the file list right under the
@@ -55,15 +50,21 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 .needs th code{white-space:nowrap}
 
 /* The hero's entrance, as the design's motion notes say: the lead, the install box, the buttons and the proof line
-   rise 100 ms apart (base.css reads --d); the heading never moves. The marquee's loop takes 36 s. */
+   rise 100 ms apart (base.css reads --d); the heading never moves. */
 .ef-hero__text>.e:nth-child(3){--d:1}
 .ef-hero__text>.e:nth-child(4){--d:2}
 .ef-hero__text>.e:nth-child(5){--d:3}
-.ef-marquee{--ef-marquee-duration:36s}
 
-/* The header between the menu's fold (1080px) and 1240px: the GitHub button steps out (the footer and the phone menu
-   carry it), so the menu and the tools stay inside the content edges in both languages. */
-@media (min-width:1081px) and (max-width:1240px){.head-actions .btn-secondary.hide-s{display:none}}
+/* A tooltip on keyboard focus for an icon-only control (data-tip holds its name; title shows it on hover), in the
+   look of Meridian's Tooltip bubble, below the control. It is not drawn until focus, so at rest it takes no room (a
+   hidden one once widened the phone page by 2px). Drawn, it stays on the screen: centred under its control, but
+   under the menu button (always at the bar's end) it ends at the button's end, and under the first tool of the phone
+   menu (at the page's start) it starts at the tool's start. */
+.tip{position:relative}
+.tip::after{content:attr(data-tip);display:none;position:absolute;top:calc(100% + var(--space-2));left:50%;translate:-50% 0;z-index:var(--z-tooltip);padding:var(--space-1) var(--space-2);border-radius:var(--radius-xs-plus);background:var(--surface-inverse);color:var(--text-inverse);font:var(--weight-medium) var(--text-xs)/1.35 var(--font-sans);white-space:nowrap;pointer-events:none}
+.tip:focus-visible::after{display:block}
+.menu-btn.tip::after{inset-inline:auto 0;translate:none}
+.mnav-tools>.tip:first-child::after{inset-inline:0 auto;translate:none}
 
 /* The questions are headings (search plan, direct answers) that keep the look of the summary line they sit in. */
 .faq summary .faq-q{font:inherit;letter-spacing:inherit;color:inherit;margin:0;text-wrap:inherit}

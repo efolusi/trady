@@ -1,9 +1,11 @@
 /**
- * The frame of every page: the header (logo with box, the five pages, language, theme, GitHub, Get Trady,
- * the phone menu), the page in <main>, the footer (logo without box, four columns of links) and SiteScript.
+ * The frame of every page: the header of every Efolusi product site (skip link, logo with its word, four pages,
+ * then language, theme, the GitHub icon and the one Download button, all 44px high), the page in <main>, the footer
+ * (logo without box, four columns of links) and SiteScript.
  *
  * Every link to a page of the site is a plain anchor, so a change of language reloads the document and
- * re-declares its language. Below 1080px the header folds its links into the phone menu; with no
+ * re-declares its language. Up to 1080px the links fold into the phone menu; below 860px the bar keeps the logo
+ * and the menu button, and the menu holds the links, Download and one row of language, theme and GitHub. With no
  * JavaScript the menu button is hidden and the footer carries every page.
  */
 import { BrandMark } from '@/components/BrandMark'
@@ -14,10 +16,44 @@ import { breadcrumb, jsonLd } from '@/lib/search'
 import { Glyph } from './parts'
 import { SiteScript } from './SiteScript'
 
-const NAV_ICONS: readonly GlyphName[] = ['house', 'banknote', 'list-checks', 'book-open', 'download']
+const NAV_ICONS: readonly GlyphName[] = ['house', 'banknote', 'list-checks', 'book-open']
 const NAV = NAV_PAGES.map((path, i) => ({ path, icon: NAV_ICONS[i] ?? 'house' }))
 
 const href = (locale: Locale, path: string) => (path.startsWith('http') ? path : pageHref(locale, path))
+
+/**
+ * Language, theme and GitHub: in the bar from 860px up, and in one row of the phone menu below it. Each is a 44px
+ * box named in the page language, with the same name as its tooltip (title on hover, .tip on keyboard focus).
+ */
+function Tools({ locale, path }: { locale: Locale; path: SitePath }) {
+  const t = dictionaries[locale]
+  const other: Locale = locale === 'en' ? 'id' : 'en'
+  const otherName = dictionaries[other].languageName
+  return (
+    <>
+      {/* The visible code first in the name (WCAG 2.5.3, label in name): "Bahasa Indonesia (ID)". */}
+      <a className="lang tip" href={pageHref(other, path)} hrefLang={other} lang={other} aria-label={`${otherName} (${t.otherShort})`} title={otherName} data-tip={otherName}>
+        <Glyph name="globe" />
+        <span>{t.otherShort}</span>
+      </a>
+      <button
+        className="icon-btn theme-btn tip"
+        type="button"
+        aria-label={t.theme.toDark}
+        title={t.theme.toDark}
+        data-tip={t.theme.toDark}
+        data-to-dark={t.theme.toDark}
+        data-to-light={t.theme.toLight}
+      >
+        <Glyph name="moon" className="i-moon" />
+        <Glyph name="sun" className="i-sun" />
+      </button>
+      <a className="icon-btn tip" href={REPO_URL} aria-label={t.githubSource} title={t.githubSource} data-tip={t.githubSource}>
+        <Glyph name="github" />
+      </a>
+    </>
+  )
+}
 
 export function SiteShell({
   locale,
@@ -28,7 +64,7 @@ export function SiteShell({
 }: {
   locale: Locale
   path: SitePath
-  /** The page's name in the breadcrumb of an inner page; a page of the header takes its header name. */
+  /** The page's name in the breadcrumb of an inner page; a page of the header's links takes its link name. */
   title?: string
   /** JSON-LD records of the page, beside the breadcrumb every inner page carries. */
   records?: Record<string, unknown>[]
@@ -38,7 +74,6 @@ export function SiteShell({
   const navIndex = (NAV_PAGES as readonly string[]).indexOf(path)
   const crumbName = title ?? t.nav[navIndex] ?? ''
   const ld = path === '' ? records : [breadcrumb(locale, path, crumbName), ...records]
-  const other: Locale = locale === 'en' ? 'id' : 'en'
   const current = (p: string) => (p === path ? ({ 'aria-current': 'page' } as const) : {})
   return (
     <>
@@ -47,7 +82,7 @@ export function SiteShell({
           <a className="skip-link" href="#main">
             {t.skipToContent}
           </a>
-          <a className="logo" href={pageHref(locale, '')} aria-label="Trady">
+          <a className="logo" href={pageHref(locale, '')} aria-label={t.logoHome}>
             <BrandMark boxed size={32} eager />
             <span>Trady</span>
           </a>
@@ -59,35 +94,20 @@ export function SiteShell({
             ))}
           </nav>
           <div className="head-actions">
-            {/* Named by what shows first (WCAG 2.5.3, label in name): "ID", then what the link does. */}
-            <a className="lang" href={pageHref(other, path)} hrefLang={other} lang={other}>
-              <Glyph name="globe" className="i-16" />
-              <span className="lang-short">{t.otherShort}</span>
-              <span className="visually-hidden">, {t.switchTo}</span>
+            <Tools locale={locale} path={path} />
+            <a className="btn btn-primary head-download" href={pageHref(locale, '/download')}>
+              <Glyph name="download" />
+              {t.download}
             </a>
             <button
-              className="icon-btn theme-btn"
-              type="button"
-              aria-label={t.theme.toDark}
-              data-to-dark={t.theme.toDark}
-              data-to-light={t.theme.toLight}
-            >
-              <Glyph name="moon" className="i-moon" />
-              <Glyph name="sun" className="i-sun" />
-            </button>
-            <a className="btn btn-m btn-secondary hide-s" href={REPO_URL}>
-              <Glyph name="github" className="i-16" />
-              {t.github}
-            </a>
-            <a className="btn btn-m btn-primary hide-s" href={pageHref(locale, '/download')}>
-              <Glyph name="download" className="i-16" />
-              {t.get}
-            </a>
-            <button
-              className="icon-btn menu-btn"
+              className="icon-btn menu-btn tip"
               id="menu"
               type="button"
-              aria-label={t.menu}
+              aria-label={t.menu.open}
+              title={t.menu.open}
+              data-tip={t.menu.open}
+              data-open={t.menu.open}
+              data-close={t.menu.close}
               aria-expanded="false"
               aria-controls="mnav"
             >
@@ -105,15 +125,12 @@ export function SiteShell({
                 </a>
               ))}
             </nav>
-            <div className="mnav-actions">
-              <a className="btn btn-primary" href={pageHref(locale, '/download')}>
-                <Glyph name="download" className="i-18" />
-                {t.get}
-              </a>
-              <a className="btn btn-secondary" href={REPO_URL}>
-                <Glyph name="github" className="i-18" />
-                {t.github}
-              </a>
+            <a className="btn btn-primary mnav-download" href={pageHref(locale, '/download')}>
+              <Glyph name="download" />
+              {t.download}
+            </a>
+            <div className="mnav-tools">
+              <Tools locale={locale} path={path} />
             </div>
           </div>
         </div>

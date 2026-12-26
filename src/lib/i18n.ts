@@ -28,27 +28,32 @@ export type Status = 'today' | 'soon'
 /** The pages of the site, by the part of the address after the language. */
 export const PAGES = ['', '/pricing', '/compare', '/docs', '/download', '/privacy', '/terms'] as const
 export type SitePath = (typeof PAGES)[number]
-/** The five pages the header links to, in its order. */
-export const NAV_PAGES = ['', '/pricing', '/compare', '/docs', '/download'] as const
+/** The four pages the header links to, in its order; the download page is the header's Download button. */
+export const NAV_PAGES = ['', '/pricing', '/compare', '/docs'] as const
 
 export interface Dictionary {
   htmlLang: string
-  /** The name of this language, in itself, and the label of the link to the other one. */
+  /** The name of this language, in itself: the tooltip of the other language's switch, and the start of its name. */
   languageName: string
+  /** The code of the other language, the visible text of the switch to it. */
   otherShort: string
-  switchTo: string
   skipToContent: string
-  menu: string
+  /** The name of the logo link to the home page. */
+  logoHome: string
+  /** The name and tooltip of the phone menu button, closed and open. */
+  menu: { open: string; close: string }
   /** Accessible name of the main navigation. */
   mainNav: string
   theme: { toDark: string; toLight: string }
   copy: { label: string; done: string; failed: string; aria: string }
   status: Record<Status, string>
   demo: string
-  /** The names of the five pages in the header, in NAV_PAGES order. */
-  nav: readonly [string, string, string, string, string]
-  get: string
-  github: string
+  /** The names of the four pages in the header, in NAV_PAGES order. */
+  nav: readonly [string, string, string, string]
+  /** The header's one download control, which is also the name of the download page. */
+  download: string
+  /** The name and tooltip of the header's GitHub icon, which shows no word. */
+  githubSource: string
   footer: {
     tag: string
     /** Columns of links: a heading, then [address, label]. An address that starts with "/" is a page of this site. */
@@ -75,17 +80,17 @@ const en: Dictionary = {
   htmlLang: 'en',
   languageName: 'English',
   otherShort: 'ID',
-  switchTo: 'Ganti ke Bahasa Indonesia',
   skipToContent: 'Skip to content',
-  menu: 'Menu',
+  logoHome: 'Trady home',
+  menu: { open: 'Open menu', close: 'Close menu' },
   mainNav: 'Main',
   theme: { toDark: 'Switch to dark theme', toLight: 'Switch to light theme' },
   copy: { label: 'Copy', done: 'Copied', failed: 'Not copied: select the text', aria: 'Copy the command' },
   status: { today: 'Available now', soon: 'Coming soon' },
   demo: 'Demo',
-  nav: ['Product', 'Pricing', 'Compare', 'Docs', 'Download'],
-  get: 'Get Trady',
-  github: 'GitHub',
+  nav: ['Product', 'Pricing', 'Compare', 'Docs'],
+  download: 'Download',
+  githubSource: 'GitHub',
   footer: {
     tag: 'Cuts a long recording into the clips worth posting, on your own computer, for you and your AI agent.',
     cols: [
@@ -138,17 +143,17 @@ const id: Dictionary = {
   htmlLang: 'id',
   languageName: 'Bahasa Indonesia',
   otherShort: 'EN',
-  switchTo: 'Switch to English',
-  skipToContent: 'Langsung ke konten',
-  menu: 'Menu',
+  skipToContent: 'Lewati ke konten',
+  logoHome: 'Beranda Trady',
+  menu: { open: 'Buka menu', close: 'Tutup menu' },
   mainNav: 'Utama',
   theme: { toDark: 'Ganti ke tema gelap', toLight: 'Ganti ke tema terang' },
   copy: { label: 'Salin', done: 'Tersalin', failed: 'Gagal disalin: pilih teksnya', aria: 'Salin perintah' },
   status: { today: 'Sudah tersedia', soon: 'Segera hadir' },
   demo: 'Demo',
-  nav: ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi', 'Unduh'],
-  get: 'Dapatkan Trady',
-  github: 'GitHub',
+  nav: ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi'],
+  download: 'Unduh',
+  githubSource: 'GitHub',
   footer: {
     tag: 'Memotong rekaman panjang menjadi klip yang layak diunggah, di komputer sendiri, untuk Anda dan agen AI Anda.',
     cols: [

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -103,9 +105,14 @@ describe('the demo', () => {
   it.each(LOCALES)('has no button that starts or pauses motion, and keeps the play button of the clip, in %s', (locale) => {
     for (const page of Object.keys(PAGES) as PageName[]) {
       const html = render(page, locale)
-      expect(html, page).not.toMatch(/class="pause"|ef-marquee__pause|aria-pressed|pausable/)
+      expect(html, page).not.toMatch(/class="pause"|aria-pressed|pausable/)
     }
     expect(render('home', locale)).toContain('class="player-play"')
+  })
+
+  it.each(LOCALES)('has no moving strip of words on any page, and loads no stylesheet for one, in %s', (locale) => {
+    for (const page of Object.keys(PAGES) as PageName[]) expect(render(page, locale), page).not.toMatch(/marquee|ticker/i)
+    expect(readFileSync(join(process.cwd(), 'src/components/RootDocument.tsx'), 'utf8')).not.toMatch(/Marquee/)
   })
 
   it.each(LOCALES)('keeps the caption line under the player: the style filling word by word, one name for a screen reader, in %s', (locale) => {
@@ -175,7 +182,7 @@ describe('the Indonesian pages', () => {
   it('say "pasang" for install everywhere, and never "instal", "instalasi" or "penginstal"', () => {
     for (const page of Object.keys(PAGES) as PageName[]) {
       // Outside code: a command such as `trady agent skill install` keeps its own word.
-      const prose = render(page, 'id').replace(/<code[\s\S]*?<\/code>|<pre[\s\S]*?<\/pre>|<span class="ef-toolcall__label">[\s\S]*?<\/span>|<span class="term-title">[\s\S]*?<\/span>|<span class="ef-marquee__item">[\s\S]*?<\/span>|<li>trady [^<]*<\/li>/g, ' ')
+      const prose = render(page, 'id').replace(/<code[\s\S]*?<\/code>|<pre[\s\S]*?<\/pre>|<span class="ef-toolcall__label">[\s\S]*?<\/span>|<span class="term-title">[\s\S]*?<\/span>/g, ' ')
       expect(decode(prose), page).not.toMatch(/\b(instal|instalasi|penginstal)\w*/i)
     }
   })

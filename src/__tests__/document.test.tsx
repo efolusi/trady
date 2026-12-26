@@ -79,7 +79,7 @@ describe('the stylesheets, for a page without JavaScript', () => {
     // shows in place of the live one), from Meridian and SiteScript.
     // Allowed otherwise: text kept for a screen reader only, the counter's final value (its live twin shows the
     // same number), a closed phone menu and the sun glyph of the theme switch.
-    const allowed = /^(\.m-enter|html\.js|\.js |\[data-reveal="pending"\]|\.ef-counter\[data-done\] |\.visually-hidden|\.skip-link|\.ef-counter__final|\.theme-btn \.i-sun|\.copy \.i-done|\.player-play \.i-pause|\.player:has|\.karaoke span::after|\.copy\.done|\.ef-marquee__list|\.state)/
+    const allowed = /^(\.m-enter|html\.js|\.js |\[data-reveal="pending"\]|\.ef-counter\[data-done\] |\.visually-hidden|\.skip-link|\.ef-counter__final|\.theme-btn \.i-sun|\.copy \.i-done|\.player-play \.i-pause|\.player:has|\.karaoke span::after|\.copy\.done|\.state)/
     const hiding = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)]
       .filter(([, , body]) => /(^|;)\s*(opacity:0(;|$)|visibility:hidden)/.test(body ?? ''))
       .flatMap(([, selectors]) => (selectors ?? '').split(',').map((s) => s.trim()))

@@ -1,6 +1,6 @@
 /**
  * The home page, composed from the Meridian 2.18.0 parts of the approved round-2 design (the ef-* classes):
- * Hero with a visual (Stage, ToolCall, PostCard), Marquee, Section tones, Stat with Counter, the demo in a
+ * Hero with a visual (Stage, ToolCall, PostCard), Section tones, Stat with Counter, the demo in a
  * band-dark panel, FeatureGrid and FeatureCard for the catalog, PostCard for the kongkow hand-off, a rail of
  * the four commands, Thread for the agent, a quote moment, the questions and the close.
  *
@@ -9,7 +9,7 @@
  */
 import { type CatalogCell, ROWS } from '@/content/catalog'
 import { Bubble, BubbleContent } from '@efolusi/meridian/ai/Bubble.js'
-import { FLOW_COMMANDS, HOME, MARQUEE_COMMANDS } from '@/content/home'
+import { FLOW_COMMANDS, HOME } from '@/content/home'
 import { BREW_INSTALL_COMMAND, NETWORK_LINE, REPO_URL } from '@/lib/cli-facts'
 import { DEMO, DEMO_CAPTION, DEMO_CLIP, DEMO_RECORDING, pickedMoment, RAW } from '@/lib/demo-run'
 import { dictionaries, type Locale, pageHref } from '@/lib/i18n'
@@ -153,24 +153,6 @@ export function HomePage({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
-
-      <div className="ef-marquee" id="marquee">
-        <ul className="ef-marquee__list" aria-label={h.marqueeLabel}>
-          {MARQUEE_COMMANDS.map((c) => (
-            <li key={c}>trady {c}</li>
-          ))}
-        </ul>
-        <div className="ef-marquee__viewport" aria-hidden="true">
-          <div className="ef-marquee__track">
-            {[...MARQUEE_COMMANDS, ...MARQUEE_COMMANDS].map((c, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: the track repeats the list once, in a fixed order
-              <span className="ef-marquee__item" key={i}>
-                trady {c}
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
 
       <section className="ef-section stats-sec" data-tone="band" aria-labelledby="h-num">
         <div className="wrap">
