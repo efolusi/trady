@@ -160,3 +160,25 @@ describe('the free plan note', () => {
     expect(price).toMatch(/(?:^|;)(?:column-)?gap:[^;]*var\(--space-2\)/)
   })
 })
+
+describe('the rail line of the home page', () => {
+  const home = read('home.css')
+
+  it('is drawn per step, so its ends come from the steps and never from a fixed offset', () => {
+    // A line 28px in from both ends of the list left a stub past the first or last dot once a step was taller than 96px.
+    expect(home).not.toMatch(/\.rail::(?:before|after)\{/)
+    expect(home).not.toMatch(/\.rail[^{]*\{[^}]*inset-block:\d/)
+    expect(rule(home, '.rail>li::before')).toBe('top:0;bottom:50%')
+    expect(rule(home, '.rail>li::after')).toBe('top:50%;bottom:0')
+    expect(rule(home, '.rail>li:first-child::before,.rail>li:last-child::after')).toBe('content:none')
+  })
+
+  it('meets each dot at its centre: the dot sits in the middle of its step, the line on the dot\'s middle', () => {
+    const step = rule(home, '.rail-step')
+    expect(step).toContain('align-items:center')
+    const [top, , bottom] = (/(?:^|;)padding:([^;]+)/.exec(step)?.[1] ?? '').split(' ')
+    expect(top).toBe(bottom)
+    expect(rule(home, '.rail>li::before,.rail>li::after')).toContain('inset-inline-start:19px;width:2px')
+    expect(rule(home, '.rail-dot')).toContain('width:40px')
+  })
+})
