@@ -21,7 +21,7 @@ export function isLocale(value: string | undefined | null): value is Locale {
   return value === 'en' || value === 'id'
 }
 
-/** The four kinds of moment the command line labels (internal/media/score.go:29 to 32). */
+/** The four kinds of moment the command line labels (internal/media/language.go:70 to 73). */
 export const MOMENT_CATEGORIES = ['hot_take', 'informational', 'story', 'quotable'] as const
 export type MomentCategory = (typeof MOMENT_CATEGORIES)[number]
 

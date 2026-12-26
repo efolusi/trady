@@ -13,13 +13,13 @@
  */
 
 /** The commit of the command line the page was checked against. */
-export const CHECKED_COMMIT = '4e74e59'
+export const CHECKED_COMMIT = 'f03b33b'
 
 /** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
-export const LATEST_RELEASE = 'v1.2.0'
+export const LATEST_RELEASE = 'v1.3.0'
 
-/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.2.0 - 2026-12-26`). */
-export const LATEST_RELEASE_DATE = '2026-12-26'
+/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.3.0 - 2026-12-27`). */
+export const LATEST_RELEASE_DATE = '2026-12-27'
 
 /** The release day as a sentence says it, in English or Indonesian: 26 December 2026, 26 Desember 2026. */
 export function releaseDay(locale: 'en' | 'id'): string {
@@ -35,16 +35,16 @@ export const DOCS_CAPTIONS_URL = `${REPO_URL}/blob/main/docs/features/captions.m
 export const DOCS_INSTALL_URL = `${REPO_URL}/blob/main/docs/features/install.md`
 export const LICENSE_NAME = 'AGPL-3.0'
 
-/** internal/media/score.go:13 and :14 */
+/** internal/media/score.go:14 and :15 */
 export const MIN_CLIP_SECONDS = 15
 export const MAX_CLIP_SECONDS = 60
 
-/** internal/media/score.go:264, `clamp(int(durationSec/120), 1, MaxMoments)`, and MaxMoments = 8 at line 260 */
+/** internal/media/score.go:271, `clamp(int(durationSec/120), 1, MaxMoments)`, and MaxMoments = 8 at line 267 */
 export const SECONDS_PER_MOMENT = 120
 export const MIN_MOMENTS = 1
 export const MAX_MOMENTS = 8
 
-/** The number of moments trady looks for in a recording of this length (score.go:264). */
+/** The number of moments trady looks for in a recording of this length (score.go:271). */
 export function momentCount(durationSeconds: number): number {
   return Math.max(MIN_MOMENTS, Math.min(Math.floor(durationSeconds / SECONDS_PER_MOMENT), MAX_MOMENTS))
 }
@@ -71,14 +71,17 @@ export const MODEL_BYTES = 147951465
 export const MODEL_SIZE_MB = Math.round(MODEL_BYTES / 1_000_000)
 export const LARGER_MODELS = ['ggml-small.bin', 'ggml-medium.bin'] as const
 
-/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:277 and 278). */
+/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:285 and 286). */
 export const CLIP_NAME_CHARS = 8
 
 /** The size of a vertical clip, `--frame crop` or `blur` (internal/media/frame.go:22 and 23). */
 export const VERTICAL_WIDTH = 1080
 export const VERTICAL_HEIGHT = 1920
 
-/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:238). */
+/** The flag of `transcript create` that names the spoken language; `auto`, its default, lets whisper.cpp find it (internal/cli/table.go:43). */
+export const LANGUAGE_FLAG = '--language'
+
+/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:239). */
 export const MCP_COMMAND = 'trady agent mcp start'
 
 /** internal/cli/doctor.go:224, what `trady doctor` prints on its network line (doctor.go:94). */

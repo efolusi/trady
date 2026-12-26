@@ -32,7 +32,7 @@ const en: PricingText = {
   noAccount: 'no account',
   cliBody: 'Finds the minutes worth sharing in a long recording, cuts them and captions them on your computer.',
   points: [
-    'Moments picked from the transcript, or by you or your agent',
+    'Moments picked from the transcript, with English or Indonesian cue words, or by you or your agent',
     'Clips with captions timed word by word, wide or vertical 9:16',
     'JSON for your AI agent, a local MCP server, and a skill for Claude Code, Codex, Cursor and Gemini CLI',
     'Nothing is uploaded, no account',
@@ -61,7 +61,7 @@ const id: PricingText = {
   noAccount: 'tanpa akun',
   cliBody: 'Menemukan menit yang layak dibagikan dalam rekaman panjang, memotong, dan memberinya caption di komputer Anda.',
   points: [
-    'Momen dipilih dari transkrip, atau oleh Anda dan agen Anda',
+    'Momen dipilih dari transkrip, dengan kata kunci Inggris atau Indonesia, atau oleh Anda dan agen Anda',
     'Klip dengan caption kata demi kata, lebar atau vertikal 9:16',
     'JSON untuk agen AI, server MCP lokal, dan skill untuk Claude Code, Codex, Cursor, dan Gemini CLI',
     'Tidak ada yang diunggah, tanpa akun',

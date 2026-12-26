@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { commandExists, commandProblems, USAGE } from '@/lib/__tests__/cli-source'
+import { CHECKED_COMMIT } from '@/lib/cli-facts'
 import { dictionaries, LOCALES, type Locale } from '@/lib/i18n'
 import { LEGAL, PARTS } from '@/lib/legal'
 import { LEGAL_VERSION } from '@/lib/legal-base-en.js'
@@ -209,8 +210,10 @@ describe('what a crawler is told', () => {
     const text = await GET().text()
     expect(text).toContain('free, open-source command line')
     expect(text).toContain('network: none: Trady makes no network calls')
-    expect(text).toContain('Newest release: v1.2.0')
-    expect(text).toContain('Checked against commit 4e74e59')
+    expect(text).toContain('Newest release: v1.3.0')
+    expect(text).toContain('`trady transcript create NAME --language id` names it')
+    expect(text).toContain('cue words are English or Indonesian')
+    expect(text).toContain(`Checked against commit ${CHECKED_COMMIT}`)
     expect(text).toContain('windows of 15 to 60 seconds')
     expect(text).toContain('between 1 and 8')
     expect(text).toContain('it costs nothing')
