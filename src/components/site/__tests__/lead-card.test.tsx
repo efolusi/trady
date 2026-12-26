@@ -10,9 +10,9 @@ import { DEMO_CLIP } from '@/lib/demo-run'
 import { LOCALES } from '@/lib/i18n'
 
 /**
- * The lead card of the clips grid in a real browser, at every width where it spans three rows: the picture sits under
+ * The lead card of the clips grid in a real browser, above 1080 px (two of five columns, two rows): the picture sits under
  * the text with no more space between them than the card's own gap, it reaches the foot of the card (no empty band),
- * and its frame is never stretched (at least 16:9, filled by cropping). A three-row card once kept the picture at its
+ * and its frame is never stretched (at least 16:9, filled by cropping). A taller lead card once kept the picture at its
  * foot, leaving 339 px of empty card at 1440 px. The page is the home page rendered with every stylesheet the root
  * layout loads, opened from a file: no build and no server. Skipped where there is no Chrome.
  */

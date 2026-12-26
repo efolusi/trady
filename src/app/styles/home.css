@@ -60,9 +60,9 @@
 .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .clips-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .clips-grid .lead-card{grid-column:span 2;grid-row:span 2}
-/* four columns: the lead card takes the left half, as tall as the small cards beside it, two to a row. Its picture sits
-   right under the text and grows to the card's foot, at least 16:9, the frame cropped to fill (no empty band). */
-@media (min-width:1081px){.clips-grid .lead-card{grid-row:span 3}.clips-grid .lead-card .scene{margin-top:0;flex:1 0 auto}.clips-grid .lead-card .scene>img{position:absolute;inset:0}}
+/* five columns: the lead card takes two over two rows, the six small cards a block of three by two beside it. Its
+   picture sits right under the text and grows to the card's foot, at least 16:9, the frame cropped to fill. */
+@media (min-width:1081px){.clips-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.clips-grid .lead-card{grid-row:span 2}.clips-grid .lead-card .scene{margin-top:0;flex:1 0 auto}.clips-grid .lead-card .scene>img{position:absolute;inset:0}}
 .clips-grid .lead-card .ef-feature-card__title{font-size:var(--text-3xl);line-height:1.15}
 .clips-grid .lead-card .ef-feature-card__body{font-size:var(--text-lg)}
 .clips-grid .lead-card .scene{margin-top:auto;border-radius:var(--radius-md);box-shadow:inset 0 0 0 1px rgba(30,26,20,.2)}

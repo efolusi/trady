@@ -282,21 +282,17 @@ describe('the clips grid of the home page', () => {
   const home = read('home.css')
   const small = (ROWS.find((r) => r.key === 'clips')?.cells.length ?? 0) - 1
 
-  it('fills whole rows above 1080 px: the lead card spans two of four columns and as many rows as the small cards beside it need', () => {
-    expect(rule(home, '.clips-grid')).toBe('grid-template-columns:repeat(4,minmax(0,1fr))')
-    const desktop = /@media \(min-width:1081px\)\{\.clips-grid \.lead-card\{grid-row:span (\d+)\}/.exec(home)
-    expect(desktop, 'no desktop row span for the lead card').not.toBeNull()
-    const rows = Number(desktop?.[1])
-    // Two small cards to a row beside the lead card, no empty cell.
-    expect(rows * 2).toBe(small)
+  it('fills whole rows above 1080 px: five columns, the lead card two of them over two rows, the small cards three by two beside it', () => {
+    const desktop = /@media \(min-width:1081px\)\{\.clips-grid\{grid-template-columns:repeat\((\d+),minmax\(0,1fr\)\)\}\.clips-grid \.lead-card\{grid-row:span (\d+)\}/.exec(home)
+    expect(desktop, 'no desktop grid for the clips').not.toBeNull()
+    const [columns, rows] = [Number(desktop?.[1]), Number(desktop?.[2])]
+    // The lead card keeps its two columns; the columns beside it times its rows hold every small card, no empty cell.
+    expect((columns - 2) * rows).toBe(small)
     expect(small).toBe(6)
   })
 
   it('puts the lead picture right under the text above 1080 px and grows it to the foot of the card, no empty band', () => {
-    const desktop = /@media \(min-width:1081px\)\{(\.clips-grid \.lead-card\{[^}]*\}[^\n]*)\}\n/.exec(home)?.[1] ?? ''
-    // The default rule pushes the picture down with margin-top:auto; above 1080 px that is undone, and the picture
-    // takes the free height (flex-grow, never under its 16:9 basis) with the frame filling it.
-    expect(home).toMatch(/^\.clips-grid \.lead-card \.scene\{margin-top:auto;/m)
+    const desktop = /@media \(min-width:1081px\)\{(\.clips-grid\{[^\n]*)\}\n/.exec(home)?.[1] ?? ''
     expect(desktop).toContain('.clips-grid .lead-card .scene{margin-top:0;flex:1 0 auto}')
     expect(desktop).toContain('.clips-grid .lead-card .scene>img{position:absolute;inset:0}')
     expect(rule(home, '.scene')).toContain('aspect-ratio:16/9')
@@ -304,7 +300,9 @@ describe('the clips grid of the home page', () => {
   })
 
   it('keeps the tablet and phone grids: two columns with the lead card two rows tall, then one column', () => {
+    expect(rule(home, '.clips-grid')).toBe('grid-template-columns:repeat(4,minmax(0,1fr))')
     expect(rule(home, '.clips-grid .lead-card')).toBe('grid-column:span 2;grid-row:span 2')
+    expect(home).toMatch(/^\.clips-grid \.lead-card \.scene\{margin-top:auto;/m)
     expect(home).toContain('@media (max-width:1080px){.cat-intro,.cat-split{grid-template-columns:minmax(0,1fr)}.grid-4,.clips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}')
     expect(home).toMatch(/@media \(max-width:760px\)\{[^\n]*\.clips-grid \.lead-card\{grid-column:auto;grid-row:auto\}/)
   })
