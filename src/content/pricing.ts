@@ -50,10 +50,10 @@ const en: PricingText = {
 }
 
 const id: PricingText = {
-  h1: 'Program baris perintahnya gratis',
+  h1: 'Program command line Trady gratis',
   lede: `Gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, tanpa akun. Paket berbayar menambahkan layar sebagai ganti terminal, dan komputer yang lebih cepat dari milik Anda.`,
   plans: 'Paket',
-  cli: 'Program baris perintah',
+  cli: 'Program command line',
   free: 'Gratis',
   noAccount: 'tanpa akun',
   cliBody: 'Menemukan menit yang layak dibagikan dalam rekaman panjang, memotong, dan memberinya caption di komputer Anda.',
@@ -70,11 +70,11 @@ const id: PricingText = {
   follow: 'Ikuti rilisnya',
   faqTitle: 'Pertanyaan soal harga',
   faq: [
-    ['Apakah program baris perintahnya tetap gratis?', `Ya. Program baris perintahnya gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, dan paket berbayar tidak mengambil satu pun fiturnya.`],
+    ['Apakah program command line Trady tetap gratis?', `Ya. Program command line Trady gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, dan paket berbayar tidak mengambil satu pun fiturnya.`],
     ['Apa itu lisensi komersial?', `Untuk penggunaan yang tidak diizinkan ${LICENSE_NAME}. Ketentuannya ada di \`COMMERCIAL_LICENSE.md\` di repositori.`],
     ['Kapan paket berbayar tersedia?', 'Paket berbayar segera hadir. Rilis baru diumumkan di halaman rilis GitHub.'],
   ],
-  art: 'Program baris perintah gratis di komputer Anda, tersambung ke server tembus pandang bertanda Segera hadir.',
+  art: 'Program command line gratis di komputer Anda, tersambung ke server tembus pandang bertanda Segera hadir.',
 }
 
 export const PRICING: Record<Locale, PricingText> = { en, id }
