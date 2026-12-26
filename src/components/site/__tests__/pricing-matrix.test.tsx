@@ -103,3 +103,18 @@ describe('the plan matrix on the pricing page', () => {
     expect(html).not.toMatch(/tabindex="-1"/)
   })
 })
+
+describe('the gaps between the sections of the pricing page', () => {
+  it.each(LOCALES)('give the plans and the matrix one section gap, not the padding of both, in %s', (locale) => {
+    const html = renderToStaticMarkup(<PricingPage locale={locale} />)
+    // Two sections on the page background, one after the other: each pads 128px, which doubles the gap.
+    const sections = [...html.matchAll(/<section(?: class="([^"]*)")?/g)].map((m) => m[1] ?? '')
+    const plans = sections.indexOf('plans-sec')
+    expect(plans, 'no plans section').toBeGreaterThan(-1)
+    expect(sections[plans + 1]).toBe('matrix-sec')
+    const base = readFileSync(join(process.cwd(), 'src/app/styles/base.css'), 'utf8')
+    expect(base).toMatch(/^\.plans-sec\+\.matrix-sec\{padding-top:0\}$/m)
+    // The matrix still pads below it, so the FAQ band keeps the gap every band edge has.
+    expect(base).toMatch(/^main>section\{padding-block:var\(--sec\)\}$/m)
+  })
+})

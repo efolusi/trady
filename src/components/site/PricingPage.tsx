@@ -37,7 +37,7 @@ export function PricingPage({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
-      <section aria-label={p.plans}>
+      <section className="plans-sec" aria-label={p.plans}>
         <div className="wrap plans">
           <div className="card plan plan-free">
             <div className="card-head">
