@@ -13,12 +13,12 @@
  */
 
 /** The commit of the command line the page was checked against. */
-export const CHECKED_COMMIT = '80629e0'
+export const CHECKED_COMMIT = '4e74e59'
 
 /** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
-export const LATEST_RELEASE = 'v1.1.0'
+export const LATEST_RELEASE = 'v1.2.0'
 
-/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.1.0 - 2026-12-26`). */
+/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.2.0 - 2026-12-26`). */
 export const LATEST_RELEASE_DATE = '2026-12-26'
 
 /** The release day as a sentence says it, in English or Indonesian: 26 December 2026, 26 Desember 2026. */
@@ -71,14 +71,14 @@ export const MODEL_BYTES = 147951465
 export const MODEL_SIZE_MB = Math.round(MODEL_BYTES / 1_000_000)
 export const LARGER_MODELS = ['ggml-small.bin', 'ggml-medium.bin'] as const
 
-/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:267 and 268). */
+/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:277 and 278). */
 export const CLIP_NAME_CHARS = 8
 
 /** The size of a vertical clip, `--frame crop` or `blur` (internal/media/frame.go:22 and 23). */
 export const VERTICAL_WIDTH = 1080
 export const VERTICAL_HEIGHT = 1920
 
-/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:234). */
+/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:238). */
 export const MCP_COMMAND = 'trady agent mcp start'
 
 /** internal/cli/doctor.go:224, what `trady doctor` prints on its network line (doctor.go:94). */

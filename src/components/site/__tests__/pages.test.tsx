@@ -152,7 +152,7 @@ describe('the compare page', () => {
 
 describe('the version', () => {
   it('named on a page is the pinned release, on home, docs and download, except the demo, which names the release it was timed with', () => {
-    expect(LATEST_RELEASE).toBe('v1.1.0')
+    expect(LATEST_RELEASE).toBe('v1.2.0')
     for (const page of Object.keys(PAGES) as PageName[]) {
       for (const locale of LOCALES) {
         let text = decode(render(page, locale))

@@ -64,17 +64,17 @@
 .clips-grid .lead-card .ef-feature-card__body{font-size:var(--text-lg)}
 .clips-grid .lead-card .scene{margin-top:auto;border-radius:var(--radius-md);box-shadow:inset 0 0 0 1px rgba(30,26,20,.2)}
 /* above 1080 px: the lead card is one full-width row, its text on the left and the whole 16:9 picture on the right, the
-   card's gap between them; the six small cards sit under it, three to a row */
-@media (min-width:1081px){.clips-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.clips-grid .lead-card{grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-content:start}.clips-grid .lead-card>:not(.scene){grid-column:1}.clips-grid .lead-card>.scene{grid-column:2;grid-row:1/4;align-self:center;margin-top:0}}
+   card's gap between them; the eight small cards sit under it, four to a row (two from 1081 to 1399 px, below) */
+@media (min-width:1081px){.clips-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.clips-grid .lead-card{grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;align-content:start}.clips-grid .lead-card>:not(.scene){grid-column:1}.clips-grid .lead-card>.scene{grid-column:2;grid-row:1/4;align-self:center;margin-top:0}}
 /* a status badge is never cut: it moves under the icon when the head is narrow, and wraps its words before it would clip */
 .ef-feature-card__head{flex-wrap:wrap}
 .ef-feature-card__head .ef-badge{max-width:100%;min-width:0;height:auto;min-height:24px;padding-block:4px;white-space:normal;line-height:1.2;text-align:start}
 .cat-split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--gap)}
 /* from 1081 to 1399 px four cards to a row leave about 144 to 214 px of text per card: a title of the sources row runs to
    four lines and "Available now" drops under its icon in one card only (badge about 135 px beside a 48 px icon and a
-   12 px gap; "Sudah tersedia" about 145 px). So the sources row takes two columns and the picks and the run list one
+   12 px gap; "Sudah tersedia" about 145 px). So the sources and clips rows take two columns and the picks and the run list one
    column each, in whole rows; from 1400 px a card keeps 224 px, room for the badge with a margin of about 20 px. */
-@media (min-width:1081px) and (max-width:1399px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.cat-split{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:1081px) and (max-width:1399px){.grid-4,.clips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cat-split{grid-template-columns:minmax(0,1fr)}}
 .run-list{display:grid;border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface-card);box-shadow:var(--shadow-sm)}
 .run-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-4);align-items:start;padding:var(--space-5);border-top:1px solid var(--border-default)}
 .run-list li:first-child{border-top:0}

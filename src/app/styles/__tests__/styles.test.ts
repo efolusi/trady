@@ -283,9 +283,10 @@ describe('the clips grid of the home page', () => {
   const small = (ROWS.find((r) => r.key === 'clips')?.cells.length ?? 0) - 1
   const wide = /@media \(min-width:1081px\)\{(\.clips-grid\{[^\n]*)\}\n/.exec(home)?.[1] ?? ''
 
-  it('above 1080 px puts the lead card in a full-width row and the small cards in whole rows of three under it', () => {
+  it('above 1080 px puts the lead card in a full-width row and the small cards in whole rows of four under it', () => {
     const columns = Number(/^\.clips-grid\{grid-template-columns:repeat\((\d+),minmax\(0,1fr\)\)\}/.exec(wide)?.[1])
-    expect(columns).toBe(3)
+    expect(columns).toBe(4)
+    expect(small).toBe(8)
     expect(small % columns).toBe(0)
     expect(wide).toContain('.clips-grid .lead-card{grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);')
   })
@@ -303,10 +304,11 @@ describe('the clips grid of the home page', () => {
     for (const part of ['max-width:100%', 'min-width:0', 'height:auto', 'min-height:24px', 'white-space:normal']) expect(badge).toContain(part)
   })
 
-  it('gives the sources row two columns and the picks and run list the full width from 1081 to 1399 px, in whole rows', () => {
-    expect(home).toContain('@media (min-width:1081px) and (max-width:1399px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.cat-split{grid-template-columns:minmax(0,1fr)}}')
+  it('gives the sources and clips rows two columns and the picks and run list the full width from 1081 to 1399 px, in whole rows', () => {
+    expect(home).toContain('@media (min-width:1081px) and (max-width:1399px){.grid-4,.clips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cat-split{grid-template-columns:minmax(0,1fr)}}')
     const sources = ROWS.find((r) => r.key === 'sources')?.cells.length ?? 0
     expect(sources % 2).toBe(0)
+    expect(small % 2).toBe(0)
   })
 
   it('keeps the tablet and phone grids: two columns with the lead card two rows tall, then one column', () => {

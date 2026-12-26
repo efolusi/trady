@@ -67,6 +67,9 @@ export function GET(): Response {
   picture, or the whole picture over a blurred copy of itself.
 - A JSON file beside each clip says what it is: the recording, the times, the
   moment, the frame, the captions and the words spoken. \`--sidecar off\` writes none.
+- On request a clip shows the moment's title as a heading at the top for its first
+  3 seconds (\`--heading on\`), and plays the moment's strongest 2 to 3 seconds of
+  speech before it as a teaser (\`--teaser on\`).
 - The ranking is not an AI judge and its cue words are English.
 - Text output for people; JSON for AI agents (${AGENT_ENV} and -o json).
   \`trady agent skill install\` teaches Claude Code, Codex, Cursor and Gemini CLI to
