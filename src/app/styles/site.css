@@ -61,9 +61,9 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 .ef-hero__text>.e:nth-child(5){--d:3}
 .ef-marquee{--ef-marquee-duration:36s}
 
-/* The header between the menu's fold (1080px) and 1240px: the links take 8px sides and no gap (56px less), so the menu
-   and every tool, the GitHub icon included, stay inside the content edges in both languages. */
-@media (min-width:1081px) and (max-width:1240px){.nav-links{gap:0}.nav-links a{padding:0 var(--space-2)}}
+/* The header from 1081 to 1240px folds its links into the phone menu, as below 1080px, while Get Trady stays: the
+   Indonesian links with every tool, the GitHub icon included, run about 23px past the content edges at 1081px. */
+@media (min-width:1081px) and (max-width:1240px){.nav-links{display:none}.menu-btn{display:inline-grid}}
 
 /* The header on the narrowest phones (380px and under): the logo keeps its mark and drops its word (the link keeps
    the name Trady), so the language, theme, GitHub and menu tools fit inside the content edges. */

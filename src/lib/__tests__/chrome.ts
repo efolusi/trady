@@ -40,8 +40,15 @@ export class Tab {
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text)
     return r.result.value
   }
-  /** Sets the window width (and a phone's touch and viewport below 600px) and the colour scheme the page sees. */
+  /**
+   * Sets the window width (and a phone's touch and viewport below 600px) and the colour scheme the page sees, and
+   * returns once the page's media queries see that width. The tab comes to the front and keeps focus emulated: a tab
+   * in the background may measure with the media queries of its previous width, and its focused element matches no
+   * :focus-visible.
+   */
   async view(width: number, theme: 'light' | 'dark') {
+    await this.send('Page.bringToFront')
+    await this.send('Emulation.setFocusEmulationEnabled', { enabled: true })
     await this.send('Emulation.setDeviceMetricsOverride', { width, height: width < 600 ? 844 : 900, deviceScaleFactor: 1, mobile: width < 600 })
     await this.send('Emulation.setEmulatedMedia', {
       features: [
@@ -49,6 +56,9 @@ export class Tab {
         { name: 'prefers-reduced-motion', value: 'reduce' },
       ],
     })
+    const at = `matchMedia('(min-width:${width}px) and (max-width:${width}px)').matches`
+    for (let i = 0; i < 100 && !(await this.ev<boolean>(at)); i++) await new Promise((r) => setTimeout(r, 20))
+    if (!(await this.ev<boolean>(at))) throw new Error(`the page never saw the width ${width}px`)
   }
   close() {
     return this.chrome.send('Target.closeTarget', { targetId: this.targetId })

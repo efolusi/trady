@@ -122,8 +122,8 @@ describe('the home hero', () => {
 })
 
 describe('the header between 1081 and 1240px', () => {
-  it('narrows the links instead of hiding the GitHub icon', () => {
-    expect(site).toContain('@media (min-width:1081px) and (max-width:1240px){.nav-links{gap:0}.nav-links a{padding:0 var(--space-2)}}')
+  it('folds the links into the phone menu instead of hiding the GitHub icon', () => {
+    expect(site).toContain('@media (min-width:1081px) and (max-width:1240px){.nav-links{display:none}.menu-btn{display:inline-grid}}')
     expect(css).not.toMatch(/btn-secondary\.hide-s\{display:none\}/)
   })
 })

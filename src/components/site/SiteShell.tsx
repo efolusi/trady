@@ -3,7 +3,7 @@
  * the phone menu), the page in <main>, the footer (logo without box, four columns of links) and SiteScript.
  *
  * Every link to a page of the site is a plain anchor, so a change of language reloads the document and
- * re-declares its language. Below 1080px the header folds its links into the phone menu; with no
+ * re-declares its language. Up to 1240px the header folds its links into the phone menu; with no
  * JavaScript the menu button is hidden and the footer carries every page.
  */
 import { BrandMark } from '@/components/BrandMark'
