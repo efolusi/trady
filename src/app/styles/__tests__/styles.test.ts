@@ -149,4 +149,14 @@ describe('the free plan note', () => {
   it('keeps its words together on one line', () => {
     expect(css).toMatch(/\.plan \.price small\{[^}]*white-space:nowrap/)
   })
+
+  it('lines up with the price when it wraps under it, so the space beside the price is a gap and not its own margin', () => {
+    // A margin on the note stays when the note wraps, and sat it 8px in from the price's left edge.
+    expect(rule(css, '.plan .price small')).not.toMatch(/margin/)
+    const price = rule(css, '.plan .price')
+    expect(price).toContain('display:flex')
+    expect(price).toContain('flex-wrap:wrap')
+    expect(price).toContain('align-items:baseline')
+    expect(price).toMatch(/(?:^|;)(?:column-)?gap:[^;]*var\(--space-2\)/)
+  })
 })
