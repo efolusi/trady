@@ -179,6 +179,8 @@ describe.skipIf(!CHROME)('the header standard', () => {
             block.id = 'under'
             Object.assign(block.style, { position: 'absolute', top: '0', left: '0', width: '50%', height: '3000px', background: '#f00', zIndex: '1' })
             document.body.append(block)
+            // The test page is short; a sticky header holds only while its parent (body) runs on past the scroll.
+            document.body.style.minHeight = '4000px'
             scrollTo(0, 600)
             const rect = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom } }
             requestAnimationFrame(() => requestAnimationFrame(() => done({ header: rect(document.querySelector('.site-header')), block: rect(block) })))
@@ -190,9 +192,9 @@ describe.skipIf(!CHROME)('the header standard', () => {
           const xs = [0.02, 0.2, 0.45, 0.7, 0.98].map((f) => Math.floor(header.left + (header.right - header.left) * f))
           const probe = [Math.floor(block.left) + 10, Math.ceil(header.bottom) + 20] as const
           expect(probe[0] < block.right && probe[1] > block.top && probe[1] < block.bottom, `${at}: the sixth sample ${probe} outside the block`).toBe(true)
-          expect(header.top <= 0 && block.top < header.top, `${at}: the block is not under the header`).toBe(true)
+          expect(Math.abs(header.top) <= 1 && block.top < header.top, `${at}: the header does not hold at the top over the block (${header.top}, ${block.top})`).toBe(true)
           const colours = await tab.pixels([...xs.map((x) => [x, y] as const), probe])
-          await tab.ev(`document.getElementById('under').remove(), scrollTo(0, 0)`)
+          await tab.ev(`document.getElementById('under').remove(), document.body.style.minHeight = '', scrollTo(0, 0)`)
           const under = colours.pop() ?? [0, 0, 0]
           expect(under[0] > 200 && under[1] < 60 && under[2] < 60, `${at}: the block under the header reads ${under}`).toBe(true)
           for (const k of [0, 1, 2]) {

@@ -68,18 +68,17 @@ export class Tab {
   frames() {
     return this.ev('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(1))))')
   }
-  /** The colour [r, g, b] of each viewport pixel [x, y], read from one screenshot of the rows they span. */
+  /**
+   * The colour [r, g, b] of each viewport pixel [x, y], read from one screenshot of the viewport as it stands. No clip:
+   * Chrome reads a clip in document coordinates, and with a scrolled page and a sticky header the two ways of
+   * placing it once read the page under the header and once the top of the document.
+   */
   async pixels(points: ReadonlyArray<readonly [number, number]>): Promise<Array<[number, number, number]>> {
-    const ys = points.map(([, y]) => y)
-    const top = Math.min(...ys)
-    const width = Math.ceil(await this.ev<number>('document.documentElement.clientWidth'))
-    // The clip is taken in viewport coordinates: adding the scroll offset (as for document coordinates) sampled the
-    // page 600px under the header in CI.
-    const clip = { x: 0, y: top, width, height: Math.max(...ys) - top + 1, scale: 1 }
-    const { data } = await this.send<{ data: string }>('Page.captureScreenshot', { format: 'png', clip })
+    const { data } = await this.send<{ data: string }>('Page.captureScreenshot', { format: 'png' })
     const png = readPng(Buffer.from(data, 'base64'))
+    const scale = png.width / (await this.ev<number>('innerWidth'))
     return points.map(([x, y]) => {
-      const i = ((y - top) * png.width + x) * png.channels
+      const i = (Math.floor(y * scale) * png.width + Math.floor(x * scale)) * png.channels
       return [png.data[i] ?? 0, png.data[i + 1] ?? 0, png.data[i + 2] ?? 0]
     })
   }
