@@ -13,7 +13,7 @@ import { LOCALES } from '@/lib/i18n'
  * word by word", so it is one full-width row with its text on the left and the whole 16:9 picture on the right: the
  * picture is 16:9 and not cropped, and the space between the text and the picture is the card's own gap. The six
  * small cards fill whole rows under it. Every card of the catalog keeps its status badge whole and its title within
- * three lines, a text column of at least 20 characters, and in each row its badges in one place against their icons
+ * three lines, from 1081 to 1399 px a text column of at least 20 characters, and in each row its badges in one place against their icons
  * (all beside or all under). A lead card over three rows once grew its picture past its caption, and a five-column grid cut the
  * badges ("Available no"). The page is the home page rendered with every stylesheet the root layout loads, opened from
  * a file: no build and no server. Skipped where there is no Chrome.
@@ -140,7 +140,8 @@ describe.skipIf(!CHROME)('the clips grid above 1080 px', () => {
 
           for (const b of m.badges) expect(b.scroll, `${at}: badge cut: ${b.text}`).toBeLessThanOrEqual(b.client)
           for (const t of m.titles) expect(t.height, `${at}: title over three lines: ${t.text}`).toBeLessThanOrEqual(3 * t.line + 1)
-          for (const n of m.narrow) expect(n.width, `${at}: text column under 20 characters: ${n.text}`).toBeGreaterThanOrEqual(n.min)
+          // Only where the layout changed for it (1081 to 1399 px); from 1400 px the four-column row is the approved design.
+          if (width <= 1399) for (const n of m.narrow) expect(n.width, `${at}: text column under 20 characters: ${n.text}`).toBeGreaterThanOrEqual(n.min)
           for (const row of m.rows) expect(new Set(row.map((c) => c.place)).size, `${at}: badges in different places in one row: ${JSON.stringify(row)}`).toBe(1)
         }
       })
