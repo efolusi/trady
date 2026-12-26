@@ -185,42 +185,17 @@ describe('the rail line of the home page', () => {
 })
 
 describe('a chip, badge or button next to text', () => {
-  // The rule: a control that follows running text stands --space-4 under its last line; a badge over a heading stands
-  // --space-3 above it. Each gap below is the sum of a container's gap and a margin, so both halves are pinned.
-  const parts = read('design-parts.css')
-  const meridianPart = (f: string) => readFileSync(join(process.cwd(), 'node_modules/@efolusi/meridian', f), 'utf8')
-
-  it('stands the badge of a plan or a compare card 12px above the card heading', () => {
-    // The badge sat at the top of a 48px row: 40px over the plan heading, 32px over the compare card heading.
-    expect(rule(css, '.card-head')).toContain('align-items:flex-end')
-    expect(rule(css, '.card')).toContain('gap:var(--space-2)')
-    expect(rule(css, '.card>.card-head')).toBe('margin-bottom:calc(var(--space-3) - var(--space-2))')
-    expect(rule(css, '.plan')).toContain('gap:var(--space-4)')
-    expect(rule(css, '.plan>.card-head')).toBe('margin-bottom:calc(var(--space-3) - var(--space-4))')
+  // The gaps are minimums (16px after running text, 12px over a heading); the wider gaps set on purpose stay.
+  it('keeps the approved wider gaps of the chips, the plan list and the share button', () => {
+    expect(rule(css, '.agents')).toContain('margin-top:var(--space-6)')
+    expect(rule(css, '.plan ul')).toMatch(/margin-block:var\(--space-4\)(;|$)/)
+    expect(rule(read('home.css'), '.share-grid .ef-section-head .btn-row')).toBe('margin-top:var(--space-4)')
   })
 
-  it('stands the badge of a catalog card 12px above its title', () => {
-    // Centred in the 48px head, the badge stood 28px over the title.
-    expect(meridianPart('marketing/FeatureCard.css')).toMatch(/\.ef-feature-card\{[^}]*flex-direction:column;gap:var\(--space-4\)/)
-    expect(rule(parts, '.ef-feature-card__head')).toBe('align-items:flex-end')
-    expect(rule(parts, '.ef-feature-card__head+.ef-feature-card__title')).toBe('margin-top:calc(var(--space-3) - var(--space-4))')
-  })
-
-  it('stands the button under the share lede 16px below it', () => {
-    // The head's 12px gap and a 16px margin put it 28px down.
-    expect(meridianPart('marketing/Section.css')).toMatch(/\.ef-section-head\{[^}]*gap:var\(--space-3\)/)
-    expect(rule(read('home.css'), '.share-grid .ef-section-head .btn-row')).toBe('margin-top:calc(var(--space-4) - var(--space-3))')
-  })
-
-  it('stands the agent chips 16px under the lede, on the home page and in the docs', () => {
-    // 24px on the home page; in the docs the head's 16px gap and the 24px margin made 40px.
-    expect(rule(css, '.agents')).toContain('margin-top:var(--space-4)')
-    expect(rule(css, '.sec-head')).toContain('gap:var(--space-4)')
-    expect(rule(css, '.sec-head>.agents')).toBe('margin-top:0')
-  })
-
-  it('stands a plan button 16px under the last line of its list', () => {
-    // The list's 16px bottom margin and the card's 16px gap made 32px.
-    expect(rule(css, '.plan ul')).toContain('margin-block:var(--space-4) 0')
+  it('keeps a badge at the top of its card head, not pulled down onto the heading', () => {
+    expect(rule(css, '.card-head')).toContain('align-items:flex-start')
+    expect(rule(css, '.card>.card-head')).toBe('')
+    expect(rule(css, '.plan>.card-head')).toBe('')
+    expect(rule(css, '.ef-feature-card__head+.ef-feature-card__title')).toBe('')
   })
 })

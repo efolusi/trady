@@ -224,9 +224,7 @@ a.card:hover,a.card.is-hover{translate:0 -2px;box-shadow:var(--shadow-md);border
 a.card .go{position:absolute;top:var(--card-pad);inset-inline-end:var(--card-pad);color:var(--text-muted);transition:translate var(--dur-base),color var(--dur-base)}
 a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary)}
 .card-row{display:flex;align-items:center;gap:var(--space-3);flex-wrap:wrap}
-.card-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-3)}
-/* A badge over a card heading stands --space-3 above it: the badge sits on the row's bottom edge, and the margin tops up the card's gap. */
-.card>.card-head{margin-bottom:calc(var(--space-3) - var(--space-2))}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-3)}
 /* ---------- the demo run (dark band) */
 .player{position:relative;border-radius:var(--radius-lg);overflow:hidden;background:#000;border:1px solid var(--border-code);aspect-ratio:16/9}
 .player video,.player img{width:100%;height:100%;object-fit:cover}
@@ -304,9 +302,7 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
 .cap p{font-size:var(--text-md);color:var(--text-secondary)}
 @media (max-width:1080px){.cap-groups{grid-template-columns:minmax(0,1fr)}}
 /* ---------- agents */
-/* Chips that follow running text stand --space-4 under its last line; in a .sec-head its grid gap is that space. */
-.agents{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-4)}
-.sec-head>.agents{margin-top:0}
+.agents{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-6)}
 .agent-chip{display:inline-flex;align-items:center;gap:var(--space-2);height:44px;padding:0 var(--space-4) 0 var(--space-2);border-radius:var(--radius-full);border:1px solid var(--border-default);background:var(--surface-card);font-weight:600;font-size:var(--text-md)}
 .agent-chip img{width:28px;height:28px;padding:4px;border-radius:var(--radius-full);background:var(--surface-sunken)}
 /* ---------- quote of the network line */
@@ -362,10 +358,9 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
 .plans-sec+.matrix-sec{padding-top:0}
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
 .plan{padding:var(--space-10);gap:var(--space-4)}
-.plan>.card-head{margin-bottom:calc(var(--space-3) - var(--space-4))}
 .plan .price{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2);font:700 var(--text-6xl)/1 var(--font-display);letter-spacing:-.02em}
 .plan .price small{font:500 var(--text-lg)/1 var(--font-sans);color:var(--text-muted);letter-spacing:0;white-space:nowrap}
-.plan ul{display:grid;gap:var(--space-3);margin-block:var(--space-4) 0}
+.plan ul{display:grid;gap:var(--space-3);margin-block:var(--space-4)}
 .plan li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-3);align-items:start;font-size:var(--text-md);color:var(--text-secondary)}
 .plan li .i{color:var(--ok);margin-top:2px}
 .plan-free{border:2px solid var(--accent)}
