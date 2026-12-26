@@ -63,11 +63,12 @@ export function GET(): Response {
   on a sentence, scored by cue words, questions, numbers and speech pace, about
   one for every ${SECONDS_PER_MOMENT / 60} minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}. The edges
   of each moment move into a pause of the recording when one is close by.
-- On request \`moment create ${SIGNALS_FLAG} ${SIGNAL_NAMES.join(',')}\` adds local signals to the
-  words (the default): loud peaks (laughter, shouting, applause), spikes in a chat
-  file (\`${CHAT_FLAG} FILE\`, yt-dlp's live_chat.json or lines of "time text") and scene
+- On request \`moment create ${SIGNALS_FLAG}\` adds local signals to the words (the
+  default), from \`${SIGNAL_NAMES.join(',')}\`: loud peaks (laughter, shouting, applause), spikes in a chat
+  file (\`chat\` needs \`${CHAT_FLAG} FILE\`: yt-dlp's live_chat.json or lines of "time text") and scene
   changes, read with ffmpeg or from the file, without a model. Saved moments keep
-  their scores until \`moment create\` runs again.
+  their scores until \`moment create\` runs again, or until \`clip create\` makes a
+  missing transcript and scores them again by the words.
 - A person or an agent can pick moments instead: read the transcript with
   \`trady transcript read\`, mark a stretch with \`trady moment add\`.
 - ffmpeg cuts each moment to an MP4 with captions burned in word by word: up to
@@ -109,8 +110,8 @@ export function GET(): Response {
 
 ## Privacy
 - ${NETWORK_LINE}
-- A chat file is read on your machine; only message counts per second are kept, no
-  name and no text.
+- A chat file is read on your machine; only message counts per second are used, no
+  name and no text; a moment keeps a score from it.
 - No audio, transcript or usage data is sent anywhere, and no model provider is involved.
 
 ## Install

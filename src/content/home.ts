@@ -115,7 +115,7 @@ const en: HomeText = {
   privateTitle: 'The recording stays on your disk',
   privateLede: `Cutting, transcripts and captions never touch the network. In ${LATEST_RELEASE} there is no network code at all, and a test in the repository keeps it out. When links arrive, a link is fetched only when you give one. Ask it:`,
   points: [
-    ['Sealed records', `Transcripts, moments and runs are kept in ~/.trady, sealed with ${STORE_CIPHER}. A chat file you give is read here, and only message counts per second are kept.`],
+    ['Sealed records', `Transcripts, moments and runs are kept in ~/.trady, sealed with ${STORE_CIPHER}. A chat file you give is read here, and only message counts per second are used.`],
     ['Two downloads, both yours to run', 'The installer and the speech model. Trady installs nothing by itself.'],
     ['The cloud, only if you choose it', 'Rendering on our computers is coming soon, and nothing is sent unless you send it.'],
   ],
