@@ -107,6 +107,18 @@ describe('the demo', () => {
     }
     expect(render('home', locale)).toContain('class="player-play"')
   })
+
+  it.each(LOCALES)('keeps the caption line under the player: the style filling word by word, one name for a screen reader, in %s', (locale) => {
+    // The poster is a still; this line plays the highlight style's fill (SiteScript adds .run), and it is the only
+    // place a screen reader hears the words the clip burns in. One stop: the line is named, its words are hidden.
+    const html = render('home', locale)
+    const line = /<div class="karaoke" role="img" aria-label="([^"]*)">([\s\S]*?)<\/div>/.exec(html)
+    expect(line, 'no caption line').not.toBeNull()
+    expect(line?.[1]).toBe('So what changed, honestly,')
+    const words = [...(line?.[2] ?? '').matchAll(/<span data-w="[^"]*" aria-hidden="true">([^<]*)<\/span>/g)].map((m) => m[1])
+    expect(words).toEqual(['So', 'what', 'changed,', 'honestly,'])
+    expect(html.indexOf('class="karaoke"')).toBeGreaterThan(html.indexOf('id="demo-video"'))
+  })
 })
 
 describe('the catalog', () => {
