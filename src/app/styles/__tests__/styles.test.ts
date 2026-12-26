@@ -122,8 +122,9 @@ describe('the home hero', () => {
 })
 
 describe('the header between 1081 and 1240px', () => {
-  it('lets the GitHub button step out, so the tools stay inside the content edges', () => {
-    expect(site).toContain('@media (min-width:1081px) and (max-width:1240px){.head-actions .btn-secondary.hide-s{display:none}}')
+  it('narrows the links instead of hiding the GitHub icon', () => {
+    expect(site).toContain('@media (min-width:1081px) and (max-width:1240px){.nav-links{gap:0}.nav-links a{padding:0 var(--space-2)}}')
+    expect(css).not.toMatch(/btn-secondary\.hide-s\{display:none\}/)
   })
 })
 

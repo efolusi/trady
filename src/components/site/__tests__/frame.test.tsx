@@ -79,6 +79,34 @@ describe('the header', () => {
   })
 })
 
+describe('the GitHub link of the header', () => {
+  const gh = (locale: 'en' | 'id') => {
+    const header = /<div class="head-actions">[\s\S]*?<div class="mnav"/.exec(frame(locale))?.[0] ?? ''
+    const match = /<a([^>]*href="https:\/\/github\.com\/sgnd\/trady"[^>]*)>(.*?)<\/a>/.exec(header)
+    expect(match, 'no GitHub link in the header').not.toBeNull()
+    return { attrs: match?.[1] ?? '', inner: match?.[2] ?? '' }
+  }
+
+  it.each([
+    ['en', 'Source on GitHub'],
+    ['id', 'Kode sumber di GitHub'],
+  ] as const)('is the icon alone, named and titled in the page language, in %s', (locale, name) => {
+    const { attrs, inner } = gh(locale)
+    expect(inner.replace(/<[^>]*>/g, '').trim(), 'a visible word').toBe('')
+    expect(inner).toContain('aria-hidden="true"')
+    expect(attrs).toContain(`aria-label="${name}"`)
+    expect(attrs).toContain(`title="${name}"`)
+    expect(attrs).toContain(`data-tip="${name}"`)
+  })
+
+  it('takes the box of the theme button and its 20px glyph, and stays at every width', () => {
+    const { attrs, inner } = gh('en')
+    expect(attrs).toMatch(/class="icon-btn tip"/)
+    expect(attrs).not.toContain('hide-s')
+    expect(inner).toMatch(/^<svg class="i"/)
+  })
+})
+
 describe('the footer', () => {
   it('shows the logo without box, from the light and the dark file', () => {
     const footer = /<footer[\s\S]*?<\/footer>/.exec(frame('en'))?.[0] ?? ''

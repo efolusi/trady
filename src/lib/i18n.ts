@@ -49,6 +49,8 @@ export interface Dictionary {
   nav: readonly [string, string, string, string, string]
   get: string
   github: string
+  /** The name and tooltip of the header's GitHub icon, which shows no word. */
+  githubSource: string
   footer: {
     tag: string
     /** Columns of links: a heading, then [address, label]. An address that starts with "/" is a page of this site. */
@@ -86,6 +88,7 @@ const en: Dictionary = {
   nav: ['Product', 'Pricing', 'Compare', 'Docs', 'Download'],
   get: 'Get Trady',
   github: 'GitHub',
+  githubSource: 'Source on GitHub',
   footer: {
     tag: 'Cuts a long recording into the clips worth posting, on your own computer, for you and your AI agent.',
     cols: [
@@ -149,6 +152,7 @@ const id: Dictionary = {
   nav: ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi', 'Unduh'],
   get: 'Dapatkan Trady',
   github: 'GitHub',
+  githubSource: 'Kode sumber di GitHub',
   footer: {
     tag: 'Memotong rekaman panjang menjadi klip yang layak diunggah, di komputer sendiri, untuk Anda dan agen AI Anda.',
     cols: [

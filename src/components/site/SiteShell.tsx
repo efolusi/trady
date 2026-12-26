@@ -1,5 +1,5 @@
 /**
- * The frame of every page: the header (logo with box, the five pages, language, theme, GitHub, Get Trady,
+ * The frame of every page: the header (logo with box, the five pages, language, theme, the GitHub icon, Get Trady,
  * the phone menu), the page in <main>, the footer (logo without box, four columns of links) and SiteScript.
  *
  * Every link to a page of the site is a plain anchor, so a change of language reloads the document and
@@ -75,9 +75,9 @@ export function SiteShell({
               <Glyph name="moon" className="i-moon" />
               <Glyph name="sun" className="i-sun" />
             </button>
-            <a className="btn btn-m btn-secondary hide-s" href={REPO_URL}>
-              <Glyph name="github" className="i-16" />
-              {t.github}
+            {/* The icon alone, in the theme button's box; title shows its name on hover, .tip on keyboard focus. */}
+            <a className="icon-btn tip" href={REPO_URL} aria-label={t.githubSource} title={t.githubSource} data-tip={t.githubSource}>
+              <Glyph name="github" />
             </a>
             <a className="btn btn-m btn-primary hide-s" href={pageHref(locale, '/download')}>
               <Glyph name="download" className="i-16" />
