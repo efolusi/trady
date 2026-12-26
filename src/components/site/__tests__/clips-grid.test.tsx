@@ -77,8 +77,8 @@ describe.skipIf(!CHROME)('the clips grid with eight small cards', () => {
           const at = `${locale} ${theme} ${width}px`
           const m = await tab.ev<Measure>(MEASURE)
           expect(m.columns, `${at}: columns`).toBe(4)
-          // The placement of origin/main: span 2 columns and 2 rows, from the grid's left edge.
-          expect([m.lead.column, m.lead.row], `${at}: lead placement`).toEqual(['auto / span 2', 'auto / span 2'])
+          // The placement of origin/main, as Chrome reports grid-column:span 2 (start span 2, end auto), and the same for rows.
+          expect([m.lead.column, m.lead.row], `${at}: lead placement`).toEqual(['span 2 / auto', 'span 2 / auto'])
           expect(Math.abs(m.lead.left - m.grid.left), `${at}: lead not at the left edge`).toBeLessThanOrEqual(1)
           const column = (m.grid.right - m.grid.left - 3 * m.gap) / 4
           expect(Math.abs(m.lead.right - m.lead.left - (2 * column + m.gap)), `${at}: lead not two columns wide`).toBeLessThanOrEqual(1)
