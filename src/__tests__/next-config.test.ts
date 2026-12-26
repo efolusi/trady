@@ -142,6 +142,17 @@ describe('headers', () => {
     }
   })
 
+  it('asks for HTTPS for a year on the domain and its subdomains, without the preload list', async () => {
+    // preload is a commitment that is slow to undo, so the header leaves it out; a year is the HSTS norm.
+    const rules = (await config.headers?.()) ?? []
+    const hsts = (rules[0]?.headers ?? []).filter((h) => h.key === 'Strict-Transport-Security')
+    expect(hsts.map((h) => h.value)).toEqual(['max-age=31536000; includeSubDomains'])
+    // One place sends it: the static-asset rules and the Worker add no second copy.
+    for (const file of ['public/_headers', 'worker.ts', 'src/lib/page-cache.ts']) {
+      expect(readFileSync(join(ROOT, file), 'utf8'), file).not.toMatch(/strict-transport-security/i)
+    }
+  })
+
   it('closes everything the site does not use', () => {
     const directives = Object.fromEntries(
       CONTENT_SECURITY_POLICY.split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1).join(' ')]),
