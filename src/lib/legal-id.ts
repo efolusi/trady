@@ -14,7 +14,7 @@ const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
 
 export const termsPart: LegalPart = {
   links: LINKS,
-  updated: '2026-12-21',
+  updated: '2026-12-26',
   meta: {
     title: 'Ketentuan layanan',
     description:
@@ -54,7 +54,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
-  updated: '2026-12-24',
+  updated: '2026-12-26',
   meta: {
     title: 'Pemberitahuan privasi',
     description:
