@@ -124,15 +124,26 @@ describe('the legal pages', () => {
     const { LegalPage: LegalDocument } = await import('@/components/site/LegalPage')
     const html = (kind: (typeof KINDS)[number]) =>
       renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} path={`/${kind}`} />)
-    // The base changed on 23 December 2026, after the terms part (21 December); the privacy part changed on
-    // 24 December (the theme switch has two states now), so the privacy page shows that day.
-    expect(PARTS[locale].terms.updated).toBe('2026-12-21')
-    expect(PARTS[locale].privacy.updated).toBe('2026-12-24')
+    // The base changed on 25 December 2026, after both English parts (21 and 24 December), so the English
+    // pages show the base's day. Both Indonesian parts changed on 26 December ("command line"), after the
+    // base, so the Indonesian pages show that day.
+    const parts = locale === 'en' ? { terms: '2026-12-21', privacy: '2026-12-24' } : { terms: '2026-12-26', privacy: '2026-12-26' }
+    const shown = locale === 'en' ? 25 : 26
+    expect(PARTS[locale].terms.updated).toBe(parts.terms)
+    expect(PARTS[locale].privacy.updated).toBe(parts.privacy)
     const day = (d: number) => (locale === 'en' ? `Last updated ${d} December 2026` : `Terakhir diperbarui ${d} Desember 2026`)
-    expect(LEGAL[locale].terms.updated).toBe('2026-12-23')
-    expect(html('terms')).toContain(day(23))
-    expect(LEGAL[locale].privacy.updated).toBe('2026-12-24')
-    expect(html('privacy')).toContain(day(24))
+    for (const kind of KINDS) {
+      expect(LEGAL[locale][kind].updated).toBe(`2026-12-${shown}`)
+      expect(html(kind)).toContain(day(shown))
+    }
+  })
+
+  it.each(LOCALES)('name no Google Analytics on the privacy page, in %s', async (locale) => {
+    // The site runs no Google Analytics, so its part does not list the base's googleAnalytics item.
+    const { LegalPage: LegalDocument } = await import('@/components/site/LegalPage')
+    const html = renderToStaticMarkup(<LegalDocument doc={LEGAL[locale].privacy} locale={locale} path="/privacy" />)
+    expect(html).toContain('Web Analytics')
+    expect(html).not.toContain('Google Analytics')
   })
 
   it.each(LOCALES)('leave no placeholder, token or retired notice in the page, in %s', async (locale) => {
@@ -179,8 +190,10 @@ describe('what a crawler is told', () => {
         'x-default': `${site}/en${path}`,
       })
     }
-    // A legal page is dated by its composed document, not by the build.
-    expect(entries.find((e) => e.url === `${site}/en/privacy`)?.lastModified).toBe(LEGAL.en.privacy.updated)
+    // A legal page is dated by its composed documents, not by the build: the later of its two languages
+    // (the Indonesian part changed on 26 December, after the English page's 25 December).
+    expect(LEGAL.en.privacy.updated).toBe('2026-12-25')
+    expect(entries.find((e) => e.url === `${site}/en/privacy`)?.lastModified).toBe('2026-12-26')
   })
 
   it('allows the production origin, and only that, except the framework error page', async () => {

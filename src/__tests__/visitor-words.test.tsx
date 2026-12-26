@@ -95,11 +95,7 @@ async function rendered(path: keyof typeof PAGES, locale: Locale) {
   return { html, title: typeof title === 'string' ? title : JSON.stringify(title) }
 }
 
-// Legal text changes only with an explicit yes, so its older "baris perintah" is not held to the word list yet.
-const LEGAL_WAIT = /baris perintah/gi
-
-function expectReady(where: string, text: string, locale?: Locale, legal = false) {
-  if (legal) text = text.replace(LEGAL_WAIT, '')
+function expectReady(where: string, text: string, locale?: Locale) {
   expect(text, where).not.toMatch(NOT_READY)
   expect(text, where).not.toMatch(PRICE)
   expect(liveClaims(text), where).toEqual([])
@@ -121,9 +117,9 @@ describe('words a visitor reads', () => {
   it.each(LOCALES)('Trady’s own part of the legal pages in %s says it neither', (locale) => {
     for (const kind of ['terms', 'privacy'] as const) {
       for (const [path, text] of strings(PARTS[locale][kind])) {
-        if (!BASE_IN_PART[locale].includes(text)) expectReady(`${locale} ${kind} ${path}`, text, locale, true)
+        if (!BASE_IN_PART[locale].includes(text)) expectReady(`${locale} ${kind} ${path}`, text, locale)
       }
-      expectReady(`${locale} ${kind} title`, LEGAL[locale][kind].meta.title, locale, true)
+      expectReady(`${locale} ${kind} title`, LEGAL[locale][kind].meta.title, locale)
     }
   })
 

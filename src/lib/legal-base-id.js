@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License
- * Copied from efolusi/efolusi at dbab8599a17146f9ec6ff49d80ab1f8d98e04681. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
- * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/dbab8599a17146f9ec6ff49d80ab1f8d98e04681/LICENSE,
+ * Copied from efolusi/efolusi at 36a5e1210f00e1951cd7ae3181dc38491539212c. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
+ * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/36a5e1210f00e1951cd7ae3181dc38491539212c/LICENSE,
  * not under the license of this repository. It may stay, unchanged, in this repository and its forks;
  * it may not be used for another product, site or service.
  */
@@ -21,7 +21,10 @@ const language =
   'Teks ini diterbitkan dalam Bahasa Indonesia dan Bahasa Inggris. Bila keduanya berbeda, versi Bahasa Indonesia yang berlaku bagi orang di Indonesia dan versi Bahasa Inggris bagi orang lainnya.';
 
 export const webAnalytics =
-  '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs ini. Untuk setiap kunjungan halaman, sebuah skrip di peramban Anda melaporkan kepada Cloudflare berapa lama halaman itu dimuat. Cloudflare mencatat alamat halaman tanpa bagian setelah tanda tanya (query string), halaman yang menautkannya, serta negara, peramban, sistem operasi, dan jenis perangkat Anda. Web Analytics tidak memasang cookie dan tidak menyimpan apa pun di penyimpanan peramban Anda. Cloudflare tidak memakainya untuk mengikuti Anda dari satu situs web ke situs web lain. Cloudflare menyimpan setiap kunjungan halaman selama 7 hari, lalu hanya sampel sekitar 10 persen. Cloudflare menampilkan kepada kami statistik enam bulan terakhir. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs dipakai dan seberapa cepat situs dimuat.';
+  '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs ini. Untuk setiap kunjungan halaman, sebuah skrip di browser Anda melaporkan kepada Cloudflare berapa lama halaman itu dimuat. Cloudflare mencatat alamat halaman tanpa bagian setelah tanda tanya (query string), halaman yang menautkannya, serta negara, browser, sistem operasi, dan jenis perangkat Anda. Web Analytics tidak memasang cookie dan tidak menyimpan apa pun di penyimpanan browser Anda. Cloudflare tidak memakainya untuk mengikuti Anda dari satu situs web ke situs web lain. Cloudflare menyimpan setiap kunjungan halaman selama 7 hari, lalu hanya sampel sekitar 10 persen. Cloudflare menampilkan kepada kami statistik enam bulan terakhir. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs dipakai dan seberapa cepat situs dimuat.';
+
+export const googleAnalytics =
+  '**Google Analytics, hanya jika Anda setuju:** sebuah bilah di situs menanyakan apakah Google Analytics boleh berjalan. Sebelum Anda setuju, situs ini tidak memuat apa pun dari Google. Jika Anda setuju, tag Google di browser Anda mengirim ke Google, yang memproses data itu untuk kami, alamat dan judul setiap halaman yang Anda buka, halaman asal Anda, dan berapa lama halaman itu terbuka di depan Anda; saat Anda menggulir sampai akhir halaman, membuka tautan ke situs web lain, mengunduh file, mulai mengisi atau mengirim formulir, atau mencari di situs; serta browser, sistem operasi, jenis perangkat, ukuran layar, dan bahasa Anda. Google memakai alamat IP Anda untuk memperkirakan lokasi Anda (negara, wilayah, dan kota), lalu membuangnya; Google tidak menyimpan alamat IP itu. Tag ini memasang dua cookie di situs, _ga dan _ga_<id>, yang menyimpan pengenal acak untuk membedakan kunjungan, paling lama dua tahun. Fitur iklan dan Google signals dimatikan, sehingga data ini tidak dipakai untuk iklan dan tidak digabungkan dengan akun Google. Google menyimpan data ini selama **2 bulan**; angka total dalam laporan disimpan lebih lama. Dasar pemrosesan: persetujuan. Anda bisa menariknya kapan saja lewat **Pengaturan cookie** di bagian bawah setiap halaman: situs lalu menghapus cookie Google Analytics dan tidak memuat Google Analytics lagi. [Add-on browser](https://tools.google.com/dlpage/gaoptout) dari Google memblokir Google Analytics di semua situs web.';
 
 export const terms = {
   updated: LEGAL_UPDATED,
@@ -54,6 +57,7 @@ export const terms = {
       blocks: [
         'Bila kode sumber sebuah produk diterbitkan di bawah lisensi open source, bagian produk menyebut lisensi itu dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikan kode tersebut. Tidak ada isi ketentuan ini yang membatasi hak yang diberikan lisensi open source kepada Anda.',
         `Command line open source diterbitkan oleh Sugeng Agung Suganda, pemegang hak ciptanya, kecuali kode buatan pihak lain yang disertakan di dalamnya. Aplikasi, layanan daring, dan situs web dibuat oleh ${ENTITY}, pemegang hak atasnya, yang menjalankan layanan daring itu dan memakai command line itu dengan izin pemegang hak ciptanya.`,
+        `Nama Efolusi dan logo burung hantu adalah milik ${ENTITY}.`,
         'Bila sebuah produk menjalankan atau menyertakan program buatan pihak lain, program itu tunduk pada lisensinya sendiri.'
       ]
     },
@@ -90,7 +94,7 @@ export const terms = {
       head: 'Konten Anda',
       blocks: [
         'Apa yang Anda masukkan ke sebuah produk dan apa yang dibuat produk untuk Anda tetap milik Anda, sejauh diizinkan hukum. Konten yang tetap berada di perangkat Anda tidak pernah sampai ke kami.',
-        'Bila layanan daring kami menyimpan konten Anda, Anda mengizinkan kami menyimpan, menyalin, memproses, dan menampilkannya hanya sejauh diperlukan untuk menjalankan layanan itu bagi Anda, menjaga keamanannya, dan memenuhi kewajiban hukum kami. Izin ini berakhir saat konten dihapus, kecuali salinan di cadangan sampai cadangan itu kedaluwarsa.',
+        'Bila layanan daring kami menyimpan konten Anda, Anda mengizinkan kami menyimpan, menyalin, memproses, dan menampilkannya hanya sejauh diperlukan untuk menjalankan layanan itu bagi Anda, menjaga keamanannya, dan memenuhi kewajiban hukum kami. Izin ini berakhir saat konten dihapus, kecuali salinan di backup sampai backup itu kedaluwarsa.',
         'Anda menyatakan berhak memakai konten yang Anda masukkan ke sebuah produk, termasuk apa yang Anda rekam, dan konten itu tidak memuat data pribadi orang lain kecuali Anda memang boleh membagikannya.',
         'Bila Anda mengirim ide atau masukan, kami boleh memakainya tanpa kewajiban apa pun kepada Anda.'
       ]
@@ -191,7 +195,7 @@ export const privacy = {
       id: 'device',
       head: 'Perangkat lunak di perangkat Anda',
       blocks: [
-        'Bila bagian produk menyebut bahwa sebuah produk berjalan di perangkat Anda, data yang ditangani produk itu tetap berada di perangkat Anda atau langsung dikirim ke layanan yang Anda tuju. Kami tidak menerimanya. Untuk melihat, memperbaiki, atau menghapus data itu, pakai programnya atau hapus berkasnya di perangkat Anda.',
+        'Bila bagian produk menyebut bahwa sebuah produk berjalan di perangkat Anda, data yang ditangani produk itu tetap berada di perangkat Anda atau langsung dikirim ke layanan yang Anda tuju. Kami tidak menerimanya. Untuk melihat, memperbaiki, atau menghapus data itu, pakai programnya atau hapus file-nya di perangkat Anda.',
         'Data yang Anda kirim sendiri kepada kami, misalnya saat Anda menulis kepada kami, dicakup pemberitahuan ini.'
       ]
     },
@@ -241,7 +245,7 @@ export const privacy = {
       id: 'retention',
       head: 'Berapa lama kami menyimpan data',
       blocks: [
-        'Kami menyimpan data pribadi hanya selama kami memerlukannya untuk tujuan pengumpulannya, lalu menghapusnya, kecuali hukum mewajibkan kami menyimpannya lebih lama. Bila bagian produk menyebut jangka waktu, jangka waktu itulah yang berlaku. Data yang sudah dihapus bisa tetap ada di cadangan sampai cadangan itu kedaluwarsa.'
+        'Kami menyimpan data pribadi hanya selama kami memerlukannya untuk tujuan pengumpulannya, lalu menghapusnya, kecuali hukum mewajibkan kami menyimpannya lebih lama. Bila bagian produk menyebut jangka waktu, jangka waktu itulah yang berlaku. Data yang sudah dihapus bisa tetap ada di backup sampai backup itu kedaluwarsa.'
       ]
     },
     {

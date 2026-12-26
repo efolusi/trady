@@ -17,7 +17,7 @@ import { THEME_STORAGE_KEY } from '../theme'
  * that both languages have the same section ids and the same facts.
  */
 
-const BASE_COMMIT = 'dbab8599a17146f9ec6ff49d80ab1f8d98e04681'
+const BASE_COMMIT = '36a5e1210f00e1951cd7ae3181dc38491539212c'
 
 /**
  * SHA-256 of each file as efolusi/efolusi has it at BASE_COMMIT, without our header. Taken from the
@@ -25,8 +25,8 @@ const BASE_COMMIT = 'dbab8599a17146f9ec6ff49d80ab1f8d98e04681'
  * fails. A new base commit changes these together with BASE_COMMIT.
  */
 const BASE_SHA256: Record<string, string> = {
-  'legal-base-en.js': '9e1ea66d989a136571186d8493afb5d5a30ec343873d0ed24b83adda3e3e10ea',
-  'legal-base-id.js': 'a78878a1df9b1dd6576ca7d0a1848a68832afc2eac7fadbae1cd404d2da8022a',
+  'legal-base-en.js': 'b9a2fc988d360612fd38016d72a311527740893c969548fbc3b1e319e40f4155',
+  'legal-base-id.js': '4c1974dad13f95bf1024a9c1535152831ae5cdbc67ad8c086680952cf2d824d6',
   'legal-compose.js': '2ba0085d8ab918555c37c781f7d9f71135dd963a508d1b509e69688121f53596',
   'legal-inline.js': 'a03aba067fe9df78873d2e5d7513aa3454235ed44658cc420bc71068d92a5deb',
 }
