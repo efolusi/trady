@@ -13,12 +13,12 @@
  */
 
 /** The commit of the command line the page was checked against. */
-export const CHECKED_COMMIT = '3d556c4'
+export const CHECKED_COMMIT = 'd2ac55c'
 
 /** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
-export const LATEST_RELEASE = 'v1.3.0'
+export const LATEST_RELEASE = 'v1.4.0'
 
-/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.3.0 - 2026-12-27`). */
+/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.4.0 - 2026-12-27`). */
 export const LATEST_RELEASE_DATE = '2026-12-27'
 
 /** The release day as a sentence says it, in English or Indonesian: 26 December 2026, 26 Desember 2026. */
@@ -39,12 +39,12 @@ export const LICENSE_NAME = 'AGPL-3.0'
 export const MIN_CLIP_SECONDS = 15
 export const MAX_CLIP_SECONDS = 60
 
-/** internal/media/score.go:271, `clamp(int(durationSec/120), 1, MaxMoments)`, and MaxMoments = 8 at line 267 */
+/** internal/media/score.go:288, `clamp(int(durationSec/120), 1, MaxMoments)`, and MaxMoments = 8 at line 284 */
 export const SECONDS_PER_MOMENT = 120
 export const MIN_MOMENTS = 1
 export const MAX_MOMENTS = 8
 
-/** The number of moments trady looks for in a recording of this length (score.go:271). */
+/** The number of moments trady looks for in a recording of this length (score.go:288). */
 export function momentCount(durationSeconds: number): number {
   return Math.max(MIN_MOMENTS, Math.min(Math.floor(durationSeconds / SECONDS_PER_MOMENT), MAX_MOMENTS))
 }
@@ -71,7 +71,7 @@ export const MODEL_BYTES = 147951465
 export const MODEL_SIZE_MB = Math.round(MODEL_BYTES / 1_000_000)
 export const LARGER_MODELS = ['ggml-small.bin', 'ggml-medium.bin'] as const
 
-/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:285 and 286). */
+/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:489 and 490). */
 export const CLIP_NAME_CHARS = 8
 
 /** The size of a vertical clip, `--frame crop` or `blur` (internal/media/frame.go:22 and 23). */
@@ -81,7 +81,13 @@ export const VERTICAL_HEIGHT = 1920
 /** The flag of `transcript create` that names the spoken language; `auto`, its default, lets whisper.cpp find it (internal/cli/table.go:43). */
 export const LANGUAGE_FLAG = '--language'
 
-/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:239). */
+/** The flags of `moment create` that add local signals to the words, and a chat file (internal/cli/table.go:44 and 45). */
+export const SIGNALS_FLAG = '--signals'
+export const CHAT_FLAG = '--chat'
+/** The values of `--signals` (table.go:44); `words`, the transcript, is the default. */
+export const SIGNAL_NAMES = ['words', 'loudness', 'chat', 'scene'] as const
+
+/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:241). */
 export const MCP_COMMAND = 'trady agent mcp start'
 
 /** internal/cli/doctor.go:224, what `trady doctor` prints on its network line (doctor.go:94). */
