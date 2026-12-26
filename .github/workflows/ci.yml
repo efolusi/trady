@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: sgnd/trady
-          ref: ee1d56afea1b93f412f0e8b0a78a3262f369fedf
+          ref: 70db36de0dd46471f92c564ac9856e6f32d362f4
           path: trady-cli
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
