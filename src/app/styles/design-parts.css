@@ -80,6 +80,9 @@
 .ef-badge{border-width:1px;border-style:solid}
 .ef-badge--success{border-color:transparent}
 .ef-feature-card__body{margin-top:calc(var(--space-2) - var(--space-4))}
+/* The card's badge stands --space-3 above the title: on the head's bottom edge, the card's gap pulled in to 12px. */
+.ef-feature-card__head{align-items:flex-end}
+.ef-feature-card__head+.ef-feature-card__title{margin-top:calc(var(--space-3) - var(--space-4))}
 .ef-bubble{gap:normal}
 .ef-bubble__content{border:0;max-width:none}
 

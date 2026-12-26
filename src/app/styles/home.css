@@ -76,7 +76,7 @@
 /* share: the hand-off from Trady to kongkow on the warm band */
 .share-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-12) var(--gap);align-items:center}
 .share-grid .ef-section-head{margin-bottom:0}
-.share-grid .ef-section-head .btn-row{margin-top:var(--space-4)}
+.share-grid .ef-section-head .btn-row{margin-top:calc(var(--space-4) - var(--space-3))}
 .handoff{display:grid;grid-template-columns:minmax(0,5fr) 64px minmax(0,7fr);align-items:center}
 .hand-from{box-shadow:var(--shadow-md)}
 .hand-to{box-shadow:var(--shadow-lg)}
