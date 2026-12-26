@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { inflateSync } from 'node:zlib'
 
 /**
  * A headless Chrome driven over the DevTools protocol, with no package beyond Node's own WebSocket, for the tests
@@ -59,6 +60,20 @@ export class Tab {
     const at = `matchMedia('(min-width:${width}px) and (max-width:${width}px)').matches`
     for (let i = 0; i < 100 && !(await this.ev<boolean>(at)); i++) await new Promise((r) => setTimeout(r, 20))
     if (!(await this.ev<boolean>(at))) throw new Error(`the page never saw the width ${width}px`)
+  }
+  /** The colour [r, g, b] of each viewport pixel [x, y], read from one screenshot of the rows they span. */
+  async pixels(points: ReadonlyArray<readonly [number, number]>): Promise<Array<[number, number, number]>> {
+    const ys = points.map(([, y]) => y)
+    const top = Math.min(...ys)
+    const [width, scrollX, scrollY] = await this.ev<[number, number, number]>('[document.documentElement.clientWidth, scrollX, scrollY]')
+    // The clip is in document coordinates: the viewport's place in the document is added.
+    const clip = { x: scrollX, y: scrollY + top, width: Math.ceil(width), height: Math.max(...ys) - top + 1, scale: 1 }
+    const { data } = await this.send<{ data: string }>('Page.captureScreenshot', { format: 'png', clip })
+    const png = readPng(Buffer.from(data, 'base64'))
+    return points.map(([x, y]) => {
+      const i = ((y - top) * png.width + x) * png.channels
+      return [png.data[i] ?? 0, png.data[i + 1] ?? 0, png.data[i + 2] ?? 0]
+    })
   }
   close() {
     return this.chrome.send('Target.closeTarget', { targetId: this.targetId })
@@ -145,4 +160,43 @@ export class Chrome {
     await new Promise((r) => setTimeout(r, 200))
     rmSync(this.profile, { recursive: true, force: true, maxRetries: 5 })
   }
+}
+
+/** The pixels of an 8-bit RGB or RGBA PNG without interlacing, as Chrome's screenshots are, with no package. */
+export function readPng(file: Buffer): { width: number; height: number; channels: number; data: Uint8Array } {
+  let at = 8
+  let width = 0
+  let height = 0
+  let channels = 0
+  const idat: Buffer[] = []
+  while (at < file.length) {
+    const length = file.readUInt32BE(at)
+    const type = file.toString('latin1', at + 4, at + 8)
+    const body = file.subarray(at + 8, at + 8 + length)
+    if (type === 'IHDR') {
+      width = body.readUInt32BE(0)
+      height = body.readUInt32BE(4)
+      if (body[8] !== 8 || body[12] !== 0 || (body[9] !== 2 && body[9] !== 6)) throw new Error('not an 8-bit RGB or RGBA PNG without interlacing')
+      channels = body[9] === 6 ? 4 : 3
+    } else if (type === 'IDAT') idat.push(body)
+    at += 12 + length
+  }
+  const raw = inflateSync(Buffer.concat(idat))
+  const row = width * channels
+  const data = new Uint8Array(row * height)
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (row + 1)]
+    for (let x = 0; x < row; x++) {
+      const v = raw[y * (row + 1) + 1 + x] ?? 0
+      const a = x >= channels ? (data[y * row + x - channels] ?? 0) : 0
+      const b = y > 0 ? (data[(y - 1) * row + x] ?? 0) : 0
+      const c = x >= channels && y > 0 ? (data[(y - 1) * row + x - channels] ?? 0) : 0
+      const p = a + b - c
+      const [pa, pb, pc] = [Math.abs(p - a), Math.abs(p - b), Math.abs(p - c)]
+      const paeth = pa <= pb && pa <= pc ? a : pb <= pc ? b : c
+      const add = [0, a, b, (a + b) >> 1, paeth][filter ?? 0] ?? 0
+      data[y * row + x] = (v + add) & 255
+    }
+  }
+  return { width, height, channels, data }
 }
