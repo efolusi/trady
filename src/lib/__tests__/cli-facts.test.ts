@@ -16,6 +16,9 @@ import {
   VERTICAL_WIDTH,
   FALLBACK_CLIP_SECONDS,
   BREW_COMMAND,
+  CHAT_FLAG,
+  SIGNAL_NAMES,
+  SIGNALS_FLAG,
   INSTALL_COMMAND,
   LARGER_MODELS,
   MAX_CLIP_SECONDS,
@@ -51,7 +54,7 @@ describe('the facts of the command line, as the page states them', () => {
   })
 
   it('offers the release whose tag is on that commit', () => {
-    expect(LATEST_RELEASE).toBe('v1.3.0')
+    expect(LATEST_RELEASE).toBe('v1.4.0')
     expect(LATEST_RELEASE_DATE).toBe('2026-12-27')
     expect([releaseDay('en'), releaseDay('id')]).toEqual(['27 December 2026', '27 Desember 2026'])
   })
@@ -60,6 +63,8 @@ describe('the facts of the command line, as the page states them', () => {
     expect([VERTICAL_WIDTH, VERTICAL_HEIGHT]).toEqual([1080, 1920])
     expect(MCP_COMMAND).toBe('trady agent mcp start')
     expect(LANGUAGE_FLAG).toBe('--language')
+    expect([SIGNALS_FLAG, CHAT_FLAG]).toEqual(['--signals', '--chat'])
+    expect(SIGNAL_NAMES).toEqual(['words', 'loudness', 'chat', 'scene'])
   })
 
   it('has the clip window and the moment count the scorer has', () => {
@@ -184,16 +189,16 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/media/score.go', 15)).toMatch(new RegExp(`maxClip = ${MAX_CLIP_SECONDS}\\.0`))
   })
 
-  it('holds the moment count at score.go lines 267 and 271', () => {
-    expect(goLine('internal/media/score.go', 267)).toContain(`const MaxMoments = ${MAX_MOMENTS}`)
-    expect(goLine('internal/media/score.go', 271)).toContain(
+  it('holds the moment count at score.go lines 284 and 288', () => {
+    expect(goLine('internal/media/score.go', 284)).toContain(`const MaxMoments = ${MAX_MOMENTS}`)
+    expect(goLine('internal/media/score.go', 288)).toContain(
       `clamp(int(durationSec/${SECONDS_PER_MOMENT}), ${MIN_MOMENTS}, MaxMoments)`,
     )
   })
 
-  it('holds the score range at score.go line 100 and the title length at line 252', () => {
-    expect(goLine('internal/media/score.go', 100)).toContain('clamp(int(c.score), 1, 99)')
-    expect(goLine('internal/media/score.go', 252)).toContain('<= 60')
+  it('holds the score range at score.go line 116 and the title length at line 269', () => {
+    expect(goLine('internal/media/score.go', 116)).toContain('clamp(int(c.score), 1, 99)')
+    expect(goLine('internal/media/score.go', 269)).toContain('<= 60')
   })
 
   it('labels exactly the four categories the page shows, at language.go lines 70 to 73', () => {
@@ -214,9 +219,9 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/media/transcribe.go', 103)).toContain('whisperArgs(model, wav, lang, base)')
   })
 
-  it('takes the language on transcript create and has English and Indonesian cue words, which the page says works today (table.go lines 43 and 171, language.go lines 69 and 82)', () => {
+  it('takes the language on transcript create and has English and Indonesian cue words, which the page says works today (table.go lines 43 and 173, language.go lines 69 and 82)', () => {
     expect(goLine('internal/cli/table.go', 43)).toContain(`flag{"${LANGUAGE_FLAG}", "CODE",`)
-    expect(goLine('internal/cli/table.go', 171)).toContain(`trady transcript create NAME [${LANGUAGE_FLAG} CODE]`)
+    expect(goLine('internal/cli/table.go', 173)).toContain(`trady transcript create NAME [${LANGUAGE_FLAG} CODE]`)
     expect(goLine('internal/media/language.go', 69)).toContain('"en": {')
     expect(goLine('internal/media/language.go', 82)).toContain('"id": {')
   })
@@ -234,21 +239,21 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/cli/route.go', 246)).toContain(STORE_CIPHER)
   })
 
-  it('scores a window by cue words, questions, numbers and speech pace, as the page lists them (score.go lines 185 to 198)', () => {
-    expect(goLine('internal/media/score.go', 185)).toContain('countPhrase(words, cue, cues.endings)')
-    expect(goLine('internal/media/score.go', 192)).toContain('strings.Count(text, "?")')
-    expect(goLine('internal/media/score.go', 194)).toContain('unicode.IsDigit')
-    expect(goLine('internal/media/score.go', 198)).toContain('rate := float64(len(words)) / dur')
+  it('scores a window by cue words, questions, numbers and speech pace, as the page lists them (score.go lines 202 to 215)', () => {
+    expect(goLine('internal/media/score.go', 202)).toContain('countPhrase(words, cue, cues.endings)')
+    expect(goLine('internal/media/score.go', 209)).toContain('strings.Count(text, "?")')
+    expect(goLine('internal/media/score.go', 211)).toContain('unicode.IsDigit')
+    expect(goLine('internal/media/score.go', 215)).toContain('rate := float64(len(words)) / dur')
   })
 
-  it('labels a window story when no cue word matched, so most moments are story in a language without cue words (score.go line 181)', () => {
-    expect(goLine('internal/media/score.go', 181)).toContain('best, bestHits := "story", 0')
-    expect(goLine('internal/media/score.go', 188)).toContain('if hits > bestHits {')
+  it('labels a window story when no cue word matched, so most moments are story in a language without cue words (score.go line 198)', () => {
+    expect(goLine('internal/media/score.go', 198)).toContain('best, bestHits := "story", 0')
+    expect(goLine('internal/media/score.go', 205)).toContain('if hits > bestHits {')
   })
 
-  it('moves the edges of a scored moment into the pauses of the recording (score.go lines 89 and 90)', () => {
-    expect(goLine('internal/media/score.go', 89)).toContain('c.start = quietStart(segs, c.i, c.start, quiet)')
-    expect(goLine('internal/media/score.go', 90)).toContain('c.end = quietEnd(segs, c.j, c.end, quiet)')
+  it('moves the edges of a scored moment into the pauses of the recording (score.go lines 105 and 106)', () => {
+    expect(goLine('internal/media/score.go', 105)).toContain('c.start = quietStart(segs, c.i, c.start, quiet)')
+    expect(goLine('internal/media/score.go', 106)).toContain('c.end = quietEnd(segs, c.j, c.end, quiet)')
   })
 
   it('writes captions word by word, each word filling with colour as it is spoken (captions.go lines 98 and 149, style.go lines 35 and 37)', () => {
@@ -313,25 +318,33 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/cli/table.go', 39)).toContain('on when not given')
   })
 
-  it('draws a heading and plays a teaser on request, which the page says works today (table.go lines 40 to 42 and 44)', () => {
+  it('draws a heading and plays a teaser on request, which the page says works today (table.go lines 40 to 42 and 46)', () => {
     expect(goLine('internal/cli/table.go', 40)).toMatch(/flagHeading\s+= flag\{"--heading", "MODE", "on \(the moment's title as a line at the top of the clip/)
     expect(goLine('internal/cli/table.go', 41)).toContain('"--heading-text", "TEXT"')
     expect(goLine('internal/cli/table.go', 42)).toContain('"--heading-for", "SEC", "how long the heading stands from the start of the clip: 1 to 60 seconds, or all for the whole clip; 3 when not given')
-    expect(goLine('internal/cli/table.go', 44)).toContain('"--teaser", "MODE", "on (the moment\'s 2 to 3 seconds of speech that score highest, played before the clip)')
+    expect(goLine('internal/cli/table.go', 46)).toContain('"--teaser", "MODE", "on (the moment\'s 2 to 3 seconds of speech that score highest, played before the clip)')
   })
 
-  it('serves the commands as MCP tools on stdin and stdout, which the page says works today (table.go lines 239 and 240)', () => {
-    expect(goLine('internal/cli/table.go', 239)).toContain(`Usage: []string{"${MCP_COMMAND} [--dry-run]"}`)
-    expect(goLine('internal/cli/table.go', 240)).toContain('MCP tools on stdin and stdout')
+  it('serves the commands as MCP tools on stdin and stdout, which the page says works today (table.go lines 241 and 242)', () => {
+    expect(goLine('internal/cli/table.go', 241)).toContain(`Usage: []string{"${MCP_COMMAND} [--dry-run]"}`)
+    expect(goLine('internal/cli/table.go', 242)).toContain('MCP tools on stdin and stdout')
   })
 
   it('names the agent variable at out.go line 214', () => {
     expect(goLine('internal/out/out.go', 214)).toContain(`"${AGENT_ENV.split('=')[0]}") == "1"`)
   })
 
-  it('names a clip file after 8 characters of the moment id (moment.go lines 285 and 286, clip.go line 362)', () => {
-    expect(goLine('internal/cli/moment.go', 285)).toContain(`len(id) > ${CLIP_NAME_CHARS}`)
-    expect(goLine('internal/cli/moment.go', 286)).toContain(`id[:${CLIP_NAME_CHARS}]`)
+  it('takes local signals and a chat file at moment create, which the page says works today (table.go lines 44 and 45)', () => {
+    expect(goLine('internal/cli/table.go', 44)).toContain(`"${SIGNALS_FLAG}", "LIST"`)
+    for (const name of SIGNAL_NAMES) expect(goLine('internal/cli/table.go', 44)).toContain(name)
+    expect(goLine('internal/cli/table.go', 45)).toContain(`"${CHAT_FLAG}", "FILE"`)
+    expect(goLine('internal/cli/table.go', 45)).toContain('only the times are read')
+    expect(goSource('docs/features/privacy.md')).toContain('counts per second')
+  })
+
+  it('names a clip file after 8 characters of the moment id (moment.go lines 489 and 490, clip.go line 362)', () => {
+    expect(goLine('internal/cli/moment.go', 489)).toContain(`len(id) > ${CLIP_NAME_CHARS}`)
+    expect(goLine('internal/cli/moment.go', 490)).toContain(`id[:${CLIP_NAME_CHARS}]`)
     expect(goLine('internal/cli/clip.go', 362)).toContain('shortID(momentID)+".mp4"')
   })
 

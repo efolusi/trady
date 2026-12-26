@@ -22,7 +22,7 @@ import { join } from 'node:path'
 /** The `name:` of .github/workflows/ci.yml. A test ties it to the file. */
 export const CI_WORKFLOW_NAME = 'CI'
 
-/** Every command by its path, with its usage lines, as internal/cli/table.go lists them (lines 142 to 242). */
+/** Every command by its path, with its usage lines, as internal/cli/table.go lists them (lines 144 to 244). */
 export const USAGE: Readonly<Record<string, readonly string[]>> = {
   list: ['trady list [--limit N]'],
   status: ['trady status [--limit N]'],
@@ -44,7 +44,7 @@ export const USAGE: Readonly<Record<string, readonly string[]>> = {
   ],
   'transcript read': ['trady transcript read NAME'],
   'transcript remove': ['trady transcript remove NAME [--dry-run]'],
-  'moment create': ['trady moment create NAME [--dry-run]'],
+  'moment create': ['trady moment create NAME [--signals LIST] [--chat FILE] [--dry-run]'],
   'moment add': ['trady moment add NAME --start SEC --end SEC [--title TEXT] [--dry-run]'],
   'moment list': ['trady moment list NAME [--limit N]'],
   'moment remove': [
@@ -76,7 +76,7 @@ export const USAGE: Readonly<Record<string, readonly string[]>> = {
 
 /**
  * The global flags every command takes, with whether each takes a value
- * (internal/cli/table.go:41 to 44: --output FORMAT, short -o; --help, short -h).
+ * (internal/cli/table.go, `globalFlags`: --output FORMAT, short -o; --help, short -h).
  */
 export const GLOBAL_FLAGS: ReadonlyMap<string, boolean> = new Map([
   ['-o', true],
