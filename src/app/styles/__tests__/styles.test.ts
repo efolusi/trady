@@ -303,6 +303,12 @@ describe('the clips grid of the home page', () => {
     for (const part of ['max-width:100%', 'min-width:0', 'height:auto', 'min-height:24px', 'white-space:normal']) expect(badge).toContain(part)
   })
 
+  it('gives the sources row two columns and the picks and run list the full width from 1081 to 1399 px, in whole rows', () => {
+    expect(home).toContain('@media (min-width:1081px) and (max-width:1399px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.cat-split{grid-template-columns:minmax(0,1fr)}}')
+    const sources = ROWS.find((r) => r.key === 'sources')?.cells.length ?? 0
+    expect(sources % 2).toBe(0)
+  })
+
   it('keeps the tablet and phone grids: two columns with the lead card two rows tall, then one column', () => {
     expect(rule(home, '.clips-grid .lead-card')).toBe('grid-column:span 2;grid-row:span 2')
     expect(home).toMatch(/^\.clips-grid \.lead-card \.scene\{margin-top:auto;/m)

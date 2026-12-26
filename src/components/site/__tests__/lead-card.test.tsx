@@ -13,7 +13,8 @@ import { LOCALES } from '@/lib/i18n'
  * word by word", so it is one full-width row with its text on the left and the whole 16:9 picture on the right: the
  * picture is 16:9 and not cropped, and the space between the text and the picture is the card's own gap. The six
  * small cards fill whole rows under it. Every card of the catalog keeps its status badge whole and its title within
- * three lines. A lead card over three rows once grew its picture past its caption, and a five-column grid cut the
+ * three lines, a text column of at least 20 characters, and in each row its badges in one place against their icons
+ * (all beside or all under). A lead card over three rows once grew its picture past its caption, and a five-column grid cut the
  * badges ("Available no"). The page is the home page rendered with every stylesheet the root layout loads, opened from
  * a file: no build and no server. Skipped where there is no Chrome.
  */
@@ -26,7 +27,7 @@ const ROOT = process.cwd()
 const SHEETS = [...readFileSync(join(ROOT, 'src/components/RootDocument.tsx'), 'utf8').matchAll(/^import '([^']+\.css)'$/gm)].map(([, spec = '']) =>
   spec.startsWith('@/') ? join(ROOT, 'src', spec.slice(2)) : join(ROOT, 'node_modules', spec),
 )
-const WIDTHS = [1440, 1280, 1180, 1081]
+const WIDTHS = [1440, 1400, 1399, 1280, 1180, 1081]
 const THEMES = ['light', 'dark'] as const
 
 type Box = { left: number; right: number; top: number; bottom: number; width: number; height: number }
@@ -40,6 +41,8 @@ type Measure = {
   fit: string
   badges: Array<{ text: string; scroll: number; client: number }>
   titles: Array<{ text: string; height: number; line: number }>
+  narrow: Array<{ text: string; width: number; min: number }>
+  rows: Array<Array<{ text: string; place: string }>>
 }
 
 const MEASURE = `(() => {
@@ -59,6 +62,28 @@ const MEASURE = `(() => {
     fit: getComputedStyle(img).objectFit,
     badges: [...catalog.querySelectorAll('.ef-badge')].map((b) => ({ text: b.textContent, scroll: b.scrollWidth, client: b.clientWidth })),
     titles: [...catalog.querySelectorAll('.ef-feature-card__title')].map((t) => ({ text: t.textContent, height: t.getBoundingClientRect().height, line: parseFloat(getComputedStyle(t).lineHeight) })),
+    // The text column of each card title and run-list entry, against 20 characters of its own font.
+    narrow: [...catalog.querySelectorAll('.ef-feature-card__title, .run-t')].map((el) => {
+      const probe = document.createElement('span')
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'
+      probe.textContent = '0'.repeat(20)
+      el.appendChild(probe)
+      const min = probe.getBoundingClientRect().width
+      probe.remove()
+      return { text: el.textContent, width: el.getBoundingClientRect().width, min }
+    }),
+    // Each row of each card grid: where every badge sits against its icon (beside or under).
+    rows: [...catalog.querySelectorAll('.ef-feature-grid')].flatMap((g) => {
+      const byTop = new Map()
+      for (const card of g.querySelectorAll(':scope > .ef-feature-card')) {
+        const top = Math.round(card.getBoundingClientRect().top)
+        const icon = card.querySelector('.ef-feature-card__icon').getBoundingClientRect()
+        const badge = card.querySelector('.ef-feature-card__head .ef-badge').getBoundingClientRect()
+        const place = badge.top >= icon.bottom - 1 ? 'under' : 'beside'
+        byTop.set(top, [...(byTop.get(top) ?? []), { text: card.querySelector('.ef-feature-card__title').textContent, place }])
+      }
+      return [...byTop.values()]
+    }),
   }
 })()`
 
@@ -88,7 +113,7 @@ describe.skipIf(!CHROME)('the clips grid above 1080 px', () => {
 
   for (const locale of LOCALES)
     for (const theme of THEMES)
-      it(`shows the lead picture whole beside its text, whole rows, whole badges and short titles, in ${locale}, ${theme}`, async () => {
+      it(`shows the lead picture whole beside its text, whole rows, whole badges in one place, short titles and wide enough text, in ${locale}, ${theme}`, async () => {
         const tab = tabs.get(`${locale} ${theme}`) as Tab
         for (const width of WIDTHS) {
           await tab.view(width, theme)
@@ -115,6 +140,8 @@ describe.skipIf(!CHROME)('the clips grid above 1080 px', () => {
 
           for (const b of m.badges) expect(b.scroll, `${at}: badge cut: ${b.text}`).toBeLessThanOrEqual(b.client)
           for (const t of m.titles) expect(t.height, `${at}: title over three lines: ${t.text}`).toBeLessThanOrEqual(3 * t.line + 1)
+          for (const n of m.narrow) expect(n.width, `${at}: text column under 20 characters: ${n.text}`).toBeGreaterThanOrEqual(n.min)
+          for (const row of m.rows) expect(new Set(row.map((c) => c.place)).size, `${at}: badges in different places in one row: ${JSON.stringify(row)}`).toBe(1)
         }
       })
 })

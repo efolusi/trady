@@ -70,6 +70,11 @@
 .ef-feature-card__head{flex-wrap:wrap}
 .ef-feature-card__head .ef-badge{max-width:100%;min-width:0;height:auto;min-height:24px;padding-block:4px;white-space:normal;line-height:1.2;text-align:start}
 .cat-split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--gap)}
+/* from 1081 to 1399 px four cards to a row leave about 144 to 214 px of text per card: a title of the sources row runs to
+   four lines and "Available now" drops under its icon in one card only (badge about 135 px beside a 48 px icon and a
+   12 px gap; "Sudah tersedia" about 145 px). So the sources row takes two columns and the picks and the run list one
+   column each, in whole rows; from 1400 px a card keeps 224 px, room for the badge with a margin of about 20 px. */
+@media (min-width:1081px) and (max-width:1399px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.cat-split{grid-template-columns:minmax(0,1fr)}}
 .run-list{display:grid;border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface-card);box-shadow:var(--shadow-sm)}
 .run-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-4);align-items:start;padding:var(--space-5);border-top:1px solid var(--border-default)}
 .run-list li:first-child{border-top:0}
