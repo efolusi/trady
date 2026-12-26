@@ -157,7 +157,7 @@ const id: Dictionary = {
       ['Kode sumber', [[REPO, 'Trady di GitHub'], [`${REPO}/releases`, 'Rilis'], [`${REPO}/issues`, 'Isu'], [`${REPO}/blob/main/LICENSE`, `Lisensi (${LICENSE_NAME})`]]],
       ['Legal', [['/privacy', 'Privasi'], ['/terms', 'Ketentuan']]],
     ],
-    rights: `© 2026 PT Efolusi Dunia Teknologi. Program baris perintahnya perangkat lunak bebas di bawah ${LICENSE_NAME}, © Sugeng Agung Suganda. Nama dan logo produk adalah merek dagang pemiliknya.`,
+    rights: `© 2026 PT Efolusi Dunia Teknologi. Program command line Trady adalah perangkat lunak bebas di bawah ${LICENSE_NAME}, © Sugeng Agung Suganda. Nama dan logo produk adalah merek dagang pemiliknya.`,
     made: 'Dibuat oleh Efolusi di Indonesia.',
   },
   meta: {
@@ -167,8 +167,8 @@ const id: Dictionary = {
         'Trady menemukan momen terbaik dalam rekaman panjang lalu memotongnya menjadi klip ber-caption kata demi kata, di komputer Anda. Gratis dan bersumber terbuka.',
     },
     '/pricing': {
-      title: 'Harga: program baris perintahnya gratis',
-      description: `Program baris perintah Trady gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, tanpa akun. Paket berbayar, dengan aplikasi dan render lebih cepat, segera hadir.`,
+      title: 'Harga: program command line Trady gratis',
+      description: `Program command line Trady gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, tanpa akun. Paket berbayar, dengan aplikasi dan render lebih cepat, segera hadir.`,
     },
     '/compare': {
       title: 'Dibanding layanan klip web dan editor',
@@ -176,7 +176,7 @@ const id: Dictionary = {
     },
     '/docs': {
       title: 'Dokumentasi: panduan dan 27 perintahnya',
-      description: 'Panduan program baris perintah Trady di GitHub, dan ke-27 perintah v1.0.0 beserta fungsinya, untuk manusia dan agen AI.',
+      description: 'Panduan program command line Trady di GitHub, dan ke-27 perintah v1.0.0 beserta fungsinya, untuk manusia dan agen AI.',
     },
     '/download': {
       title: 'Unduh v1.0.0 untuk macOS, Linux, dan Windows',
@@ -185,12 +185,12 @@ const id: Dictionary = {
     imageAlt: 'Trady: ubah rekaman panjang jadi klip ber-caption',
     card: {
       line: 'Ubah rekaman panjang jadi klip ber-caption.',
-      foot: 'Program baris perintah bersumber terbuka · tanpa unggahan',
+      foot: 'Program command line bersumber terbuka · tanpa unggahan',
     },
   },
   notFound: {
     documentTitle: 'Trady · halaman tidak ditemukan',
-    eyebrow: 'Galat 404',
+    eyebrow: 'Error 404',
     title: 'Halaman ini tidak ada.',
     body: 'Tautannya mungkin sudah lama, atau alamatnya salah ketik. Halaman utama hanya sekali klik.',
     home: 'Ke halaman utama',

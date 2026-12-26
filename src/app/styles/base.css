@@ -355,10 +355,12 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
 .crumb{display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-sm);color:var(--text-muted)}
 .crumb a{color:var(--text-muted)}
 /* pricing */
+/* the plans and the matrix are two sections on one background: the matrix takes the gap the plans leave, not a second one */
+.plans-sec+.matrix-sec{padding-top:0}
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
 .plan{padding:var(--space-10);gap:var(--space-4)}
 .plan .price{font:700 var(--text-6xl)/1 var(--font-display);letter-spacing:-.02em}
-.plan .price small{font:500 var(--text-lg)/1 var(--font-sans);color:var(--text-muted);margin-inline-start:var(--space-2);letter-spacing:0}
+.plan .price small{font:500 var(--text-lg)/1 var(--font-sans);color:var(--text-muted);margin-inline-start:var(--space-2);letter-spacing:0;white-space:nowrap;display:inline-block}
 .plan ul{display:grid;gap:var(--space-3);margin-block:var(--space-4)}
 .plan li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-3);align-items:start;font-size:var(--text-md);color:var(--text-secondary)}
 .plan li .i{color:var(--ok);margin-top:2px}
@@ -490,3 +492,5 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
   .table-wrap.stack{overflow:visible}
   .scroll-hint.stack-hint{display:none}
 }
+/* the plan matrix shows every row; Meridian caps it at 80vh with an inner scroll that has no cue */
+.matrix-sec{--ef-feature-matrix-height:none}
