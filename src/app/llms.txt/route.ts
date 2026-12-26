@@ -71,7 +71,7 @@ export function GET(): Response {
 - Text output for people; JSON for AI agents (${AGENT_ENV} and -o json).
   \`trady agent skill install\` teaches Claude Code, Codex, Cursor and Gemini CLI to
   use it; \`trady schema\` prints every command, exit code and error code.
-- \`${MCP_COMMAND}\` serves the same commands as MCP tools to an MCP client, on
+- \`${MCP_COMMAND}\` serves the commands an agent may run as MCP tools to an MCP client, on
   stdin and stdout; it listens on no port.
 
 ## Coming soon

@@ -8,7 +8,9 @@ import {
   CLIP_NAME_CHARS,
   DEFAULT_MODEL_FILE,
   LATEST_RELEASE,
+  LATEST_RELEASE_DATE,
   MCP_COMMAND,
+  releaseDay,
   VERTICAL_HEIGHT,
   VERTICAL_WIDTH,
   FALLBACK_CLIP_SECONDS,
@@ -48,6 +50,8 @@ describe('the facts of the command line, as the page states them', () => {
 
   it('offers the release whose tag is on that commit', () => {
     expect(LATEST_RELEASE).toBe('v1.1.0')
+    expect(LATEST_RELEASE_DATE).toBe('2026-12-26')
+    expect([releaseDay('en'), releaseDay('id')]).toEqual(['26 December 2026', '26 Desember 2026'])
   })
 
   it('cuts vertical clips at 1080 by 1920 and serves MCP with one command', () => {
@@ -168,6 +172,7 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     const changelog = goSource('CHANGELOG.md')
     const releases = [...changelog.matchAll(/^## (v\d+\.\d+\.\d+\S*) - \d{4}-\d{2}-\d{2}$/gm)].map((m) => m[1])
     expect(releases[0]).toBe(LATEST_RELEASE)
+    expect(changelog).toContain(`## ${LATEST_RELEASE} - ${LATEST_RELEASE_DATE}\n`)
     expect(/^## \[Unreleased\]\n+## v/m.test(changelog)).toBe(true)
   })
 

@@ -18,6 +18,15 @@ export const CHECKED_COMMIT = '80629e0'
 /** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
 export const LATEST_RELEASE = 'v1.1.0'
 
+/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.1.0 - 2026-12-26`). */
+export const LATEST_RELEASE_DATE = '2026-12-26'
+
+/** The release day as a sentence says it, in English or Indonesian: 26 December 2026, 26 Desember 2026. */
+export function releaseDay(locale: 'en' | 'id'): string {
+  const format = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  return format.format(new Date(`${LATEST_RELEASE_DATE}T00:00:00Z`))
+}
+
 export const REPO_URL = 'https://github.com/sgnd/trady'
 export const RELEASES_URL = `${REPO_URL}/releases`
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`

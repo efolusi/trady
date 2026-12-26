@@ -63,7 +63,7 @@ export const ROWS: CatalogRow[] = [
     cells: [
       { s: 'today', icon: 'code', tone: '', en: 'JSON on every command', id: 'JSON di setiap perintah', den: '`-o json`, `TRADY_AGENT=1` and `trady schema` with every exit and error code.', did: '`-o json`, `TRADY_AGENT=1`, dan `trady schema` dengan semua kode keluar dan kode error.', src: 'plan:Works today' },
       { s: 'today', icon: 'bot', tone: '', en: 'A skill for four agents', id: 'Skill untuk empat agen', den: '`trady agent skill install` teaches Claude Code, Codex, Cursor and Gemini CLI.', did: '`trady agent skill install` mengajari Claude Code, Codex, Cursor, dan Gemini CLI.', src: 'plan:Works today' },
-      { s: 'today', icon: 'plug', tone: '', en: 'A local MCP server', id: 'Server MCP lokal', den: `\`${MCP_COMMAND}\` serves the same commands as MCP tools on stdin and stdout, with no port.`, did: `\`${MCP_COMMAND}\` menyajikan perintah yang sama sebagai tool MCP lewat stdin dan stdout, tanpa port.`, src: 'plan:Works today; cli:internal/cli/table.go (agent mcp start)' },
+      { s: 'today', icon: 'plug', tone: '', en: 'A local MCP server', id: 'Server MCP lokal', den: `\`${MCP_COMMAND}\` serves the commands an agent may run as MCP tools on stdin and stdout, with no port.`, did: `\`${MCP_COMMAND}\` menyajikan perintah yang boleh dijalankan agen sebagai tool MCP lewat stdin dan stdout, tanpa port.`, src: 'plan:Works today; cli:internal/cli/table.go (agent mcp start)' },
     ],
   },
 ];

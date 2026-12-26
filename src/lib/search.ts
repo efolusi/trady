@@ -11,11 +11,11 @@ import { siteUrl } from './site'
 
 /** The day the content of each page last changed. A page's text changes: this date moves in the same change. */
 export const PAGE_UPDATED: Record<SitePath, string> = {
-  '': '2026-12-24',
-  '/pricing': '2026-12-24',
-  '/compare': '2026-12-24',
-  '/docs': '2026-12-24',
-  '/download': '2026-12-24',
+  '': '2026-12-26',
+  '/pricing': '2026-12-26',
+  '/compare': '2026-12-26',
+  '/docs': '2026-12-26',
+  '/download': '2026-12-26',
   '/privacy': [LEGAL.en.privacy.updated, LEGAL.id.privacy.updated].sort().at(-1) as string,
   '/terms': [LEGAL.en.terms.updated, LEGAL.id.terms.updated].sort().at(-1) as string,
 }
