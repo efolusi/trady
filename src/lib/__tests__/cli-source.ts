@@ -22,7 +22,7 @@ import { join } from 'node:path'
 /** The `name:` of .github/workflows/ci.yml. A test ties it to the file. */
 export const CI_WORKFLOW_NAME = 'CI'
 
-/** Every command by its path, with its usage lines, as internal/cli/table.go lists them (lines 134 to 230). */
+/** Every command by its path, with its usage lines, as internal/cli/table.go lists them (lines 141 to 241). */
 export const USAGE: Readonly<Record<string, readonly string[]>> = {
   list: ['trady list [--limit N]'],
   status: ['trady status [--limit N]'],
@@ -53,7 +53,7 @@ export const USAGE: Readonly<Record<string, readonly string[]>> = {
     'trady moment remove NAME --all [--yes] [--dry-run]',
   ],
   'clip create': [
-    'trady clip create NAME [--to DIR] [--style NAME] [--captions MODE] [--overwrite] [--wait DURATION] [--dry-run]',
+    'trady clip create NAME [--to DIR] [--style NAME] [--captions MODE] [--frame MODE] [--heading MODE] [--heading-text TEXT] [--heading-for SEC] [--teaser MODE] [--sidecar MODE] [--overwrite] [--wait DURATION] [--dry-run]',
     'trady clip create NAME --attach ID [--offset N] [--wait DURATION]',
     'trady clip create NAME --attach ID --stop [--dry-run]',
     'trady clip create NAME --attach ID --remove [--dry-run]',
@@ -71,6 +71,7 @@ export const USAGE: Readonly<Record<string, readonly string[]>> = {
     'trady model install NAME --from FILE [--overwrite] [--dry-run]',
   ],
   'agent skill install': ['trady agent skill install [--project] [--dry-run]'],
+  'agent mcp start': ['trady agent mcp start [--dry-run]'],
 }
 
 /**

@@ -69,7 +69,9 @@ describe('every command on a page', () => {
   it('in the docs table is every command of table.go, once', () => {
     const shown = COMMAND_ROWS.flat().map(([, usage]) => usage.replace(/^trady /, '').split(' ').filter((w) => /^[a-z]+$/.test(w)).join(' '))
     expect(shown.sort()).toEqual(Object.keys(USAGE).sort())
-    expect(shown).toHaveLength(27)
+    expect(shown).toHaveLength(28)
+    expect(decode(render('docs', 'en'))).toContain('has the 28 commands below')
+    expect(decode(render('docs', 'id'))).toContain('punya 28 perintah')
   })
 })
 
@@ -148,8 +150,30 @@ describe('the compare page', () => {
   })
 })
 
+describe('the version', () => {
+  it('named on a page is the pinned release, on home, docs and download, except the demo, which names the release it was timed with', () => {
+    expect(LATEST_RELEASE).toBe('v1.2.0')
+    for (const page of Object.keys(PAGES) as PageName[]) {
+      for (const locale of LOCALES) {
+        let text = decode(render(page, locale))
+        if (page === 'home') {
+          // The demo was run and timed with one binary; its line names that version, from the run's own output.
+          expect(text).toContain(`Trady ${DEMO.version} ${locale === 'id' ? 'di' : 'on'} Apple silicon`)
+          text = text.replace(`Trady ${DEMO.version} `, '')
+        }
+        // A version is written v1.2.3, or 1.2.3 after the word version (versi); other dotted numbers are times.
+        const versions = new Set(
+          [...text.matchAll(/\bv(\d+\.\d+\.\d+)\b|\b[Vv]ersi(?:on)? (\d+\.\d+\.\d+)\b/g)].map((m) => m[1] ?? m[2]),
+        )
+        const expected = ['home', 'docs', 'download'].includes(page) ? [LATEST_RELEASE.slice(1)] : []
+        expect([...versions], `${page} ${locale}`).toEqual(expected)
+      }
+    }
+  })
+})
+
 describe('the facts of the catalog', () => {
-  it('never says source add takes a folder: v1.0.0 refuses one (internal/cli/source.go)', () => {
+  it('never says source add takes a folder: v1.1.0 refuses one (internal/cli/source.go)', () => {
     const sources = ROWS.find((r) => r.key === 'sources')?.cells ?? []
     expect(sources.length).toBeGreaterThan(0)
     for (const cell of sources) expect(`${cell.den} ${cell.did}`).not.toMatch(/folder|\bmap\b/i)

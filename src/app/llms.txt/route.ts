@@ -8,6 +8,7 @@ import {
   LICENSE_NAME,
   MAX_CLIP_SECONDS,
   MAX_MOMENTS,
+  MCP_COMMAND,
   MIN_CLIP_SECONDS,
   MIN_MOMENTS,
   MODEL_NAME,
@@ -16,7 +17,10 @@ import {
   REPO_URL,
   SCOOP_COMMANDS,
   SECONDS_PER_MOMENT,
+  VERTICAL_HEIGHT,
+  VERTICAL_WIDTH,
 } from '@/lib/cli-facts'
+import { COMMAND_ROWS } from '@/content/docs'
 import { siteUrl } from '@/lib/site'
 
 /**
@@ -58,18 +62,26 @@ export function GET(): Response {
   \`trady transcript read\`, mark a stretch with \`trady moment add\`.
 - ffmpeg cuts each moment to an MP4 with captions burned in word by word: up to
   four words a line in the default style, each word filling with colour as it
-  is spoken. Clips keep the picture size of the recording.
+  is spoken. Clips keep the picture size of the recording, or with \`--frame crop\`
+  or \`--frame blur\` are vertical 9:16 at ${VERTICAL_WIDTH}x${VERTICAL_HEIGHT}: filled from the middle of the
+  picture, or the whole picture over a blurred copy of itself.
+- A JSON file beside each clip says what it is: the recording, the times, the
+  moment, the frame, the captions and the words spoken. \`--sidecar off\` writes none.
+- On request a clip shows the moment's title as a heading at the top for its first
+  3 seconds (\`--heading on\`), and plays the moment's strongest 2 to 3 seconds of
+  speech before it as a teaser (\`--teaser on\`).
 - The ranking is not an AI judge and its cue words are English.
 - Text output for people; JSON for AI agents (${AGENT_ENV} and -o json).
   \`trady agent skill install\` teaches Claude Code, Codex, Cursor and Gemini CLI to
   use it; \`trady schema\` prints every command, exit code and error code.
+- \`${MCP_COMMAND}\` serves the commands an agent may run as MCP tools to an MCP client, on
+  stdin and stdout; it listens on no port.
 
 ## Coming soon
 - A speech model chosen by measured accuracy in Indonesian and English; clips
   cropped to 9:16 that follow the speaker; motion graphics from built-in
-  templates; scripts and audio from the same transcript; a local MCP server so
-  an agent can write a title, a hook and hashtags for each clip; a Homebrew
-  install that brings ffmpeg and whisper.cpp with it.
+  templates; scripts and audio from the same transcript; a title and hashtags
+  for each clip; a Homebrew install that brings ffmpeg and whisper.cpp with it.
 - A paid plan: apps for Mac, iPhone and iPad, an editor for motion graphics,
   rendering on a hosted service for a slow computer, review links and sync.
 
@@ -97,7 +109,7 @@ export function GET(): Response {
 
 ## Links
 - [Overview](${base}/en): what Trady does, the demo run and the questions people ask (Indonesian: ${base}/id)
-- [Docs](${base}/en/docs): the guides and all 27 commands; the full text for agents: ${base}/llms-full.txt
+- [Docs](${base}/en/docs): the guides and all ${COMMAND_ROWS.flat().length} commands; the full text for agents: ${base}/llms-full.txt
 - [Download](${base}/en/download): every way to install, and what else it needs
 - [The free command line and the paid plan](${base}/en/pricing), and [Trady beside other ways to get clips](${base}/en/compare)
 - [Source](${REPO_URL}), with the guides in docs/features and AGENTS.md

@@ -9,7 +9,10 @@
  * planned (src/__tests__/visitor-words.test.tsx).
  */
 
-import { LICENSE_NAME } from './cli-facts'
+import { COMMAND_ROWS } from '@/content/docs'
+import { LATEST_RELEASE, LICENSE_NAME } from './cli-facts'
+
+const COMMAND_COUNT = COMMAND_ROWS.flat().length
 
 export const LOCALES = ['en', 'id'] as const
 export type Locale = (typeof LOCALES)[number]
@@ -117,12 +120,12 @@ const en: Dictionary = {
       description: 'Trady beside a web clipping service and an editor: where the recording goes, who finds the moments, captions, agents and cost.',
     },
     '/docs': {
-      title: 'Docs: the guides and all 27 commands',
-      description: 'The guides of the Trady command line on GitHub, and all 27 commands of v1.0.0 with what each one does, for people and AI agents.',
+      title: `Docs: the guides and all ${COMMAND_COUNT} commands`,
+      description: `The guides of the Trady command line on GitHub, and every command of ${LATEST_RELEASE} with what each one does, for people and AI agents.`,
     },
     '/download': {
-      title: 'Download v1.0.0 for macOS, Linux and Windows',
-      description: 'Install Trady v1.0.0 on macOS, Linux or Windows: Homebrew, Scoop, the install script or the archives. Each is checked against its checksums.',
+      title: `Download ${LATEST_RELEASE} for macOS, Linux and Windows`,
+      description: `Install Trady ${LATEST_RELEASE} on macOS, Linux or Windows: Homebrew, Scoop, the install script or the archives. Each is checked against its checksums.`,
     },
     imageAlt: 'Trady: turn long recordings into captioned clips',
     card: {
@@ -180,12 +183,12 @@ const id: Dictionary = {
       description: 'Trady dibanding layanan klip berbasis web dan editor: ke mana rekamannya pergi, siapa yang mencari momen, caption, agen, dan biaya.',
     },
     '/docs': {
-      title: 'Dokumentasi: panduan dan 27 perintahnya',
-      description: 'Panduan program command line Trady di GitHub, dan ke-27 perintah v1.0.0 beserta fungsinya, untuk manusia dan agen AI.',
+      title: `Dokumentasi: panduan dan ${COMMAND_COUNT} perintahnya`,
+      description: `Panduan program command line Trady di GitHub, dan setiap perintah ${LATEST_RELEASE} beserta fungsinya, untuk manusia dan agen AI.`,
     },
     '/download': {
-      title: 'Unduh v1.0.0 untuk macOS, Linux, dan Windows',
-      description: 'Pasang Trady v1.0.0 di macOS, Linux, atau Windows: Homebrew, Scoop, skrip pemasangan, atau arsip. Masing-masing diperiksa dengan checksum-nya.',
+      title: `Unduh ${LATEST_RELEASE} untuk macOS, Linux, dan Windows`,
+      description: `Pasang Trady ${LATEST_RELEASE} di macOS, Linux, atau Windows: Homebrew, Scoop, skrip pemasangan, atau arsip. Masing-masing diperiksa dengan checksum-nya.`,
     },
     imageAlt: 'Trady: ubah rekaman panjang jadi klip ber-caption',
     card: {

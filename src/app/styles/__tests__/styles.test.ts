@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { ROWS } from '../../../content/catalog'
 import { DEMO_CAPTION, DEMO_CLIP } from '../../../lib/demo-run'
 
 /**
@@ -274,5 +275,25 @@ describe('the compare table', () => {
     expect(ground).toMatch(/^#[0-9A-F]{6}$/)
     const tint = mix(hex(block, 'accent-subtle'), ground, 0.55)
     expect(ratio(hex(block, 'accent-subtle-line'), tint)).toBeGreaterThanOrEqual(ratio(hex(block, 'border-default'), ground))
+  })
+})
+
+describe('the clips grid of the home page', () => {
+  const home = read('home.css')
+  const small = (ROWS.find((r) => r.key === 'clips')?.cells.length ?? 0) - 1
+
+  it('keeps the live lead card: two of four columns over two rows, four small cards beside it, the rest in whole rows of four', () => {
+    expect(rule(home, '.clips-grid')).toBe('grid-template-columns:repeat(4,minmax(0,1fr))')
+    expect(rule(home, '.clips-grid .lead-card')).toBe('grid-column:span 2;grid-row:span 2')
+    expect(home).not.toMatch(/\.clips-grid[^{]*\{[^}]*grid-row:span 3/)
+    // Beside the lead card: two columns by two rows. Under it: rows of four.
+    expect(small).toBe(8)
+    expect((small - 4) % 4).toBe(0)
+  })
+
+  it('keeps the live tablet and phone forms, where the small cards go two to a row, then one', () => {
+    expect(home).toContain('@media (max-width:1080px){.cat-intro,.cat-split{grid-template-columns:minmax(0,1fr)}.grid-4,.clips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}')
+    expect(home).toMatch(/@media \(max-width:760px\)\{[^\n]*\.clips-grid \.lead-card\{grid-column:auto;grid-row:auto\}/)
+    expect(small % 2).toBe(0)
   })
 })

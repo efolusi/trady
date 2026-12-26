@@ -1,7 +1,8 @@
 /**
- * The words of the docs page: the guides on GitHub and the 27 commands of v1.0.0, grouped, each with the
+ * The words of the docs page: the guides on GitHub and every command of the newest release, grouped, each with the
  * short text of internal/cli/table.go. Each row's id is the anchor the home page's rail links to.
  */
+import { LATEST_RELEASE, MCP_COMMAND } from '@/lib/cli-facts'
 import type { GlyphName } from '@/lib/glyphs'
 import type { Locale } from '@/lib/i18n'
 
@@ -48,8 +49,12 @@ export const COMMAND_ROWS = [
     ['model-test', 'trady model test [NAME...]'],
     ['model-install', 'trady model install NAME --from FILE'],
     ['agent-skill-install', 'trady agent skill install'],
+    ['agent-mcp-start', MCP_COMMAND],
   ],
 ] as const
+
+/** The number of commands in the table, which the ledes state. */
+const COUNT = COMMAND_ROWS.flat().length
 
 export interface DocsText {
   h1: string
@@ -87,7 +92,7 @@ const en: DocsText = {
     ['list-todo', 'Changelog', 'What changed in each release.', `${REPO}/blob/main/CHANGELOG.md`],
   ],
   commandsTitle: 'Which commands does Trady have?',
-  commandsLede: 'Trady v1.0.0 has the 27 commands below. A command is `trady TYPE VERB NAME`. Every command takes `-o json|text` and `--help`; every command that changes something takes `--dry-run`.',
+  commandsLede: `Trady ${LATEST_RELEASE} has the ${COUNT} commands below. A command is \`trady TYPE VERB NAME\`. Every command takes \`-o json|text\` and \`--help\`; every command that changes something takes \`--dry-run\`.`,
   command: 'Command',
   what: 'What it does',
   groups: [
@@ -96,11 +101,11 @@ const en: DocsText = {
     ['Transcript', ['Make the timed text of a recording with whisper.cpp', 'Print the transcript of a recording', 'Remove the transcript of a recording']],
     ['Moments', ['Score the transcript and save the best moments', 'Pick a moment of a recording yourself', 'List the moments of a recording', 'Remove one moment, the picked moments or every moment']],
     ['Clips and styles', ['Cut the moments of a recording into captioned clips', 'List the clips of a recording', 'List the caption styles', 'Show how a caption style looks: font, size, colours, place']],
-    ['Engines, models and agents', ['List the programs Trady needs, found or missing', 'Run each program once to see that it works', 'Show the command that installs a program (person only)', 'List the whisper models, found or missing', 'Check that each whisper model has its SHA-256', 'Check a downloaded whisper model and copy it in (person only)', 'Teach Claude Code, Codex, Cursor and Gemini CLI to use Trady']],
+    ['Engines, models and agents', ['List the programs Trady needs, found or missing', 'Run each program once to see that it works', 'Show the command that installs a program (person only)', 'List the whisper models, found or missing', 'Check that each whisper model has its SHA-256', 'Check a downloaded whisper model and copy it in (person only)', 'Teach Claude Code, Codex, Cursor and Gemini CLI to use Trady', 'Serve the commands as MCP tools on stdin and stdout, for an AI agent']],
   ],
   scrollHint: 'Scroll the table sideways',
   agentsTitle: 'How does an AI agent use Trady?',
-  agentsLede: 'An agent runs the same commands as you. Set `TRADY_AGENT=1`, prefer `-o json`, start with `trady doctor` and `trady schema`, and read `error.hint` when a command fails.',
+  agentsLede: 'An agent runs the same commands as you. Set `TRADY_AGENT=1`, prefer `-o json`, start with `trady doctor` and `trady schema`, and read `error.hint` when a command fails. An MCP client can start `trady agent mcp start` instead.',
   skillComments: ['only the folder you are in', 'show where it would write'],
   art: 'A terminal with trady schema linked to the guides in docs/features.',
 }
@@ -122,7 +127,7 @@ const id: DocsText = {
     ['list-todo', 'Catatan perubahan', 'Perubahan di setiap rilis.', `${REPO}/blob/main/CHANGELOG.md`],
   ],
   commandsTitle: 'Perintah apa saja yang dimiliki Trady?',
-  commandsLede: 'Trady v1.0.0 punya 27 perintah di bawah ini. Bentuk perintah adalah `trady TYPE VERB NAME`. Setiap perintah menerima `-o json|text` dan `--help`; setiap perintah yang mengubah sesuatu menerima `--dry-run`.',
+  commandsLede: `Trady ${LATEST_RELEASE} punya ${COUNT} perintah di bawah ini. Bentuk perintah adalah \`trady TYPE VERB NAME\`. Setiap perintah menerima \`-o json|text\` dan \`--help\`; setiap perintah yang mengubah sesuatu menerima \`--dry-run\`.`,
   command: 'Perintah',
   what: 'Fungsinya',
   groups: [
@@ -131,11 +136,11 @@ const id: DocsText = {
     ['Transkrip', ['Membuat teks berpenanda waktu dengan whisper.cpp', 'Mencetak transkrip rekaman', 'Menghapus transkrip rekaman']],
     ['Momen', ['Menilai transkrip dan menyimpan momen terbaik', 'Memilih momen rekaman sendiri', 'Menampilkan momen sebuah rekaman', 'Menghapus satu momen, momen pilihan, atau semua momen']],
     ['Klip dan gaya', ['Memotong momen rekaman menjadi klip ber-caption', 'Menampilkan klip sebuah rekaman', 'Menampilkan gaya caption', 'Menampilkan tampilan gaya caption: huruf, ukuran, warna, posisi']],
-    ['Engine, model, dan agen', ['Menampilkan program yang dibutuhkan Trady, ada atau tidak', 'Menjalankan tiap program sekali untuk memastikan berfungsi', 'Menampilkan perintah untuk memasang program (hanya manusia)', 'Menampilkan model whisper, ada atau tidak', 'Memeriksa SHA-256 tiap model whisper', 'Memeriksa model whisper yang diunduh lalu menyalinnya (hanya manusia)', 'Mengajari Claude Code, Codex, Cursor, dan Gemini CLI memakai Trady']],
+    ['Engine, model, dan agen', ['Menampilkan program yang dibutuhkan Trady, ada atau tidak', 'Menjalankan tiap program sekali untuk memastikan berfungsi', 'Menampilkan perintah untuk memasang program (hanya manusia)', 'Menampilkan model whisper, ada atau tidak', 'Memeriksa SHA-256 tiap model whisper', 'Memeriksa model whisper yang diunduh lalu menyalinnya (hanya manusia)', 'Mengajari Claude Code, Codex, Cursor, dan Gemini CLI memakai Trady', 'Menyajikan perintah sebagai tool MCP lewat stdin dan stdout, untuk agen AI']],
   ],
   scrollHint: 'Geser tabel ke samping',
   agentsTitle: 'Bagaimana agen AI memakai Trady?',
-  agentsLede: 'Agen menjalankan perintah yang sama dengan Anda. Setel `TRADY_AGENT=1`, pakai `-o json`, mulai dengan `trady doctor` dan `trady schema`, dan baca `error.hint` saat perintah gagal.',
+  agentsLede: 'Agen menjalankan perintah yang sama dengan Anda. Setel `TRADY_AGENT=1`, pakai `-o json`, mulai dengan `trady doctor` dan `trady schema`, dan baca `error.hint` saat perintah gagal. Klien MCP bisa menjalankan `trady agent mcp start` sebagai gantinya.',
   skillComments: ['hanya folder saat ini', 'tampilkan lokasi tulisnya'],
   art: 'Terminal dengan trady schema tersambung ke panduan di docs/features.',
 }

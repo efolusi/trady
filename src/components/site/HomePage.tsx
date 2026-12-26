@@ -287,7 +287,7 @@ export function HomePage({ locale }: { locale: Locale }) {
               <p className="ef-section-head__lede"><Text text={h.catalogLede} /></p>
             </div>
             <div className="ef-stage cat-art">
-              <Pic name="soon" locale={locale} alt={L ? 'Klip 16:9 hari ini, tersambung ke klip 9:16 yang digambar tembus pandang dan bertanda Segera hadir.' : 'A 16:9 clip today, linked to a 9:16 clip drawn see-through and marked Coming soon.'} />
+              <Pic name="soon" locale={locale} alt={L ? 'Klip 16:9 hari ini, tersambung ke klip 9:16 yang mengikuti pembicara, digambar tembus pandang dan bertanda Segera hadir.' : 'A 16:9 clip today, linked to a 9:16 clip that follows the speaker, drawn see-through and marked Coming soon.'} />
             </div>
           </div>
           <h3 className="cat-h">
@@ -465,8 +465,8 @@ export function HomePage({ locale }: { locale: Locale }) {
               ))}
             </div>
             <p className="soon-line">
-              <EfBadge status="soon" t={t} />
-              <span>{h.mcp}</span>
+              <EfBadge status="today" t={t} />
+              <span><Text text={h.mcp} /></span>
             </p>
           </div>
           <div className="agent-art">

@@ -13,10 +13,19 @@
  */
 
 /** The commit of the command line the page was checked against. */
-export const CHECKED_COMMIT = '942e2dd'
+export const CHECKED_COMMIT = '4e74e59'
 
 /** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
-export const LATEST_RELEASE = 'v1.0.0'
+export const LATEST_RELEASE = 'v1.2.0'
+
+/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.2.0 - 2026-12-26`). */
+export const LATEST_RELEASE_DATE = '2026-12-26'
+
+/** The release day as a sentence says it, in English or Indonesian: 26 December 2026, 26 Desember 2026. */
+export function releaseDay(locale: 'en' | 'id'): string {
+  const format = new Intl.DateTimeFormat(locale === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  return format.format(new Date(`${LATEST_RELEASE_DATE}T00:00:00Z`))
+}
 
 export const REPO_URL = 'https://github.com/sgnd/trady'
 export const RELEASES_URL = `${REPO_URL}/releases`
@@ -62,14 +71,21 @@ export const MODEL_BYTES = 147951465
 export const MODEL_SIZE_MB = Math.round(MODEL_BYTES / 1_000_000)
 export const LARGER_MODELS = ['ggml-small.bin', 'ggml-medium.bin'] as const
 
-/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:267 and 268). */
+/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:277 and 278). */
 export const CLIP_NAME_CHARS = 8
+
+/** The size of a vertical clip, `--frame crop` or `blur` (internal/media/frame.go:22 and 23). */
+export const VERTICAL_WIDTH = 1080
+export const VERTICAL_HEIGHT = 1920
+
+/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:238). */
+export const MCP_COMMAND = 'trady agent mcp start'
 
 /** internal/cli/doctor.go:224, what `trady doctor` prints on its network line (doctor.go:94). */
 export const NETWORK_LINE =
-  'network: none: trady makes no network calls; ffmpeg, ffprobe and whisper-cli run on local files'
+  'network: none: Trady makes no network calls; ffmpeg, ffprobe and whisper-cli run on local files'
 
-/** internal/cli/route.go:239, the cipher of the store, as `trady --help` names it. */
+/** internal/cli/route.go:246, the cipher of the store, as `trady --help` names it. */
 export const STORE_CIPHER = 'AES-256-GCM'
 
 /** The variable that tells trady an agent runs it (internal/out/out.go:214). */
