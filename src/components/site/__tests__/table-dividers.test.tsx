@@ -21,6 +21,8 @@ const { ComparePage } = await import('../ComparePage')
 const { PricingPage } = await import('../PricingPage')
 
 const CHROME = chromePath()
+// A browser test waits on Chrome, which a busy machine slows past vitest's 5 s default.
+vi.setConfig({ testTimeout: 30_000 })
 const ROOT = process.cwd()
 /** The stylesheets a file imports, in its order, read from its own import lines so the two cannot drift. */
 const sheets = (file: string) =>

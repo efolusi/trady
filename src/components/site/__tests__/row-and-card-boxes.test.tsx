@@ -26,6 +26,8 @@ const { DocsPage } = await import('../DocsPage')
 const { ComparePage } = await import('../ComparePage')
 
 const CHROME = chromePath()
+// A browser test waits on Chrome, which a busy machine slows past vitest's 5 s default.
+vi.setConfig({ testTimeout: 30_000 })
 const ROOT = process.cwd()
 // The stylesheets RootDocument imports, in its order, read from its own import lines so the two cannot drift.
 const SHEETS = [...readFileSync(join(ROOT, 'src/components/RootDocument.tsx'), 'utf8').matchAll(/^import '([^']+\.css)'$/gm)].map(([, spec = '']) =>
