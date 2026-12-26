@@ -42,7 +42,7 @@ export const PRICE =
  * plugin, invoice, email, podcast and error, and "ubah" for edit. One word per thing. "Pemberitahuan" stays for a notice.
  */
 export const WORD_FAULT =
-  /\b(berkas\w*|map|peramban|penjelajah|luring|pemakai|peladen|basis data|pangkalan data|pengaya|cadangan\w*|bekap|pulihkan|dipulihkan|memulihkan|faktur|surel|imel|\w*(?:s|ny)unting\w*|frasa sandi|siniar\w*|galat\w*)\b/i
+  /\b(berkas\w*|map|peramban|penjelajah|luring|pemakai|peladen|basis data|pangkalan data|pengaya|cadangan\w*|bekap|pulihkan|dipulihkan|memulihkan|faktur|surel|imel|\w*(?:s|ny)unting\w*|frasa sandi|siniar\w*|galat\w*|baris perintah)\b/i
 
 /**
  * A claim that Trady takes a live stream. v1.0.0 takes a recording file; a live source is coming soon. So a stream is
@@ -95,7 +95,11 @@ async function rendered(path: keyof typeof PAGES, locale: Locale) {
   return { html, title: typeof title === 'string' ? title : JSON.stringify(title) }
 }
 
-function expectReady(where: string, text: string, locale?: Locale) {
+// Legal text changes only with an explicit yes, so its older "baris perintah" is not held to the word list yet.
+const LEGAL_WAIT = /baris perintah/gi
+
+function expectReady(where: string, text: string, locale?: Locale, legal = false) {
+  if (legal) text = text.replace(LEGAL_WAIT, '')
   expect(text, where).not.toMatch(NOT_READY)
   expect(text, where).not.toMatch(PRICE)
   expect(liveClaims(text), where).toEqual([])
@@ -117,9 +121,9 @@ describe('words a visitor reads', () => {
   it.each(LOCALES)('Trady’s own part of the legal pages in %s says it neither', (locale) => {
     for (const kind of ['terms', 'privacy'] as const) {
       for (const [path, text] of strings(PARTS[locale][kind])) {
-        if (!BASE_IN_PART[locale].includes(text)) expectReady(`${locale} ${kind} ${path}`, text, locale)
+        if (!BASE_IN_PART[locale].includes(text)) expectReady(`${locale} ${kind} ${path}`, text, locale, true)
       }
-      expectReady(`${locale} ${kind} title`, LEGAL[locale][kind].meta.title, locale)
+      expectReady(`${locale} ${kind} title`, LEGAL[locale][kind].meta.title, locale, true)
     }
   })
 
@@ -165,7 +169,7 @@ describe('words a visitor reads', () => {
   })
 
   it('catches each Indonesian word the site does not use, and lets the right one and a notice through', () => {
-    for (const fault of ['berkas', 'Berkasnya', 'map pilihan', 'peramban', 'luring', 'basis data', 'pengaya', 'cadangan', 'pulihkan', 'faktur', 'surel', 'menyunting', 'frasa sandi', 'pemakai', 'siniar', 'galat', 'Galat 404', 'galatnya']) {
+    for (const fault of ['berkas', 'Berkasnya', 'map pilihan', 'peramban', 'luring', 'basis data', 'pengaya', 'cadangan', 'pulihkan', 'faktur', 'surel', 'menyunting', 'frasa sandi', 'pemakai', 'siniar', 'galat', 'Galat 404', 'galatnya', 'baris perintah', 'Program baris perintah']) {
       expect(fault).toMatch(WORD_FAULT)
     }
     for (const fine of ['file', 'filenya', 'folder', 'browser', 'backup', 'restore', 'offline', 'database', 'plugin', 'invoice', 'email', 'ubah', 'passphrase', 'Pemberitahuan privasi', 'pengguna', 'mapan', 'peta', 'podcast', 'error', 'kode error', 'kesalahan']) {
