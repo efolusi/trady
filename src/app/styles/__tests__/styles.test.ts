@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { ROWS } from '../../../content/catalog'
 import { DEMO_CAPTION, DEMO_CLIP } from '../../../lib/demo-run'
 
 /**
@@ -274,5 +275,26 @@ describe('the compare table', () => {
     expect(ground).toMatch(/^#[0-9A-F]{6}$/)
     const tint = mix(hex(block, 'accent-subtle'), ground, 0.55)
     expect(ratio(hex(block, 'accent-subtle-line'), tint)).toBeGreaterThanOrEqual(ratio(hex(block, 'border-default'), ground))
+  })
+})
+
+describe('the clips grid of the home page', () => {
+  const home = read('home.css')
+  const small = (ROWS.find((r) => r.key === 'clips')?.cells.length ?? 0) - 1
+
+  it('fills whole rows above 1080 px: the lead card spans two of four columns and as many rows as the small cards beside it need', () => {
+    expect(rule(home, '.clips-grid')).toBe('grid-template-columns:repeat(4,minmax(0,1fr))')
+    const desktop = /@media \(min-width:1081px\)\{\.clips-grid \.lead-card\{grid-row:span (\d+)\}\}/.exec(home)
+    expect(desktop, 'no desktop row span for the lead card').not.toBeNull()
+    const rows = Number(desktop?.[1])
+    // Two small cards to a row beside the lead card, no empty cell.
+    expect(rows * 2).toBe(small)
+    expect(small).toBe(6)
+  })
+
+  it('keeps the tablet and phone grids: two columns with the lead card two rows tall, then one column', () => {
+    expect(rule(home, '.clips-grid .lead-card')).toBe('grid-column:span 2;grid-row:span 2')
+    expect(home).toContain('@media (max-width:1080px){.cat-intro,.cat-split{grid-template-columns:minmax(0,1fr)}.grid-4,.clips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}')
+    expect(home).toMatch(/@media \(max-width:760px\)\{[^\n]*\.clips-grid \.lead-card\{grid-column:auto;grid-row:auto\}/)
   })
 })
