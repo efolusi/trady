@@ -1,8 +1,8 @@
 /**
  * The demo run the site shows: what the released command line printed for one recording.
  *
- * The recording is a talk written for this site, read by a synthetic voice (macOS `say`, voice
- * Samantha), over a still of the drawn kitchen-table scene of the approved round-2 design (its art/scene.svg),
+ * The recording is a talk written for this site, over a still of the drawn kitchen-table scene of the
+ * approved round-2 design (its art/scene.svg),
  * so it holds no person's face or voice and no music. The run used the released v1.0.0 binary for
  * macOS on Apple silicon from GitHub, checked against the release's checksums.txt and its build
  * attestation (signed by sgnd/trady at refs/tags/v1.0.0, 942e2dd): `source add`, `transcript create`,
@@ -10,7 +10,8 @@
  * libass, so the captions are burned in), whisper-cli and ggml-base.bin, in a scratch home with
  * TRADY_KEYCHAIN=off and a passphrase from the environment. Everything ran under
  * /Users/Shared/trady-sample, so the paths it printed name no person. The clip under /brand/demo is
- * the file `clip create` wrote, and its poster is the frame 19 seconds in, while "changed," is filling
+ * the file `clip create` wrote with its audio track removed (the video stream copied, not re-encoded),
+ * so it is shown without sound. Its poster is the frame 19 seconds in, while "changed," is filling
  * with colour.
  *
  * The files under ./demo-run are the JSON the command line printed, byte for byte. The site shows a

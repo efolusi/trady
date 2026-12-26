@@ -39,8 +39,9 @@ reduced motion shows the finished frame.
 - `src/lib/cli-facts.ts`: every number, address and file name a sentence states about the command line, each with the
   file and line of the Go source it was read from.
 - `src/lib/demo-run.ts` and `src/lib/demo-run/`: the demo run the site shows, the JSON the released command line
-  printed for a recording made for the site (a talk we wrote, read by a synthetic voice, over the drawn kitchen-table
-  scene of the design). The clip it cut and a frame of it are in `public/brand/demo/`.
+  printed for a recording made for the site (a talk we wrote, over the drawn kitchen-table
+  scene of the design). The clip it cut, shown without sound, and a frame of it are in
+  `public/brand/demo/`.
 - `src/app/healthz/route.ts`: `GET /healthz` answers `{ ok, release }`, the commit the build ran on, never cached.
 
 ## What the page was checked against
