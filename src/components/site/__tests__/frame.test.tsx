@@ -160,7 +160,7 @@ describe('the GitHub link of the header', () => {
   it.each([
     ['en', 'GitHub'],
     ['id', 'GitHub'],
-  ] as const)('is the icon alone, named and titled %s, in %s', (locale, name) => {
+  ] as const)('is the icon alone, named and titled GitHub, in %s', (locale, name) => {
     const { attrs, inner } = gh(locale)
     expect(inner.replace(/<[^>]*>/g, '').trim(), 'a visible word').toBe('')
     expect(inner).toContain('aria-hidden="true"')
