@@ -16,8 +16,7 @@ product shares, with Trady's own part placed in it.
 
 The look is the approved round-2 design (2026-12-23), built with the parts and tokens of Meridian 2.19.0. Nothing moves
 for more than 5 seconds by itself and no button starts or pauses motion: the caption line and the pictures play once
-and again when pointed at or scrolled back to, the strip of commands moves only under the pointer or by hand, and
-reduced motion shows the finished frame.
+and again when pointed at or scrolled back to, and reduced motion shows the finished frame.
 
 - `src/app/en`, `src/app/id`: one root layout and one set of pages for each language, so `<html lang>` is fixed by the
   folder and every page is prerendered. `/` and `/pricing` have no page: `src/middleware.ts` sends them to the page of

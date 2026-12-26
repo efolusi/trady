@@ -142,6 +142,17 @@ describe('headers', () => {
     }
   })
 
+  it('asks for HTTPS for a year on the domain and its subdomains, without the preload list', async () => {
+    // preload is a commitment that is slow to undo, so the header leaves it out; a year is the HSTS norm.
+    const rules = (await config.headers?.()) ?? []
+    const hsts = (rules[0]?.headers ?? []).filter((h) => h.key === 'Strict-Transport-Security')
+    expect(hsts.map((h) => h.value)).toEqual(['max-age=31536000; includeSubDomains'])
+    // One place sends it: the static-asset rules and the Worker add no second copy.
+    for (const file of ['public/_headers', 'worker.ts', 'src/lib/page-cache.ts']) {
+      expect(readFileSync(join(ROOT, file), 'utf8'), file).not.toMatch(/strict-transport-security/i)
+    }
+  })
+
   it('closes everything the site does not use', () => {
     const directives = Object.fromEntries(
       CONTENT_SECURITY_POLICY.split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1).join(' ')]),
@@ -191,5 +202,21 @@ describe('the release marker /healthz reports', () => {
 
   it('is inlined into the build, because a Worker has no process environment of its own', () => {
     expect(config.env).toHaveProperty('RELEASE_SHA')
+  })
+})
+
+describe('the install', () => {
+  const workspace = readFileSync(join(ROOT, 'pnpm-workspace.yaml'), 'utf8')
+
+  it('takes a package release only after it is 14 days old', () => {
+    // pnpm counts minutes: 14 days is 20160. A release pulled within days of a hijack never reaches the install.
+    expect(workspace).toMatch(/^minimumReleaseAge: 20160$/m)
+  })
+
+  it('excludes only our own packages from that wait', () => {
+    const excluded = /^minimumReleaseAgeExclude:\n((?: {2}- .+\n)+)/m.exec(workspace)?.[1] ?? ''
+    const names = excluded.trim().split('\n').map((l) => l.replace(/^\s*- '?|'?$/g, ''))
+    expect(names.length).toBeGreaterThan(0)
+    for (const name of names) expect(name).toMatch(/^@efolusi\//)
   })
 })

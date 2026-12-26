@@ -19,7 +19,6 @@ export interface HomeText {
   install: string
   watch: string
   proofFree: string
-  marqueeLabel: string
   numbersTitle: string
   numbersLede: string
   stats: ReadonlyArray<readonly [label: string, hint: string]>
@@ -72,7 +71,6 @@ const en: HomeText = {
   install: 'Install Trady',
   watch: `Watch the ${clipSeconds} s clip`,
   proofFree: 'Free and open source, AGPL-3.0',
-  marqueeLabel: 'Commands of Trady v1.0.0',
   numbersTitle: 'The demo, timed on a laptop',
   numbersLede: 'Trady v1.0.0 on Apple silicon, from the file to a finished clip.',
   stats: [
@@ -149,7 +147,6 @@ const id: HomeText = {
   install: 'Pasang Trady',
   watch: `Tonton klip ${clipSeconds} detik`,
   proofFree: 'Gratis dan bersumber terbuka, AGPL-3.0',
-  marqueeLabel: 'Perintah Trady v1.0.0',
   numbersTitle: 'Demonya, diukur di laptop',
   numbersLede: 'Trady v1.0.0 di Apple silicon, dari file sampai klip jadi.',
   stats: [
@@ -221,13 +218,6 @@ const id: HomeText = {
 }
 
 export const HOME: Record<Locale, HomeText> = { en, id }
-
-/** The commands of v1.0.0 the marquee runs past. */
-export const MARQUEE_COMMANDS = [
-  'source add', 'source list', 'source show', 'transcript create', 'transcript read', 'moment create', 'moment add',
-  'moment list', 'clip create', 'clip list', 'style list', 'style show', 'engine list', 'engine test', 'model install',
-  'model test', 'agent skill install', 'schema', 'doctor', 'status',
-] as const
 
 /** The four commands of the rail, each with the anchor of its row in the docs' command table. */
 export const FLOW_COMMANDS = [

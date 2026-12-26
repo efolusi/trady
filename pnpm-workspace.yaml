@@ -2,6 +2,8 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
+# A release reaches the install only after 14 days (in minutes); our own packages are excluded below.
+minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
   - '@efolusi/meridian@2.19.0'
 overrides:

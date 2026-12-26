@@ -16,6 +16,8 @@
   --hl-100:#FFF6CC;--hl-200:#FFEB8F;--hl-300:#FFE04D;--hl-400:#FFD400;--hl-ink:#8A6100;--hl-deep:#5E4300;
   --accent:var(--hl-400);--accent-hover:var(--hl-300);
   --accent-subtle:var(--hl-100);--accent-subtle-border:var(--hl-200);--accent-subtle-fg:var(--hl-deep);--accent-ink:var(--hl-ink);
+  /* a row divider through a tinted column: at least the plain divider's contrast on a plain cell (--hl-200 is fainter) */
+  --accent-subtle-line:var(--hl-300);
   --text-link:var(--text-primary);--link-line:#9C7C00;
   --soon-bg:#F3F1EB;--soon-fg:#5E5545;--soon-border:#D5CFC0;
   --stage:#F6F4EF;--stage-line:#EDE9E1;
@@ -36,7 +38,7 @@
   --text-muted:#A89E8D;
   --ok:#5FB86E;--ok-bg:#1C2B1F;--ok-border:#2E4A34;
   --logo-mark:#DFB585;
-  --accent-subtle:#332A0B;--accent-subtle-border:#4D3F10;--accent-subtle-fg:#FFE04D;--accent-ink:#FFD400;
+  --accent-subtle:#332A0B;--accent-subtle-border:#4D3F10;--accent-subtle-fg:#FFE04D;--accent-ink:#FFD400;--accent-subtle-line:var(--accent-subtle-border);
   --link-line:#FFD400;
   --soon-bg:#2F2822;--soon-fg:#CFC6B7;--soon-border:#453C31;
   --stage:#211C17;--stage-line:#2F2822;
@@ -52,7 +54,7 @@
   --text-muted:#A89E8D;
   --ok:#5FB86E;--ok-bg:#1C2B1F;--ok-border:#2E4A34;
   --logo-mark:#DFB585;
-  --accent-subtle:#332A0B;--accent-subtle-border:#4D3F10;--accent-subtle-fg:#FFE04D;--accent-ink:#FFD400;
+  --accent-subtle:#332A0B;--accent-subtle-border:#4D3F10;--accent-subtle-fg:#FFE04D;--accent-ink:#FFD400;--accent-subtle-line:var(--accent-subtle-border);
   --link-line:#FFD400;
   --soon-bg:#2F2822;--soon-fg:#CFC6B7;--soon-border:#453C31;
   --stage:#211C17;--stage-line:#2F2822;
@@ -144,25 +146,35 @@ h4,.t-h4{font-family:var(--font-display);font-weight:650;font-size:var(--text-xl
 .badge-ver{background:var(--surface-card);color:var(--text-secondary);border-color:var(--border-strong);font-family:var(--font-mono);font-weight:500;font-size:var(--text-xs)}
 .on-dark .badge-ver{background:transparent;color:var(--code-dim);border-color:var(--code-edge)}
 /* ---------- header */
-.site-header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface-page) 92%,transparent);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--border-default)}
-.bar{display:flex;align-items:center;gap:var(--space-6);height:72px}
+/* The header every Efolusi product site shares (one standard, 2026-12-26): an even, opaque ground; four links; then
+   language, theme, GitHub and the one Download button, each 44px high, the three boxes edged in --border-control. */
+.site-header{position:sticky;top:0;z-index:20;background:var(--surface-page);border-bottom:1px solid var(--border-default)}
+.bar{display:flex;align-items:center;gap:var(--space-6);height:76px}
 .logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--text-primary);text-decoration:none;font:700 var(--text-2xl)/1 var(--font-display);letter-spacing:-.01em}
 .logo svg{color:var(--logo-mark)}
 .nav-links{display:flex;gap:var(--space-1);margin-inline-start:var(--space-4)}
-.nav-links a{display:inline-flex;align-items:center;height:40px;padding:0 var(--space-3);border-radius:var(--radius-full);color:var(--text-secondary);text-decoration:none;font-weight:500;font-size:var(--text-md);transition:color var(--dur-fast),background-color var(--dur-fast)}
+.nav-links a{display:inline-flex;align-items:center;padding:var(--space-2-5) 14px;border-radius:var(--radius-full);color:var(--text-secondary);text-decoration:none;font-weight:500;font-size:var(--text-md);transition:color var(--dur-fast),background-color var(--dur-fast)}
 .nav-links a:hover{color:var(--text-primary);background:var(--surface-sunken)}
 .nav-links a[aria-current="page"]{color:var(--text-primary);font-weight:600;background:var(--surface-sunken);box-shadow:inset 0 -2px 0 var(--accent)}
 .head-actions{margin-inline-start:auto;display:flex;align-items:center;gap:var(--space-2)}
-.lang{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 var(--space-3);border-radius:var(--radius-full);border:1px solid var(--border-default);background:var(--surface-card);color:var(--text-primary);text-decoration:none;font:600 var(--text-sm)/1 var(--font-sans)}
-.lang:hover{border-color:var(--border-hover)}
+.lang{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1-5);height:44px;min-width:44px;padding:0 var(--space-2-5);border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface-card);color:var(--text-primary);text-decoration:none;font:600 var(--text-sm)/1 var(--font-sans)}
+.site-header .icon-btn{border-radius:var(--radius-md);border-color:var(--border-control)}
+.lang:hover,.site-header .icon-btn:hover{border-color:var(--border-control-hover)}
+.head-download,.mnav-download{--h:44px;padding:0 var(--space-4);border-radius:var(--radius-md);font-size:var(--text-md)}
 .menu-btn{display:none}
 .mnav{border-top:1px solid var(--border-default);background:var(--surface-page);padding:var(--space-4) 0 var(--space-6)}
 .mnav nav{display:grid;gap:var(--space-1)}
 .mnav nav a{display:flex;align-items:center;gap:var(--space-3);min-height:48px;padding:0 var(--space-3);border-radius:var(--radius-sm);color:var(--text-primary);text-decoration:none;font-weight:600}
 .mnav nav a[aria-current="page"]{background:var(--surface-sunken);box-shadow:inset 3px 0 0 var(--accent)}
-.mnav-actions{display:grid;gap:var(--space-3);margin-top:var(--space-4)}
-@media (max-width:1080px){.nav-links{display:none}.menu-btn{display:inline-grid}.hide-s{display:none}}
-@media (max-width:760px){.bar{height:64px;gap:var(--space-3)}.lang .lang-name{display:none}}
+/* The phone menu: the links as rows, then Download full width, then language, theme and GitHub in one row. */
+.mnav-download{display:flex;width:100%;margin-top:var(--space-4)}
+.mnav-tools{display:flex;gap:var(--space-2);margin-top:var(--space-3)}
+/* Up to 1080px the links fold into the menu; below 860px (a phone) the bar keeps the logo and the menu button, and
+   the tools move into the menu. Without JavaScript there is no menu, so the bar keeps the language switch. */
+@media (max-width:1080px){.nav-links{display:none}.menu-btn{display:inline-grid}}
+@media (min-width:860px){.mnav-download,.mnav-tools{display:none}}
+@media (max-width:859px){.js .head-actions>:not(.menu-btn){display:none}html:not(.js) .head-actions>:not(.lang){display:none}}
+@media (max-width:760px){.bar{height:64px;gap:var(--space-3)}}
 /* ---------- sections */
 main>section{padding-block:var(--sec)}
 .sec-head{display:grid;gap:var(--space-4);margin-bottom:var(--head-gap);max-width:760px}
@@ -358,8 +370,8 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
 .plans-sec+.matrix-sec{padding-top:0}
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
 .plan{padding:var(--space-10);gap:var(--space-4)}
-.plan .price{font:700 var(--text-6xl)/1 var(--font-display);letter-spacing:-.02em}
-.plan .price small{font:500 var(--text-lg)/1 var(--font-sans);color:var(--text-muted);margin-inline-start:var(--space-2);letter-spacing:0;white-space:nowrap;display:inline-block}
+.plan .price{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--space-2);font:700 var(--text-6xl)/1 var(--font-display);letter-spacing:-.02em}
+.plan .price small{font:500 var(--text-lg)/1 var(--font-sans);color:var(--text-muted);letter-spacing:0;white-space:nowrap}
 .plan ul{display:grid;gap:var(--space-3);margin-block:var(--space-4)}
 .plan li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-3);align-items:start;font-size:var(--text-md);color:var(--text-secondary)}
 .plan li .i{color:var(--ok);margin-top:2px}
@@ -374,7 +386,7 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
 .ctable thead th{border-top:0;background:var(--surface-subtle);font:650 var(--text-md)/1.3 var(--font-display)}
 .ctable thead th:nth-child(2){width:32%}.ctable thead th:nth-child(3),.ctable thead th:nth-child(4){width:23%}
 .ctable thead th.us{background:var(--accent-subtle);color:var(--text-primary)}
-.ctable td.us{background:color-mix(in srgb,var(--accent-subtle) 55%,transparent);font-weight:600;color:var(--text-primary)}
+.ctable td.us{background:color-mix(in srgb,var(--accent-subtle) 55%,transparent);font-weight:600;color:var(--text-primary);border-top-color:var(--accent-subtle-line)}
 .ctable tbody th{font-weight:650;color:var(--text-primary);width:22%}
 .ctable td{color:var(--text-secondary)}
 .ctable .cell{display:flex;gap:var(--space-2);align-items:flex-start}
