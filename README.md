@@ -97,6 +97,5 @@ repository. They may stay, unchanged, in this repository and its forks, and may 
 or service.
 
 A change to these four files is made in efolusi/efolusi and copied here at a new commit; do not edit or reformat them
-here. The two base texts leave out the base's Google Analytics paragraph, because this site runs no Google Analytics.
-`src/lib/__tests__/legal.test.ts` fails when a copy differs from the file at the commit its header names in anything
-else.
+here. `src/lib/__tests__/legal.test.ts` fails when a copy differs from the file at the commit its header names. Trady's
+own part does not list the base's Google Analytics item, because this site runs no Google Analytics.

@@ -1,8 +1,8 @@
 /**
  * The terms of service and the privacy notice of the site: the base text of PT Efolusi Dunia Teknologi
- * (legal-base-*.js, copied from efolusi/efolusi without the Google Analytics paragraph, which this site
- * does not run) with Trady's own part placed in it (legal-en.ts, legal-id.ts). How a part is written is in
- * docs/legal-base.md of efolusi/efolusi.
+ * (legal-base-*.js, copied unchanged from efolusi/efolusi) with Trady's own part placed in it
+ * (legal-en.ts, legal-id.ts). The part does not list the base's googleAnalytics item: the site runs no
+ * Google Analytics. How a part is written is in docs/legal-base.md of efolusi/efolusi.
  */
 
 import type { Locale } from './i18n'

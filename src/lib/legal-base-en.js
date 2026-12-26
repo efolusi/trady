@@ -21,6 +21,9 @@
  * webAnalytics is a list item a site puts in its own section when it runs Cloudflare Web Analytics, so every
  * site says the same about it. Checked on 2026-12-23 against Cloudflare's pages (docs/legal-base.md).
  *
+ * googleAnalytics is a list item a site puts in its own section when it runs Google Analytics behind the consent
+ * bar (docs/consent.md). Checked on 2026-12-24 against Google's pages (docs/legal-base.md).
+ *
  * Inline markup: [label](href) and **strong** (app/lib/legal-inline.js). {terms} and {privacy} in a link
  * become the address where the site serves that document (app/lib/legal-compose.js).
  */
@@ -42,6 +45,9 @@ const language =
 
 export const webAnalytics =
   '**Visit statistics:** Cloudflare Web Analytics runs on the site. For each page view, a script in your browser reports to Cloudflare how long the page took to load. Cloudflare records the address of the page without the part after a question mark (the query string), the page that linked to it, and your country, browser, operating system and type of device. Web Analytics sets no cookie and keeps nothing in your browser storage. Cloudflare does not use it to follow you from one website to another. Cloudflare keeps every page view for 7 days, then only a sample of about 10 percent. Cloudflare shows us the statistics of the last six months. Legal basis: legitimate interests, to see how the site is used and how fast it loads.';
+
+export const googleAnalytics =
+  "**Google Analytics, only if you accept it:** a bar on the site asks whether Google Analytics may run. Until you accept, the site loads nothing from Google. If you accept, the Google tag in your browser sends Google, which processes the data for us, the address and title of each page you view, the page you came from, and how long the page is open in front of you; when you scroll to the end of a page, follow a link to another website, download a file, start or send a form, or search the site; and your browser, operating system, device type, screen size and language. Google uses your IP address to work out your approximate location (country, region and city) and then discards it; it does not store the IP address. The tag sets two cookies on the site, _ga and _ga_<id>, which hold a random identifier to tell visits apart, for up to two years. Advertising features and Google signals are off, so the data is not used for advertising or joined with a Google account. Google keeps the data for **2 months**; totals in reports are kept longer. Legal basis: consent. You can withdraw it at any time with **Cookie settings** at the bottom of every page: the site then deletes the Google Analytics cookies and loads Google Analytics no more. Google's [browser add-on](https://tools.google.com/dlpage/gaoptout) blocks Google Analytics on every website.";
 
 export const terms = {
   updated: LEGAL_UPDATED,

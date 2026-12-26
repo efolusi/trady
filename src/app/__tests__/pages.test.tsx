@@ -139,7 +139,7 @@ describe('the legal pages', () => {
   })
 
   it.each(LOCALES)('name no Google Analytics on the privacy page, in %s', async (locale) => {
-    // The site runs no Google Analytics, so its copy of the base leaves that paragraph out.
+    // The site runs no Google Analytics, so its part does not list the base's googleAnalytics item.
     const { LegalPage: LegalDocument } = await import('@/components/site/LegalPage')
     const html = renderToStaticMarkup(<LegalDocument doc={LEGAL[locale].privacy} locale={locale} path="/privacy" />)
     expect(html).toContain('Web Analytics')

@@ -22,13 +22,11 @@ const BASE_COMMIT = '36a5e1210f00e1951cd7ae3181dc38491539212c'
 /**
  * SHA-256 of each file as efolusi/efolusi has it at BASE_COMMIT, without our header. Taken from the
  * files fetched from that commit, not from the copies here, so a copy that was edited or reformatted
- * fails. The two base texts leave out the googleAnalytics paragraph and its comment, because this site
- * runs no Google Analytics: their sums are of the fetched file with those lines cut and nothing else.
- * A new base commit changes these together with BASE_COMMIT.
+ * fails. A new base commit changes these together with BASE_COMMIT.
  */
 const BASE_SHA256: Record<string, string> = {
-  'legal-base-en.js': '3e4108459060696879d599b76083afd8d07f88bbcaeb0b3e84d61246bbd47754',
-  'legal-base-id.js': '47c3169d2b33005ca97c387e88c4351f5bfd29d8fe19f9ec970d1c6e805bc0af',
+  'legal-base-en.js': 'b9a2fc988d360612fd38016d72a311527740893c969548fbc3b1e319e40f4155',
+  'legal-base-id.js': '4c1974dad13f95bf1024a9c1535152831ae5cdbc67ad8c086680952cf2d824d6',
   'legal-compose.js': '2ba0085d8ab918555c37c781f7d9f71135dd963a508d1b509e69688121f53596',
   'legal-inline.js': 'a03aba067fe9df78873d2e5d7513aa3454235ed44658cc420bc71068d92a5deb',
 }
@@ -47,13 +45,6 @@ describe('the copies of the base text', () => {
   it.each(COPIES)('%s is the file of that commit, unchanged, under the header', (file) => {
     const body = readFileSync(`src/lib/${file}`, 'utf8').split('\n').slice(HEADER_LINES).join('\n')
     expect(createHash('sha256').update(body).digest('hex')).toBe(BASE_SHA256[file])
-  })
-
-  it.each(['legal-base-en.js', 'legal-base-id.js'])('%s says nothing about Google', (file) => {
-    // The site runs no Google Analytics, so the copy leaves out the base's paragraph about it.
-    const text = readFileSync(`src/lib/${file}`, 'utf8')
-    expect(text).toContain('Web Analytics')
-    expect(text).not.toMatch(/google/i)
   })
 
   it('the README names every copy, the licence that covers it, and where a change is made', () => {
