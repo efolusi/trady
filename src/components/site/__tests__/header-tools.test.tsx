@@ -34,6 +34,8 @@ const SHEETS = [...readFileSync(join(ROOT, 'src/components/RootDocument.tsx'), '
 const THEMES = ['light', 'dark'] as const
 // Both sides of the 860 and 1080 breakpoints, and the widths the standard names.
 const PHONE = [320, 390, 859]
+// The bar's tools from 860px up, in order; up to 1080px the menu button follows them.
+const DESKTOP_TOOLS = ['language', 'theme', 'GitHub', 'Download']
 const DESKTOP = [860, 1080, 1081, 1240, 1280, 1440]
 
 type Box = { w: number; h: number; top: number; radius: number; border: number; color: string; icon: number }
@@ -42,6 +44,7 @@ type Measure = {
   theme: Box
   gh: Box & { shown: boolean }
   gaps: number[]
+  tools: string[]
   bar: string[]
   logoWord: number
   edges: { content: [number, number]; left: number; right: number; navRight: number; toolsLeft: number }
@@ -67,6 +70,7 @@ const measure = (scope: string) => `(() => {
     theme: box(root.querySelector('.theme-btn')),
     gh: { ...box(gh), shown: shown(gh) },
     gaps: tools.slice(1).map((el, i) => el.getBoundingClientRect().left - tools[i].getBoundingClientRect().right),
+    tools: tools.map((el) => el.matches('.lang') ? 'language' : el.matches('.theme-btn') ? 'theme' : el.matches('a[href="${REPO_URL}"]') ? 'GitHub' : el.matches('.head-download') ? 'Download' : el.id || el.className),
     bar: inBar.map((el) => el.id || el.classList[0]),
     logoWord: document.querySelector('.site-header .logo > span:not(.logo-mark)').getBoundingClientRect().width,
     edges: {
@@ -129,10 +133,10 @@ describe.skipIf(!CHROME)('the header standard', () => {
         for (const width of DESKTOP) {
           await tab.view(width, theme)
           const at = `${locale} ${theme} ${width}px`
-          const { gh, theme: th, gaps, edges } = await tab.ev<Measure>(BAR)
+          const { gh, theme: th, gaps, tools, edges } = await tab.ev<Measure>(BAR)
           expect(gh.shown, `${at}: GitHub icon hidden`).toBe(true)
           sameBox(at, gh, th)
-          expect(gaps.length, `${at}: tools shown`).toBe(3)
+          expect(tools, `${at}: the tools`).toEqual(width <= 1080 ? [...DESKTOP_TOOLS, 'menu'] : DESKTOP_TOOLS)
           for (const g of gaps) expect(Math.abs(g - (gaps[0] as number)), `${at}: gaps ${gaps.join(', ')}`).toBeLessThanOrEqual(1)
           expect(edges.left, `${at}: past the left edge`).toBeGreaterThanOrEqual(edges.content[0] - 1)
           expect(edges.right, `${at}: past the right edge`).toBeLessThanOrEqual(edges.content[1] + 1)
@@ -167,20 +171,26 @@ describe.skipIf(!CHROME)('the header standard', () => {
         const tab = tabs.get(`${locale} ${theme}`) as Tab
         for (const width of [390, 1440]) {
           await tab.view(width, theme)
-          await tab.ev(`(() => {
+          const below = await tab.ev<number>(`(() => {
             const block = document.createElement('div')
             block.id = 'under'
-            Object.assign(block.style, { position: 'absolute', top: '0', left: '0', width: '50%', height: '3000px', background: '#000' })
+            Object.assign(block.style, { position: 'absolute', top: '0', left: '0', width: '50%', height: '3000px', background: '#f00' })
             document.body.append(block)
             scrollTo(0, 600)
+            return Math.ceil(document.querySelector('.site-header').getBoundingClientRect().bottom) + 20
           })()`)
-          // Five places across the header's top rows, where no control sits; the left two lie over the dark block.
+          const at = `${locale} ${theme} ${width}px`
+          // Five places across the header's top rows, where no control sits; the left three lie over the block. A sixth,
+          // under the header over the block, proves the samples are where the test thinks they are.
           const xs = [0.02, 0.2, 0.45, 0.7, 0.98].map((f) => Math.floor(width * f))
-          const colours = await tab.pixels(xs.map((x) => [x, 3] as const))
+          const colours = await tab.pixels([...xs.map((x) => [x, 3] as const), [xs[0] as number, below] as const])
           await tab.ev(`document.getElementById('under').remove(), scrollTo(0, 0)`)
-          const [first] = colours
-          for (const [i, c] of colours.entries())
-            for (const k of [0, 1, 2]) expect(Math.abs((c[k] ?? 0) - (first?.[k] ?? 0)), `${locale} ${theme} ${width}px: x ${xs[i]} reads ${c} against ${first}`).toBeLessThanOrEqual(2)
+          const probe = colours.pop() ?? [0, 0, 0]
+          expect(probe[0] > 200 && probe[1] < 60 && probe[2] < 60, `${at}: the block under the header reads ${probe}`).toBe(true)
+          for (const k of [0, 1, 2]) {
+            const channel = colours.map((c) => c[k] ?? 0)
+            expect(Math.max(...channel) - Math.min(...channel), `${at}: the ground reads ${colours.map((c) => `(${c})`).join(' ')} at x ${xs.join(', ')}`).toBeLessThanOrEqual(2)
+          }
         }
       })
     }

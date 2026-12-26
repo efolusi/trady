@@ -65,9 +65,10 @@ export class Tab {
   async pixels(points: ReadonlyArray<readonly [number, number]>): Promise<Array<[number, number, number]>> {
     const ys = points.map(([, y]) => y)
     const top = Math.min(...ys)
-    const [width, scrollX, scrollY] = await this.ev<[number, number, number]>('[document.documentElement.clientWidth, scrollX, scrollY]')
-    // The clip is in document coordinates: the viewport's place in the document is added.
-    const clip = { x: scrollX, y: scrollY + top, width: Math.ceil(width), height: Math.max(...ys) - top + 1, scale: 1 }
+    const width = Math.ceil(await this.ev<number>('document.documentElement.clientWidth'))
+    // The clip is taken in viewport coordinates: adding the scroll offset (as for document coordinates) sampled the
+    // page 600px under the header in CI.
+    const clip = { x: 0, y: top, width, height: Math.max(...ys) - top + 1, scale: 1 }
     const { data } = await this.send<{ data: string }>('Page.captureScreenshot', { format: 'png', clip })
     const png = readPng(Buffer.from(data, 'base64'))
     return points.map(([x, y]) => {
