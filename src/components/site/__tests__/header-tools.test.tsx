@@ -24,6 +24,8 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
 const { SiteShell } = await import('../SiteShell')
 
 const CHROME = chromePath()
+// A browser test waits on Chrome, which a busy machine slows past vitest's 5 s default.
+vi.setConfig({ testTimeout: 30_000 })
 const ROOT = process.cwd()
 // The stylesheets RootDocument imports, in its order, read from its own import lines so the two cannot drift.
 const SHEETS = [...readFileSync(join(ROOT, 'src/components/RootDocument.tsx'), 'utf8').matchAll(/^import '([^']+\.css)'$/gm)].map(([, spec = '']) =>
@@ -195,14 +197,70 @@ describe.skipIf(!CHROME)('the header standard', () => {
         await setMenu(tab, scope === '.mnav-tools')
         const at = `${width}px ${scope}`
         const tip = `getComputedStyle(document.querySelector('${scope} a[href="${REPO_URL}"]'), '::after')`
-        expect(await tab.ev<string>(`${tip}.visibility`), `${at}: shown at rest`).toBe('hidden')
+        expect(await tab.ev<string>(`${tip}.display`), `${at}: drawn at rest`).toBe('none')
         await tab.ev(`document.querySelector('${scope} .theme-btn').focus()`)
         for (const type of ['keyDown', 'keyUp']) await tab.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
         expect(await tab.ev<boolean>(`document.activeElement === document.querySelector('${scope} a[href="${REPO_URL}"]')`), `${at}: Tab from the theme button`).toBe(true)
-        expect(await tab.ev<string>(`${tip}.visibility`), `${at}: hidden on focus`).toBe('visible')
+        expect(await tab.ev<string>(`${tip}.display`), `${at}: not drawn on focus`).toBe('block')
         // Chrome gives the computed content of attr() either resolved or as written; data-tip holds the name either way.
         expect([`"${name}"`, 'attr(data-tip)'], `${at}: tooltip text`).toContain(await tab.ev<string>(`${tip}.content`))
         expect(await tab.ev<string>(`document.activeElement.dataset.tip`), `${at}: tooltip text`).toBe(name)
+        await tab.ev('document.activeElement.blur()')
+        await setMenu(tab, false)
+      }
+    })
+
+  for (const locale of LOCALES)
+    it(`never scrolls sideways on a phone, menu closed or open, at rest or with a tooltip shown, in ${locale}`, async () => {
+      const tab = tabs.get(`${locale} light`) as Tab
+      const tab1 = async () => {
+        for (const type of ['keyDown', 'keyUp']) await tab.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 })
+      }
+      const page = () => tab.ev<{ scroll: number; client: number }>('({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth })')
+      // The focused control's tooltip box: the ::after is placed in the control's padding box, then moved by its translate.
+      const tipBox = () =>
+        tab.ev<{ name: string; display: string; left: number; right: number }>(`(() => {
+          const el = document.activeElement, s = getComputedStyle(el, '::after'), r = el.getBoundingClientRect()
+          const width = parseFloat(s.width), shift = s.translate.startsWith('-50%') ? -width / 2 : 0
+          const left = r.left + el.clientLeft + parseFloat(s.left) + shift
+          return { name: el.dataset.tip, display: s.display, left, right: left + width }
+        })()`)
+      for (const width of [320, 390, 430]) {
+        await tab.view(width, 'light')
+        const at = `${locale} ${width}px`
+        for (const open of [false, true]) {
+          await setMenu(tab, open)
+          const rest = await page()
+          expect(rest.scroll, `${at} menu ${open ? 'open' : 'closed'}, at rest: page width`).toBe(rest.client)
+        }
+        await setMenu(tab, false)
+        // The menu button: from the logo, Tab passes the bar's hidden links and tools.
+        await tab.ev(`document.querySelector('.site-header .logo').focus()`)
+        await tab1()
+        const shown = [await tipBox()]
+        const withMenuTip = await page()
+        expect(withMenuTip.scroll, `${at} menu button tooltip: page width`).toBe(withMenuTip.client)
+        await tab.ev('document.activeElement.blur()')
+        // The open menu's tools: from Download, Tab reaches language, theme and GitHub in turn.
+        await setMenu(tab, true)
+        await tab.ev(`document.querySelector('.mnav-download').focus()`)
+        for (let i = 0; i < 3; i++) {
+          await tab1()
+          shown.push(await tipBox())
+          const p = await page()
+          expect(p.scroll, `${at} ${shown.at(-1)?.name} tooltip: page width`).toBe(p.client)
+        }
+        expect(shown.map((t) => t.name), `${at}: focus order`).toEqual([
+          dictionaries[locale].menu.open,
+          dictionaries[locale === 'en' ? 'id' : 'en'].languageName,
+          dictionaries[locale].theme.toDark,
+          dictionaries[locale].githubSource,
+        ])
+        for (const t of shown) {
+          expect(t.display, `${at} ${t.name}: tooltip not drawn on focus`).toBe('block')
+          expect(t.left, `${at} ${t.name}: tooltip past the left of the screen`).toBeGreaterThanOrEqual(0)
+          expect(t.right, `${at} ${t.name}: tooltip past the right of the screen`).toBeLessThanOrEqual(width)
+        }
         await tab.ev('document.activeElement.blur()')
         await setMenu(tab, false)
       }

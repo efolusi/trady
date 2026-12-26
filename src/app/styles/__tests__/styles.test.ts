@@ -152,6 +152,19 @@ describe('the header standard', () => {
   })
 })
 
+describe('the focus tooltip of an icon-only control', () => {
+  it('is not drawn at rest, so it takes no room, and is drawn on keyboard focus', () => {
+    expect(rule(site, '.tip::after')).toContain('display:none')
+    expect(rule(site, '.tip::after')).not.toContain('visibility')
+    expect(rule(site, '.tip:focus-visible::after')).toBe('display:block')
+  })
+
+  it('ends at the menu button\'s end and starts at the first phone menu tool\'s start', () => {
+    expect(rule(site, '.menu-btn.tip::after')).toBe('inset-inline:auto 0;translate:none')
+    expect(rule(site, '.mnav-tools>.tip:first-child::after')).toBe('inset-inline:0 auto;translate:none')
+  })
+})
+
 describe('the home hero from 761 to 1080px', () => {
   it('ends the tool-call card before the clip card, so they never overlap', () => {
     expect(site).toContain('@media (min-width:761px) and (max-width:1080px){.hero-tool{width:calc(100% - 280px - 2 * var(--space-6) - var(--space-4))}}')
