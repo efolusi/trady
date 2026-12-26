@@ -112,3 +112,9 @@ describe('the plan matrix', () => {
     expect(css).toContain('.matrix-sec{--ef-feature-matrix-height:none}')
   })
 })
+
+describe('the free plan note', () => {
+  it('keeps its words together on one line', () => {
+    expect(css).toMatch(/\.plan \.price small\{[^}]*white-space:nowrap/)
+  })
+})
