@@ -42,7 +42,7 @@ export const PRICE =
  * plugin, invoice, email, podcast and error, and "ubah" for edit. One word per thing. "Pemberitahuan" stays for a notice.
  */
 export const WORD_FAULT =
-  /\b(berkas\w*|map|peramban|penjelajah|luring|pemakai|peladen|basis data|pangkalan data|pengaya|cadangan\w*|bekap|pulihkan|dipulihkan|memulihkan|faktur|surel|imel|\w*(?:s|ny)unting\w*|frasa sandi|siniar\w*|galat\w*)\b/i
+  /\b(berkas\w*|map|peramban|penjelajah|luring|pemakai|peladen|basis data|pangkalan data|pengaya|cadangan\w*|bekap|pulihkan|dipulihkan|memulihkan|faktur|surel|imel|\w*(?:s|ny)unting\w*|frasa sandi|siniar\w*|galat\w*|baris perintah)\b/i
 
 /**
  * A claim that Trady takes a live stream. v1.0.0 takes a recording file; a live source is coming soon. So a stream is
@@ -95,7 +95,11 @@ async function rendered(path: keyof typeof PAGES, locale: Locale) {
   return { html, title: typeof title === 'string' ? title : JSON.stringify(title) }
 }
 
-function expectReady(where: string, text: string, locale?: Locale) {
+// Legal text changes only with an explicit yes, so its older "baris perintah" is not held to the word list yet.
+const LEGAL_WAIT = /baris perintah/gi
+
+function expectReady(where: string, text: string, locale?: Locale, legal = false) {
+  if (legal) text = text.replace(LEGAL_WAIT, '')
   expect(text, where).not.toMatch(NOT_READY)
   expect(text, where).not.toMatch(PRICE)
   expect(liveClaims(text), where).toEqual([])
@@ -117,9 +121,9 @@ describe('words a visitor reads', () => {
   it.each(LOCALES)('Trady’s own part of the legal pages in %s says it neither', (locale) => {
     for (const kind of ['terms', 'privacy'] as const) {
       for (const [path, text] of strings(PARTS[locale][kind])) {
-        if (!BASE_IN_PART[locale].includes(text)) expectReady(`${locale} ${kind} ${path}`, text, locale)
+        if (!BASE_IN_PART[locale].includes(text)) expectReady(`${locale} ${kind} ${path}`, text, locale, true)
       }
-      expectReady(`${locale} ${kind} title`, LEGAL[locale][kind].meta.title, locale)
+      expectReady(`${locale} ${kind} title`, LEGAL[locale][kind].meta.title, locale, true)
     }
   })
 
@@ -165,11 +169,44 @@ describe('words a visitor reads', () => {
   })
 
   it('catches each Indonesian word the site does not use, and lets the right one and a notice through', () => {
-    for (const fault of ['berkas', 'Berkasnya', 'map pilihan', 'peramban', 'luring', 'basis data', 'pengaya', 'cadangan', 'pulihkan', 'faktur', 'surel', 'menyunting', 'frasa sandi', 'pemakai', 'siniar', 'galat', 'Galat 404', 'galatnya']) {
+    for (const fault of ['berkas', 'Berkasnya', 'map pilihan', 'peramban', 'luring', 'basis data', 'pengaya', 'cadangan', 'pulihkan', 'faktur', 'surel', 'menyunting', 'frasa sandi', 'pemakai', 'siniar', 'galat', 'Galat 404', 'galatnya', 'baris perintah', 'Program baris perintah']) {
       expect(fault).toMatch(WORD_FAULT)
     }
     for (const fine of ['file', 'filenya', 'folder', 'browser', 'backup', 'restore', 'offline', 'database', 'plugin', 'invoice', 'email', 'ubah', 'passphrase', 'Pemberitahuan privasi', 'pengguna', 'mapan', 'peta', 'podcast', 'error', 'kode error', 'kesalahan']) {
       expect(fine).not.toMatch(WORD_FAULT)
+    }
+  })
+})
+
+/**
+ * A product name in prose starts with a capital. Lower case stays where it is the code form: a command, a host, an
+ * address, a path, a file name. A name inside a host, address or path is let through by what stands around it.
+ */
+const LOWER_NAME = /(?<![\w./@~-])(trady|kongkow|efolusi)(?![\w-]|\.(?:com|efolusi))/g
+const COMMAND = /\btrady (?:source|transcript|moment|clip|style|engine|model|agent|schema|doctor|status)\b/g
+
+/** The page without its code: code spans, terminals, tool calls and the strip of commands. */
+function prose(html: string): string {
+  return visible(html.replace(/<(code|pre)\b[\s\S]*?<\/\1>|<span class="(?:ef-toolcall__label|ef-marquee__item)">[\s\S]*?<\/span>|<ul class="ef-marquee__list"[^>]*>[\s\S]*?<\/ul>/g, ' '))
+}
+
+// A code span and a link's target are not read as prose.
+const lowerNames = (text: string) => text.replace(/`[^`]*`|\]\([^)]*\)/g, ' ').replace(COMMAND, ' ').match(LOWER_NAME) ?? []
+
+describe('product names a visitor reads', () => {
+  it.each(LOCALES)('start with a capital in the dictionary and in Trady’s own legal text, in %s', (locale) => {
+    for (const [path, text] of [...strings(dictionaries[locale]), ...strings(PARTS[locale])]) {
+      // A section id is the anchor in the address, not text.
+      if (!path.endsWith('.id')) expect(lowerNames(text), `${locale} ${path}: ${text}`).toEqual([])
+    }
+  })
+
+  it.each(LOCALES)('start with a capital on every page, with its title, alt texts and pictures, in %s', async (locale) => {
+    for (const path of Object.keys(PAGES) as Array<keyof typeof PAGES>) {
+      const { html, title } = await rendered(path, locale)
+      // The download picture names the one file the archive becomes: the program's file name, on its chip and in its title.
+      const page = path === '/download' ? html.replace(/>trady<\/text>/g, '></text>').replace(/(file|menjadi satu file): trady\./g, '$1.') : html
+      expect(lowerNames(`${title}\n${prose(page)}`), `${locale} ${path || '/'}`).toEqual([])
     }
   })
 })

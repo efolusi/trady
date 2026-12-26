@@ -85,6 +85,15 @@ describe('what stays on screen while the page scrolls', () => {
   })
 })
 
+describe('a heading in a split section', () => {
+  it('has no bottom margin of its own: the grid gap is the space under it', () => {
+    const margins = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)]
+      .filter((m) => (m[1] ?? '').split(',').some((s) => s.trim() === '.split>.sec-head'))
+      .flatMap((m) => [...(m[2] ?? '').matchAll(/margin-bottom:([^;]+)/g)].map((d) => d[1]))
+    expect(margins).toEqual(['0'])
+  })
+})
+
 describe('the header', () => {
   it('sets the first menu link 32px from the logo: the bar gap and the menu margin add up to 32', () => {
     expect(rule(css, '.bar')).toContain('gap:var(--space-6)')

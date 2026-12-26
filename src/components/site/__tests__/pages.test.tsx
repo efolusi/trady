@@ -207,6 +207,12 @@ describe('a section heading', () => {
     expect(html).toMatch(stacked('ef-section-head', 'h-faq', 'div class="faq"'))
   })
 
+  it.each(LOCALES)('stands at the left edge above the demo, not centred, in %s', (locale) => {
+    const head = /<div class="ef-section-head"([^>]*)><h2 id="h-demo"/.exec(render('home', locale))
+    expect(head, 'no demo heading').not.toBeNull()
+    expect(head?.[1]).not.toContain('data-align="center"')
+  })
+
   it.each(LOCALES)('stands above the questions on the pricing page, in %s', (locale) => {
     expect(render('pricing', locale)).toMatch(stacked('sec-head', 'h-faq', 'div class="faq"'))
   })
