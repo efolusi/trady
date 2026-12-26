@@ -57,9 +57,16 @@ export class Tab {
         { name: 'prefers-reduced-motion', value: 'reduce' },
       ],
     })
-    const at = `matchMedia('(min-width:${width}px) and (max-width:${width}px)').matches`
+    // The viewport first: the media queries and the window both at the new width (innerWidth, not clientWidth, which
+    // a classic scrollbar narrows), then two frames, so style and layout are those of that width before any measure.
+    const at = `matchMedia('(min-width:${width}px) and (max-width:${width}px)').matches && innerWidth === ${width}`
     for (let i = 0; i < 100 && !(await this.ev<boolean>(at)); i++) await new Promise((r) => setTimeout(r, 20))
     if (!(await this.ev<boolean>(at))) throw new Error(`the page never saw the width ${width}px`)
+    await this.frames()
+  }
+  /** Resolves after the page has drawn two more frames. */
+  frames() {
+    return this.ev('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(1))))')
   }
   /** The colour [r, g, b] of each viewport pixel [x, y], read from one screenshot of the rows they span. */
   async pixels(points: ReadonlyArray<readonly [number, number]>): Promise<Array<[number, number, number]>> {

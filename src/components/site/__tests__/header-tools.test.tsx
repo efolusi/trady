@@ -38,6 +38,7 @@ const PHONE = [320, 390, 859]
 const DESKTOP_TOOLS = ['language', 'theme', 'GitHub', 'Download']
 const DESKTOP = [860, 1080, 1081, 1240, 1280, 1440]
 
+type Rect = { left: number; right: number; top: number; bottom: number }
 type Box = { w: number; h: number; top: number; radius: number; border: number; color: string; icon: number }
 type Measure = {
   lang: Box
@@ -171,22 +172,29 @@ describe.skipIf(!CHROME)('the header standard', () => {
         const tab = tabs.get(`${locale} ${theme}`) as Tab
         for (const width of [390, 1440]) {
           await tab.view(width, theme)
-          const below = await tab.ev<number>(`(() => {
+          // A red block from the top of the page, scrolled so it runs on under the sticky header; then, in one frame,
+          // the viewport rects of the header and the block, which the samples are taken from.
+          const { header, block } = await tab.ev<{ header: Rect; block: Rect }>(`new Promise((done) => {
             const block = document.createElement('div')
             block.id = 'under'
-            Object.assign(block.style, { position: 'absolute', top: '0', left: '0', width: '50%', height: '3000px', background: '#f00' })
+            Object.assign(block.style, { position: 'absolute', top: '0', left: '0', width: '50%', height: '3000px', background: '#f00', zIndex: '1' })
             document.body.append(block)
             scrollTo(0, 600)
-            return Math.ceil(document.querySelector('.site-header').getBoundingClientRect().bottom) + 20
-          })()`)
+            const rect = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom } }
+            requestAnimationFrame(() => requestAnimationFrame(() => done({ header: rect(document.querySelector('.site-header')), block: rect(block) })))
+          })`)
           const at = `${locale} ${theme} ${width}px`
           // Five places across the header's top rows, where no control sits; the left three lie over the block. A sixth,
-          // under the header over the block, proves the samples are where the test thinks they are.
-          const xs = [0.02, 0.2, 0.45, 0.7, 0.98].map((f) => Math.floor(width * f))
-          const colours = await tab.pixels([...xs.map((x) => [x, 3] as const), [xs[0] as number, below] as const])
+          // just under the header inside the block, proves the samples are where the test thinks they are.
+          const y = Math.floor(header.top) + 3
+          const xs = [0.02, 0.2, 0.45, 0.7, 0.98].map((f) => Math.floor(header.left + (header.right - header.left) * f))
+          const probe = [Math.floor(block.left) + 10, Math.ceil(header.bottom) + 20] as const
+          expect(probe[0] < block.right && probe[1] > block.top && probe[1] < block.bottom, `${at}: the sixth sample ${probe} outside the block`).toBe(true)
+          expect(header.top <= 0 && block.top < header.top, `${at}: the block is not under the header`).toBe(true)
+          const colours = await tab.pixels([...xs.map((x) => [x, y] as const), probe])
           await tab.ev(`document.getElementById('under').remove(), scrollTo(0, 0)`)
-          const probe = colours.pop() ?? [0, 0, 0]
-          expect(probe[0] > 200 && probe[1] < 60 && probe[2] < 60, `${at}: the block under the header reads ${probe}`).toBe(true)
+          const under = colours.pop() ?? [0, 0, 0]
+          expect(under[0] > 200 && under[1] < 60 && under[2] < 60, `${at}: the block under the header reads ${under}`).toBe(true)
           for (const k of [0, 1, 2]) {
             const channel = colours.map((c) => c[k] ?? 0)
             expect(Math.max(...channel) - Math.min(...channel), `${at}: the ground reads ${colours.map((c) => `(${c})`).join(' ')} at x ${xs.join(', ')}`).toBeLessThanOrEqual(2)
