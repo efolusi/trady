@@ -3,7 +3,7 @@
  * own output (lib/demo-run.ts), so the page and the clip cannot disagree; every other fact is the
  * released command line's (lib/cli-facts.ts). Text in backticks is drawn as code.
  */
-import { MAX_CLIP_SECONDS, MIN_CLIP_SECONDS, MODEL_SIZE_MB, STORE_CIPHER } from '@/lib/cli-facts'
+import { LATEST_RELEASE, MAX_CLIP_SECONDS, MCP_COMMAND, MIN_CLIP_SECONDS, MODEL_SIZE_MB, STORE_CIPHER } from '@/lib/cli-facts'
 import { clock, DEMO, DEMO_RECORDING, pickedMoment } from '@/lib/demo-run'
 import type { Locale } from '@/lib/i18n'
 
@@ -72,12 +72,12 @@ const en: HomeText = {
   watch: `Watch the ${clipSeconds} s clip`,
   proofFree: 'Free and open source, AGPL-3.0',
   numbersTitle: 'The demo, timed on a laptop',
-  numbersLede: 'Trady v1.0.0 on Apple silicon, from the file to a finished clip.',
+  numbersLede: `Trady ${DEMO.version} on Apple silicon, from the file to a finished clip.`,
   stats: [
     ['The recording', `${DEMO_RECORDING.file}, ${size}`],
     ['Seconds to transcribe', 'whisper.cpp, base model'],
     ['Seconds to cut and caption', 'ffmpeg with libass'],
-    ['Network calls', 'no network code in v1.0.0'],
+    ['Network calls', `no network code in ${LATEST_RELEASE}`],
   ],
   demoTitle: `The ${clipSeconds} second clip Trady cut from a ${total} recording`,
   demoLede: `Trady scored the stretch from 0:00 to ${end} at ${moment.score}, cut it, and burned in captions that fill with yellow as each word is spoken. This is that file.`,
@@ -107,13 +107,13 @@ const en: HomeText = {
   ],
   agentTitle: 'Your agent runs the same commands',
   agentLede: '`-o json` on any command, `TRADY_AGENT=1` so it never waits for a yes, and `trady schema` to learn the rest. One `trady agent skill install` teaches it.',
-  mcp: 'A local MCP server over the same commands.',
+  mcp: `A local MCP server over the same commands: \`${MCP_COMMAND}\`.`,
   threadLabel: 'An agent cuts a clip with Trady',
   you: 'You',
   yourAgent: 'Your agent',
   ask: `Cut the best moment out of ${DEMO_RECORDING.file}.`,
   privateTitle: 'The recording stays on your disk',
-  privateLede: 'Cutting, transcripts and captions never touch the network. In v1.0.0 there is no network code at all, and a test in the repository keeps it out. When links arrive, a link is fetched only when you give one. Ask it:',
+  privateLede: `Cutting, transcripts and captions never touch the network. In ${LATEST_RELEASE} there is no network code at all, and a test in the repository keeps it out. When links arrive, a link is fetched only when you give one. Ask it:`,
   points: [
     ['Sealed records', `Transcripts, moments and runs are kept in ~/.trady, sealed with ${STORE_CIPHER}.`],
     ['Two downloads, both yours to run', 'The installer and the speech model. Trady installs nothing by itself.'],
@@ -126,7 +126,7 @@ const en: HomeText = {
     ['What is Trady?', `Trady is a free, open-source command line that turns a long recording into short captioned clips on your own computer. It transcribes the talk with whisper.cpp, scores every ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} second stretch, and cuts the best ones with ffmpeg, burning in captions word by word. You or your AI agent run it.`],
     ['Does it cost anything, or need an account?', 'The command line is free, needs no account, and is open source under AGPL-3.0. For use AGPL-3.0 does not allow there is a commercial licence: see `COMMERCIAL_LICENSE.md` in the repository.'],
     ['Which systems does it run on?', `Trady is one file for macOS, Linux and Windows, each on amd64 and arm64. Install it with Homebrew, Scoop, the install script or a release archive. It also needs ffmpeg with libass, whisper-cli and a speech model of about ${MODEL_SIZE_MB} MB, which \`trady doctor\` names when one is missing.`],
-    ['Does my recording leave my computer?', `No. Trady cuts, transcribes and captions on your computer, and version 1.0.0 has no network code at all; \`trady doctor\` prints network: none. Its records of transcripts, moments and runs stay in ~/.trady, sealed with ${STORE_CIPHER}. Nothing is uploaded, and no account is needed.`],
+    ['Does my recording leave my computer?', `No. Trady cuts, transcribes and captions on your computer, and version ${LATEST_RELEASE.slice(1)} has no network code at all; \`trady doctor\` prints network: none. Its records of transcripts, moments and runs stay in ~/.trady, sealed with ${STORE_CIPHER}. Nothing is uploaded, and no account is needed.`],
     ['How is it different from a web clipping service?', 'A web clipping service asks you to upload the recording to its servers and finds moments its own way. Trady keeps the file on your computer, scores the transcript by cue words, questions, numbers and pace, lets you or your agent pick instead, and costs nothing under AGPL-3.0.'],
     ['What else do I install?', `ffmpeg (with libass to burn in captions), whisper-cli and the base model of about ${MODEL_SIZE_MB} MB. Trady downloads none of them; \`trady doctor\` prints the command for each one missing.`],
     ['Does it work with Indonesian recordings?', 'Yes. whisper.cpp detects the language by itself, and larger models are more accurate. The cue words of the moment scoring are English, but questions, numbers and speech pace still count.'],
@@ -148,12 +148,12 @@ const id: HomeText = {
   watch: `Tonton klip ${clipSeconds} detik`,
   proofFree: 'Gratis dan bersumber terbuka, AGPL-3.0',
   numbersTitle: 'Demonya, diukur di laptop',
-  numbersLede: 'Trady v1.0.0 di Apple silicon, dari file sampai klip jadi.',
+  numbersLede: `Trady ${DEMO.version} di Apple silicon, dari file sampai klip jadi.`,
   stats: [
     ['Rekamannya', `${DEMO_RECORDING.file}, ${size}`],
     ['Detik untuk transkripsi', 'whisper.cpp, model dasar'],
     ['Detik untuk memotong dan caption', 'ffmpeg dengan libass'],
-    ['Panggilan jaringan', 'tanpa kode jaringan di v1.0.0'],
+    ['Panggilan jaringan', `tanpa kode jaringan di ${LATEST_RELEASE}`],
   ],
   demoTitle: `Klip ${clipSeconds} detik yang dipotong Trady dari rekaman ${total}`,
   demoLede: `Trady memberi skor ${moment.score} pada bagian 0:00 sampai ${end}, memotongnya, lalu menyatukan caption yang terisi kuning saat tiap kata diucapkan. Inilah filenya.`,
@@ -183,13 +183,13 @@ const id: HomeText = {
   ],
   agentTitle: 'Agen Anda menjalankan perintah yang sama',
   agentLede: '`-o json` di perintah mana pun, `TRADY_AGENT=1` agar tidak menunggu konfirmasi, dan `trady schema` untuk mempelajari sisanya. Satu kali `trady agent skill install` sudah mengajarinya.',
-  mcp: 'Server MCP lokal untuk perintah yang sama.',
+  mcp: `Server MCP lokal untuk perintah yang sama: \`${MCP_COMMAND}\`.`,
   threadLabel: 'Agen memotong klip dengan Trady',
   you: 'Anda',
   yourAgent: 'Agen Anda',
   ask: `Potong momen terbaik dari ${DEMO_RECORDING.file}.`,
   privateTitle: 'Rekaman tetap di disk Anda',
-  privateLede: 'Pemotongan, transkrip, dan caption tidak pernah memakai jaringan. Di v1.0.0 sama sekali tidak ada kode jaringan, dan pengujian di repositori menjaganya tetap di luar. Saat tautan hadir, tautan hanya diambil jika Anda memberikannya. Tanyakan saja:',
+  privateLede: `Pemotongan, transkrip, dan caption tidak pernah memakai jaringan. Di ${LATEST_RELEASE} sama sekali tidak ada kode jaringan, dan pengujian di repositori menjaganya tetap di luar. Saat tautan hadir, tautan hanya diambil jika Anda memberikannya. Tanyakan saja:`,
   points: [
     ['Catatan tersegel', `Transkrip, momen, dan proses disimpan di ~/.trady, tersegel dengan ${STORE_CIPHER}.`],
     ['Dua unduhan, keduanya Anda jalankan sendiri', 'Skrip pemasangan dan model ucapan. Trady tidak memasang apa pun sendiri.'],
@@ -202,7 +202,7 @@ const id: HomeText = {
     ['Apa itu Trady?', `Trady adalah program command line gratis dan bersumber terbuka yang mengubah rekaman panjang menjadi klip pendek ber-caption di komputer Anda sendiri. Trady mentranskripsi ucapan dengan whisper.cpp, menilai setiap bagian ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik, lalu memotong yang terbaik dengan ffmpeg dan menyatukan caption kata demi kata. Anda atau agen AI Anda yang menjalankannya.`],
     ['Apakah Trady berbayar atau perlu akun?', 'Program command line Trady gratis, tanpa akun, dan bersumber terbuka di bawah AGPL-3.0. Untuk penggunaan yang tidak diizinkan AGPL-3.0 ada lisensi komersial: lihat `COMMERCIAL_LICENSE.md` di repositori.'],
     ['Di sistem apa Trady berjalan?', `Trady adalah satu file untuk macOS, Linux, dan Windows, masing-masing untuk amd64 dan arm64. Pasang lewat Homebrew, Scoop, skrip pemasangan, atau arsip rilis. Trady juga membutuhkan ffmpeg dengan libass, whisper-cli, dan model ucapan sekitar ${MODEL_SIZE_MB} MB; \`trady doctor\` menyebut yang belum ada.`],
-    ['Apakah rekaman saya keluar dari komputer?', `Tidak. Trady memotong, mentranskripsi, dan memberi caption di komputer Anda, dan versi 1.0.0 sama sekali tidak punya kode jaringan; \`trady doctor\` mencetak network: none. Catatan transkrip, momen, dan proses tetap di ~/.trady, tersegel dengan ${STORE_CIPHER}. Tidak ada yang diunggah, dan tidak perlu akun.`],
+    ['Apakah rekaman saya keluar dari komputer?', `Tidak. Trady memotong, mentranskripsi, dan memberi caption di komputer Anda, dan versi ${LATEST_RELEASE.slice(1)} sama sekali tidak punya kode jaringan; \`trady doctor\` mencetak network: none. Catatan transkrip, momen, dan proses tetap di ~/.trady, tersegel dengan ${STORE_CIPHER}. Tidak ada yang diunggah, dan tidak perlu akun.`],
     ['Apa bedanya dengan layanan klip berbasis web?', 'Layanan klip berbasis web meminta Anda mengunggah rekaman ke servernya dan mencari momen dengan caranya sendiri. Trady menyimpan file di komputer Anda, menilai transkrip dari kata kunci, pertanyaan, angka, dan tempo, membiarkan Anda atau agen Anda memilih sendiri, dan gratis di bawah AGPL-3.0.'],
     ['Apa lagi yang perlu dipasang?', `ffmpeg (dengan libass agar caption menyatu), whisper-cli, dan model dasar sekitar ${MODEL_SIZE_MB} MB. Trady tidak mengunduh satu pun; \`trady doctor\` menulis perintah untuk tiap yang kurang.`],
     ['Apakah rekaman berbahasa Indonesia bisa?', 'Bisa. whisper.cpp mengenali bahasanya sendiri, dan model yang lebih besar lebih akurat. Kata kunci penilaian momen masih berbahasa Inggris, tetapi pertanyaan, angka, dan tempo bicara tetap dihitung.'],

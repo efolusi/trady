@@ -1,5 +1,5 @@
-/** The words of the download page: the four ways to install v1.0.0 and what else it needs. */
-import { MODEL_SIZE_MB } from '@/lib/cli-facts'
+/** The words of the download page: the four ways to install the newest release and what else it needs. */
+import { LATEST_RELEASE, MODEL_SIZE_MB } from '@/lib/cli-facts'
 import type { Locale } from '@/lib/i18n'
 
 export interface DownloadText {
@@ -24,7 +24,7 @@ export interface DownloadText {
 
 const en: DownloadText = {
   h1: 'Download Trady',
-  lede: 'One file, free and open source under AGPL-3.0. Version 1.0.0, released on 22 December 2026, checked against its checksums before it is installed.',
+  lede: `One file, free and open source under AGPL-3.0. Version ${LATEST_RELEASE.slice(1)}, released on 26 December 2026, checked against its checksums before it is installed.`,
   osTitle: 'Pick your system',
   mac: 'Homebrew installs the release archive and checks its SHA-256.',
   linux: 'The script installs the newest release only when the download matches checksums.txt.',
@@ -47,7 +47,7 @@ const en: DownloadText = {
 
 const id: DownloadText = {
   h1: 'Unduh Trady',
-  lede: 'Satu file, gratis dan bersumber terbuka di bawah AGPL-3.0. Versi 1.0.0, dirilis 22 Desember 2026, diperiksa dengan checksum-nya sebelum dipasang.',
+  lede: `Satu file, gratis dan bersumber terbuka di bawah AGPL-3.0. Versi ${LATEST_RELEASE.slice(1)}, dirilis 26 Desember 2026, diperiksa dengan checksum-nya sebelum dipasang.`,
   osTitle: 'Pilih sistem Anda',
   mac: 'Homebrew memasang arsip rilis dan memeriksa SHA-256-nya.',
   linux: 'Skrip memasang rilis terbaru hanya jika unduhan cocok dengan checksums.txt.',

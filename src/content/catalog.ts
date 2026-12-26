@@ -1,12 +1,13 @@
 /**
  * The trady catalog, as a matrix: each row is a part of the product, each cell one thing in it, each with its state:
- * `today` (in the released v1.0.0, "Available now") or `soon` ("Coming soon"). A change of scope is one edit here:
- * the home page and the pricing page read this file.
+ * `today` (in the released command line, LATEST_RELEASE in lib/cli-facts, "Available now") or `soon` ("Coming
+ * soon"). A change of scope is one edit here: the home page and the pricing page read this file.
  *
  * `src` names where a cell available now is held to: `plan:<part>` is docs/plan.md of sgnd/trady on main,
- * `cli:<file>` the released code of sgnd/trady v1.0.0, `release` its release assets; a cell coming soon names the
- * part of the plan, or the product scope of 2026-12-23, it rests on.
+ * `cli:<file>` the released code of sgnd/trady at CHECKED_COMMIT, `release` its release assets; a cell coming soon
+ * names the part of the plan, or the product scope of 2026-12-23, it rests on.
  */
+import { LATEST_RELEASE, MCP_COMMAND, VERTICAL_HEIGHT, VERTICAL_WIDTH } from '@/lib/cli-facts'
 import type { GlyphName } from '@/lib/glyphs'
 import type { Status } from '@/lib/i18n'
 
@@ -35,6 +36,8 @@ export const ROWS: CatalogRow[] = [
     cells: [
       { s: 'today', icon: 'captions', tone: '', en: 'Horizontal 16:9, captions word by word', id: 'Horizontal 16:9, caption kata demi kata', den: 'One MP4 per moment at the recording\u2019s own size; each word fills with yellow as it is spoken.', did: 'Satu MP4 per momen dengan ukuran rekamannya; tiap kata terisi kuning saat diucapkan.', src: 'plan:Works today; cli:internal/media/style.go' },
       { s: 'today', icon: 'file-text', tone: '', en: 'Captions as a file', id: 'Caption sebagai file', den: '`--captions file` writes an .srt beside each clip instead of burning it in.', did: '`--captions file` menulis .srt di samping tiap klip, tidak disatukan.', src: 'cli:internal/cli/table.go (clip create --captions burn|file|off)' },
+      { s: 'today', icon: 'smartphone', tone: '', en: 'Vertical 9:16, from the middle or over a blur', id: 'Vertikal 9:16, dari bagian tengah atau di atas latar buram', den: `\`--frame crop\` fills ${VERTICAL_WIDTH} × ${VERTICAL_HEIGHT} from the middle of the picture; \`--frame blur\` puts the whole picture over a blurred copy of itself.`, did: `\`--frame crop\` mengisi ${VERTICAL_WIDTH} × ${VERTICAL_HEIGHT} dari bagian tengah gambar; \`--frame blur\` menaruh seluruh gambar di atas salinannya yang diburamkan.`, src: 'cli:internal/media/frame.go (crop, blur, 1080x1920), internal/cli/table.go (clip create --frame original|crop|blur)' },
+      { s: 'today', icon: 'code', tone: '', en: 'A JSON file beside each clip', id: 'File JSON di samping tiap klip', den: 'It says what the clip is: the recording, the times, the moment, the frame, the captions and the words spoken. `--sidecar off` writes none.', did: 'Isinya menjelaskan klip itu: rekaman, waktu, momen, bingkai, caption, dan kata yang diucapkan. `--sidecar off` tidak menulisnya.', src: 'cli:internal/cli/table.go (clip create --sidecar on|off)' },
       { s: 'soon', icon: 'smartphone', tone: 'sand', en: 'Vertical 9:16 that follows the speaker', id: 'Vertikal 9:16 yang mengikuti pembicara', den: 'A crop that tracks the face of the person talking, on your computer.', did: 'Potongan yang mengikuti wajah orang yang sedang bicara, di komputer Anda.', src: 'plan:Comes next' },
       { s: 'soon', icon: 'sliders-horizontal', tone: 'sand', en: 'Templates and caption styles', id: 'Templat dan gaya caption', den: 'Your own look, saved by name, at the start or end of every clip.', did: 'Tampilan Anda sendiri, disimpan dengan nama, di awal atau akhir setiap klip.', src: 'plan:Comes next' },
       { s: 'soon', icon: 'layers', tone: 'sand', en: 'Motion graphics', id: 'Grafik gerak', den: 'Title card, quote, name bar, audiogram, list and counter, rendered with ffmpeg.', did: 'Kartu judul, kutipan, name bar, audiogram, daftar, dan penghitung, dirender dengan ffmpeg.', src: 'plan:Comes next' },
@@ -50,7 +53,7 @@ export const ROWS: CatalogRow[] = [
   {
     key: 'runs', icon: 'laptop', en: 'Where it runs', id: 'Tempat berjalan',
     cells: [
-      { s: 'today', icon: 'laptop', tone: '', en: 'Your computer', id: 'Komputer Anda', den: 'One file for macOS, Linux and Windows, each on amd64 and arm64, from Homebrew, Scoop, the install script or the archives. No account.', did: 'Satu file untuk macOS, Linux, dan Windows, masing-masing untuk amd64 dan arm64, lewat Homebrew, Scoop, skrip pemasangan, atau arsip. Tanpa akun.', src: 'plan:Works today; release v1.0.0 assets: darwin, linux and windows, each amd64 and arm64' },
+      { s: 'today', icon: 'laptop', tone: '', en: 'Your computer', id: 'Komputer Anda', den: 'One file for macOS, Linux and Windows, each on amd64 and arm64, from Homebrew, Scoop, the install script or the archives. No account.', did: 'Satu file untuk macOS, Linux, dan Windows, masing-masing untuk amd64 dan arm64, lewat Homebrew, Scoop, skrip pemasangan, atau arsip. Tanpa akun.', src: `plan:Works today; release ${LATEST_RELEASE} assets: darwin, linux and windows, each amd64 and arm64` },
       { s: 'soon', icon: 'monitor', tone: 'sand', en: 'Mac, iPhone and iPad apps', id: 'Aplikasi Mac, iPhone, dan iPad', den: 'Pick moments while you watch and drag captions into place.', did: 'Pilih momen sambil menonton dan geser caption ke tempatnya.', src: 'plan:Paid plan' },
       { s: 'soon', icon: 'cloud', tone: 'sand', en: 'Rendering on our computers', id: 'Render di komputer kami', den: 'For a laptop too slow for a long recording. Nothing is sent unless you send it.', did: 'Untuk laptop yang terlalu lambat. Tidak ada yang terkirim kecuali Anda mengirimnya.', src: 'plan:Paid plan' },
     ],
@@ -60,7 +63,7 @@ export const ROWS: CatalogRow[] = [
     cells: [
       { s: 'today', icon: 'code', tone: '', en: 'JSON on every command', id: 'JSON di setiap perintah', den: '`-o json`, `TRADY_AGENT=1` and `trady schema` with every exit and error code.', did: '`-o json`, `TRADY_AGENT=1`, dan `trady schema` dengan semua kode keluar dan kode error.', src: 'plan:Works today' },
       { s: 'today', icon: 'bot', tone: '', en: 'A skill for four agents', id: 'Skill untuk empat agen', den: '`trady agent skill install` teaches Claude Code, Codex, Cursor and Gemini CLI.', did: '`trady agent skill install` mengajari Claude Code, Codex, Cursor, dan Gemini CLI.', src: 'plan:Works today' },
-      { s: 'soon', icon: 'plug', tone: 'sand', en: 'A local MCP server', id: 'Server MCP lokal', den: 'The same commands over MCP, on your computer.', did: 'Perintah yang sama lewat MCP, di komputer Anda.', src: 'plan:Comes next' },
+      { s: 'today', icon: 'plug', tone: '', en: 'A local MCP server', id: 'Server MCP lokal', den: `\`${MCP_COMMAND}\` serves the same commands as MCP tools on stdin and stdout, with no port.`, did: `\`${MCP_COMMAND}\` menyajikan perintah yang sama sebagai tool MCP lewat stdin dan stdout, tanpa port.`, src: 'plan:Works today; cli:internal/cli/table.go (agent mcp start)' },
     ],
   },
 ];

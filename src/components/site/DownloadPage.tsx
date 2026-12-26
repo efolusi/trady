@@ -1,5 +1,5 @@
 /**
- * The download page: the four ways to install v1.0.0 (Homebrew, the install script, Scoop, the archives), what
+ * The download page: the four ways to install the newest release (Homebrew, the install script, Scoop, the archives), what
  * else it needs, and the check. The three system cards are of even height, and the install script's whole
  * `curl` line shows: it wraps at its spaces and after each `/` of its address, never inside a word or at the
  * hyphen of a flag (nowrap spans, plain hyphens, so a hand copy runs), and the box grows; nothing scrolls the end out of sight.

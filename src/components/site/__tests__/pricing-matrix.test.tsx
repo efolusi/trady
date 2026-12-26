@@ -61,7 +61,9 @@ describe('the plan matrix on the pricing page', () => {
     expect(row(html, L ? 'Momen bernilai' : 'Scored moments')).toEqual([yes, yes])
     expect(row(html, L ? 'Aplikasi Mac, iPhone, dan iPad' : 'Mac, iPhone and iPad apps')).toEqual([no, soon])
     expect(row(html, L ? 'Render di komputer kami' : 'Rendering on our computers')).toEqual([no, soon])
-    expect(row(html, L ? 'Server MCP lokal' : 'A local MCP server')).toEqual([soon, soon])
+    expect(row(html, L ? 'Server MCP lokal' : 'A local MCP server')).toEqual([yes, yes])
+    expect(row(html, L ? 'File JSON di samping tiap klip' : 'A JSON file beside each clip')).toEqual([yes, yes])
+    expect(row(html, L ? 'Vertikal 9:16 yang mengikuti pembicara' : 'Vertical 9:16 that follows the speaker')).toEqual([soon, soon])
     expect(row(html, L ? 'Tautan dari YouTube' : 'A link from YouTube')).toEqual([soon, soon])
   })
 

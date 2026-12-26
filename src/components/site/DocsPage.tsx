@@ -1,4 +1,4 @@
-/** The docs page: the quick start, the guides on GitHub, every command of v1.0.0, and what an agent reads. */
+/** The docs page: the quick start, the guides on GitHub, every command of the newest release, and what an agent reads. */
 import { COMMAND_ROWS, DOCS } from '@/content/docs'
 import { dictionaries, type Locale } from '@/lib/i18n'
 import { docsArticle } from '@/lib/search'
