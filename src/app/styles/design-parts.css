@@ -4,7 +4,7 @@
    Loaded after Meridian (which sits in @layer meridian), so these win. */
 
 /* Values the design sets where Meridian's part has another: type of section heads, cards, badges, post cards and the
-   thread; the tool call's rows; the stat; the marquee's item and edge. */
+   thread; the tool call's rows; the stat. */
 .ef-section-head{max-width:720px;margin-bottom:var(--head-gap)}
 .ef-section-head__title{font-size:clamp(var(--text-3xl),3.4vw,var(--text-5xl));font-weight:700;line-height:1.1;letter-spacing:-.02em}
 .ef-section-head__lede{line-height:1.65}
@@ -29,11 +29,6 @@
 .ef-toolcall__val{overflow-wrap:anywhere}
 .ef-stat__label{font-weight:var(--weight-medium)}
 .ef-stat__value{font-weight:var(--weight-semibold);letter-spacing:-.01em}
-.ef-marquee{border-block:1px solid var(--border-default)}
-.ef-marquee__list{clip-path:inset(50%)}
-.ef-marquee__viewport{mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.ef-marquee__item{font-weight:var(--weight-medium);letter-spacing:.06em}
-.ef-marquee__item::after{width:4px;height:4px;background:var(--hl-ink)}
 @media (prefers-reduced-motion:reduce){.ef-thread[data-animate] .ef-thread__msg{animation:none}}
 
 /* Rules Meridian's parts do not have: the section tones' buttons, focus ring and lede; a linked feature card's lift;
@@ -76,7 +71,6 @@
 .ef-toolcall__body{display:block}
 .ef-toolcall__val{color:var(--text-primary)}
 .ef-postcard__meta{max-width:none}
-.ef-marquee__list{margin:-1px}
 .ef-badge{border-width:1px;border-style:solid}
 .ef-badge--success{border-color:transparent}
 .ef-feature-card__body{margin-top:calc(var(--space-2) - var(--space-4))}
@@ -88,5 +82,3 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface-brand:#3A2418;--text-on-brand:#F4E9D2;--text-on-brand-muted:rgba(244,233,210,.75);--surface-stage:#2A1D15;--status-success-bg:#1C2B1F;--status-success-text:#5FB86E;--shadow-xl:0 0 0 1px #3A322A,0 24px 64px rgba(0,0,0,.5);--tone-band-dark-fill:#3A2418}}
 :root[data-theme="dark"]{--surface-brand:#3A2418;--text-on-brand:#F4E9D2;--text-on-brand-muted:rgba(244,233,210,.75);--surface-stage:#2A1D15;--status-success-bg:#1C2B1F;--status-success-text:#5FB86E;--shadow-xl:0 0 0 1px #3A322A,0 24px 64px rgba(0,0,0,.5);--tone-band-dark-fill:#3A2418}
 
-/* The strip of commands shows them as they are typed, lowercase (Meridian's Marquee sets capitals). */
-.ef-marquee__item{text-transform:none}

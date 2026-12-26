@@ -10,7 +10,7 @@ import { DEMO_CAPTION, DEMO_CLIP } from '../../../lib/demo-run'
  */
 const dir = join(process.cwd(), 'src/app/styles')
 const read = (f: string) => readFileSync(join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
-const meridian = ['marketing/Marquee.css', 'marketing/Thread.css', 'marketing/Reveal.css', 'marketing/Counter.css'].map((f) =>
+const meridian = ['marketing/Thread.css', 'marketing/Reveal.css', 'marketing/Counter.css'].map((f) =>
   readFileSync(join(process.cwd(), 'node_modules/@efolusi/meridian', f), 'utf8'),
 )
 const css = [...meridian, ...['base.css', 'design-parts.css', 'home.css', 'site.css'].map(read)].join('\n')
@@ -58,23 +58,15 @@ describe('motion comes to rest', () => {
     expect(seconds(dur ?? '99s') * Number(count)).toBeLessThanOrEqual(5)
   })
 
-  it('stands the strip of commands still, and moves it only under the pointer or by hand', () => {
-    expect(rule(site, '.ef-marquee__track')).toBe('animation-play-state:paused')
-    expect(site).toMatch(/@media \(hover:hover\)\{\.ef-marquee:hover \.ef-marquee__track\{animation-play-state:running\}\}/)
-    expect(rule(site, '.ef-marquee__viewport')).toContain('overflow-x:auto')
-  })
-
   it('loops nothing forever in the site’s own rules once site.css is applied', () => {
-    // The only infinite animation left is the marquee's track, which stands paused unless pointed at.
     const infinite = [...css.matchAll(/([^{}]+)\{[^}]*animation:[^;}]*infinite[^}]*\}/g)].map((m) => (m[1] ?? '').trim())
-    for (const selector of infinite) expect(['.karaoke span::after', '.ef-marquee__track'], selector).toContain(selector)
+    for (const selector of infinite) expect(['.karaoke span::after'], selector).toContain(selector)
   })
 
   it('shows the finished frame under reduced motion', () => {
     // No rule gives some words of the caption line another fill than their own rest point.
     expect(css).not.toMatch(/\.karaoke span:nth-child\([^)]*\)::after\{[^}]*clip-path/)
     expect(site).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\.karaoke\.run span::after\{animation:none\}\.ef-stage\.run \.flow-line\{animation:none\}\}/)
-    expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\{[\s\S]*?\.ef-marquee__track\{animation:none\}/)
   })
 })
 
@@ -128,12 +120,6 @@ describe('the header above 1080px', () => {
     expect(css).toContain('@media (max-width:1080px){.nav-links{display:none}.menu-btn{display:inline-grid}.hide-s{display:none}}')
     expect(css).not.toMatch(/min-width:1081px\)[^{]*\{[^}]*\.nav-links\{display:none\}/)
     expect(css).not.toMatch(/btn-secondary\.hide-s\{display:none\}/)
-  })
-})
-
-describe('the strip of commands', () => {
-  it('shows the commands lowercase, as they are typed', () => {
-    expect(read('design-parts.css')).toContain('.ef-marquee__item{text-transform:none}')
   })
 })
 

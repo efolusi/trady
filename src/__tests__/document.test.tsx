@@ -80,7 +80,7 @@ describe('the stylesheets, for a page without JavaScript', () => {
     // Allowed otherwise: text kept for a screen reader only, the counter's final value (its live twin shows the
     // same number), a closed phone menu, the sun glyph of the theme switch and the focus tooltip of an icon-only
     // control (its text is the control's own aria-label).
-    const allowed = /^(\.m-enter|html\.js|\.js |\[data-reveal="pending"\]|\.ef-counter\[data-done\] |\.visually-hidden|\.skip-link|\.ef-counter__final|\.theme-btn \.i-sun|\.tip::after|\.copy \.i-done|\.player-play \.i-pause|\.player:has|\.karaoke span::after|\.copy\.done|\.ef-marquee__list|\.state)/
+    const allowed = /^(\.m-enter|html\.js|\.js |\[data-reveal="pending"\]|\.ef-counter\[data-done\] |\.visually-hidden|\.skip-link|\.ef-counter__final|\.theme-btn \.i-sun|\.tip::after|\.copy \.i-done|\.player-play \.i-pause|\.player:has|\.karaoke span::after|\.copy\.done|\.state)/
     const hiding = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)]
       .filter(([, , body]) => /(^|;)\s*(opacity:0(;|$)|visibility:hidden)/.test(body ?? ''))
       .flatMap(([, selectors]) => (selectors ?? '').split(',').map((s) => s.trim()))

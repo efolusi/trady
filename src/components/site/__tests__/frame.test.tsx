@@ -95,7 +95,7 @@ describe('the header', () => {
   it('has no button that starts or pauses motion, on any page', () => {
     for (const locale of LOCALES) {
       const html = frame(locale)
-      expect(html).not.toMatch(/class="[^"]*\bpause\b|ef-marquee__pause|aria-pressed/)
+      expect(html).not.toMatch(/class="[^"]*\bpause\b|aria-pressed/)
     }
   })
 })

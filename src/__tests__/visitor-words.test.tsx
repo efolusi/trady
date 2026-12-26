@@ -181,9 +181,9 @@ describe('words a visitor reads', () => {
 const LOWER_NAME = /(?<![\w./@~-])(trady|kongkow|efolusi)(?![\w-]|\.(?:com|efolusi))/g
 const COMMAND = /\btrady (?:source|transcript|moment|clip|style|engine|model|agent|schema|doctor|status)\b/g
 
-/** The page without its code: code spans, terminals, tool calls and the strip of commands. */
+/** The page without its code: code spans, terminals and tool calls. */
 function prose(html: string): string {
-  return visible(html.replace(/<(code|pre)\b[\s\S]*?<\/\1>|<span class="(?:ef-toolcall__label|ef-marquee__item)">[\s\S]*?<\/span>|<ul class="ef-marquee__list"[^>]*>[\s\S]*?<\/ul>/g, ' '))
+  return visible(html.replace(/<(code|pre)\b[\s\S]*?<\/\1>|<span class="ef-toolcall__label">[\s\S]*?<\/span>/g, ' '))
 }
 
 // A code span and a link's target are not read as prose.

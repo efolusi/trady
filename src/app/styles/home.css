@@ -156,7 +156,7 @@
 /* states page */
 .state-card{width:260px;min-height:0}
 .state-rail{display:flex}.state-rail .rail-step{width:340px}
-.rail-step.is-focus,.ef-marquee__pause.is-focus{outline:2px solid var(--focus-ring-color);outline-offset:2px}
+.rail-step.is-focus{outline:2px solid var(--focus-ring-color);outline-offset:2px}
 .state-rail::before{display:none}
 
 .ef-hero__proof .pf{display:inline-flex;align-items:center;gap:var(--space-2)}
@@ -263,7 +263,6 @@
 @media (prefers-reduced-motion:reduce){.karaoke span::after{animation:none}}
 
 /* states page */
-.state .ef-marquee__pause{display:inline-flex;border:1px solid var(--border-default)}
 .player.mini .player-play{top:var(--space-3);bottom:auto}
 .kongkow-tone{background:#237A42;border-color:#237A42;color:#FFFFFF}
 .kongkow-tone .ef-feature-card__icon{border-radius:var(--radius-full);background:#1B5F33;color:#FFFFFF}
