@@ -9,9 +9,9 @@
  */
 import { type CatalogCell, ROWS } from '@/content/catalog'
 import { Bubble, BubbleContent } from '@efolusi/meridian/ai/Bubble.js'
-import { CAPTION_WORDS, FLOW_COMMANDS, HOME, MARQUEE_COMMANDS } from '@/content/home'
+import { FLOW_COMMANDS, HOME, MARQUEE_COMMANDS } from '@/content/home'
 import { BREW_INSTALL_COMMAND, NETWORK_LINE, REPO_URL } from '@/lib/cli-facts'
-import { DEMO, DEMO_CLIP, DEMO_RECORDING, pickedMoment, RAW } from '@/lib/demo-run'
+import { DEMO, DEMO_CAPTION, DEMO_CLIP, DEMO_RECORDING, pickedMoment, RAW } from '@/lib/demo-run'
 import { dictionaries, type Locale, pageHref } from '@/lib/i18n'
 import { homeRecords } from '@/lib/search'
 import { Brand, brandName, Cmd, EfBadge, Glyph, Pic, Prompt, Term, Text, Version, Words } from './parts'
@@ -236,10 +236,10 @@ export function HomePage({ locale }: { locale: Locale }) {
                 <span className="player-time t-num">{clockOf(end)}</span>
               </div>
               <div className="card-row centre-row">
-                <div className="karaoke" role="img" aria-label={CAPTION_WORDS.join(' ')}>
-                  {CAPTION_WORDS.map((w) => (
-                    <span data-w={w} aria-hidden="true" key={w}>
-                      {w}
+                <div className="karaoke" role="img" aria-label={DEMO_CAPTION.map((c) => c.word).join(' ')}>
+                  {DEMO_CAPTION.map((c) => (
+                    <span data-w={c.word} aria-hidden="true" key={c.word}>
+                      {c.word}
                     </span>
                   ))}
                 </div>

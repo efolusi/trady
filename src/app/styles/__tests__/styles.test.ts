@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { DEMO_CAPTION, DEMO_CLIP } from '../../../lib/demo-run'
 
 /**
  * What the stylesheets promise, read from the CSS as the browser gets it (the files in the order RootDocument
@@ -24,9 +25,10 @@ function rule(source: string, selector: string): string {
 const seconds = (value: string) => (value.endsWith('ms') ? Number.parseFloat(value) / 1000 : Number.parseFloat(value))
 
 describe('motion comes to rest', () => {
-  it('shows the caption line finished at rest, and fills it once, ending within 5 seconds', () => {
+  it('rests the caption line at the poster frame, and fills it once, ending there within 5 seconds', () => {
     expect(rule(site, '.karaoke span::after')).toContain('animation:none')
-    expect(rule(site, '.karaoke span::after')).toContain('clip-path:inset(0 0 0 0)')
+    expect(rule(site, '.karaoke span::after')).toContain('clip-path:inset(0 var(--rest,0) 0 0)')
+    expect(css).toMatch(/@keyframes fill\{[\s\S]*?100%\{clip-path:inset\(0 var\(--rest,0\) 0 0\)\}\}/)
     const run = rule(site, '.karaoke.run span::after')
     expect(run).toContain('animation-iteration-count:1')
     expect(run).toContain('animation-fill-mode:both')
@@ -34,6 +36,20 @@ describe('motion comes to rest', () => {
     const delays = [...css.matchAll(/\.karaoke span:nth-child\(\d\)::after\{animation-delay:([\d.]+m?s)\}/g)].map((m) => seconds(m[1] ?? '0'))
     expect(delays.length).toBeGreaterThan(0)
     expect(Math.max(0, ...delays) + duration).toBeLessThanOrEqual(5)
+  })
+
+  it('fills each word of the resting caption line as far as the poster frame has it', () => {
+    // Read off the poster itself: "So what ch" is yellow, so "changed," is under a third filled.
+    const rests = DEMO_CAPTION.map(({ from, to }, i) => {
+      const filled = Math.min(1, Math.max(0, (DEMO_CLIP.posterSec - from) / (to - from)))
+      const own = new RegExp(`\\.karaoke span:nth-child\\(${i + 1}\\)\\{--rest:([\\d.]+)%\\}`).exec(site)?.[1]
+      expect(Number(own ?? 0), `word ${i + 1}`).toBeCloseTo((1 - filled) * 100, 1)
+      return filled
+    })
+    expect(rests.slice(0, 2)).toEqual([1, 1])
+    expect(rests[2]).toBeGreaterThan(0)
+    expect(rests[2]).toBeLessThan(1 / 3)
+    expect(rests[3]).toBe(0)
   })
 
   it('runs the dashes of a picture a few times and stops within 5 seconds', () => {
@@ -55,8 +71,8 @@ describe('motion comes to rest', () => {
   })
 
   it('shows the finished frame under reduced motion', () => {
-    // Every word of the caption line stands yellow, the last one too.
-    expect(site).toContain('@media (prefers-reduced-motion:reduce){.karaoke span:nth-child(n)::after{clip-path:inset(0 0 0 0)}}')
+    // No rule gives some words of the caption line another fill than their own rest point.
+    expect(css).not.toMatch(/\.karaoke span:nth-child\([^)]*\)::after\{[^}]*clip-path/)
     expect(site).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\.karaoke\.run span::after\{animation:none\}\.ef-stage\.run \.flow-line\{animation:none\}\}/)
     expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\{[\s\S]*?\.ef-marquee__track\{animation:none\}/)
   })

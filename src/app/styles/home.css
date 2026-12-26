@@ -247,9 +247,6 @@
 /* the caption as highlight burns it in v1.0.0: one line, 6% of the frame's height (3.4% of its width), 8% above the
    bottom edge, under the figure */
 .scene .cap,.player .cap{font-size:3.4cqw;bottom:6%}
-/* the same moment in every still: "So what changed," spoken (yellow), "honestly," in progress (white) */
-@media (prefers-reduced-motion:reduce){.karaoke span:nth-child(-n+3)::after{clip-path:inset(0 0 0 0)}.karaoke span:nth-child(4)::after{clip-path:inset(0 100% 0 0)}}
-.paused .karaoke span:nth-child(-n+3)::after{clip-path:inset(0 0 0 0)}
 
 /* terminals wrap at spaces again (hyphens are non-breaking in their text), a token wider than the box scrolls */
 .term pre,.hero-term pre{white-space:pre-wrap;overflow-wrap:normal;word-break:normal;overflow-x:auto}

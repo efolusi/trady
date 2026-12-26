@@ -236,6 +236,3 @@ export const FLOW_COMMANDS = [
   ['moment-create', `trady moment create ${DEMO_RECORDING.name}`],
   ['clip-create', `trady clip create ${DEMO_RECORDING.name} --to ./clips`],
 ] as const
-
-/** The burned-in caption line the drawing shows, and how many of its words are spoken in the frame. */
-export const CAPTION_WORDS = ['So', 'what', 'changed,', 'honestly,'] as const
