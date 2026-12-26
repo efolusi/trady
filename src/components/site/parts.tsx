@@ -174,7 +174,7 @@ export function Cmd({ command, t, id }: { command: string; t: Dictionary; id: st
 }
 
 export function Version() {
-  return <span className="badge badge-ver">trady {LATEST_RELEASE}</span>
+  return <span className="badge badge-ver">Trady {LATEST_RELEASE}</span>
 }
 
 /**

@@ -25,15 +25,12 @@
 
 /* stats: Stat with Counter on the band */
 .stats-sec{--section-y:var(--space-16)}
-.stats-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--gap);align-items:end}
-.stats-grid .ef-section-head{margin-bottom:0}
 .stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin:0}
 .ef-stat{padding-top:var(--space-4);border-top:2px solid var(--text-on-brand)}
 .ef-stat dd{margin:0;display:grid;gap:var(--space-1)}
 .ef-stat .num{font-family:var(--font-display);font-size:var(--text-6xl);font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--text-on-brand)}
 .stats-sec .ef-stat__hint{color:var(--text-on-brand-muted)}
 .stats-sec .ef-stat__label{font-size:var(--text-md);font-weight:600;color:var(--text-on-brand)}
-@media (max-width:1080px){.stats-grid{grid-template-columns:minmax(0,1fr)}.stats-grid .ef-section-head{margin-bottom:var(--space-6)}}
 @media (max-width:760px){.stat-row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--space-8)}.ef-stat .num{font-size:var(--text-5xl)}}
 
 /* demo: a wide spread in the band-dark panel */
@@ -136,9 +133,6 @@
 @media (max-width:760px){.big-quote{padding:var(--space-6)}.big-quote code{font-size:var(--text-xl)}}
 
 /* questions and close */
-.faq-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--space-10) var(--gap);align-items:start}
-.faq-side{position:sticky;top:104px;margin-bottom:0}
-@media (max-width:1080px){.faq-grid{grid-template-columns:minmax(0,1fr)}.faq-side{position:static}}
 .close-card .ef-section-head{margin-bottom:0}
 .close-card .ef-section-head__title{color:var(--accent-contrast)}
 .close-card .ef-section-head__lede{color:rgba(30,26,20,.8)}
@@ -253,9 +247,6 @@
 /* the caption as highlight burns it in v1.0.0: one line, 6% of the frame's height (3.4% of its width), 8% above the
    bottom edge, under the figure */
 .scene .cap,.player .cap{font-size:3.4cqw;bottom:6%}
-/* the same moment in every still: "So what changed," spoken (yellow), "honestly," in progress (white) */
-@media (prefers-reduced-motion:reduce){.karaoke span:nth-child(-n+3)::after{clip-path:inset(0 0 0 0)}.karaoke span:nth-child(4)::after{clip-path:inset(0 100% 0 0)}}
-.paused .karaoke span:nth-child(-n+3)::after{clip-path:inset(0 0 0 0)}
 
 /* terminals wrap at spaces again (hyphens are non-breaking in their text), a token wider than the box scrolls */
 .term pre,.hero-term pre{white-space:pre-wrap;overflow-wrap:normal;word-break:normal;overflow-x:auto}

@@ -25,8 +25,10 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
    What moves by itself comes to rest within 5 s on its finished frame, and SiteScript plays it again when the
    visitor points at it or scrolls back to it (the class .run, set again each time). Reduced motion and a page
    without JavaScript show the finished frame. */
-/* The caption line: at rest every word stands yellow; .run fills it word by word once (the last word ends 4.85 s in). */
-.karaoke span::after{animation:none;clip-path:inset(0 0 0 0)}
+/* The caption line: at rest it stands filled as far as the poster frame (--rest, the unfilled part of a word; the
+   styles test derives each from the clip's times); .run fills it word by word once and settles back there (the last word ends 4.85 s in). */
+.karaoke span::after{animation:none;clip-path:inset(0 var(--rest,0) 0 0)}
+.karaoke span:nth-child(3){--rest:70.6%}.karaoke span:nth-child(4){--rest:100%}
 .karaoke.run span::after{animation-name:fill;animation-duration:3.2s;animation-timing-function:linear;animation-iteration-count:1;animation-fill-mode:both}
 /* The dashes along each link of a picture run four times (4.4 s), then rest. */
 .flow-line{animation:none}
@@ -47,10 +49,6 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 
 /* Home: the hero's clip card sits on the page's right edge line, not 16px past it. */
 @media (min-width:1081px){.hero-post{inset-inline-end:0}}
-/* The caption line's finished frame is every word yellow, also under reduced motion (the design's reduced-motion
-   rule in home.css left the last word unfilled). */
-.karaoke span:nth-child(n)::after{clip-path:inset(0 0 0 0)}
-@media (prefers-reduced-motion:reduce){.karaoke span:nth-child(n)::after{clip-path:inset(0 0 0 0)}}
 
 /* Download: a program's name in the table of what else it needs never breaks inside the word on a phone. */
 .needs code{overflow-wrap:normal}

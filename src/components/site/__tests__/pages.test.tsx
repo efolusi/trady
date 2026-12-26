@@ -107,6 +107,18 @@ describe('the demo', () => {
     }
     expect(render('home', locale)).toContain('class="player-play"')
   })
+
+  it.each(LOCALES)('keeps the caption line under the player: the style filling word by word, one name for a screen reader, in %s', (locale) => {
+    // The poster is a still; this line plays the highlight style's fill (SiteScript adds .run), and it is the only
+    // place a screen reader hears the words the clip burns in. One stop: the line is named, its words are hidden.
+    const html = render('home', locale)
+    const line = /<div class="karaoke" role="img" aria-label="([^"]*)">([\s\S]*?)<\/div>/.exec(html)
+    expect(line, 'no caption line').not.toBeNull()
+    expect(line?.[1]).toBe('So what changed, honestly,')
+    const words = [...(line?.[2] ?? '').matchAll(/<span data-w="[^"]*" aria-hidden="true">([^<]*)<\/span>/g)].map((m) => m[1])
+    expect(words).toEqual(['So', 'what', 'changed,', 'honestly,'])
+    expect(html.indexOf('class="karaoke"')).toBeGreaterThan(html.indexOf('id="demo-video"'))
+  })
 })
 
 describe('the catalog', () => {
@@ -180,5 +192,28 @@ describe('the questions people ask first', () => {
       expect(words, answer).toBeGreaterThanOrEqual(40)
       expect(words, answer).toBeLessThanOrEqual(60)
     }
+  })
+})
+
+describe('a section heading', () => {
+  // The heading block is the first thing in the page width, and the content follows it underneath: no column of
+  // its own beside the numbers or the questions.
+  const stacked = (head: string, id: string, content: string) =>
+    new RegExp(`<div class="wrap"><div class="${head}"><h2 id="${id}"[^>]*>(?:(?!<div)[\\s\\S])*?</div><${content}`)
+
+  it.each(LOCALES)('stands above the demo numbers and above the questions on the home page, in %s', (locale) => {
+    const html = render('home', locale)
+    expect(html).toMatch(stacked('ef-section-head', 'h-num', 'dl class="stat-row"'))
+    expect(html).toMatch(stacked('ef-section-head', 'h-faq', 'div class="faq"'))
+  })
+
+  it.each(LOCALES)('stands at the left edge above the demo, not centred, in %s', (locale) => {
+    const head = /<div class="ef-section-head"([^>]*)><h2 id="h-demo"/.exec(render('home', locale))
+    expect(head, 'no demo heading').not.toBeNull()
+    expect(head?.[1]).not.toContain('data-align="center"')
+  })
+
+  it.each(LOCALES)('stands above the questions on the pricing page, in %s', (locale) => {
+    expect(render('pricing', locale)).toMatch(stacked('sec-head', 'h-faq', 'div class="faq"'))
   })
 })

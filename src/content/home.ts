@@ -72,7 +72,7 @@ const en: HomeText = {
   install: 'Install Trady',
   watch: `Watch the ${clipSeconds} s clip`,
   proofFree: 'Free and open source, AGPL-3.0',
-  marqueeLabel: 'Commands of trady v1.0.0',
+  marqueeLabel: 'Commands of Trady v1.0.0',
   numbersTitle: 'The demo, timed on a laptop',
   numbersLede: 'Trady v1.0.0 on Apple silicon, from the file to a finished clip.',
   stats: [
@@ -93,12 +93,12 @@ const en: HomeText = {
   termFoot: 'Run on a laptop with Apple silicon',
   catalogTitle: 'From any recording to clips worth posting',
   catalogLede: 'Start from a file you already have. Links from YouTube and TikTok, streams and meetings come next. Each card says whether it works today.',
-  shareTitle: 'Trady cuts the clips. kongkow posts them.',
-  shareLede: 'kongkow is our command line for social media. It already posts to Telegram, Mastodon and Bluesky from your own computer. Handing it Trady’s clips is coming soon, so one agent can take a recording all the way to a post.',
-  meetKongkow: 'Meet kongkow',
+  shareTitle: 'Trady cuts the clips. Kongkow posts them.',
+  shareLede: 'Kongkow is our command line for social media. It already posts to Telegram, Mastodon and Bluesky from your own computer. Handing it Trady’s clips is coming soon, so one agent can take a recording all the way to a post.',
+  meetKongkow: 'Meet Kongkow',
   fromTrady: 'From Trady: coming soon',
-  kongkowText: 'One command posts the clip to every channel you keep in kongkow.',
-  kongkowPosts: 'kongkow posts today to',
+  kongkowText: 'One command posts the clip to every channel you keep in Kongkow.',
+  kongkowPosts: 'Kongkow posts today to',
   flowTitle: 'Four commands, or only the last one',
   flowLede: '`trady clip create` runs whatever step is missing, so one command takes a new recording all the way to clips.',
   steps: [
@@ -133,7 +133,7 @@ const en: HomeText = {
     ['What else do I install?', `ffmpeg (with libass to burn in captions), whisper-cli and the base model of about ${MODEL_SIZE_MB} MB. Trady downloads none of them; \`trady doctor\` prints the command for each one missing.`],
     ['Does it work with Indonesian recordings?', 'Yes. whisper.cpp detects the language by itself, and larger models are more accurate. The cue words of the moment scoring are English, but questions, numbers and speech pace still count.'],
     ['Can it cut a video from YouTube or TikTok?', 'Today Trady cuts recordings on your disk. Links from YouTube and TikTok are coming soon.'],
-    ['How do the clips reach social media?', 'Today they land in a folder you choose. Handing them to kongkow, our command line for social media, is coming soon.'],
+    ['How do the clips reach social media?', 'Today they land in a folder you choose. Handing them to Kongkow, our command line for social media, is coming soon.'],
   ],
   closeTitle: 'Install Trady and cut tonight’s recording',
   closeLede: 'One file, free and open source. `trady doctor` then names what else to install.',
@@ -149,7 +149,7 @@ const id: HomeText = {
   install: 'Pasang Trady',
   watch: `Tonton klip ${clipSeconds} detik`,
   proofFree: 'Gratis dan bersumber terbuka, AGPL-3.0',
-  marqueeLabel: 'Perintah trady v1.0.0',
+  marqueeLabel: 'Perintah Trady v1.0.0',
   numbersTitle: 'Demonya, diukur di laptop',
   numbersLede: 'Trady v1.0.0 di Apple silicon, dari file sampai klip jadi.',
   stats: [
@@ -170,12 +170,12 @@ const id: HomeText = {
   termFoot: 'Dijalankan di laptop Apple silicon',
   catalogTitle: 'Dari rekaman apa pun sampai klip yang layak diunggah',
   catalogLede: 'Mulai dari file yang sudah Anda punya. Tautan dari YouTube dan TikTok, siaran, dan rapat menyusul. Setiap kartu menyebut apakah sudah berjalan hari ini.',
-  shareTitle: 'Trady memotong klipnya. kongkow mengunggahnya.',
-  shareLede: 'kongkow adalah program command line kami untuk media sosial. kongkow sudah bisa mengunggah ke Telegram, Mastodon, dan Bluesky dari komputer Anda sendiri. Menyerahkan klip Trady ke kongkow segera hadir, jadi satu agen bisa membawa rekaman sampai menjadi unggahan.',
-  meetKongkow: 'Kenali kongkow',
+  shareTitle: 'Trady memotong klipnya. Kongkow mengunggahnya.',
+  shareLede: 'Kongkow adalah program command line kami untuk media sosial. Kongkow sudah bisa mengunggah ke Telegram, Mastodon, dan Bluesky dari komputer Anda sendiri. Menyerahkan klip Trady ke Kongkow segera hadir, jadi satu agen bisa membawa rekaman sampai menjadi unggahan.',
+  meetKongkow: 'Kenali Kongkow',
   fromTrady: 'Dari Trady: segera hadir',
-  kongkowText: 'Satu perintah mengunggah klip ke setiap kanal yang Anda simpan di kongkow.',
-  kongkowPosts: 'kongkow mengunggah hari ini ke',
+  kongkowText: 'Satu perintah mengunggah klip ke setiap kanal yang Anda simpan di Kongkow.',
+  kongkowPosts: 'Kongkow mengunggah hari ini ke',
   flowTitle: 'Empat perintah, atau cukup yang terakhir',
   flowLede: '`trady clip create` menjalankan langkah yang belum ada, jadi satu perintah membawa rekaman baru sampai menjadi klip.',
   steps: [
@@ -210,7 +210,7 @@ const id: HomeText = {
     ['Apa lagi yang perlu dipasang?', `ffmpeg (dengan libass agar caption menyatu), whisper-cli, dan model dasar sekitar ${MODEL_SIZE_MB} MB. Trady tidak mengunduh satu pun; \`trady doctor\` menulis perintah untuk tiap yang kurang.`],
     ['Apakah rekaman berbahasa Indonesia bisa?', 'Bisa. whisper.cpp mengenali bahasanya sendiri, dan model yang lebih besar lebih akurat. Kata kunci penilaian momen masih berbahasa Inggris, tetapi pertanyaan, angka, dan tempo bicara tetap dihitung.'],
     ['Bisakah memotong video dari YouTube atau TikTok?', 'Hari ini Trady memotong rekaman yang ada di disk Anda. Tautan dari YouTube dan TikTok segera hadir.'],
-    ['Bagaimana klipnya sampai ke media sosial?', 'Hari ini klip tersimpan di folder pilihan Anda. Menyerahkannya ke kongkow, program command line kami untuk media sosial, segera hadir.'],
+    ['Bagaimana klipnya sampai ke media sosial?', 'Hari ini klip tersimpan di folder pilihan Anda. Menyerahkannya ke Kongkow, program command line kami untuk media sosial, segera hadir.'],
   ],
   closeTitle: 'Pasang Trady dan potong rekaman malam ini',
   closeLede: 'Satu file, gratis dan bersumber terbuka. Lalu `trady doctor` menyebut apa lagi yang perlu dipasang.',
@@ -236,6 +236,3 @@ export const FLOW_COMMANDS = [
   ['moment-create', `trady moment create ${DEMO_RECORDING.name}`],
   ['clip-create', `trady clip create ${DEMO_RECORDING.name} --to ./clips`],
 ] as const
-
-/** The burned-in caption line the drawing shows, and how many of its words are spoken in the frame. */
-export const CAPTION_WORDS = ['So', 'what', 'changed,', 'honestly,'] as const
