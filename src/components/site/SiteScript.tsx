@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { wireMenu } from '@/lib/menu'
 import { nextTheme, THEME_STORAGE_KEY } from '@/lib/theme'
 
 /**
@@ -20,22 +21,9 @@ export function SiteScript({ copy, copied, failed }: { copy: string; copied: str
       off.push(() => el.removeEventListener(type, fn as EventListener))
     }
 
-    // The phone menu: aria-expanded says its state; Escape closes it and gives focus back to the button.
     const menu = document.getElementById('menu')
     const panel = document.getElementById('mnav')
-    if (menu && panel) {
-      const set = (open: boolean) => {
-        menu.setAttribute('aria-expanded', String(open))
-        panel.hidden = !open
-      }
-      on(menu, 'click', () => set(menu.getAttribute('aria-expanded') !== 'true'))
-      on(document, 'keydown', (e) => {
-        if (e.key === 'Escape' && !panel.hidden) {
-          set(false)
-          menu.focus()
-        }
-      })
-    }
+    if (menu && panel) off.push(wireMenu(menu, panel, document))
 
     // The theme switch: transitions are held for one frame, so the colours change at once.
     const theme = document.querySelector<HTMLButtonElement>('.theme-btn')
