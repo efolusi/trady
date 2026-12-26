@@ -26,7 +26,7 @@ const en: CompareText = {
   columns: ['A web clipping service', 'Cutting by hand in an editor'],
   rows: [
     ['Where the recording goes', ['yes', 'Stays on your computer'], ['no', 'Uploaded to the service’s servers'], ['yes', 'Stays on your computer']],
-    ['Who finds the moments', ['yes', 'Trady scores the transcript; you or your agent can pick instead'], ['no', 'The service’s own method'], ['no', 'You, by watching it']],
+    ['Who finds the moments', ['yes', 'Trady scores the transcript, with English or Indonesian cue words; you or your agent can pick instead'], ['no', 'The service’s own method'], ['no', 'You, by watching it']],
     ['Captions', ['yes', 'Burned in word by word, from a transcript made on your computer'], ['no', 'Depends on the service'], ['no', 'You add them in the editor']],
     ['Your AI agent can run it', ['yes', 'Yes: `-o json`, `TRADY_AGENT=1`, a local MCP server, and a skill for Claude Code, Codex, Cursor and Gemini CLI'], ['no', 'Depends on the service'], ['no', 'As far as the editor allows']],
     ['Account', ['yes', 'None'], ['no', 'As the service asks'], ['no', 'As the editor asks']],
@@ -50,7 +50,7 @@ const id: CompareText = {
   columns: ['Layanan klip berbasis web', 'Memotong manual di editor'],
   rows: [
     ['Ke mana rekamannya pergi', ['yes', 'Tetap di komputer Anda'], ['no', 'Diunggah ke server layanan'], ['yes', 'Tetap di komputer Anda']],
-    ['Siapa yang mencari momennya', ['yes', 'Trady menilai transkrip; Anda atau agen Anda bisa memilih sendiri'], ['no', 'Cara layanan itu sendiri'], ['no', 'Anda, dengan menontonnya']],
+    ['Siapa yang mencari momennya', ['yes', 'Trady menilai transkrip, dengan kata kunci Inggris atau Indonesia; Anda atau agen Anda bisa memilih sendiri'], ['no', 'Cara layanan itu sendiri'], ['no', 'Anda, dengan menontonnya']],
     ['Caption', ['yes', 'Menyatu kata demi kata, dari transkrip yang dibuat di komputer Anda'], ['no', 'Tergantung layanannya'], ['no', 'Anda tambahkan sendiri di editor']],
     ['Agen AI bisa menjalankannya', ['yes', 'Ya: `-o json`, `TRADY_AGENT=1`, server MCP lokal, dan skill untuk Claude Code, Codex, Cursor, dan Gemini CLI'], ['no', 'Tergantung layanannya'], ['no', 'Sebatas yang ditawarkan editornya']],
     ['Akun', ['yes', 'Tidak perlu'], ['no', 'Sesuai permintaan layanan'], ['no', 'Sesuai permintaan editor']],

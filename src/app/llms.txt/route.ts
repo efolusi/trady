@@ -4,6 +4,7 @@ import {
   CHECKED_COMMIT,
   DEFAULT_MODEL_FILE,
   INSTALL_COMMAND,
+  LANGUAGE_FLAG,
   LATEST_RELEASE,
   LICENSE_NAME,
   MAX_CLIP_SECONDS,
@@ -53,7 +54,8 @@ export function GET(): Response {
 
 ## What it does
 - It keeps the path of a recording and makes a transcript on your machine with
-  whisper.cpp, with the time of each word.
+  whisper.cpp, with the time of each word. whisper.cpp finds the spoken language
+  (auto, the default), or \`trady transcript create NAME ${LANGUAGE_FLAG} id\` names it.
 - It finds moments with simple local rules: windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds that end
   on a sentence, scored by cue words, questions, numbers and speech pace, about
   one for every ${SECONDS_PER_MOMENT / 60} minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}. The edges
@@ -70,7 +72,8 @@ export function GET(): Response {
 - On request a clip shows the moment's title as a heading at the top for its first
   3 seconds (\`--heading on\`), and plays the moment's strongest 2 to 3 seconds of
   speech before it as a teaser (\`--teaser on\`).
-- The ranking is not an AI judge and its cue words are English.
+- The ranking is not an AI judge. Its cue words are English or Indonesian, chosen by
+  the language of the transcript; another language is scored without cue words.
 - Text output for people; JSON for AI agents (${AGENT_ENV} and -o json).
   \`trady agent skill install\` teaches Claude Code, Codex, Cursor and Gemini CLI to
   use it; \`trady schema\` prints every command, exit code and error code.

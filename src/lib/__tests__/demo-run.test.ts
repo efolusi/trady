@@ -67,7 +67,7 @@ describe('what the pages show of them', () => {
     ])
     expect(clock(DEMO_RECORDING.durationSec)).toBe('2:32')
     expect(clock(pickedMoment().end_sec)).toBe('0:52')
-    // A clip is named after the first 8 characters of its moment (moment.go lines 267 and 268).
+    // A clip is named after the first 8 characters of its moment (moment.go lines 285 and 286).
     expect(DEMO.clipFile).toBe(`${pickedMoment().id.slice(0, 8)}.mp4`)
     expect(DEMO.cutLine).toContain(`moment ${pickedMoment().id.slice(0, 8)}`)
   })
@@ -92,7 +92,7 @@ describe('the run agrees with the command line', () => {
     expect(at(RAW.sourceAdd, [...source, 'height'])).toBe(DEMO_CLIP.height)
   })
 
-  it('picked as many moments as the scorer looks for in a recording that long (score.go line 264)', () => {
+  it('picked as many moments as the scorer looks for in a recording that long (score.go line 271)', () => {
     expect(moments).toHaveLength(momentCount(DEMO_RECORDING.durationSec))
     expect(at(RAW.clipCreate, ['data', 'result', 'moment_count'])).toBe(moments.length)
   })

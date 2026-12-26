@@ -27,7 +27,7 @@ export const ROWS: CatalogRow[] = [
   {
     key: 'picks', icon: 'search', en: 'How it picks', id: 'Cara memilih',
     cells: [
-      { s: 'today', icon: 'list-checks', tone: '', en: 'Scored moments', id: 'Momen bernilai', den: 'Every 15 to 60 s stretch that ends on a sentence, scored by cue words, questions, numbers and pace; edges moved into the pauses.', did: 'Setiap bagian 15 sampai 60 detik yang berakhir di akhir kalimat, dinilai dari kata kunci, pertanyaan, angka, dan tempo; tepinya digeser ke jeda.', src: 'plan:Works today; cli:internal/media/score.go' },
+      { s: 'today', icon: 'list-checks', tone: '', en: 'Scored moments', id: 'Momen bernilai', den: 'Every 15 to 60 s stretch that ends on a sentence, scored by cue words (English or Indonesian), questions, numbers and pace; edges moved into the pauses. `--language id` names the language; auto by default.', did: 'Setiap bagian 15 sampai 60 detik yang berakhir di akhir kalimat, dinilai dari kata kunci (Inggris atau Indonesia), pertanyaan, angka, dan tempo; tepinya digeser ke jeda. `--language id` menyebut bahasanya; standarnya auto.', src: 'plan:Works today; cli:internal/media/score.go' },
       { s: 'today', icon: 'hand', tone: '', en: 'Moments you or your agent pick', id: 'Momen pilihan Anda atau agen', den: '`trady moment add` keeps the stretch you marked, and clip create cuts exactly that.', did: '`trady moment add` menyimpan bagian yang Anda tandai, dan clip create memotong tepat bagian itu.', src: 'plan:Works today' },
     ],
   },

@@ -22,7 +22,7 @@ import { join } from 'node:path'
 /** The `name:` of .github/workflows/ci.yml. A test ties it to the file. */
 export const CI_WORKFLOW_NAME = 'CI'
 
-/** Every command by its path, with its usage lines, as internal/cli/table.go lists them (lines 141 to 241). */
+/** Every command by its path, with its usage lines, as internal/cli/table.go lists them (lines 142 to 242). */
 export const USAGE: Readonly<Record<string, readonly string[]>> = {
   list: ['trady list [--limit N]'],
   status: ['trady status [--limit N]'],
@@ -37,7 +37,7 @@ export const USAGE: Readonly<Record<string, readonly string[]>> = {
   'source show': ['trady source show NAME'],
   'source remove': ['trady source remove NAME [--dry-run]'],
   'transcript create': [
-    'trady transcript create NAME [--wait DURATION] [--dry-run]',
+    'trady transcript create NAME [--language CODE] [--wait DURATION] [--dry-run]',
     'trady transcript create NAME --attach ID [--offset N] [--wait DURATION]',
     'trady transcript create NAME --attach ID --stop [--dry-run]',
     'trady transcript create NAME --attach ID --remove [--dry-run]',
