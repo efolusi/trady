@@ -109,6 +109,6 @@ describe('the home hero from 761 to 1080px', () => {
 
 describe('the plan matrix', () => {
   it('shows every row, with no inner scroll capped at the screen height', () => {
-    expect(site).toContain('.matrix-sec{--ef-feature-matrix-height:none}')
+    expect(css).toContain('.matrix-sec{--ef-feature-matrix-height:none}')
   })
 })
