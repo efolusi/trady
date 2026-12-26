@@ -9,9 +9,9 @@
  */
 import { type CatalogCell, ROWS } from '@/content/catalog'
 import { Bubble, BubbleContent } from '@efolusi/meridian/ai/Bubble.js'
-import { CAPTION_WORDS, FLOW_COMMANDS, HOME, MARQUEE_COMMANDS } from '@/content/home'
+import { FLOW_COMMANDS, HOME, MARQUEE_COMMANDS } from '@/content/home'
 import { BREW_INSTALL_COMMAND, NETWORK_LINE, REPO_URL } from '@/lib/cli-facts'
-import { DEMO, DEMO_CLIP, DEMO_RECORDING, pickedMoment, RAW } from '@/lib/demo-run'
+import { DEMO, DEMO_CAPTION, DEMO_CLIP, DEMO_RECORDING, pickedMoment, RAW } from '@/lib/demo-run'
 import { dictionaries, type Locale, pageHref } from '@/lib/i18n'
 import { homeRecords } from '@/lib/search'
 import { Brand, brandName, Cmd, EfBadge, Glyph, Pic, Prompt, Term, Text, Version, Words } from './parts'
@@ -173,7 +173,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       </div>
 
       <section className="ef-section stats-sec" data-tone="band" aria-labelledby="h-num">
-        <div className="wrap stats-grid">
+        <div className="wrap">
           <div className="ef-section-head">
             <h2 id="h-num" className="ef-section-head__title">
               {h.numbersTitle}
@@ -208,7 +208,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <section className="ef-section demo-sec" data-tone="band-dark" id="demo" aria-labelledby="h-demo">
         <div className="wrap">
           <div className="ef-section__panel on-dark-panel">
-            <div className="ef-section-head" data-align="center">
+            <div className="ef-section-head">
               <h2 id="h-demo" className="ef-section-head__title">
                 {h.demoTitle}
               </h2>
@@ -236,10 +236,10 @@ export function HomePage({ locale }: { locale: Locale }) {
                 <span className="player-time t-num">{clockOf(end)}</span>
               </div>
               <div className="card-row centre-row">
-                <div className="karaoke" role="img" aria-label={CAPTION_WORDS.join(' ')}>
-                  {CAPTION_WORDS.map((w) => (
-                    <span data-w={w} aria-hidden="true" key={w}>
-                      {w}
+                <div className="karaoke" role="img" aria-label={DEMO_CAPTION.map((c) => c.word).join(' ')}>
+                  {DEMO_CAPTION.map((c) => (
+                    <span data-w={c.word} aria-hidden="true" key={c.word}>
+                      {c.word}
                     </span>
                   ))}
                 </div>
@@ -402,7 +402,7 @@ export function HomePage({ locale }: { locale: Locale }) {
                 <span className="ef-postcard__disc">
                   <Glyph name="send" />
                 </span>
-                <span className="ef-postcard__label">kongkow</span>
+                <span className="ef-postcard__label">Kongkow</span>
                 <span className="ef-postcard__meta">
                   <EfBadge status="soon" t={t} label={h.fromTrady} />
                 </span>
@@ -489,7 +489,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           </div>
           <div className="agent-art">
             <div className="ef-stage agent-stage">
-              <Pic name="agent" locale={locale} alt={L ? 'Anda dan agen dengan TRADY_AGENT=1 sama-sama mengirim perintah ke trady, yang menjawab dengan satu hasil JSON.' : 'You and an agent with TRADY_AGENT=1 both send commands to trady, which answers with one JSON result.'} />
+              <Pic name="agent" locale={locale} alt={L ? 'Anda dan agen dengan TRADY_AGENT=1 sama-sama mengirim perintah ke Trady, yang menjawab dengan satu hasil JSON.' : 'You and an agent with TRADY_AGENT=1 both send commands to Trady, which answers with one JSON result.'} />
             </div>
             <div className="ef-thread" data-animate role="group" aria-label={h.threadLabel}>
               <ol className="ef-thread__list">
@@ -614,8 +614,8 @@ export function HomePage({ locale }: { locale: Locale }) {
       </section>
 
       <section className="ef-section" data-ruled aria-labelledby="h-faq">
-        <div className="wrap faq-grid">
-          <div className="ef-section-head faq-side">
+        <div className="wrap">
+          <div className="ef-section-head">
             <h2 id="h-faq" className="ef-section-head__title">
               {h.faqTitle}
             </h2>

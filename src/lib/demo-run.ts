@@ -10,8 +10,8 @@
  * libass, so the captions are burned in), whisper-cli and ggml-base.bin, in a scratch home with
  * TRADY_KEYCHAIN=off and a passphrase from the environment. Everything ran under
  * /Users/Shared/trady-sample, so the paths it printed name no person. The clip under /brand/demo is
- * the file `clip create` wrote, and its poster is the frame 19 seconds in, when "So what changed,"
- * has filled with colour and "honestly," is next.
+ * the file `clip create` wrote, and its poster is the frame 19 seconds in, while "changed," is filling
+ * with colour.
  *
  * The files under ./demo-run are the JSON the command line printed, byte for byte. The site shows a
  * few fields of each; demo-run.test.ts holds every field and time it shows to the file it came from
@@ -142,11 +142,23 @@ const POSTER_SIZES = [
   { width: 1280, file: '/brand/demo/kitchen-notes-clip.jpg' },
 ] as const
 
+/**
+ * The caption line burned into the clip around the poster: each word and the seconds of the clip between which
+ * it fills with colour, read from the frames of the clip file (25 a second, so to about 0.04 s).
+ */
+export const DEMO_CAPTION = [
+  { word: 'So', from: 18.32, to: 18.48 },
+  { word: 'what', from: 18.48, to: 18.8 },
+  { word: 'changed,', from: 18.8, to: 19.48 },
+  { word: 'honestly,', from: 19.52, to: 20.32 },
+] as const
+
 /** The clip the run rendered, and a frame of it, as published under /brand/demo. */
 export const DEMO_CLIP = {
   video: '/brand/demo/kitchen-notes-clip.mp4',
   poster: '/brand/demo/kitchen-notes-clip.jpg',
   posterSizes: POSTER_SIZES,
+  posterSec: 19,
   srcSet: POSTER_SIZES.map((s) => `${s.file} ${s.width}w`).join(', '),
   width: 1280,
   height: 720,

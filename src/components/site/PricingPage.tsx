@@ -112,7 +112,7 @@ export function PricingPage({ locale }: { locale: Locale }) {
         </div>
       </section>
       <section className="sec-tint" aria-labelledby="h-faq">
-        <div className="wrap split r">
+        <div className="wrap">
           <div className="sec-head">
             <h2 id="h-faq">{p.faqTitle}</h2>
           </div>

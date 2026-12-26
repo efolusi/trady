@@ -177,3 +177,36 @@ describe('words a visitor reads', () => {
     }
   })
 })
+
+/**
+ * A product name in prose starts with a capital. Lower case stays where it is the code form: a command, a host, an
+ * address, a path, a file name. A name inside a host, address or path is let through by what stands around it.
+ */
+const LOWER_NAME = /(?<![\w./@~-])(trady|kongkow|efolusi)(?![\w-]|\.(?:com|efolusi))/g
+const COMMAND = /\btrady (?:source|transcript|moment|clip|style|engine|model|agent|schema|doctor|status)\b/g
+
+/** The page without its code: code spans, terminals, tool calls and the strip of commands. */
+function prose(html: string): string {
+  return visible(html.replace(/<(code|pre)\b[\s\S]*?<\/\1>|<span class="(?:ef-toolcall__label|ef-marquee__item)">[\s\S]*?<\/span>|<ul class="ef-marquee__list"[^>]*>[\s\S]*?<\/ul>/g, ' '))
+}
+
+// A code span and a link's target are not read as prose.
+const lowerNames = (text: string) => text.replace(/`[^`]*`|\]\([^)]*\)/g, ' ').replace(COMMAND, ' ').match(LOWER_NAME) ?? []
+
+describe('product names a visitor reads', () => {
+  it.each(LOCALES)('start with a capital in the dictionary and in Trady’s own legal text, in %s', (locale) => {
+    for (const [path, text] of [...strings(dictionaries[locale]), ...strings(PARTS[locale])]) {
+      // A section id is the anchor in the address, not text.
+      if (!path.endsWith('.id')) expect(lowerNames(text), `${locale} ${path}: ${text}`).toEqual([])
+    }
+  })
+
+  it.each(LOCALES)('start with a capital on every page, with its title, alt texts and pictures, in %s', async (locale) => {
+    for (const path of Object.keys(PAGES) as Array<keyof typeof PAGES>) {
+      const { html, title } = await rendered(path, locale)
+      // The download picture names the one file the archive becomes: the program's file name, on its chip and in its title.
+      const page = path === '/download' ? html.replace(/>trady<\/text>/g, '></text>').replace(/(file|menjadi satu file): trady\./g, '$1.') : html
+      expect(lowerNames(`${title}\n${prose(page)}`), `${locale} ${path || '/'}`).toEqual([])
+    }
+  })
+})
