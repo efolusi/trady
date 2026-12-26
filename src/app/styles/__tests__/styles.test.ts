@@ -163,6 +163,12 @@ describe('the focus tooltip of an icon-only control', () => {
     expect(rule(site, '.menu-btn.tip::after')).toBe('inset-inline:auto 0;translate:none')
     expect(rule(site, '.mnav-tools>.tip:first-child::after')).toBe('inset-inline:0 auto;translate:none')
   })
+
+  it('is not drawn once Escape set .tip-off, on focus or on hover, and the language link shows it on hover', () => {
+    expect(rule(site, '.tip.tip-off:focus-visible::after,.tip.tip-off:hover::after')).toBe('display:none')
+    expect(site).toContain('@media (hover:hover){.lang.tip:hover::after{display:block}}')
+    expect(site.indexOf('.tip.tip-off:focus-visible::after')).toBeGreaterThan(site.indexOf('.lang.tip:hover::after'))
+  })
 })
 
 describe('the home hero from 761 to 1080px', () => {

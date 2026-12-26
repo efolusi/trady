@@ -36,15 +36,16 @@ describe('the language switch', () => {
 
   // The header standard: the globe and the code it switches to; named by the language with the visible code in it
   // (WCAG 2.5.3, label in name: a person using voice control says what they see), the language alone as tooltip.
+  // No title: it would repeat the name; the stylesheet shows the tooltip on hover and on focus.
   it.each([
     ['en', 'ID', 'Bahasa Indonesia (ID)', 'Bahasa Indonesia'],
     ['id', 'EN', 'English (EN)', 'English'],
-  ] as const)('on the %s page shows the code %s, named and titled by the language', (locale, code, name, tip) => {
+  ] as const)('on the %s page shows the code %s, named by the language, its tooltip the language alone', (locale, code, name, tip) => {
     const { open, inner } = langSwitch(frame(locale))
     expect(inner.replace(/<[^>]*>/g, '')).toBe(code)
     expect(inner).toMatch(/^<svg class="i"/)
     expect(open).toContain(`aria-label="${name}"`)
-    expect(open).toContain(`title="${tip}"`)
+    expect(open).not.toContain('title=')
     expect(open).toContain(`data-tip="${tip}"`)
   })
 
@@ -131,7 +132,7 @@ describe('the header standard', () => {
     const tools = controls(/<div class="head-actions">[\s\S]*?<div class="mnav"/.exec(frame(locale))?.[0] ?? '')
     expect(tools.map((c) => c.cls)).toEqual(['lang tip', 'icon-btn theme-btn tip', 'icon-btn tip', 'btn btn-primary head-download', 'icon-btn menu-btn tip'])
     const [lang, theme, gh, download, menu] = tools
-    expect([lang?.words, lang?.attr('aria-label'), lang?.attr('title'), lang?.attr('data-tip')]).toEqual([s.lang[0], s.lang[1], s.lang[2], s.lang[2]])
+    expect([lang?.words, lang?.attr('aria-label'), lang?.attr('title'), lang?.attr('data-tip')]).toEqual([s.lang[0], s.lang[1], undefined, s.lang[2]])
     expect([theme?.words, theme?.attr('aria-label'), theme?.attr('title'), theme?.attr('data-tip')]).toEqual(['', s.theme, s.theme, s.theme])
     expect([theme?.attr('data-to-dark'), theme?.attr('data-to-light')]).toEqual([s.theme, s.themeLight])
     expect([gh?.words, gh?.attr('aria-label'), gh?.attr('title'), gh?.attr('data-tip')]).toEqual(['', 'GitHub', 'GitHub', 'GitHub'])

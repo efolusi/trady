@@ -23,7 +23,8 @@ const href = (locale: Locale, path: string) => (path.startsWith('http') ? path :
 
 /**
  * Language, theme and GitHub: in the bar from 860px up, and in one row of the phone menu below it. Each is a 44px
- * box named in the page language, with the same name as its tooltip (title on hover, .tip on keyboard focus).
+ * box named in the page language, with the same name as its tooltip (title on hover, .tip on keyboard focus; the
+ * language link has no title, its .tip shows on hover too). Escape hides a shown tooltip (lib/tip.ts).
  */
 function Tools({ locale, path }: { locale: Locale; path: SitePath }) {
   const t = dictionaries[locale]
@@ -32,7 +33,7 @@ function Tools({ locale, path }: { locale: Locale; path: SitePath }) {
   return (
     <>
       {/* The visible code first in the name (WCAG 2.5.3, label in name): "Bahasa Indonesia (ID)". */}
-      <a className="lang tip" href={pageHref(other, path)} hrefLang={other} lang={other} aria-label={`${otherName} (${t.otherShort})`} title={otherName} data-tip={otherName}>
+      <a className="lang tip" href={pageHref(other, path)} hrefLang={other} lang={other} aria-label={`${otherName} (${t.otherShort})`} data-tip={otherName}>
         <Glyph name="globe" />
         <span>{t.otherShort}</span>
       </a>

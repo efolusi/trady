@@ -65,6 +65,10 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 .tip:focus-visible::after{display:block}
 .menu-btn.tip::after{inset-inline:auto 0;translate:none}
 .mnav-tools>.tip:first-child::after{inset-inline:0 auto;translate:none}
+/* The language link carries no title (its name says more than a title would), so its tooltip also shows on hover. */
+@media (hover:hover){.lang.tip:hover::after{display:block}}
+/* Escape hides a shown tooltip until focus or the pointer leaves the control (lib/tip.ts sets .tip-off). */
+.tip.tip-off:focus-visible::after,.tip.tip-off:hover::after{display:none}
 
 /* The questions are headings (search plan, direct answers) that keep the look of the summary line they sit in. */
 .faq summary .faq-q{font:inherit;letter-spacing:inherit;color:inherit;margin:0;text-wrap:inherit}

@@ -9,6 +9,7 @@ import { Chrome, chromePath, type Tab } from '@/lib/__tests__/chrome'
 import { REPO_URL } from '@/lib/cli-facts'
 import { dictionaries, LOCALES } from '@/lib/i18n'
 import { wireMenu } from '@/lib/menu'
+import { wireTips } from '@/lib/tip'
 
 /**
  * The header standard in a real browser. From 860px up the bar holds language, theme, the GitHub icon and Download:
@@ -105,8 +106,8 @@ describe.skipIf(!CHROME)('the header standard', () => {
     dir = mkdtempSync(join(tmpdir(), 'trady-header-'))
     chrome = await Chrome.start(CHROME as string)
     const links = SHEETS.map((f) => `<link rel="stylesheet" href="${pathToFileURL(f).href}">`).join('')
-    // The phone menu's own wiring (SiteScript attaches it after hydration; this page has none).
-    const menu = `<script>(${wireMenu.toString()})(document.getElementById('menu'), document.getElementById('mnav'), document)</script>`
+    // The phone menu's and the tooltips' own wiring (SiteScript attaches them after hydration; this page has none).
+    const menu = `<script>(${wireMenu.toString()})(document.getElementById('menu'), document.getElementById('mnav'), document);(${wireTips.toString()})(document)</script>`
     for (const locale of LOCALES) {
       for (const theme of THEMES) {
         const body = renderToStaticMarkup(
@@ -228,6 +229,39 @@ describe.skipIf(!CHROME)('the header standard', () => {
         await tab.ev('document.activeElement.blur()')
         await setMenu(tab, false)
       }
+    })
+
+  for (const locale of LOCALES)
+    it(`hides a focused tooltip on Escape, keeps focus, and shows it again after Tab away and back, in ${locale}`, async () => {
+      const tab = tabs.get(`${locale} light`) as Tab
+      const key = async (k: 'Tab' | 'Escape', shift = false) => {
+        const code = k === 'Tab' ? 9 : 27
+        for (const type of ['keyDown', 'keyUp']) await tab.send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0 })
+      }
+      const gh = `document.querySelector('.head-actions a[href="${REPO_URL}"]')`
+      const drawn = () => tab.ev<string>(`getComputedStyle(${gh}, '::after').display`)
+      await tab.view(1280, 'light')
+      await setMenu(tab, false)
+      await tab.ev(`document.querySelector('.head-actions .theme-btn').focus()`)
+      await key('Tab')
+      expect(await tab.ev<boolean>(`document.activeElement === ${gh}`), 'Tab from the theme button').toBe(true)
+      expect(await drawn(), 'tooltip on focus').toBe('block')
+      await key('Escape')
+      expect(await drawn(), 'tooltip after Escape').toBe('none')
+      expect(await tab.ev<boolean>(`document.activeElement === ${gh}`), 'focus after Escape').toBe(true)
+      await key('Tab')
+      await key('Tab', true)
+      expect(await tab.ev<boolean>(`document.activeElement === ${gh}`), 'Shift+Tab back').toBe(true)
+      expect(await drawn(), 'tooltip after Tab away and back').toBe('block')
+      await tab.ev('document.activeElement.blur()')
+      // In the open phone menu Escape still closes the menu and gives focus back to its button.
+      await tab.view(390, 'light')
+      await setMenu(tab, true)
+      await tab.ev(`document.querySelector('.mnav-tools .theme-btn').focus()`)
+      await key('Escape')
+      expect(await tab.ev<boolean>(`document.getElementById('mnav').hidden`), 'menu after Escape').toBe(true)
+      expect(await tab.ev<string>('document.activeElement.id'), 'focus after Escape in the menu').toBe('menu')
+      await tab.ev('document.activeElement.blur()')
     })
 
   for (const locale of LOCALES)

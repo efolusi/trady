@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { wireMenu } from '@/lib/menu'
+import { wireTips } from '@/lib/tip'
 import { nextTheme, THEME_STORAGE_KEY } from '@/lib/theme'
 
 /**
@@ -24,6 +25,8 @@ export function SiteScript({ copy, copied, failed }: { copy: string; copied: str
     const menu = document.getElementById('menu')
     const panel = document.getElementById('mnav')
     if (menu && panel) off.push(wireMenu(menu, panel, document))
+    // Escape hides a shown tooltip until focus or the pointer leaves its control.
+    off.push(wireTips(document))
 
     // The theme switch, in the bar and in the phone menu: transitions are held for one frame, so the colours change at
     // once. Each button's name and tooltip say the theme a press gives.
