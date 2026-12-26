@@ -193,3 +193,19 @@ describe('the release marker /healthz reports', () => {
     expect(config.env).toHaveProperty('RELEASE_SHA')
   })
 })
+
+describe('the install', () => {
+  const workspace = readFileSync(join(ROOT, 'pnpm-workspace.yaml'), 'utf8')
+
+  it('takes a package release only after it is 14 days old', () => {
+    // pnpm counts minutes: 14 days is 20160. A release pulled within days of a hijack never reaches the install.
+    expect(workspace).toMatch(/^minimumReleaseAge: 20160$/m)
+  })
+
+  it('excludes only our own packages from that wait', () => {
+    const excluded = /^minimumReleaseAgeExclude:\n((?: {2}- .+\n)+)/m.exec(workspace)?.[1] ?? ''
+    const names = excluded.trim().split('\n').map((l) => l.replace(/^\s*- '?|'?$/g, ''))
+    expect(names.length).toBeGreaterThan(0)
+    for (const name of names) expect(name).toMatch(/^@efolusi\//)
+  })
+})
