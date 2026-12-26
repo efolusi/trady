@@ -18,13 +18,13 @@ export const termsPart: LegalPart = {
   meta: {
     title: 'Ketentuan layanan',
     description:
-      'Ketentuan untuk Trady dari PT Efolusi Dunia Teknologi: teks dasar untuk setiap produk Efolusi, serta bagian untuk baris perintah Trady dan situs ini.',
+      'Ketentuan untuk Trady dari PT Efolusi Dunia Teknologi: teks dasar untuk setiap produk Efolusi, serta bagian untuk command line Trady dan situs ini.',
   },
   title: 'Ketentuan layanan Trady',
   scope: [
     {
       ul: [
-        '**Trady**, baris perintah yang membuat klip pendek dengan caption dari rekaman panjang, di komputer Anda sendiri. Lihat [Trady](#trady).',
+        '**Trady**, command line yang membuat klip pendek dengan caption dari rekaman panjang, di komputer Anda sendiri. Lihat [Trady](#trady).',
         '**trady.efolusi.com**, situs ini. Lihat [Situs ini](#site).',
       ],
     },
@@ -34,8 +34,8 @@ export const termsPart: LegalPart = {
       id: 'trady',
       head: 'Trady',
       blocks: [
-        'Trady adalah baris perintah yang menemukan momen yang layak dibagikan dalam rekaman panjang dan memotongnya menjadi klip pendek dengan caption. Anda, atau agen AI yang Anda jalankan, memakainya di komputer Anda sendiri, jadi bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya. Kami tidak menjalankan Trady untuk siapa pun, dan Trady tidak punya akun untuk masuk.',
-        `Sugeng Agung Suganda menerbitkan kode baris perintah ini di [github.com/sgnd/trady](https://github.com/sgnd/trady) di bawah GNU Affero General Public License versi 3 (${LICENSE_NAME}), dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikannya. ${LICENSE_NAME} hanya berlaku untuk baris perintah. Situs ini punya lisensinya sendiri (lihat [Situs ini](#site)).`,
+        'Trady adalah command line yang menemukan momen yang layak dibagikan dalam rekaman panjang dan memotongnya menjadi klip pendek dengan caption. Anda, atau agen AI yang Anda jalankan, memakainya di komputer Anda sendiri, jadi bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya. Kami tidak menjalankan Trady untuk siapa pun, dan Trady tidak punya akun untuk masuk.',
+        `Sugeng Agung Suganda menerbitkan kode command line ini di [github.com/sgnd/trady](https://github.com/sgnd/trady) di bawah GNU Affero General Public License versi 3 (${LICENSE_NAME}), dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikannya. ${LICENSE_NAME} hanya berlaku untuk command line. Situs ini punya lisensinya sendiri (lihat [Situs ini](#site)).`,
         'Untuk membuat transkrip dan klip, Trady menjalankan program buatan pihak lain: ffmpeg, yang membaca dan memotong rekaman, dan whisper.cpp, yang mengubah ucapan menjadi teks dengan model ucapan. Anda sendiri yang memasang program itu dan mengunduh modelnya; Trady tidak memasang apa pun. Masing-masing berada di bawah lisensinya sendiri, seperti yang dijelaskan di bagian [Lisensi open source](#licences).',
         'Rekaman Anda, serta transkrip, momen, dan klip yang dibuat Trady darinya, tetap milik Anda (lihat [Konten Anda](#content)). Anda bertanggung jawab untuk memiliki hak merekam dan memakai apa yang Anda masukkan ke Trady, serta hak menerbitkan klip yang Anda buat darinya.',
         'Trady memilih momen dengan aturan sederhana pada kata-kata dalam transkrip, dan model ucapan bisa salah mendengar kata. Periksa klip beserta caption sebelum Anda menerbitkannya (lihat [Hasil produk dan nasihat](#output)).',
@@ -58,12 +58,12 @@ export const privacyPart: LegalPart = {
   meta: {
     title: 'Pemberitahuan privasi',
     description:
-      'Cara PT Efolusi Dunia Teknologi menangani data pribadi untuk Trady: teks dasar untuk setiap produk Efolusi, serta bagian untuk baris perintah Trady dan situs ini.',
+      'Cara PT Efolusi Dunia Teknologi menangani data pribadi untuk Trady: teks dasar untuk setiap produk Efolusi, serta bagian untuk command line Trady dan situs ini.',
   },
   title: 'Pemberitahuan privasi Trady',
   scope: [
     {
-      ul: ['**Trady**, baris perintah. Lihat [Trady](#trady).', '**trady.efolusi.com**, situs ini. Lihat [trady.efolusi.com](#site).'],
+      ul: ['**Trady**, command line. Lihat [Trady](#trady).', '**trady.efolusi.com**, situs ini. Lihat [trady.efolusi.com](#site).'],
     },
   ],
   sections: [
