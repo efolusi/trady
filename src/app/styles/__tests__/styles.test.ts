@@ -199,3 +199,43 @@ describe('a chip, badge or button next to text', () => {
     expect(rule(css, '.ef-feature-card__head+.ef-feature-card__title')).toBe('')
   })
 })
+
+describe('the compare table', () => {
+  // A row divider through the tinted Trady column is drawn as clearly as the plain divider on a plain cell, in both
+  // themes. The plain divider kept on the tint was fainter there (1.16 against 1.21 light, 1.19 against 1.28 dark).
+  const base = readFileSync(join(dir, 'base.css'), 'utf8')
+  const hex = (block: string, name: string): string => {
+    const v = new RegExp(`--${name}:([^;]+);`).exec(block)?.[1] ?? ''
+    return v.startsWith('var(--') ? hex(block, v.slice(6, -1)) || hex(base, v.slice(6, -1)) : v
+  }
+  const lum = (h: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0)
+  }
+  const ratio = (a: string, b: string) => {
+    const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m)
+    return ((x ?? 0) + 0.05) / ((y ?? 0) + 0.05)
+  }
+  const mix = (a: string, b: string, p: number) =>
+    `#${[1, 3, 5].map((i) => Math.round(Number.parseInt(a.slice(i, i + 2), 16) * p + Number.parseInt(b.slice(i, i + 2), 16) * (1 - p)).toString(16).padStart(2, '0')).join('')}`
+  const light = /:root\{([\s\S]*?)\n\}/.exec(base)?.[1] ?? ''
+  const dark = /:root\[data-theme="dark"\]\{([\s\S]*?)\n\}/.exec(base)?.[1] ?? ''
+  // The card ground the table sits on, from Meridian's colour tokens.
+  const colors = readFileSync(join(process.cwd(), 'node_modules/@efolusi/meridian/tokens/colors.css'), 'utf8')
+  const card = (theme: string) => new RegExp(`${theme === 'dark' ? '\\[data-theme="dark"\\]' : ':root, \\[data-theme="light"\\]'} \\{[^}]*?--surface-card: (#[0-9A-F]{6});`).exec(colors)?.[1] ?? ''
+
+  it('draws the divider through the tinted column in its own colour', () => {
+    expect(rule(css, '.ctable td.us')).toContain('background:color-mix(in srgb,var(--accent-subtle) 55%,transparent)')
+    expect(rule(css, '.ctable td.us')).toContain('border-top-color:var(--accent-subtle-line)')
+  })
+
+  it.each([
+    ['light', light],
+    ['dark', dark],
+  ] as const)('gives that divider at least the plain divider’s contrast, in %s', (theme, block) => {
+    const ground = card(theme)
+    expect(ground).toMatch(/^#[0-9A-F]{6}$/)
+    const tint = mix(hex(block, 'accent-subtle'), ground, 0.55)
+    expect(ratio(hex(block, 'accent-subtle-line'), tint)).toBeGreaterThanOrEqual(ratio(hex(block, 'border-default'), ground))
+  })
+})

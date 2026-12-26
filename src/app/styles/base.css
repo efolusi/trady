@@ -16,6 +16,8 @@
   --hl-100:#FFF6CC;--hl-200:#FFEB8F;--hl-300:#FFE04D;--hl-400:#FFD400;--hl-ink:#8A6100;--hl-deep:#5E4300;
   --accent:var(--hl-400);--accent-hover:var(--hl-300);
   --accent-subtle:var(--hl-100);--accent-subtle-border:var(--hl-200);--accent-subtle-fg:var(--hl-deep);--accent-ink:var(--hl-ink);
+  /* a row divider through a tinted column: at least the plain divider's contrast on a plain cell (--hl-200 is fainter) */
+  --accent-subtle-line:var(--hl-300);
   --text-link:var(--text-primary);--link-line:#9C7C00;
   --soon-bg:#F3F1EB;--soon-fg:#5E5545;--soon-border:#D5CFC0;
   --stage:#F6F4EF;--stage-line:#EDE9E1;
@@ -36,7 +38,7 @@
   --text-muted:#A89E8D;
   --ok:#5FB86E;--ok-bg:#1C2B1F;--ok-border:#2E4A34;
   --logo-mark:#DFB585;
-  --accent-subtle:#332A0B;--accent-subtle-border:#4D3F10;--accent-subtle-fg:#FFE04D;--accent-ink:#FFD400;
+  --accent-subtle:#332A0B;--accent-subtle-border:#4D3F10;--accent-subtle-fg:#FFE04D;--accent-ink:#FFD400;--accent-subtle-line:var(--accent-subtle-border);
   --link-line:#FFD400;
   --soon-bg:#2F2822;--soon-fg:#CFC6B7;--soon-border:#453C31;
   --stage:#211C17;--stage-line:#2F2822;
@@ -52,7 +54,7 @@
   --text-muted:#A89E8D;
   --ok:#5FB86E;--ok-bg:#1C2B1F;--ok-border:#2E4A34;
   --logo-mark:#DFB585;
-  --accent-subtle:#332A0B;--accent-subtle-border:#4D3F10;--accent-subtle-fg:#FFE04D;--accent-ink:#FFD400;
+  --accent-subtle:#332A0B;--accent-subtle-border:#4D3F10;--accent-subtle-fg:#FFE04D;--accent-ink:#FFD400;--accent-subtle-line:var(--accent-subtle-border);
   --link-line:#FFD400;
   --soon-bg:#2F2822;--soon-fg:#CFC6B7;--soon-border:#453C31;
   --stage:#211C17;--stage-line:#2F2822;
@@ -374,7 +376,7 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
 .ctable thead th{border-top:0;background:var(--surface-subtle);font:650 var(--text-md)/1.3 var(--font-display)}
 .ctable thead th:nth-child(2){width:32%}.ctable thead th:nth-child(3),.ctable thead th:nth-child(4){width:23%}
 .ctable thead th.us{background:var(--accent-subtle);color:var(--text-primary)}
-.ctable td.us{background:color-mix(in srgb,var(--accent-subtle) 55%,transparent);font-weight:600;color:var(--text-primary)}
+.ctable td.us{background:color-mix(in srgb,var(--accent-subtle) 55%,transparent);font-weight:600;color:var(--text-primary);border-top-color:var(--accent-subtle-line)}
 .ctable tbody th{font-weight:650;color:var(--text-primary);width:22%}
 .ctable td{color:var(--text-secondary)}
 .ctable .cell{display:flex;gap:var(--space-2);align-items:flex-start}
