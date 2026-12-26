@@ -1,9 +1,9 @@
 # Trady site
 
-The website of Trady, in English and Indonesian: seven pages that present the open-source command line
-([sgnd/trady](https://github.com/sgnd/trady)): the home page, pricing, compare, docs, download, and the privacy and
-terms pages. It is a Next.js site built with OpenNext and served by the Cloudflare Worker `trady` (`wrangler.jsonc`) on
-its own custom domain.
+The website of Trady, at [trady.efolusi.com](https://trady.efolusi.com), in English and Indonesian: seven pages that
+present the open-source command line ([sgnd/trady](https://github.com/sgnd/trady)): the home page, pricing, compare,
+docs, download, and the privacy and terms pages. It is a Next.js site built with OpenNext and served by the Cloudflare
+Worker `trady` (`wrangler.jsonc`) on its own custom domain.
 
 The site shows the whole product as it ships: what the released command line does, and the rest of the command line
 and the paid plan (the apps and rendering on our computers) labelled "Coming soon". Every capability carries a label,
@@ -62,7 +62,7 @@ what fails, then set `CHECKED_COMMIT` (and `LATEST_RELEASE` when a release is ou
 
 ## Develop
 
-Node 26.13.1 and pnpm 11.24.0 (`npm install -g pnpm@11.24.0`).
+Use the Node and pnpm versions that `package.json` names (`engines`, `packageManager`).
 
 ```bash
 pnpm install
@@ -89,7 +89,7 @@ under `/_next/static`, named by their content, never reach the Worker: `public/_
 ## License
 
 The site is held by PT Efolusi Dunia Teknologi and is under the Efolusi Reference License in `LICENSE`. The command
-line it describes, [sgnd/trady](https://github.com/sgnd/trady), is Sugeng Agung Suganda's and has its own licence.
+line it describes, [sgnd/trady](https://github.com/sgnd/trady), belongs to its author and has its own licence.
 
 The files `src/lib/legal-base-en.js`, `src/lib/legal-base-id.js`, `src/lib/legal-compose.js` and
 `src/lib/legal-inline.js` are copied from efolusi/efolusi and stay under the Efolusi Reference License of that

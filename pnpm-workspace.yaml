@@ -4,3 +4,8 @@ allowBuilds:
   workerd: true
 minimumReleaseAgeExclude:
   - '@efolusi/meridian@2.19.0'
+overrides:
+  # next pins postcss 8.4.31 exactly on the 15 line; raise it to the 8.5 copy the build already uses.
+  next>postcss: 8.5.33
+  # @node-minify/terser 10.x (held by @opennextjs/aws ^10.5.0) pins terser 5.46.0 exactly.
+  '@node-minify/terser>terser': 5.51.4
