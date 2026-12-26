@@ -13,7 +13,7 @@
  */
 
 /** The commit of the command line the page was checked against. */
-export const CHECKED_COMMIT = '3f95d88'
+export const CHECKED_COMMIT = 'd2ac55c'
 
 /** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
 export const LATEST_RELEASE = 'v1.4.0'

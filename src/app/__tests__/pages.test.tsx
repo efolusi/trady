@@ -125,10 +125,11 @@ describe('the legal pages', () => {
     const { LegalPage: LegalDocument } = await import('@/components/site/LegalPage')
     const html = (kind: (typeof KINDS)[number]) =>
       renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} path={`/${kind}`} />)
-    // All four parts changed on 27 December 2026 (the moment signals and the chat file), after the base
-    // (25 December), so both languages show that day.
-    const parts = { terms: '2026-12-27', privacy: '2026-12-27' }
-    const shown = 27
+    // The base changed on 25 December 2026, after both English parts (21 and 24 December), so the English
+    // pages show the base's day. Both Indonesian parts changed on 26 December ("command line"), after the
+    // base, so the Indonesian pages show that day.
+    const parts = locale === 'en' ? { terms: '2026-12-21', privacy: '2026-12-24' } : { terms: '2026-12-26', privacy: '2026-12-26' }
+    const shown = locale === 'en' ? 25 : 26
     expect(PARTS[locale].terms.updated).toBe(parts.terms)
     expect(PARTS[locale].privacy.updated).toBe(parts.privacy)
     const day = (d: number) => (locale === 'en' ? `Last updated ${d} December 2026` : `Terakhir diperbarui ${d} Desember 2026`)
@@ -190,9 +191,10 @@ describe('what a crawler is told', () => {
         'x-default': `${site}/en${path}`,
       })
     }
-    // A legal page is dated by its composed documents, not by the build: the later of its two languages.
-    expect(LEGAL.en.privacy.updated).toBe('2026-12-27')
-    expect(entries.find((e) => e.url === `${site}/en/privacy`)?.lastModified).toBe('2026-12-27')
+    // A legal page is dated by its composed documents, not by the build: the later of its two languages
+    // (the Indonesian part changed on 26 December, after the English page's 25 December).
+    expect(LEGAL.en.privacy.updated).toBe('2026-12-25')
+    expect(entries.find((e) => e.url === `${site}/en/privacy`)?.lastModified).toBe('2026-12-26')
   })
 
   it('allows the production origin, and only that, except the framework error page', async () => {
