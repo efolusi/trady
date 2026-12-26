@@ -106,3 +106,9 @@ describe('the home hero from 761 to 1080px', () => {
     expect(site).toContain('@media (min-width:761px) and (max-width:1080px){.hero-tool{width:calc(100% - 280px - 2 * var(--space-6) - var(--space-4))}}')
   })
 })
+
+describe('the plan matrix', () => {
+  it('shows every row, with no inner scroll capped at the screen height', () => {
+    expect(site).toContain('.matrix-sec{--ef-feature-matrix-height:none}')
+  })
+})

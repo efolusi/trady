@@ -490,3 +490,5 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
   .table-wrap.stack{overflow:visible}
   .scroll-hint.stack-hint{display:none}
 }
+/* the plan matrix shows every row; Meridian caps it at 80vh with an inner scroll that has no cue */
+.matrix-sec{--ef-feature-matrix-height:none}

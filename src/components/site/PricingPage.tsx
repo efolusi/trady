@@ -103,7 +103,7 @@ export function PricingPage({ locale }: { locale: Locale }) {
           </div>
         </div>
       </section>
-      <section aria-labelledby="h-matrix">
+      <section className="matrix-sec" aria-labelledby="h-matrix">
         <div className="wrap">
           <div className="sec-head">
             <h2 id="h-matrix">{p.matrixTitle}</h2>
