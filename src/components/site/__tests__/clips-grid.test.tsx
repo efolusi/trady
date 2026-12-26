@@ -33,7 +33,7 @@ type Box = { left: number; right: number; top: number; bottom: number }
 type Measure = { grid: Box; columns: number; gap: number; lead: Box & { column: string; row: string }; small: Box[] }
 
 /** The clip cells of origin/main, in its order: the lead card and the four small cards beside it. */
-const MAIN_CLIPS = ['Horizontal 16:9, captions word by word', 'Captions as a file', 'Vertical 9:16 that follows the speaker', 'Templates and caption styles', 'Motion graphics']
+const MAIN_CLIPS = ['Horizontal 16:9, captions word by word', 'Captions as a file', 'Vertical 9:16 that follows the speaker', 'Caption styles and style files', 'Motion graphics']
 const clips = ROWS.find((r) => r.key === 'clips')
 /** The home page with only main's five clip cells, the rest of the page as it is now. */
 function renderMain(locale: (typeof LOCALES)[number]): string {

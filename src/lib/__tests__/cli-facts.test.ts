@@ -16,6 +16,7 @@ import {
   VERTICAL_WIDTH,
   FALLBACK_CLIP_SECONDS,
   BREW_COMMAND,
+  CAPTION_STYLES,
   CHAT_FLAG,
   SIGNAL_NAMES,
   SIGNALS_FLAG,
@@ -54,7 +55,7 @@ describe('the facts of the command line, as the page states them', () => {
   })
 
   it('offers the release whose tag is on that commit', () => {
-    expect(LATEST_RELEASE).toBe('v1.4.0')
+    expect(LATEST_RELEASE).toBe('v1.5.0')
     expect(LATEST_RELEASE_DATE).toBe('2026-12-27')
     expect([releaseDay('en'), releaseDay('id')]).toEqual(['27 December 2026', '27 Desember 2026'])
   })
@@ -65,6 +66,7 @@ describe('the facts of the command line, as the page states them', () => {
     expect(LANGUAGE_FLAG).toBe('--language')
     expect([SIGNALS_FLAG, CHAT_FLAG]).toEqual(['--signals', '--chat'])
     expect(SIGNAL_NAMES).toEqual(['words', 'loudness', 'chat', 'scene'])
+    expect(CAPTION_STYLES).toEqual(['highlight', 'karaoke', 'boxed', 'lower-third', 'minimal'])
   })
 
   it('has the clip window and the moment count the scorer has', () => {
@@ -256,15 +258,18 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/media/score.go', 106)).toContain('c.end = quietEnd(segs, c.j, c.end, quiet)')
   })
 
-  it('writes captions word by word, each word filling with colour as it is spoken (captions.go lines 98 and 149, style.go lines 35 and 37)', () => {
+  it('writes captions word by word, each word filling with colour as it is spoken (captions.go line 98, style.go line 462, styles/highlight.json)', () => {
     expect(goLine('internal/media/captions.go', 98)).toContain('func ASS(')
-    expect(goLine('internal/media/captions.go', 149)).toContain('{\\\\kf%d}')
-    expect(goLine('internal/media/style.go', 35)).toContain('Name: "highlight"')
-    expect(goLine('internal/media/style.go', 37)).toContain('WordsPerLine: 4')
+    expect(goLine('internal/media/style.go', 462)).toContain('{\\\\kf%d}')
+    const highlight = JSON.parse(goSource('internal/media/styles/highlight.json')) as Record<string, unknown>
+    expect(highlight).toMatchObject({ name: 'highlight', spoken: '#FFD400', highlight: 'fill', words_per_line: 4, heading: { for_sec: 3 } })
   })
 
-  it('has one built-in caption style, the page names it (style.go line 41)', () => {
-    expect(goLine('internal/media/style.go', 41)).toBe('var Styles = []Style{DefaultStyle}')
+  it('has five built-in caption styles with highlight the default, and style files, which the page says works today (style.go lines 92 and 115)', () => {
+    expect(goLine('internal/media/style.go', 92)).toBe(`var builtInOrder = []string{${CAPTION_STYLES.map((n) => `"${n}"`).join(', ')}}`)
+    expect(goLine('internal/media/style.go', 115)).toBe('var DefaultStyle = Styles[0]')
+    for (const name of CAPTION_STYLES) expect(JSON.parse(goSource(`internal/media/styles/${name}.json`))).toMatchObject({ name })
+    expect(goSource('internal/cli/table.go')).toContain('or a style file (a path ending in .json')
   })
 
   it('stops a transcript with ENGINE_MISSING without whisper-cli and MODEL_MISSING without a model (transcript.go lines 22 to 27)', () => {
@@ -321,13 +326,13 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
   it('draws a heading and plays a teaser on request, which the page says works today (table.go lines 40 to 42 and 46)', () => {
     expect(goLine('internal/cli/table.go', 40)).toMatch(/flagHeading\s+= flag\{"--heading", "MODE", "on \(the moment's title as a line at the top of the clip/)
     expect(goLine('internal/cli/table.go', 41)).toContain('"--heading-text", "TEXT"')
-    expect(goLine('internal/cli/table.go', 42)).toContain('"--heading-for", "SEC", "how long the heading stands from the start of the clip: 1 to 60 seconds, or all for the whole clip; 3 when not given')
+    expect(goLine('internal/cli/table.go', 42)).toContain('"--heading-for", "SEC", "how long the heading stands from the start of the clip: 1 to 60 seconds, or all for the whole clip; the caption style\'s heading.for_sec when not given (3 in highlight)')
     expect(goLine('internal/cli/table.go', 46)).toContain('"--teaser", "MODE", "on (the moment\'s 2 to 3 seconds of speech that score highest, played before the clip)')
   })
 
-  it('serves the commands as MCP tools on stdin and stdout, which the page says works today (table.go lines 241 and 242)', () => {
-    expect(goLine('internal/cli/table.go', 241)).toContain(`Usage: []string{"${MCP_COMMAND} [--dry-run]"}`)
-    expect(goLine('internal/cli/table.go', 242)).toContain('MCP tools on stdin and stdout')
+  it('serves the commands as MCP tools on stdin and stdout, which the page says works today (table.go lines 244 and 245)', () => {
+    expect(goLine('internal/cli/table.go', 244)).toContain(`Usage: []string{"${MCP_COMMAND} [--dry-run]"}`)
+    expect(goLine('internal/cli/table.go', 245)).toContain('MCP tools on stdin and stdout')
   })
 
   it('names the agent variable at out.go line 214', () => {
@@ -342,10 +347,10 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goSource('docs/features/privacy.md')).toContain('counts per second')
   })
 
-  it('names a clip file after 8 characters of the moment id (moment.go lines 489 and 490, clip.go line 362)', () => {
+  it('names a clip file after 8 characters of the moment id (moment.go lines 489 and 490, clip.go line 382)', () => {
     expect(goLine('internal/cli/moment.go', 489)).toContain(`len(id) > ${CLIP_NAME_CHARS}`)
     expect(goLine('internal/cli/moment.go', 490)).toContain(`id[:${CLIP_NAME_CHARS}]`)
-    expect(goLine('internal/cli/clip.go', 362)).toContain('shortID(momentID)+".mp4"')
+    expect(goLine('internal/cli/clip.go', 382)).toContain('shortID(momentID)+".mp4"')
   })
 
   it('has the usage lines the page is checked against, command for command (table.go)', () => {
