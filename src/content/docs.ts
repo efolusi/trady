@@ -117,7 +117,7 @@ const id: DocsText = {
     ['captions', 'Caption', 'whisper.cpp, model, libass, dan gaya highlight.', DOC('captions.md')],
     ['lock', 'Penyimpanan', '~/.trady, AES-256-GCM, dan lokasi kuncinya.', DOC('store.md')],
     ['wifi-off', 'Privasi', 'Tanpa panggilan jaringan, dan pengujian yang menjaganya.', DOC('privacy.md')],
-    ['code', 'Keluaran', 'Teks untuk manusia, JSON untuk agen, kode keluar dan galat.', DOC('output.md')],
+    ['code', 'Keluaran', 'Teks untuk manusia, JSON untuk agen, kode keluar, dan kode error.', DOC('output.md')],
     ['bot', 'Untuk agen AI', 'Yang dibaca agen jika tidak membaca skill.', `${REPO}/blob/main/AGENTS.md`],
     ['list-todo', 'Catatan perubahan', 'Perubahan di setiap rilis.', `${REPO}/blob/main/CHANGELOG.md`],
   ],
@@ -126,7 +126,7 @@ const id: DocsText = {
   command: 'Perintah',
   what: 'Fungsinya',
   groups: [
-    ['Umum', ['Menampilkan rekaman dalam daftar trady', 'Menampilkan proses yang berjalan dan hasil proses terakhir', 'Menampilkan versi trady', 'Menampilkan setiap perintah, kode keluar, dan kode galat sebagai data', 'Memeriksa penyimpanan, engine, dan model, beserta langkah berikutnya']],
+    ['Umum', ['Menampilkan rekaman dalam daftar trady', 'Menampilkan proses yang berjalan dan hasil proses terakhir', 'Menampilkan versi trady', 'Menampilkan setiap perintah, kode keluar, dan kode error sebagai data', 'Memeriksa penyimpanan, engine, dan model, beserta langkah berikutnya']],
     ['Rekaman', ['Menambahkan rekaman ke daftar trady', 'Menampilkan rekaman dalam daftar trady', 'Menampilkan rekaman beserta transkrip, momen, dan klipnya', 'Mengeluarkan rekaman dan catatannya dari daftar trady']],
     ['Transkrip', ['Membuat teks berpenanda waktu dengan whisper.cpp', 'Mencetak transkrip rekaman', 'Menghapus transkrip rekaman']],
     ['Momen', ['Menilai transkrip dan menyimpan momen terbaik', 'Memilih momen rekaman sendiri', 'Menampilkan momen sebuah rekaman', 'Menghapus satu momen, momen pilihan, atau semua momen']],

@@ -1,4 +1,5 @@
 /** The words of the pricing page. There is no price: the command line is free and the paid plan is coming soon. */
+import type { CatalogCell } from '@/content/catalog'
 import { LICENSE_NAME } from '@/lib/cli-facts'
 import type { Locale } from '@/lib/i18n'
 
@@ -16,6 +17,7 @@ export interface PricingText {
   paid: string
   paidBody: string
   follow: string
+  matrixTitle: string
   faqTitle: string
   faq: ReadonlyArray<readonly [string, string]>
   art: string
@@ -40,6 +42,7 @@ const en: PricingText = {
   paid: 'Paid plan',
   paidBody: 'For a screen instead of a terminal, or a faster computer than your own.',
   follow: 'Follow the releases',
+  matrixTitle: 'What each plan holds',
   faqTitle: 'Questions about the price',
   faq: [
     ['Does the command line stay free?', `Yes. The command line is free and open source under ${LICENSE_NAME}, and the paid plan takes none of its features away.`],
@@ -50,10 +53,10 @@ const en: PricingText = {
 }
 
 const id: PricingText = {
-  h1: 'Program baris perintahnya gratis',
+  h1: 'Program command line Trady gratis',
   lede: `Gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, tanpa akun. Paket berbayar menambahkan layar sebagai ganti terminal, dan komputer yang lebih cepat dari milik Anda.`,
   plans: 'Paket',
-  cli: 'Program baris perintah',
+  cli: 'Program command line',
   free: 'Gratis',
   noAccount: 'tanpa akun',
   cliBody: 'Menemukan menit yang layak dibagikan dalam rekaman panjang, memotong, dan memberinya caption di komputer Anda.',
@@ -68,13 +71,26 @@ const id: PricingText = {
   paid: 'Paket berbayar',
   paidBody: 'Untuk layar sebagai ganti terminal, atau komputer yang lebih cepat dari milik Anda.',
   follow: 'Ikuti rilisnya',
+  matrixTitle: 'Isi setiap paket',
   faqTitle: 'Pertanyaan soal harga',
   faq: [
-    ['Apakah program baris perintahnya tetap gratis?', `Ya. Program baris perintahnya gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, dan paket berbayar tidak mengambil satu pun fiturnya.`],
+    ['Apakah program command line Trady tetap gratis?', `Ya. Program command line Trady gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, dan paket berbayar tidak mengambil satu pun fiturnya.`],
     ['Apa itu lisensi komersial?', `Untuk penggunaan yang tidak diizinkan ${LICENSE_NAME}. Ketentuannya ada di \`COMMERCIAL_LICENSE.md\` di repositori.`],
     ['Kapan paket berbayar tersedia?', 'Paket berbayar segera hadir. Rilis baru diumumkan di halaman rilis GitHub.'],
   ],
-  art: 'Program baris perintah gratis di komputer Anda, tersambung ke server tembus pandang bertanda Segera hadir.',
+  art: 'Program command line gratis di komputer Anda, tersambung ke server tembus pandang bertanda Segera hadir.',
 }
 
 export const PRICING: Record<Locale, PricingText> = { en, id }
+
+export type PlanId = 'cli' | 'paid'
+
+/**
+ * What each plan holds of one catalog cell. What ships is in both: the paid plan takes nothing away. A cell the
+ * plan (docs/plan.md) puts in the paid plan is in it only; every other cell coming soon comes to both.
+ */
+export function planValues(cell: CatalogCell): Record<PlanId, boolean | 'soon'> {
+  if (cell.s === 'today') return { cli: true, paid: true }
+  if (cell.src.startsWith('plan:Paid plan')) return { cli: false, paid: 'soon' }
+  return { cli: 'soon', paid: 'soon' }
+}

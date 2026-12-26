@@ -9,11 +9,12 @@ The site shows the whole product as it ships: what the released command line doe
 and the paid plan (the apps and rendering on our computers) labelled "Coming soon". Every capability carries a label,
 "Available now" or "Coming soon", and nothing coming soon is written as a present fact. No visitor-facing text says
 sample, example, placeholder or planned, and none names a price (`src/__tests__/visitor-words.test.tsx`). There is no
-sign-in. The pricing page shows the free command line and the paid plan as "Coming soon", with no price; `/` and
+sign-in. The pricing page shows the free command line and the paid plan as "Coming soon", with no price, and a plan matrix
+(Meridian's `FeatureMatrix`, one plan at a time on a phone) of every catalog cell in each plan; `/` and
 `/pricing` go to the page of the visitor's language. The terms and privacy pages are the base text that every Efolusi
 product shares, with Trady's own part placed in it.
 
-The look is the approved round-2 design (2026-12-23), built with the parts and tokens of Meridian 2.18.0. Nothing moves
+The look is the approved round-2 design (2026-12-23), built with the parts and tokens of Meridian 2.19.0. Nothing moves
 for more than 5 seconds by itself and no button starts or pauses motion: the caption line and the pictures play once
 and again when pointed at or scrolled back to, the strip of commands moves only under the pointer or by hand, and
 reduced motion shows the finished frame.
