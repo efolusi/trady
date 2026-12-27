@@ -26,7 +26,7 @@ const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
 
 export const termsPart: LegalPart = {
   links: LINKS,
-  updated: '2026-12-21',
+  updated: '2026-12-27',
   meta: {
     title: 'Terms of service',
     description:
@@ -50,7 +50,7 @@ export const termsPart: LegalPart = {
         `Sugeng Agung Suganda publishes the code of the command line at [github.com/sgnd/trady](https://github.com/sgnd/trady) under the GNU Affero General Public License, version 3 (${LICENSE_NAME}), and that licence governs how you may use, copy, change and share it. The ${LICENSE_NAME} covers the command line only. This website has a licence of its own (see [This website](#site)).`,
         'To make transcripts and clips, Trady runs programs that others made: ffmpeg, which reads and cuts the recording, and whisper.cpp, which turns speech into text with a speech model. You install these programs and download the model yourself; Trady installs nothing. Each comes under its own licence, as [Open-source licences](#licences) says.',
         'What you record, and the transcripts, moments and clips Trady makes from it, stay yours (see [Your content](#content)). You are responsible for having the right to record and use what you put into Trady, and to publish the clips you make from it.',
-        'Trady picks moments with simple rules on the words of the transcript, and a speech model can mishear words. Check a clip and its captions before you publish it (see [Output and advice](#output)).',
+        'Trady picks moments with simple rules on the words of the transcript and, if you ask, on loud peaks in the sound, spikes in a chat file you give it and scene changes in the picture. A speech model can mishear words. Check a clip and its captions before you publish it (see [Output and advice](#output)).',
       ],
     },
     {
@@ -66,7 +66,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
-  updated: '2026-12-24',
+  updated: '2026-12-27',
   meta: {
     title: 'Privacy notice',
     description:
@@ -85,6 +85,7 @@ export const privacyPart: LegalPart = {
       blocks: [
         `Trady runs on your own computer, so [Software on your device](#device) applies to it. Your recordings stay where you keep them. The transcripts and moments Trady makes, and its records of each run, are kept in \`~/.trady\`, or in the folder that \`TRADY_HOME\` names, encrypted with ${STORE_CIPHER}. The key stays on that computer: in the macOS Keychain, in a key file in that folder, or derived from a passphrase you set. We hold no key. Clips, and the caption files Trady saves beside them when ffmpeg cannot burn captions in, are not encrypted: they are saved to the folder you choose, or to \`exports\` in that folder.`,
         'Trady makes no network calls. It gives ffmpeg and whisper.cpp only files on your computer, and it sends nothing to us or to an AI service. So we receive no recording, transcript, clip or usage data from Trady, and we hold no personal data from it.',
+        'A chat file you give Trady is read on your computer. Only the number of messages per second is used, with no name and no message text. A moment keeps a score from it, not the messages; the score is also written in the JSON file Trady saves beside each clip.',
         'To delete what Trady stored, delete `~/.trady`, or the folder that `TRADY_HOME` names. On macOS, also delete the Keychain item whose name starts with `trady vault`. Clips and caption files you saved to another folder stay until you delete them. What you are responsible for when you use Trady is in the [terms]({terms}#trady).',
       ],
     },
