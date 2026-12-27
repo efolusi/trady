@@ -100,30 +100,46 @@ describe.each(['terms', 'privacy'] as const)('the %s in both languages', (kind) 
   })
 })
 
-// The sentences approved on 2026-12-27 for the moment signals and the chat file, as approved.
+// The sentences approved on 2026-12-27 for the moment signals, the chat file and links, as approved.
 const APPROVED = {
   en: {
     picked: 'Trady picks moments with simple rules on the words of the transcript and, if you ask, on loud peaks in the sound, spikes in a chat file you give it and scene changes in the picture. A speech model can mishear words. Check a clip and its captions before you publish it (see [Output and advice](#output)).',
     chat: 'A chat file you give Trady is read on your computer. Only the number of messages per second is used, with no name and no message text. A moment keeps a score from it, not the messages; the score is also written in the JSON file Trady saves beside each clip.',
-    network: 'Trady makes no network calls.',
+    network: 'Trady has no network code. It gives ffmpeg and whisper.cpp only files on your computer, and it sends nothing to us or to an AI service. If you turn links on, the yt-dlp you installed fetches a video from the site you link to; that site then receives the link and your IP address, as it would from your browser, and nothing goes to us. So we receive no recording, transcript, clip or usage data from Trady, and we hold no personal data from it.',
+    programs: 'To make transcripts and clips, Trady runs programs that others made: ffmpeg, which reads and cuts the recording, and whisper.cpp, which turns speech into text with a speech model; if you turn links on, also yt-dlp, which fetches a video from a link. You install these programs and download the model yourself; Trady installs nothing. Each comes under its own licence, as [Open-source licences](#licences) says.',
+    rights: 'What you record, and the transcripts, moments and clips Trady makes from it, stay yours (see [Your content](#content)). You are responsible for having the right to record and use what you put into Trady, to download a video you fetch by a link under that site\'s terms, and to publish the clips you make from it.',
   },
   id: {
     picked: 'Trady memilih momen dengan aturan sederhana pada kata-kata dalam transkrip dan, jika Anda minta, pada puncak suara keras, lonjakan dalam file chat yang Anda berikan, dan pergantian adegan dalam gambar. Model ucapan bisa salah mendengar kata. Periksa klip beserta caption sebelum Anda menerbitkannya (lihat [Hasil produk dan nasihat](#output)).',
     chat: 'File chat yang Anda berikan ke Trady dibaca di komputer Anda. Hanya jumlah pesan per detik yang dipakai, tanpa nama dan tanpa isi pesan. Sebuah momen menyimpan skor darinya, bukan pesannya; skor itu juga ditulis di file JSON yang disimpan Trady di samping setiap klip.',
-    network: 'Trady tidak melakukan panggilan jaringan apa pun.',
+    network: 'Trady tidak memiliki kode jaringan. Trady hanya memberikan file di komputer Anda kepada ffmpeg dan whisper.cpp, dan tidak mengirim apa pun kepada kami atau ke layanan AI. Jika Anda menyalakan tautan, yt-dlp yang Anda pasang mengambil video dari situs yang Anda tautkan; situs itu lalu menerima tautan dan alamat IP Anda, sama seperti dari browser Anda, dan tidak ada yang dikirim kepada kami. Jadi kami tidak menerima rekaman, transkrip, klip, atau data pemakaian apa pun dari Trady, dan kami tidak memegang data pribadi apa pun darinya.',
+    programs: 'Untuk membuat transkrip dan klip, Trady menjalankan program buatan pihak lain: ffmpeg, yang membaca dan memotong rekaman, dan whisper.cpp, yang mengubah ucapan menjadi teks dengan model ucapan; jika Anda menyalakan tautan, juga yt-dlp, yang mengambil video dari tautan. Anda sendiri yang memasang program itu dan mengunduh modelnya; Trady tidak memasang apa pun. Masing-masing berada di bawah lisensinya sendiri, seperti yang dijelaskan di bagian [Lisensi open source](#licences).',
+    rights: 'Rekaman Anda, serta transkrip, momen, dan klip yang dibuat Trady darinya, tetap milik Anda (lihat [Konten Anda](#content)). Anda bertanggung jawab untuk memiliki hak merekam dan memakai apa yang Anda masukkan ke Trady, hak mengunduh video yang Anda ambil lewat tautan sesuai ketentuan situs itu, serta hak menerbitkan klip yang Anda buat darinya.',
   },
 }
 
-describe.each(LOCALES)('the approved signal sentences (%s)', (lang) => {
+describe.each(LOCALES)('the approved sentences (%s)', (lang) => {
   const blocks = (kind: 'terms' | 'privacy') => PARTS[lang][kind].sections.find((s) => s.id === 'trady')?.blocks as string[]
 
   it('says in the terms how moments are picked', () => {
     expect(blocks('terms')).toContain(APPROVED[lang].picked)
   })
 
+  it('says in the privacy notice what leaves the computer with links on', () => {
+    expect(blocks('privacy')).toContain(APPROVED[lang].network)
+  })
+
+  it('says in the terms which programs Trady runs, yt-dlp only with links on', () => {
+    expect(blocks('terms')).toContain(APPROVED[lang].programs)
+  })
+
+  it('says in the terms that downloading a video by a link needs the right to', () => {
+    expect(blocks('terms')).toContain(APPROVED[lang].rights)
+  })
+
   it('says in the privacy notice what is read from a chat file, after the network line', () => {
     const privacy = blocks('privacy')
-    const network = privacy.findIndex((b) => b.startsWith(APPROVED[lang].network))
+    const network = privacy.indexOf(APPROVED[lang].network)
     expect(network).toBeGreaterThanOrEqual(0)
     expect(privacy[network + 1]).toBe(APPROVED[lang].chat)
   })
@@ -151,7 +167,7 @@ describe.each(LOCALES)("Trady's part (%s)", (lang) => {
   })
 
   it('names the programs by others that Trady runs', () => {
-    for (const program of ['ffmpeg', 'whisper.cpp']) expect(partText(lang, 'terms')).toContain(program)
+    for (const program of ['ffmpeg', 'whisper.cpp', 'yt-dlp']) expect(partText(lang, 'terms')).toContain(program)
   })
 
   it('names the folder, the variable that moves it, and the cipher of the records', () => {

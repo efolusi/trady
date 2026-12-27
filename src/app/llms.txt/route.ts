@@ -9,6 +9,7 @@ import {
   LANGUAGE_FLAG,
   LATEST_RELEASE,
   LICENSE_NAME,
+  LINKS_ON_COMMAND,
   MAX_CLIP_SECONDS,
   MAX_MOMENTS,
   MCP_COMMAND,
@@ -60,6 +61,10 @@ export function GET(): Response {
 - It keeps the path of a recording and makes a transcript on your machine with
   whisper.cpp, with the time of each word. whisper.cpp finds the spoken language
   (auto, the default), or \`trady transcript create NAME ${LANGUAGE_FLAG} id\` names it.
+- It adds the one video of a YouTube or TikTok link with \`trady source add LINK\`, fetched by the
+  yt-dlp you installed. Links are off until a person runs \`${LINKS_ON_COMMAND}\` at a terminal and
+  types a phrase; Trady refuses this step for an agent or a call
+  without a terminal. It records a decision; it is not a sandbox.
 - It finds moments with simple local rules: windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds that end
   on a sentence, scored by cue words, questions, numbers and speech pace, about
   one for every ${SECONDS_PER_MOMENT / 60} minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}. The edges
@@ -105,6 +110,7 @@ export function GET(): Response {
   file (${DEFAULT_MODEL_FILE}) for the transcript and the captions. Trady installs none of them;
   \`trady doctor\` prints the command for each one that is missing, and
   \`trady model install ${MODEL_NAME} --from ${DEFAULT_MODEL_FILE}\` checks a downloaded model and copies it in.
+- Only for links: yt-dlp 2026.10.26 or newer, which you install.
 - burning in captions needs an ffmpeg built with libass: \`ffmpeg -filters\` lists
   \`subtitles\`. Homebrew's ffmpeg formula has no libass, so there the captions
   are saved as an .srt beside each clip; Homebrew's ffmpeg-full has libass, and the
@@ -115,6 +121,8 @@ export function GET(): Response {
 - ${NETWORK_LINE}
 - A chat file is read on your machine; only message counts per second are used, no
   name and no text; a moment keeps a score from it.
+- With links on, the video site receives the link and your IP address through your yt-dlp; nothing
+  goes to Efolusi.
 - No audio, transcript or usage data is sent anywhere, and no model provider is involved.
 
 ## Install
