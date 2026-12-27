@@ -100,6 +100,35 @@ describe.each(['terms', 'privacy'] as const)('the %s in both languages', (kind) 
   })
 })
 
+// The sentences approved on 2026-12-27 for the moment signals and the chat file, as approved.
+const APPROVED = {
+  en: {
+    picked: 'Trady picks moments with simple rules on the words of the transcript and, if you ask, on loud peaks in the sound, spikes in a chat file you give it and scene changes in the picture. A speech model can mishear words. Check a clip and its captions before you publish it (see [Output and advice](#output)).',
+    chat: 'A chat file you give Trady is read on your computer. Only the number of messages per second is used, with no name and no message text. A moment keeps a score from it, not the messages; the score is also written in the JSON file Trady saves beside each clip.',
+    network: 'Trady makes no network calls.',
+  },
+  id: {
+    picked: 'Trady memilih momen dengan aturan sederhana pada kata-kata dalam transkrip dan, jika Anda minta, pada puncak suara keras, lonjakan dalam file chat yang Anda berikan, dan pergantian adegan dalam gambar. Model ucapan bisa salah mendengar kata. Periksa klip beserta caption sebelum Anda menerbitkannya (lihat [Hasil produk dan nasihat](#output)).',
+    chat: 'File chat yang Anda berikan ke Trady dibaca di komputer Anda. Hanya jumlah pesan per detik yang dipakai, tanpa nama dan tanpa isi pesan. Sebuah momen menyimpan skor darinya, bukan pesannya; skor itu juga ditulis di file JSON yang disimpan Trady di samping setiap klip.',
+    network: 'Trady tidak melakukan panggilan jaringan apa pun.',
+  },
+}
+
+describe.each(LOCALES)('the approved signal sentences (%s)', (lang) => {
+  const blocks = (kind: 'terms' | 'privacy') => PARTS[lang][kind].sections.find((s) => s.id === 'trady')?.blocks as string[]
+
+  it('says in the terms how moments are picked', () => {
+    expect(blocks('terms')).toContain(APPROVED[lang].picked)
+  })
+
+  it('says in the privacy notice what is read from a chat file, after the network line', () => {
+    const privacy = blocks('privacy')
+    const network = privacy.findIndex((b) => b.startsWith(APPROVED[lang].network))
+    expect(network).toBeGreaterThanOrEqual(0)
+    expect(privacy[network + 1]).toBe(APPROVED[lang].chat)
+  })
+})
+
 describe.each(LOCALES)("Trady's part (%s)", (lang) => {
   it('says the command line runs on the computer and points at the base section for that', () => {
     expect(partText(lang, 'terms')).toContain('](#device)')

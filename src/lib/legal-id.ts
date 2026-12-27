@@ -14,7 +14,7 @@ const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
 
 export const termsPart: LegalPart = {
   links: LINKS,
-  updated: '2026-12-26',
+  updated: '2026-12-27',
   meta: {
     title: 'Ketentuan layanan',
     description:
@@ -38,7 +38,7 @@ export const termsPart: LegalPart = {
         `Sugeng Agung Suganda menerbitkan kode command line ini di [github.com/sgnd/trady](https://github.com/sgnd/trady) di bawah GNU Affero General Public License versi 3 (${LICENSE_NAME}), dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikannya. ${LICENSE_NAME} hanya berlaku untuk command line. Situs ini punya lisensinya sendiri (lihat [Situs ini](#site)).`,
         'Untuk membuat transkrip dan klip, Trady menjalankan program buatan pihak lain: ffmpeg, yang membaca dan memotong rekaman, dan whisper.cpp, yang mengubah ucapan menjadi teks dengan model ucapan. Anda sendiri yang memasang program itu dan mengunduh modelnya; Trady tidak memasang apa pun. Masing-masing berada di bawah lisensinya sendiri, seperti yang dijelaskan di bagian [Lisensi open source](#licences).',
         'Rekaman Anda, serta transkrip, momen, dan klip yang dibuat Trady darinya, tetap milik Anda (lihat [Konten Anda](#content)). Anda bertanggung jawab untuk memiliki hak merekam dan memakai apa yang Anda masukkan ke Trady, serta hak menerbitkan klip yang Anda buat darinya.',
-        'Trady memilih momen dengan aturan sederhana pada kata-kata dalam transkrip, dan model ucapan bisa salah mendengar kata. Periksa klip beserta caption sebelum Anda menerbitkannya (lihat [Hasil produk dan nasihat](#output)).',
+        'Trady memilih momen dengan aturan sederhana pada kata-kata dalam transkrip dan, jika Anda minta, pada puncak suara keras, lonjakan dalam file chat yang Anda berikan, dan pergantian adegan dalam gambar. Model ucapan bisa salah mendengar kata. Periksa klip beserta caption sebelum Anda menerbitkannya (lihat [Hasil produk dan nasihat](#output)).',
       ],
     },
     {
@@ -54,7 +54,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
-  updated: '2026-12-26',
+  updated: '2026-12-27',
   meta: {
     title: 'Pemberitahuan privasi',
     description:
@@ -73,6 +73,7 @@ export const privacyPart: LegalPart = {
       blocks: [
         `Trady berjalan di komputer Anda sendiri, jadi bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Rekaman Anda tetap berada di tempat Anda menyimpannya. Transkrip dan momen yang dibuat Trady, serta catatannya tentang setiap proses, disimpan di \`~/.trady\`, atau di folder yang ditunjuk \`TRADY_HOME\`, dalam keadaan terenkripsi dengan ${STORE_CIPHER}. Kuncinya tetap berada di komputer itu: di rantai kunci macOS, di file kunci dalam folder itu, atau diturunkan dari passphrase yang Anda tetapkan. Kami tidak memegang kunci apa pun. Klip, serta file caption yang disimpan Trady di sampingnya saat ffmpeg tidak bisa menyatukan caption, tidak dienkripsi: semuanya disimpan di folder yang Anda pilih, atau di \`exports\` dalam folder itu.`,
         'Trady tidak melakukan panggilan jaringan apa pun. Trady hanya memberikan file di komputer Anda kepada ffmpeg dan whisper.cpp, dan tidak mengirim apa pun kepada kami atau ke layanan AI. Jadi kami tidak menerima rekaman, transkrip, klip, atau data pemakaian apa pun dari Trady, dan kami tidak memegang data pribadi apa pun darinya.',
+        'File chat yang Anda berikan ke Trady dibaca di komputer Anda. Hanya jumlah pesan per detik yang dipakai, tanpa nama dan tanpa isi pesan. Sebuah momen menyimpan skor darinya, bukan pesannya; skor itu juga ditulis di file JSON yang disimpan Trady di samping setiap klip.',
         'Untuk menghapus apa yang disimpan Trady, hapus `~/.trady`, atau folder yang ditunjuk `TRADY_HOME`. Di macOS, hapus juga item rantai kunci yang namanya diawali `trady vault`. Klip dan file caption yang Anda simpan di folder lain tetap ada sampai Anda menghapusnya. Hal yang menjadi tanggung jawab Anda saat memakai Trady dijelaskan dalam [ketentuan]({terms}#trady).',
       ],
     },
