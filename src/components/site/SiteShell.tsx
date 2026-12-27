@@ -37,17 +37,13 @@ function Tools({ locale, path }: { locale: Locale; path: SitePath }) {
         <Glyph name="globe" />
         <span>{t.otherShort}</span>
       </a>
-      <button
-        className="icon-btn theme-btn tip"
-        type="button"
-        aria-label={t.theme.toDark}
-        title={t.theme.toDark}
-        data-tip={t.theme.toDark}
-        data-to-dark={t.theme.toDark}
-        data-to-light={t.theme.toLight}
-      >
+      {/* Both icons and both names are in the markup; CSS on data-theme shows the pair for the theme a press gives, so
+          the first frame is right before any script of the page runs. */}
+      <button className="icon-btn theme-btn tip" type="button" data-to-dark={t.theme.toDark} data-to-light={t.theme.toLight}>
         <Glyph name="moon" className="i-moon" />
         <Glyph name="sun" className="i-sun" />
+        <span className="visually-hidden n-dark">{t.theme.toDark}</span>
+        <span className="visually-hidden n-light">{t.theme.toLight}</span>
       </button>
       <a className="icon-btn tip" href={REPO_URL} aria-label={t.githubSource} title={t.githubSource} data-tip={t.githubSource}>
         <Glyph name="github" />
