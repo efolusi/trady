@@ -155,7 +155,8 @@ h4,.t-h4{font-family:var(--font-display);font-weight:650;font-size:var(--text-xl
 .nav-links{display:flex;gap:var(--space-1);margin-inline-start:var(--space-4)}
 .nav-links a{display:inline-flex;align-items:center;padding:var(--space-2-5) 14px;border-radius:var(--radius-full);color:var(--text-secondary);text-decoration:none;font-weight:500;font-size:var(--text-md);transition:color var(--dur-fast),background-color var(--dur-fast)}
 .nav-links a:hover{color:var(--text-primary);background:var(--surface-sunken)}
-.nav-links a[aria-current="page"]{color:var(--text-primary);font-weight:600;background:var(--surface-sunken);box-shadow:inset 0 -2px 0 var(--accent)}
+/* The current page: the light rounded ground and semibold only, no line under it (the header standard). */
+.nav-links a[aria-current="page"]{color:var(--text-primary);font-weight:600;background:var(--surface-sunken)}
 .head-actions{margin-inline-start:auto;display:flex;align-items:center;gap:var(--space-2)}
 .lang{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1-5);height:44px;min-width:44px;padding:0 var(--space-2-5);border-radius:var(--radius-md);border:1px solid var(--border-control);background:var(--surface-card);color:var(--text-primary);text-decoration:none;font:600 var(--text-sm)/1 var(--font-sans)}
 .site-header .icon-btn{border-radius:var(--radius-md);border-color:var(--border-control)}
