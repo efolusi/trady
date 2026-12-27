@@ -277,7 +277,9 @@ describe.skipIf(!CHROME)('the header standard', () => {
           const el = document.activeElement, s = getComputedStyle(el, '::after'), r = el.getBoundingClientRect()
           const width = parseFloat(s.width), shift = s.translate.startsWith('-50%') ? -width / 2 : 0
           const left = r.left + el.clientLeft + parseFloat(s.left) + shift
-          return { name: el.dataset.tip, display: s.display, left, right: left + width }
+          // The theme button has no data-tip: its name is the hidden span its theme shows.
+          const name = el.dataset.tip ?? [...el.querySelectorAll('.visually-hidden')].find((n) => getComputedStyle(n).display !== 'none')?.textContent
+          return { name, display: s.display, left, right: left + width }
         })()`)
       for (const width of [320, 390, 430]) {
         await tab.view(width, 'light')

@@ -29,15 +29,8 @@ export function SiteScript({ copy, copied, failed }: { copy: string; copied: str
     off.push(wireTips(document))
 
     // The theme switch, in the bar and in the phone menu: transitions are held for one frame, so the colours change at
-    // once. Each button's name and tooltip say the theme a press gives.
+    // once. Its name and tooltip follow data-theme in CSS.
     const themes = [...document.querySelectorAll<HTMLButtonElement>('.theme-btn')]
-    const label = () => {
-      for (const theme of themes) {
-        const name = root.dataset.theme === 'dark' ? (theme.dataset.toLight ?? '') : (theme.dataset.toDark ?? '')
-        for (const attr of ['aria-label', 'title', 'data-tip']) theme.setAttribute(attr, name)
-      }
-    }
-    label()
     for (const theme of themes)
       on(theme, 'click', () => {
         root.classList.add('no-t')
@@ -46,7 +39,6 @@ export function SiteScript({ copy, copied, failed }: { copy: string; copied: str
         try {
           localStorage.setItem(THEME_STORAGE_KEY, value)
         } catch {}
-        label()
         getComputedStyle(root).color
         requestAnimationFrame(() => root.classList.remove('no-t'))
       })

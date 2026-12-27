@@ -108,7 +108,7 @@ export class Chrome {
 
   static async start(path: string): Promise<Chrome> {
     const profile = mkdtempSync(join(tmpdir(), 'trady-site-browser-'))
-    const args = ['--headless=new', '--use-mock-keychain', '--password-store=basic', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio']
+    const args = ['--headless=new', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio']
     // A Linux CI runner may not allow Chrome's sandbox; the page it opens is one this test wrote.
     if (process.platform === 'linux') args.push('--no-sandbox')
     const child = spawn(path, [...args, 'about:blank'], { stdio: 'ignore' })

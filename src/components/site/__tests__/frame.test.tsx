@@ -133,7 +133,8 @@ describe('the header standard', () => {
     expect(tools.map((c) => c.cls)).toEqual(['lang tip', 'icon-btn theme-btn tip', 'icon-btn tip', 'btn btn-primary head-download', 'icon-btn menu-btn tip'])
     const [lang, theme, gh, download, menu] = tools
     expect([lang?.words, lang?.attr('aria-label'), lang?.attr('title'), lang?.attr('data-tip')]).toEqual([s.lang[0], s.lang[1], undefined, s.lang[2]])
-    expect([theme?.words, theme?.attr('aria-label'), theme?.attr('title'), theme?.attr('data-tip')]).toEqual(['', s.theme, s.theme, s.theme])
+    // Both names in the markup, no attribute name a script must rewrite: CSS on data-theme shows one of them.
+    expect([theme?.words, theme?.attr('aria-label'), theme?.attr('title'), theme?.attr('data-tip')]).toEqual([s.theme + s.themeLight, undefined, undefined, undefined])
     expect([theme?.attr('data-to-dark'), theme?.attr('data-to-light')]).toEqual([s.theme, s.themeLight])
     expect([gh?.words, gh?.attr('aria-label'), gh?.attr('title'), gh?.attr('data-tip')]).toEqual(['', 'GitHub', 'GitHub', 'GitHub'])
     expect([download?.words, download?.icon, download?.attr('href')]).toEqual([s.download, true, `/${locale}/download`])
@@ -144,7 +145,7 @@ describe('the header standard', () => {
   it.each(LOCALES)('opens a phone menu of the four links, Download full width, then language, theme and GitHub, in %s', (locale) => {
     const s = STANDARD[locale]
     const menu = controls(/<div class="mnav"[\s\S]*?<\/header>/.exec(frame(locale))?.[0] ?? '')
-    expect(menu.map((c) => c.words)).toEqual([...s.links, s.download, s.lang[0], '', ''])
+    expect(menu.map((c) => c.words)).toEqual([...s.links, s.download, s.lang[0], s.theme + s.themeLight, ''])
     expect(menu.slice(4).map((c) => c.cls)).toEqual(['btn btn-primary mnav-download', 'lang tip', 'icon-btn theme-btn tip', 'icon-btn tip'])
     expect(/<div class="mnav-tools"><a class="lang tip"[\s\S]*?<\/button><a class="icon-btn tip"[^>]*><svg[\s\S]*?<\/a><\/div>/.test(frame(locale)), 'one row of tools').toBe(true)
   })
