@@ -297,3 +297,11 @@ describe('the clips grid of the home page', () => {
     expect(small % 2).toBe(0)
   })
 })
+
+describe('the current page in the header', () => {
+  it('marks the current link with the ground and semibold only: no shadow, border or underline', () => {
+    const current = [...css.matchAll(/\.nav-links a\[aria-current="page"\][^{]*\{([^}]*)\}/g)].map((m) => m[1]).join(';')
+    expect(current).toContain('background:var(--surface-sunken)')
+    expect(current).not.toMatch(/box-shadow|border|text-decoration|outline/)
+  })
+})
