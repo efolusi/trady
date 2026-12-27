@@ -22,7 +22,7 @@ import { join } from 'node:path'
 /** The `name:` of .github/workflows/ci.yml. A test ties it to the file. */
 export const CI_WORKFLOW_NAME = 'CI'
 
-/** Every command by its path, with its usage lines, as internal/cli/table.go lists them (lines 144 to 244). */
+/** Every command by its path, with its usage lines, as internal/cli/table.go lists them (lines 146 to 259). */
 export const USAGE: Readonly<Record<string, readonly string[]>> = {
   list: ['trady list [--limit N]'],
   status: ['trady status [--limit N]'],
@@ -32,6 +32,7 @@ export const USAGE: Readonly<Record<string, readonly string[]>> = {
   'source add': [
     'trady source add NAME PATH [--dry-run]',
     'trady source add PATH... [--dry-run]',
+    'trady source add [NAME] LINK [--keep-info] [--dry-run]',
   ],
   'source list': ['trady source list [--limit N]'],
   'source show': ['trady source show NAME'],
@@ -62,6 +63,8 @@ export const USAGE: Readonly<Record<string, readonly string[]>> = {
   'style list': ['trady style list'],
   'style show': ['trady style show STYLE'],
   'style export': ['trady style export STYLE --to FILE [--dry-run]'],
+  'config get': ['trady config get [KEY]'],
+  'config set': ['trady config set KEY VALUE [--dry-run]'],
   'engine list': ['trady engine list'],
   'engine test': ['trady engine test [NAME...]'],
   'engine install': ['trady engine install NAME [--dry-run]'],

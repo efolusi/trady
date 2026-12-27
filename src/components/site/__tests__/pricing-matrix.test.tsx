@@ -64,7 +64,7 @@ describe('the plan matrix on the pricing page', () => {
     expect(row(html, L ? 'Server MCP lokal' : 'A local MCP server')).toEqual([yes, yes])
     expect(row(html, L ? 'File JSON di samping tiap klip' : 'A JSON file beside each clip')).toEqual([yes, yes])
     expect(row(html, L ? 'Vertikal 9:16 yang mengikuti pembicara' : 'Vertical 9:16 that follows the speaker')).toEqual([soon, soon])
-    expect(row(html, L ? 'Tautan dari YouTube' : 'A link from YouTube')).toEqual([soon, soon])
+    expect(row(html, L ? 'Tautan dari YouTube' : 'A link from YouTube')).toEqual([yes, yes])
   })
 
   it.each(LOCALES)('on a phone shows one plan at a time, with a radio per plan and the first checked, in %s', (locale) => {

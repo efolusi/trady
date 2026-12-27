@@ -69,9 +69,9 @@ describe('every command on a page', () => {
   it('in the docs table is every command of table.go, once', () => {
     const shown = COMMAND_ROWS.flat().map(([, usage]) => usage.replace(/^trady /, '').split(' ').filter((w) => /^[a-z]+$/.test(w)).join(' '))
     expect(shown.sort()).toEqual(Object.keys(USAGE).sort())
-    expect(shown).toHaveLength(29)
-    expect(decode(render('docs', 'en'))).toContain('has the 29 commands below')
-    expect(decode(render('docs', 'id'))).toContain('punya 29 perintah')
+    expect(shown).toHaveLength(31)
+    expect(decode(render('docs', 'en'))).toContain('has the 31 commands below')
+    expect(decode(render('docs', 'id'))).toContain('punya 31 perintah')
   })
 })
 
@@ -152,7 +152,7 @@ describe('the compare page', () => {
 
 describe('the version', () => {
   it('named on a page is the pinned release, on home, docs and download, except the demo, which names the release it was timed with', () => {
-    expect(LATEST_RELEASE).toBe('v1.5.0')
+    expect(LATEST_RELEASE).toBe('v1.6.0')
     for (const page of Object.keys(PAGES) as PageName[]) {
       for (const locale of LOCALES) {
         let text = decode(render(page, locale))

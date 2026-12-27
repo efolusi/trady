@@ -13,12 +13,12 @@
  */
 
 /** The commit of the command line the page was checked against. */
-export const CHECKED_COMMIT = '70db36d'
+export const CHECKED_COMMIT = '2ea8f72'
 
 /** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
-export const LATEST_RELEASE = 'v1.5.0'
+export const LATEST_RELEASE = 'v1.6.0'
 
-/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.5.0 - 2026-12-27`). */
+/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.6.0 - 2026-12-27`). */
 export const LATEST_RELEASE_DATE = '2026-12-27'
 
 /** The release day as a sentence says it, in English or Indonesian: 26 December 2026, 26 Desember 2026. */
@@ -90,12 +90,15 @@ export const SIGNAL_NAMES = ['words', 'loudness', 'chat', 'scene'] as const
 /** The built-in caption styles (internal/media/styles/*.json); the first is the default of `--style`. */
 export const CAPTION_STYLES = ['highlight', 'karaoke', 'boxed', 'lower-third', 'minimal'] as const
 
-/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:244). */
+/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:256). */
 export const MCP_COMMAND = 'trady agent mcp start'
 
-/** internal/cli/doctor.go:224, what `trady doctor` prints on its network line (doctor.go:94). */
+/** internal/cli/doctor.go:260, what `trady doctor` prints on its network line while links are off (doctor.go:97). */
 export const NETWORK_LINE =
-  'network: none: Trady makes no network calls; ffmpeg, ffprobe and whisper-cli run on local files'
+  'network: none: Trady has no network code and links are off; ffmpeg, ffprobe and whisper-cli run on local files'
+
+/** The command a person types to turn links on (internal/cli/table.go, `config set`); links are off until then. */
+export const LINKS_ON_COMMAND = 'trady config set links on'
 
 /** internal/cli/route.go:246, the cipher of the store, as `trady --help` names it. */
 export const STORE_CIPHER = 'AES-256-GCM'
@@ -115,7 +118,7 @@ export const MODEL_COMMANDS = [
 
 /**
  * Homebrew's `ffmpeg` has no libass, so its clips get an .srt beside them; `ffmpeg-full` has it
- * (internal/cli/engine.go:81, the command `trady doctor` prints on macOS). The demo run used it.
+ * (internal/cli/engine.go:104, the command `trady doctor` prints on macOS). The demo run used it.
  */
 export const BREW_COMMAND = 'brew install ffmpeg-full whisper-cpp'
 

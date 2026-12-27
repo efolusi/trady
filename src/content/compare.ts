@@ -36,7 +36,7 @@ const en: CompareText = {
   fitTitle: 'When another way fits better',
   fits: [
     ['smartphone', 'You need clips that follow the speaker', 'Trady cuts vertical 9:16 clips from the middle of the picture or over a blurred copy of it. 9:16 clips that follow the face are coming soon.'],
-    ['link', 'You want to clip a YouTube or TikTok link', 'Today Trady cuts files on your disk. Links from YouTube and TikTok are coming soon.'],
+    ['link', 'Your link is from another site', 'With links on, your own yt-dlp fetches one YouTube or TikTok video. Trady takes no other site’s link.'],
     ['layers', 'You need motion graphics', 'Title cards, quotes and audiograms from templates are coming soon.'],
   ],
   art: 'The recording and its clip, both inside the dashed outline of your computer.',
@@ -60,7 +60,7 @@ const id: CompareText = {
   fitTitle: 'Saat cara lain lebih cocok',
   fits: [
     ['smartphone', 'Butuh klip yang mengikuti pembicara', 'Trady memotong klip vertikal 9:16 dari bagian tengah gambar atau di atas salinannya yang diburamkan. Klip 9:16 yang mengikuti wajah segera hadir.'],
-    ['link', 'Ingin memotong tautan YouTube atau TikTok', 'Hari ini Trady memotong file di disk Anda. Tautan dari YouTube dan TikTok segera hadir.'],
+    ['link', 'Tautan Anda dari situs lain', 'Jika tautan menyala, yt-dlp Anda mengambil satu video YouTube atau TikTok. Tautan situs lain tidak diterima Trady.'],
     ['layers', 'Butuh grafik gerak', 'Kartu judul, kutipan, dan audiogram dari templat segera hadir.'],
   ],
   art: 'Rekaman dan klipnya, keduanya di dalam garis putus-putus komputer Anda.',
