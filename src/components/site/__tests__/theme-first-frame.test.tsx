@@ -30,7 +30,7 @@ type Seen = { shown: boolean; moon: boolean; sun: boolean; name: string; tip: st
 // The bar's theme button at 1280px: whether it shows, which glyph, its accessible name (the shown hidden-text
 // span) and its tooltip text.
 const SEEN = `(() => {
-  const b = document.querySelector('.head-tools .theme-btn, header .theme-btn')
+  const b = document.querySelector('.head-actions .theme-btn')
   const shows = (el) => !!el && getComputedStyle(el).display !== 'none'
   const name = [...b.querySelectorAll('.visually-hidden')].filter(shows).map((el) => el.textContent).join('|')
   return { shown: shows(b), moon: shows(b.querySelector('.i-moon')), sun: shows(b.querySelector('.i-sun')), name, tip: getComputedStyle(b, '::after').content.replace(/^"|"$/g, '') }
