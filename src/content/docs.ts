@@ -124,7 +124,7 @@ const id: DocsText = {
     ['scissors', 'Klip', 'Momen, sinyal, pilihan, proses panjang, dan lokasi file.', DOC('clips.md')],
     ['captions', 'Caption', 'whisper.cpp, model, bahasa ucapan, libass, gaya caption, dan file gaya.', DOC('captions.md')],
     ['lock', 'Penyimpanan', '~/.trady, AES-256-GCM, dan lokasi kuncinya.', DOC('store.md')],
-    ['wifi-off', 'Privasi', 'Tanpa kode jaringan, kiriman tautan, dan pengujian.', DOC('privacy.md')],
+    ['wifi-off', 'Privasi', 'Tidak ada kode jaringan, apa yang dikirim tautan, dan pengujiannya.', DOC('privacy.md')],
     ['code', 'Keluaran', 'Teks untuk manusia, JSON untuk agen, kode keluar, dan kode error.', DOC('output.md')],
     ['bot', 'Untuk agen AI', 'Yang dibaca agen jika tidak membaca skill.', `${REPO}/blob/main/AGENTS.md`],
     ['list-todo', 'Catatan perubahan', 'Perubahan di setiap rilis.', `${REPO}/blob/main/CHANGELOG.md`],

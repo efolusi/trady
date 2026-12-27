@@ -63,7 +63,8 @@ export function GET(): Response {
   (auto, the default), or \`trady transcript create NAME ${LANGUAGE_FLAG} id\` names it.
 - It adds the one video of a YouTube or TikTok link with \`trady source add LINK\`, fetched by the
   yt-dlp you installed. Links are off until a person runs \`${LINKS_ON_COMMAND}\` at a terminal and
-  types a phrase; an AI agent cannot turn them on.
+  types a phrase; Trady refuses this step for an agent or a call
+  without a terminal. It records a decision; it is not a sandbox.
 - It finds moments with simple local rules: windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds that end
   on a sentence, scored by cue words, questions, numbers and speech pace, about
   one for every ${SECONDS_PER_MOMENT / 60} minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}. The edges
