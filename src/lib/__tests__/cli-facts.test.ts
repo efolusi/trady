@@ -56,9 +56,9 @@ describe('the facts of the command line, as the page states them', () => {
   })
 
   it('offers the release whose tag is on that commit', () => {
-    expect(LATEST_RELEASE).toBe('v1.6.0')
-    expect(LATEST_RELEASE_DATE).toBe('2026-12-27')
-    expect([releaseDay('en'), releaseDay('id')]).toEqual(['27 December 2026', '27 Desember 2026'])
+    expect(LATEST_RELEASE).toBe('v1.7.0')
+    expect(LATEST_RELEASE_DATE).toBe('2026-12-28')
+    expect([releaseDay('en'), releaseDay('id')]).toEqual(['28 December 2026', '28 Desember 2026'])
   })
 
   it('cuts vertical clips at 1080 by 1920 and serves MCP with one command', () => {
@@ -222,9 +222,9 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/media/transcribe.go', 103)).toContain('whisperArgs(model, wav, lang, base)')
   })
 
-  it('takes the language on transcript create and has English and Indonesian cue words, which the page says works today (table.go lines 43 and 177, language.go lines 69 and 82)', () => {
+  it('takes the language on transcript create and has English and Indonesian cue words, which the page says works today (table.go lines 43 and 178, language.go lines 69 and 82)', () => {
     expect(goLine('internal/cli/table.go', 43)).toContain(`flag{"${LANGUAGE_FLAG}", "CODE",`)
-    expect(goLine('internal/cli/table.go', 177)).toContain(`trady transcript create NAME [${LANGUAGE_FLAG} CODE]`)
+    expect(goLine('internal/cli/table.go', 178)).toContain(`trady transcript create NAME [${LANGUAGE_FLAG} CODE]`)
     expect(goLine('internal/media/language.go', 69)).toContain('"en": {')
     expect(goLine('internal/media/language.go', 82)).toContain('"id": {')
   })
@@ -287,12 +287,12 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/media/probe.go', 44)).toContain('ffprobe not found; duration unknown')
   })
 
-  it('makes one 45 second placeholder moment when there is no transcript and no duration (probe.go lines 392 to 398)', () => {
-    expect(goLine('internal/media/probe.go', 392)).toContain('if durationSec <= 0 {')
-    expect(goLine('internal/media/probe.go', 393)).toContain('durationSec = 60')
-    expect(goLine('internal/media/probe.go', 395)).toContain(`const clipLen = ${FALLBACK_CLIP_SECONDS}.0`)
-    expect(goLine('internal/media/probe.go', 397)).toContain('n := int(durationSec / 90)')
-    expect(goLine('internal/media/probe.go', 398)).toContain('if n < 1 {')
+  it('makes one 45 second placeholder moment when there is no transcript and no duration (probe.go lines 406 to 412)', () => {
+    expect(goLine('internal/media/probe.go', 406)).toContain('if durationSec <= 0 {')
+    expect(goLine('internal/media/probe.go', 407)).toContain('durationSec = 60')
+    expect(goLine('internal/media/probe.go', 409)).toContain(`const clipLen = ${FALLBACK_CLIP_SECONDS}.0`)
+    expect(goLine('internal/media/probe.go', 411)).toContain('n := int(durationSec / 90)')
+    expect(goLine('internal/media/probe.go', 412)).toContain('if n < 1 {')
     expect(momentCount(0)).toBe(1)
   })
 
@@ -304,11 +304,11 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
   })
 
   // The capabilities the page labels "works today", each held to the line that does it.
-  it('cuts a clip with ffmpeg and burns the captions in, which the page says works today (probe.go lines 209, 182, 185, 226)', () => {
-    expect(goLine('internal/media/probe.go', 209)).toContain('"-ss"')
-    expect(goLine('internal/media/probe.go', 182)).toContain('ass=captions.ass')
-    expect(goLine('internal/media/probe.go', 185)).toContain('subtitles=captions.srt')
-    expect(goLine('internal/media/probe.go', 226)).toContain('"libx264"')
+  it('cuts a clip with ffmpeg and burns the captions in, which the page says works today (probe.go lines 214, 187, 190, 234)', () => {
+    expect(goLine('internal/media/probe.go', 214)).toContain('"-ss"')
+    expect(goLine('internal/media/probe.go', 187)).toContain('ass=captions.ass')
+    expect(goLine('internal/media/probe.go', 190)).toContain('subtitles=captions.srt')
+    expect(goLine('internal/media/probe.go', 234)).toContain('"libx264"')
   })
 
   it('cuts vertical 9:16 clips by centre crop or over a blurred copy, which the page says works today (frame.go lines 13, 14, 22, 23)', () => {
@@ -324,16 +324,21 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/cli/table.go', 39)).toContain('on when not given')
   })
 
-  it('draws a heading and plays a teaser on request, which the page says works today (table.go lines 40 to 42 and 46)', () => {
+  it('draws a heading and plays a teaser on request, which the page says works today (table.go lines 40 to 42 and 47)', () => {
     expect(goLine('internal/cli/table.go', 40)).toMatch(/flagHeading\s+= flag\{"--heading", "MODE", "on \(the moment's title as a line at the top of the clip/)
     expect(goLine('internal/cli/table.go', 41)).toContain('"--heading-text", "TEXT"')
     expect(goLine('internal/cli/table.go', 42)).toContain('"--heading-for", "SEC", "how long the heading stands from the start of the clip: 1 to 60 seconds, or all for the whole clip; the caption style\'s heading.for_sec when not given (3 in highlight)')
-    expect(goLine('internal/cli/table.go', 46)).toContain('"--teaser", "MODE", "on (the moment\'s 2 to 3 seconds of speech that score highest, played before the clip)')
+    expect(goLine('internal/cli/table.go', 47)).toContain('"--teaser", "MODE", "on (the moment\'s 2 to 3 seconds of speech that score highest, played before the clip)')
   })
 
-  it('serves the commands as MCP tools on stdin and stdout, which the page says works today (table.go lines 256 and 257)', () => {
-    expect(goLine('internal/cli/table.go', 256)).toContain(`Usage: []string{"${MCP_COMMAND} [--dry-run]"}`)
-    expect(goLine('internal/cli/table.go', 257)).toContain('MCP tools on stdin and stdout')
+  it('brings the sound of each clip to one level on request, which the page says works today (table.go line 46, probe.go line 132)', () => {
+    expect(goLine('internal/cli/table.go', 46)).toContain('"--loudness", "MODE", "on (the sound of each clip brought to one level with ffmpeg\'s loudnorm, -14 LUFS) or off; off when not given"')
+    expect(goLine('internal/media/probe.go', 132)).toContain('const Loudnorm = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000"')
+  })
+
+  it('serves the commands as MCP tools on stdin and stdout, which the page says works today (table.go lines 257 and 258)', () => {
+    expect(goLine('internal/cli/table.go', 257)).toContain(`Usage: []string{"${MCP_COMMAND} [--dry-run]"}`)
+    expect(goLine('internal/cli/table.go', 258)).toContain('MCP tools on stdin and stdout')
   })
 
   it('names the agent variable at out.go line 214', () => {
@@ -357,10 +362,10 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goSource('internal/cli/table.go')).toContain('"trady source add [NAME] LINK [--keep-info] [--dry-run]"')
   })
 
-  it('names a clip file after 8 characters of the moment id (moment.go lines 489 and 490, clip.go line 382)', () => {
+  it('names a clip file after 8 characters of the moment id (moment.go lines 489 and 490, clip.go line 393)', () => {
     expect(goLine('internal/cli/moment.go', 489)).toContain(`len(id) > ${CLIP_NAME_CHARS}`)
     expect(goLine('internal/cli/moment.go', 490)).toContain(`id[:${CLIP_NAME_CHARS}]`)
-    expect(goLine('internal/cli/clip.go', 382)).toContain('shortID(momentID)+".mp4"')
+    expect(goLine('internal/cli/clip.go', 393)).toContain('shortID(momentID)+".mp4"')
   })
 
   it('has the usage lines the page is checked against, command for command (table.go)', () => {

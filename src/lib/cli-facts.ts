@@ -13,13 +13,13 @@
  */
 
 /** The commit of the command line the page was checked against. */
-export const CHECKED_COMMIT = '2ea8f72'
+export const CHECKED_COMMIT = 'df3705f'
 
 /** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
-export const LATEST_RELEASE = 'v1.6.0'
+export const LATEST_RELEASE = 'v1.7.0'
 
-/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.6.0 - 2026-12-27`). */
-export const LATEST_RELEASE_DATE = '2026-12-27'
+/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.7.0 - 2026-12-28`). */
+export const LATEST_RELEASE_DATE = '2026-12-28'
 
 /** The release day as a sentence says it, in English or Indonesian: 26 December 2026, 26 Desember 2026. */
 export function releaseDay(locale: 'en' | 'id'): string {
@@ -51,9 +51,9 @@ export function momentCount(durationSeconds: number): number {
 
 /**
  * With no transcript the moments are evenly spaced placeholders of this length
- * (internal/media/probe.go:289, `const clipLen = 45.0`). With no ffprobe the
+ * (internal/media/probe.go:409, `const clipLen = 45.0`). With no ffprobe the
  * recording's length is unknown (probe.go:44), which the placeholders read as
- * 60 seconds (probe.go:287), so there is one moment.
+ * 60 seconds (probe.go:406), so there is one moment.
  */
 export const FALLBACK_CLIP_SECONDS = 45
 
@@ -90,7 +90,7 @@ export const SIGNAL_NAMES = ['words', 'loudness', 'chat', 'scene'] as const
 /** The built-in caption styles (internal/media/styles/*.json); the first is the default of `--style`. */
 export const CAPTION_STYLES = ['highlight', 'karaoke', 'boxed', 'lower-third', 'minimal'] as const
 
-/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:256). */
+/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:257). */
 export const MCP_COMMAND = 'trady agent mcp start'
 
 /** internal/cli/doctor.go:260, what `trady doctor` prints on its network line while links are off (doctor.go:97). */
