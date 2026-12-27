@@ -207,7 +207,7 @@ describe('what a crawler is told', () => {
     const text = await GET().text()
     expect(text).toContain('free, open-source command line')
     expect(text).toContain('network: none: Trady has no network code and links are off')
-    expect(text).toContain('Newest release: v1.6.0')
+    expect(text).toContain('Newest release: v1.7.0')
     expect(text).toContain('`trady transcript create NAME --language id` names it')
     expect(text).toContain('cue words are English or Indonesian')
     expect(text).toContain(`Checked against commit ${CHECKED_COMMIT}`)

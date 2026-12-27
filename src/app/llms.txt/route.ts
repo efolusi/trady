@@ -88,7 +88,7 @@ export function GET(): Response {
   moment, the frame, the captions and the words spoken. \`--sidecar off\` writes none.
 - On request a clip shows the moment's title as a heading at the top for its first
   3 seconds in the default style (\`--heading on\`), and plays the moment's strongest 2 to 3 seconds of
-  speech before it as a teaser (\`--teaser on\`).
+  speech before it as a teaser (\`--teaser on\`), and brings its sound to one level (\`--loudness on\`).
 - The ranking is not an AI judge. Its cue words are English or Indonesian, chosen by
   the language of the transcript; another language is scored without cue words.
 - Text output for people; JSON for AI agents (${AGENT_ENV} and -o json).
