@@ -114,7 +114,7 @@ const en: Dictionary = {
     },
     '/pricing': {
       title: 'Pricing: the command line is free',
-      description: `The Trady command line is free and open source under ${LICENSE_NAME}, with no account. The paid plan, with the Mac, iPhone and iPad apps and rendering on our computers, is coming soon.`,
+      description: `The Trady command line is free and open source under ${LICENSE_NAME}, with no account. The paid plan, with apps and rendering on our computers, is coming soon.`,
     },
     '/compare': {
       title: 'Compared with web clip services and editors',
@@ -178,7 +178,7 @@ const id: Dictionary = {
     },
     '/pricing': {
       title: 'Harga: program command line Trady gratis',
-      description: `Program command line Trady gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, tanpa akun. Paket berbayar, dengan aplikasi Mac, iPhone, dan iPad serta render di komputer kami, segera hadir.`,
+      description: `Program command line Trady gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, tanpa akun. Paket berbayar, dengan aplikasi dan render di komputer kami, segera hadir.`,
     },
     '/compare': {
       title: 'Dibanding layanan klip web dan editor',
