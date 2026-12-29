@@ -178,7 +178,7 @@ const id: Dictionary = {
     },
     '/pricing': {
       title: 'Harga: program command line Trady gratis',
-      description: `Program command line Trady gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, tanpa akun. Paket berbayar, dengan aplikasi dan render di komputer kami, segera hadir.`,
+      description: `Program command line Trady gratis dan bersumber terbuka (${LICENSE_NAME}), tanpa akun. Paket berbayar, dengan aplikasi dan render di komputer kami, segera hadir.`,
     },
     '/compare': {
       title: 'Dibanding layanan klip web dan editor',
