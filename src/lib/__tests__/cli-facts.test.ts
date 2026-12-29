@@ -162,7 +162,7 @@ describe('the features of the release the page shows beside the cards and guides
   it('says where the store key lives on the home page: keychain, store.key or a generated passphrase', () => {
     const sealed = (lang: 'en' | 'id') => HOME[lang].points[0]?.[1] ?? ''
     expect(sealed('en')).toContain('The key is in the macOS keychain, in store.key, or comes from a generated passphrase in TRADY_VAULT_PASS.')
-    expect(sealed('id')).toContain('Kuncinya ada di Rantai Kunci macOS, di store.key, atau berasal dari passphrase acak di TRADY_VAULT_PASS.')
+    expect(sealed('id')).toContain('Kuncinya ada di Rantai kunci macOS, di store.key, atau berasal dari passphrase acak di TRADY_VAULT_PASS.')
   })
 })
 
