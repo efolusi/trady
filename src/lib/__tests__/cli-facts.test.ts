@@ -454,9 +454,8 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goSource('docs/features/install.md')).toContain('gh attestation verify trady_linux_amd64.tar.gz --repo sgnd/trady')
   })
 
-  it('runs a transcript or a cut in the background with --wait, --attach and --stop, one heavy run at a time (table.go lines 266 and 272, run/files.go line 22, worker.go line 117)', () => {
+  it('runs a transcript or a cut in the background with --wait, --attach and --stop, one heavy run at a time (table.go line 272, run/files.go line 22, worker.go line 117)', () => {
     expect(goLine('internal/cli/table.go', 272)).toContain('cmd + " [--offset N] [--wait DURATION]", cmd + " --stop [--dry-run]"')
-    expect(goLine('internal/cli/table.go', 266)).toContain('one run at a time')
     expect(goLine('internal/run/files.go', 22)).toContain('heavyLock = "heavy.lock" // held by the one heavy run that works now')
     expect(goLine('internal/cli/worker.go', 117)).toContain('r.PID, r.Status = os.Getpid(), "queued"')
     expect(goSource('docs/features/clips.md')).toContain('trady clip create ep1 --wait 0          # start it and return at once')

@@ -24,7 +24,7 @@ export interface DownloadText {
 
 const en: DownloadText = {
   h1: 'Download Trady',
-  lede: `One file, free and open source under AGPL-3.0. Version ${LATEST_RELEASE.slice(1)}, released on ${releaseDay('en')}, checked against its checksums before it is installed. Each archive also carries build provenance, which `gh attestation verify FILE --repo sgnd/trady` checks.`,
+  lede: `One file, free and open source under AGPL-3.0. Version ${LATEST_RELEASE.slice(1)}, released on ${releaseDay('en')}, checked against its checksums before it is installed. Each archive also carries build provenance, which \`gh attestation verify FILE --repo sgnd/trady\` checks.`,
   osTitle: 'Pick your system',
   mac: 'Homebrew installs the release archive and checks its SHA-256.',
   linux: 'The script installs the newest release only when the download matches checksums.txt.',
@@ -47,7 +47,7 @@ const en: DownloadText = {
 
 const id: DownloadText = {
   h1: 'Unduh Trady',
-  lede: `Satu file, gratis dan bersumber terbuka di bawah AGPL-3.0. Versi ${LATEST_RELEASE.slice(1)}, dirilis ${releaseDay('id')}, diperiksa dengan checksum-nya sebelum dipasang. Setiap arsip juga membawa bukti asal build-nya, yang diperiksa dengan `gh attestation verify FILE --repo sgnd/trady`.`,
+  lede: `Satu file, gratis dan bersumber terbuka di bawah AGPL-3.0. Versi ${LATEST_RELEASE.slice(1)}, dirilis ${releaseDay('id')}, diperiksa dengan checksum-nya sebelum dipasang. Setiap arsip juga membawa bukti asal pembuatannya, yang diperiksa dengan \`gh attestation verify FILE --repo sgnd/trady\`.`,
   osTitle: 'Pilih sistem Anda',
   mac: 'Homebrew memasang arsip rilis dan memeriksa SHA-256-nya.',
   linux: 'Skrip memasang rilis terbaru hanya jika unduhan cocok dengan checksums.txt.',
