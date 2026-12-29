@@ -17,7 +17,7 @@ export function DocsPage({ locale }: { locale: Locale }) {
             <h1 id="h1">{d.h1}</h1>
             <p className="t-lead e"><Text text={d.lede} /></p>
             <div className="e">
-              <Term title={d.quick}>
+              <Term title={d.quick} foot={d.quickFoot}>
                 <Prompt command="trady source add ep1 ./episode.mp4" />
                 {'\n'}
                 <Prompt command="trady clip create ep1 --to ./clips" />

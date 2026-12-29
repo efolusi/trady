@@ -6,7 +6,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { ROWS } from '@/content/catalog'
-import { COMPARE } from '@/content/compare'
 import { Chrome, chromePath, type Tab } from '@/lib/__tests__/chrome'
 import { LOCALES } from '@/lib/i18n'
 import { LEGAL } from '@/lib/legal'
@@ -58,14 +57,16 @@ const PAGES: Record<string, { render: (locale: (typeof LOCALES)[number]) => Reac
     render: (locale) => <PricingPage locale={locale} />,
     pairs: [
       { name: 'plan badge over its heading', scope: '.plan', text: 'h2', control: '.card-head .badge', kind: 'above' },
-      { name: 'plan button under its list', scope: '.plan', text: 'ul', control: '.btn-row>.btn', kind: 'after' },
+      { name: 'plan button under its list', scope: '.plan-free', text: 'ul', control: '.btn-row>.btn', kind: 'after' },
     ],
-    count: () => 4,
+    // A badge over each plan's heading; buttons under the free plan's list only (the paid plan has no link yet).
+    count: () => 3,
   },
   compare: {
     render: (locale) => <ComparePage locale={locale} />,
-    pairs: [{ name: 'card badge over its heading', scope: '.card.c-4', text: 'h3', control: '.card-head .badge', kind: 'above' }],
-    count: (locale) => COMPARE[locale].fits.length,
+    // The cards of "When another way fits better" carry no badge: each says its state in its own words.
+    pairs: [],
+    count: () => 0,
   },
   download: {
     render: (locale) => <DownloadPage locale={locale} />,

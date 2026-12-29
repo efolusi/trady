@@ -2,7 +2,7 @@
  * The words of the docs page: the guides on GitHub and every command of the newest release, grouped, each with the
  * short text of internal/cli/table.go. Each row's id is the anchor the home page's rail links to.
  */
-import { LATEST_RELEASE, MCP_COMMAND } from '@/lib/cli-facts'
+import { EXIT_TIMEOUT, LATEST_RELEASE, MCP_COMMAND } from '@/lib/cli-facts'
 import type { GlyphName } from '@/lib/glyphs'
 import type { Locale } from '@/lib/i18n'
 
@@ -63,6 +63,8 @@ export interface DocsText {
   h1: string
   lede: string
   quick: string
+  /** Under the quick start: what clip create does with a run still going after its wait. */
+  quickFoot: string
   guidesTitle: string
   cards: ReadonlyArray<readonly [GlyphName, string, string, string]>
   commandsTitle: string
@@ -82,6 +84,7 @@ const en: DocsText = {
   h1: 'Trady docs',
   lede: 'The guides live beside the code on GitHub, so they change in the same pull request as the command they describe.',
   quick: 'quick start',
+  quickFoot: `clip create waits one minute; a run still going exits ${EXIT_TIMEOUT} with its run ID, and clip create ep1 --attach ID reads on`,
   guidesTitle: 'The guides',
   cards: [
     ['rocket', 'First steps', 'Install, check, and cut the first clip.', `${REPO}#quick-start`],
@@ -117,6 +120,7 @@ const id: DocsText = {
   h1: 'Dokumentasi Trady',
   lede: 'Panduannya berada di samping kode di GitHub, jadi berubah dalam pull request yang sama dengan perintah yang dijelaskannya.',
   quick: 'mulai cepat',
+  quickFoot: `clip create menunggu satu menit; proses yang masih berjalan keluar dengan kode ${EXIT_TIMEOUT} beserta ID prosesnya, dan clip create ep1 --attach ID membaca lanjutannya`,
   guidesTitle: 'Panduan',
   cards: [
     ['rocket', 'Langkah pertama', 'Pasang, periksa, dan potong klip pertama.', `${REPO}#quick-start`],

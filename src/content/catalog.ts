@@ -57,7 +57,7 @@ export const ROWS: CatalogRow[] = [
     cells: [
       { s: 'today', icon: 'laptop', tone: '', en: 'Your computer', id: 'Komputer Anda', den: 'One file for macOS, Linux and Windows, each on amd64 and arm64, from Homebrew, Scoop, the install script or the archives. No account.', did: 'Satu file untuk macOS, Linux, dan Windows, masing-masing untuk amd64 dan arm64, lewat Homebrew, Scoop, skrip pemasangan, atau arsip. Tanpa akun.', src: `plan:Works today; release ${LATEST_RELEASE} assets: darwin, linux and windows, each amd64 and arm64` },
       { s: 'soon', icon: 'monitor', tone: 'sand', en: 'Mac, iPhone and iPad apps', id: 'Aplikasi Mac, iPhone, dan iPad', den: 'Pick moments while you watch and drag captions into place.', did: 'Pilih momen sambil menonton dan geser caption ke tempatnya.', src: 'plan:Paid plan' },
-      { s: 'soon', icon: 'cloud', tone: 'sand', en: 'Rendering on our computers', id: 'Render di komputer kami', den: 'For a laptop too slow for a long recording. Nothing is sent unless you send it.', did: 'Untuk laptop yang terlalu lambat. Tidak ada yang terkirim kecuali Anda mengirimnya.', src: 'plan:Paid plan' },
+      { s: 'soon', icon: 'cloud', tone: 'sand', en: 'Rendering on our computers', id: 'Render di komputer kami', den: 'For a laptop too slow for a long recording. Nothing is sent unless you send it.', did: 'Untuk laptop yang terlalu lambat untuk rekaman panjang. Tidak ada yang terkirim kecuali Anda mengirimnya.', src: 'plan:Paid plan' },
     ],
   },
   {

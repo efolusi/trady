@@ -2,8 +2,8 @@
 import '@efolusi/meridian/marketing/FeatureMatrix.css'
 import { FeatureMatrix } from '@efolusi/meridian/marketing/FeatureMatrix.js'
 import { ROWS } from '@/content/catalog'
-import { PRICING, planValues } from '@/content/pricing'
-import { RELEASES_URL, REPO_URL } from '@/lib/cli-facts'
+import { cliValue, PRICING } from '@/content/pricing'
+import { REPO_URL } from '@/lib/cli-facts'
 import { dictionaries, type Locale, pageHref } from '@/lib/i18n'
 import { Faq } from './HomePage'
 import { Glyph, Pic, StatusBadge, Text } from './parts'
@@ -19,8 +19,11 @@ export function PricingPage({ locale }: { locale: Locale }) {
     { id: 'paid', name: p.paid, note: t.status.soon },
   ]
   const groups = ROWS.map((r) => ({ id: r.key, label: L ? r.id : r.en }))
+  // The paid plan's cells are blank to the eye, and a screen reader hears Coming soon in each: no tick for a plan that
+  // does not exist yet, and the one visible Coming soon is its column heading.
+  const paidCell = <span className="visually-hidden">{t.status.soon}</span>
   const features = ROWS.flatMap((r) =>
-    r.cells.map((c) => ({ id: `${r.key}:${c.en}`, name: L ? c.id : c.en, group: r.key, values: planValues(c) })),
+    r.cells.map((c) => ({ id: `${r.key}:${c.en}`, name: L ? c.id : c.en, group: r.key, values: { cli: cliValue(c), paid: paidCell } })),
   )
   return (
     <SiteShell locale={locale} path="/pricing">
@@ -81,7 +84,7 @@ export function PricingPage({ locale }: { locale: Locale }) {
               <StatusBadge status="soon" t={t} />
             </div>
             <h2 className="t-h3">{p.paid}</h2>
-            <p className="price">{t.status.soon}</p>
+            <p className="price">{p.noPrice}</p>
             <p className="t-body"><Text text={p.paidBody} /></p>
             <ul className="paid-list">
               {paid.map((c) => (
@@ -94,12 +97,6 @@ export function PricingPage({ locale }: { locale: Locale }) {
                 </li>
               ))}
             </ul>
-            <div className="btn-row">
-              <a className="btn btn-secondary" href={RELEASES_URL}>
-                <Glyph name="github" className="i-18" />
-                {p.follow}
-              </a>
-            </div>
           </div>
         </div>
       </section>

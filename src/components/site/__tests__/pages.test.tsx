@@ -4,10 +4,20 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ROWS } from '@/content/catalog'
-import { COMMAND_ROWS } from '@/content/docs'
+import { COMMAND_ROWS, DOCS } from '@/content/docs'
 import { HOME } from '@/content/home'
 import { commandExists, commandProblems, USAGE } from '@/lib/__tests__/cli-source'
-import { BREW_INSTALL_COMMAND, INSTALL_COMMAND, LATEST_RELEASE, SCOOP_COMMANDS, WINGET_COMMAND } from '@/lib/cli-facts'
+import {
+  BREW_INSTALL_COMMAND,
+  INSTALL_COMMAND,
+  LATEST_RELEASE,
+  MODEL_URL,
+  PRIVACY_TEST_URL,
+  SCOOP_COMMANDS,
+  WHISPER_RELEASES_URL,
+  WHISPER_REPO_URL,
+  WINGET_COMMAND,
+} from '@/lib/cli-facts'
 import { clock, DEMO, DEMO_CLIP, DEMO_RECORDING, pickedMoment } from '@/lib/demo-run'
 import { dictionaries, LOCALES, type Locale } from '@/lib/i18n'
 
@@ -148,6 +158,34 @@ describe('the compare page', () => {
   it.each(LOCALES)('names when another way fits without a hedge about time, in %s', (locale) => {
     expect(decode(render('compare', locale))).not.toMatch(/for now|untuk sekarang/i)
   })
+
+  // A badge said Coming soon over a card whose text says Trady takes no other site's link: no badge, the text says it.
+  it.each(LOCALES)('puts no badge on the cards of when another way fits, each says its state in words, in %s', (locale) => {
+    const html = render('compare', locale)
+    const section = html.slice(html.indexOf('id="h-fit"'))
+    expect(section).not.toMatch(/class="badge/)
+  })
+})
+
+describe('Coming soon on the home page', () => {
+  // The Kongkow hand-off is marked once, by the badge on its card; the lede does not say it again.
+  it.each(LOCALES)('marks the Kongkow hand-off once, in %s', (locale) => {
+    const html = render('home', locale)
+    const start = html.indexOf('id="h-share"')
+    const section = decode(html.slice(start, html.indexOf('</section>', start)))
+    expect(section.match(/coming soon|segera hadir/gi)).toHaveLength(1)
+  })
+})
+
+describe('links inside text', () => {
+  it.each(LOCALES)('draw the model download, the whisper.cpp pages and the network test as links, in %s', (locale) => {
+    const download = render('download', locale)
+    for (const url of [MODEL_URL, WHISPER_RELEASES_URL, WHISPER_REPO_URL]) expect(download).toContain(`href="${url}"`)
+    expect(download).not.toMatch(/\]\(https:/)
+    const home = render('home', locale)
+    expect(home).toContain(`href="${PRIVACY_TEST_URL}"`)
+    expect(render('docs', locale)).toContain(DOCS[locale].quickFoot)
+  })
 })
 
 describe('the version', () => {
@@ -212,7 +250,7 @@ describe('the Indonesian pages', () => {
   })
 })
 
-describe('the questions people ask first', () => {
+describe('the questions before you start', () => {
   it.each(LOCALES)('open with what Trady is, and answer the four in 40 to 60 words each, in %s', (locale) => {
     const faq = HOME[locale].faq
     expect(faq[0]?.[0]).toBe(locale === 'en' ? 'What is Trady?' : 'Apa itu Trady?')

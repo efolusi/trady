@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
+import { HELP_EMAIL, ISSUES_URL } from '@/lib/cli-facts'
 import { dictionaries, LOCALES } from '@/lib/i18n'
 
 /**
@@ -192,6 +193,19 @@ describe('the footer', () => {
     const footer = /<footer[\s\S]*?<\/footer>/.exec(frame(locale))?.[0] ?? ''
     for (const path of ['', '/pricing', '/compare', '/docs', '/download', '/privacy', '/terms']) {
       expect(footer, path || '/').toContain(`href="/${locale}${path}"`)
+    }
+  })
+
+  // Help and contact on every page: the frame is every page's, so its footer carries the email address and the issues.
+  it.each(LOCALES)('carries a help column with the email address and a link to open an issue, on every page, in %s', (locale) => {
+    for (const path of ['', '/pricing', '/privacy', '/terms', '/docs'] as const) {
+      const footer = /<footer[\s\S]*?<\/footer>/.exec(frame(locale, path))?.[0] ?? ''
+      const help = /<div class="foot-col"><b>(Help|Bantuan)<\/b>([\s\S]*?)<\/div>/.exec(footer)
+      expect(help?.[1], path || '/').toBe(locale === 'id' ? 'Bantuan' : 'Help')
+      expect(help?.[2]).toContain(`<a href="mailto:${HELP_EMAIL}">${HELP_EMAIL}</a>`)
+      expect(help?.[2]).toContain(`<a href="${ISSUES_URL}">${locale === 'id' ? 'Buka isu' : 'Open an issue'}</a>`)
+      // One link to the issues on the page's footer, under Help.
+      expect(footer.split(`href="${ISSUES_URL}"`).length - 1).toBe(1)
     }
   })
 })

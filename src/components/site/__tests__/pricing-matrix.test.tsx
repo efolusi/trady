@@ -52,19 +52,34 @@ describe('the plan matrix on the pricing page', () => {
     expect(groups).toEqual(ROWS.map((r) => (locale === 'id' ? r.id : r.en)))
   })
 
-  it.each(LOCALES)('says each cell in words: what ships is in both, the apps are the paid plan only, in %s', (locale) => {
+  it.each(LOCALES)('says each cell in words: the command line has what ships, the paid plan gets no tick while it does not exist, in %s', (locale) => {
     const html = matrix(locale)
     const { yes, no } = WORDS[locale]
     const soon = dictionaries[locale].status.soon
     const L = locale === 'id'
-    expect(row(html, L ? 'Komputer Anda' : 'Your computer')).toEqual([yes, yes])
-    expect(row(html, L ? 'Momen bernilai' : 'Scored moments')).toEqual([yes, yes])
+    expect(row(html, L ? 'Komputer Anda' : 'Your computer')).toEqual([yes, soon])
+    expect(row(html, L ? 'Momen bernilai' : 'Scored moments')).toEqual([yes, soon])
     expect(row(html, L ? 'Aplikasi Mac, iPhone, dan iPad' : 'Mac, iPhone and iPad apps')).toEqual([no, soon])
     expect(row(html, L ? 'Render di komputer kami' : 'Rendering on our computers')).toEqual([no, soon])
-    expect(row(html, L ? 'Server MCP lokal' : 'A local MCP server')).toEqual([yes, yes])
-    expect(row(html, L ? 'File JSON di samping tiap klip' : 'A JSON file beside each clip')).toEqual([yes, yes])
+    expect(row(html, L ? 'Server MCP lokal' : 'A local MCP server')).toEqual([yes, soon])
+    expect(row(html, L ? 'File JSON di samping tiap klip' : 'A JSON file beside each clip')).toEqual([yes, soon])
     expect(row(html, L ? 'Vertikal 9:16 yang mengikuti pembicara' : 'Vertical 9:16 that follows the speaker')).toEqual([soon, soon])
-    expect(row(html, L ? 'Tautan dari YouTube' : 'A link from YouTube')).toEqual([yes, yes])
+    expect(row(html, L ? 'Tautan dari YouTube' : 'A link from YouTube')).toEqual([yes, soon])
+    // Under the paid plan: no tick and no badge in any row, only the words a screen reader hears.
+    const paid = [...html.matchAll(/<td data-plan="1"[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1] ?? '')
+    expect(paid.length).toBe(ROWS.flatMap((r) => r.cells).length)
+    expect(new Set(paid)).toEqual(new Set([`<span class="visually-hidden">${soon}</span>`]))
+  })
+
+  it.each(LOCALES)('says Coming soon once on the paid plan card, at its heading, with no price and no link, in %s', (locale) => {
+    const html = renderToStaticMarkup(<PricingPage locale={locale} />)
+    const card = /<div class="card plan plan-paid">([\s\S]*?)<\/ul>\s*<\/div>/.exec(html)?.[0] ?? ''
+    expect(card.length).toBeGreaterThan(0)
+    const soon = dictionaries[locale].status.soon
+    expect(decode(card).split(soon).length - 1).toBe(1)
+    expect(/<div class="card-head">[\s\S]*?<\/div>/.exec(card)?.[0]).toContain(soon)
+    expect(decode(card)).toContain(PRICING[locale].noPrice)
+    expect(card).not.toContain('<a ')
   })
 
   it.each(LOCALES)('on a phone shows one plan at a time, with a radio per plan and the first checked, in %s', (locale) => {

@@ -16,6 +16,7 @@ import {
   MIN_CLIP_SECONDS,
   MIN_MOMENTS,
   MODEL_NAME,
+  MODEL_URL,
   NETWORK_LINE,
   RELEASES_URL,
   REPO_URL,
@@ -108,14 +109,14 @@ export function GET(): Response {
   cropped to 9:16 that follow the speaker; motion graphics from built-in
   templates; scripts and audio from the same transcript; a title and hashtags
   for each clip; a Homebrew install that brings ffmpeg and whisper.cpp with it.
-- A paid plan: apps for Mac, iPhone and iPad, an editor for motion graphics,
-  rendering on a hosted service for a slow computer, review links and sync.
+- A paid plan: the Mac, iPhone and iPad apps, and rendering on our computers for a
+  laptop too slow for a long recording.
 
 ## What it needs
 - ffmpeg and ffprobe to read and cut. whisper-cli (whisper.cpp) and a model
   file (${DEFAULT_MODEL_FILE}) for the transcript and the captions. Trady installs none of them;
-  \`trady doctor\` prints the command for each one that is missing, and
-  \`trady model install ${MODEL_NAME} --from ${DEFAULT_MODEL_FILE}\` checks a downloaded model and copies it in.
+  \`trady doctor\` prints the command for each one that is missing. Download the model from
+  ${MODEL_URL}; then \`trady model install ${MODEL_NAME} --from ${DEFAULT_MODEL_FILE}\` checks it and copies it in.
 - Only for links: yt-dlp 2026.10.26 or newer, which you install.
 - burning in captions needs an ffmpeg built with libass: \`ffmpeg -filters\` lists
   \`subtitles\`. Homebrew's ffmpeg formula has no libass, so there the captions
@@ -142,7 +143,7 @@ export function GET(): Response {
 - Checked against commit ${CHECKED_COMMIT} of ${REPO_URL}
 
 ## Links
-- [Overview](${base}/en): what Trady does, the demo run and the questions people ask (Indonesian: ${base}/id)
+- [Overview](${base}/en): what Trady does, the demo run and the questions before you start (Indonesian: ${base}/id)
 - [Docs](${base}/en/docs): the guides and all ${COMMAND_ROWS.flat().length} commands; the full text for agents: ${base}/llms-full.txt
 - [Download](${base}/en/download): every way to install, and what else it needs
 - [The free command line and the paid plan](${base}/en/pricing), and [Trady beside other ways to get clips](${base}/en/compare)

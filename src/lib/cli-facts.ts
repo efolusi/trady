@@ -33,7 +33,20 @@ export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
 export const COMMERCIAL_LICENSE_URL = `${REPO_URL}/blob/main/COMMERCIAL_LICENSE.md`
 export const DOCS_CAPTIONS_URL = `${REPO_URL}/blob/main/docs/features/captions.md`
 export const DOCS_INSTALL_URL = `${REPO_URL}/blob/main/docs/features/install.md`
+/** Where a person asks for help: the issues of the command line, and the address COMMERCIAL_LICENSE.md gives. */
+export const ISSUES_URL = `${REPO_URL}/issues`
+export const HELP_EMAIL = 'hi@efolusi.com'
+/** The test that keeps network code out of the binary (docs/features/privacy.md, "How this stays true"), at the release. */
+export const PRIVACY_TEST_FILE = 'cmd/trady/privacy_test.go'
+export const PRIVACY_TEST_URL = `${REPO_URL}/blob/${LATEST_RELEASE}/${PRIVACY_TEST_FILE}`
 export const LICENSE_NAME = 'AGPL-3.0'
+
+/**
+ * A command that starts a run waits this long for it (internal/cli/runs.go:34, `defaultWait = time.Minute`); a run
+ * still going then ends the command with this exit code and its run ID (internal/out/out.go:25, `ExitTimeout = 7`).
+ */
+export const RUN_WAIT_MINUTES = 1
+export const EXIT_TIMEOUT = 7
 
 /** internal/media/score.go:14 and :15 */
 export const MIN_CLIP_SECONDS = 15
@@ -121,6 +134,8 @@ export const MODEL_COMMANDS = [
  * (internal/cli/engine.go:104, the command `trady doctor` prints on macOS). The demo run used it.
  */
 export const BREW_COMMAND = 'brew install ffmpeg-full whisper-cpp'
+/** docs/features/captions.md, line 40: ffmpeg-full is keg-only, so its folder goes first on PATH. */
+export const FFMPEG_PATH_LINE = 'export PATH="$(brew --prefix ffmpeg-full)/bin:$PATH"'
 
 /** README.md of the command line, "Install": the other ways to get the same release. */
 export const BREW_INSTALL_COMMAND = 'brew install sgnd/tap/trady'
@@ -131,3 +146,9 @@ export const SCOOP_COMMANDS = [
 
 /** README.md of the command line, "Install": where Windows gets ffmpeg and whisper-cli. */
 export const WINGET_COMMAND = 'winget install Gyan.FFmpeg'
+/** README.md of the command line, "Install": the Windows build of whisper-cli, and where it is. */
+export const WHISPER_WINDOWS_ZIP = 'whisper-bin-x64.zip'
+export const WHISPER_RELEASES_URL = 'https://github.com/ggml-org/whisper.cpp/releases'
+export const WHISPER_REPO_URL = 'https://github.com/ggml-org/whisper.cpp'
+/** docs/features/links.md, lines 144 and 145: the commands that install yt-dlp, which links need. */
+export const YTDLP_COMMANDS = ['brew install yt-dlp', 'pipx install yt-dlp', 'winget install yt-dlp.yt-dlp'] as const
