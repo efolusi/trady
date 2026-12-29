@@ -39,6 +39,9 @@ import {
   STORE_CIPHER,
 } from '../cli-facts'
 import { MOMENT_CATEGORIES } from '../i18n'
+import { ROWS } from '@/content/catalog'
+import { DOWNLOAD } from '@/content/download'
+import { HOME } from '@/content/home'
 import { CI_WORKFLOW_NAME, cliDir, cliHead, cliRequired, goLine, goSource, USAGE } from './cli-source'
 
 /**
@@ -120,6 +123,46 @@ describe('the facts of the command line, as the page states them', () => {
 
   it('has the four categories the scorer labels', () => {
     expect([...MOMENT_CATEGORIES]).toEqual(['hot_take', 'informational', 'story', 'quotable'])
+  })
+})
+
+/** The text of one catalog cell, found by its English title, in one language. */
+function cell(title: string, lang: 'en' | 'id'): string {
+  const found = ROWS.flatMap((r) => r.cells).find((c) => c.en === title)
+  if (!found) throw new Error(`no catalog cell ${title}`)
+  return lang === 'en' ? found.den : found.did
+}
+
+describe('the features of the release the page shows beside the cards and guides', () => {
+  it('says a clip never goes over a file, and --overwrite replaces only clips Trady made, in both languages', () => {
+    expect(cell('A folder you choose', 'en')).toContain('never goes over a file that is there; `--overwrite` replaces only clips Trady made')
+    expect(cell('A folder you choose', 'id')).toContain('tidak pernah menimpa file yang sudah ada; `--overwrite` hanya mengganti klip buatan Trady')
+  })
+
+  it('says --keep-info keeps the subtitles and a short info file of a link, in both languages', () => {
+    expect(cell('A link from YouTube', 'en')).toContain('`--keep-info` also keeps its subtitles and a short info file')
+    expect(cell('A link from YouTube', 'id')).toContain('`--keep-info` juga menyimpan subtitelnya dan file info yang ringkas')
+  })
+
+  it('names the build provenance check beside the checksums on the download page, in both languages', () => {
+    for (const lang of ['en', 'id'] as const) {
+      expect(DOWNLOAD[lang].lede).toContain('`gh attestation verify FILE --repo sgnd/trady`')
+      expect(DOWNLOAD[lang].lede).toMatch(/checksum/)
+    }
+  })
+
+  it('shows long runs in the background on the home page: --wait 0, --attach, --stop, one at a time', () => {
+    for (const lang of ['en', 'id'] as const) {
+      for (const span of ['`--wait 0`', '`--attach ID`', '`--stop`']) expect(HOME[lang].flowLede).toContain(span)
+    }
+    expect(HOME.en.flowLede).toContain('one transcript or cut works at a time')
+    expect(HOME.id.flowLede).toContain('hanya satu transkripsi atau pemotongan yang berjalan pada satu waktu')
+  })
+
+  it('says where the store key lives on the home page: keychain, store.key or a generated passphrase', () => {
+    const sealed = (lang: 'en' | 'id') => HOME[lang].points[0]?.[1] ?? ''
+    expect(sealed('en')).toContain('The key is in the macOS keychain, in store.key, or comes from a generated passphrase in TRADY_VAULT_PASS.')
+    expect(sealed('id')).toContain('Kuncinya ada di Rantai Kunci macOS, di store.key, atau berasal dari passphrase acak di TRADY_VAULT_PASS.')
   })
 })
 
@@ -388,6 +431,43 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(readme).toContain(INSTALL_COMMAND)
     for (const command of MODEL_COMMANDS) expect(readme).toContain(command)
     expect(goSource('docs/features/privacy.md')).toContain('Trady has no network code')
+  })
+
+  it('stops a clip with FILE_EXISTS before a cut, and --overwrite replaces only a file Trady made (clip.go lines 447 to 455, table.go line 38, errcodes.go line 58)', () => {
+    expect(goLine('internal/cli/clip.go', 447)).toContain('func checkTargets(targets []string, made map[string]bool, overwrite bool, source string) *out.Error {')
+    expect(goLine('internal/cli/clip.go', 452)).toContain('if overwrite && made[t] {')
+    expect(goLine('internal/cli/clip.go', 455)).toContain('errc(codeFileExists, "%s is there already; no clip was cut"')
+    expect(goLine('internal/cli/table.go', 38)).toContain('Trady replaces only a file it made')
+    expect(goLine('internal/cli/errcodes.go', 58)).toMatch(/codeFileExists\s+= "FILE_EXISTS"/)
+  })
+
+  it('keeps the subtitles and an info file cut to eight fields with --keep-info (table.go line 48, link/info.go lines 16 to 23)', () => {
+    expect(goLine('internal/cli/table.go', 48)).toContain('flag{"--keep-info", "", "for a link: also keep yt-dlp\'s info file (cut to title, uploader, date, length, chapters, language and link) and the subtitles beside the video"}')
+    const fields = [16, 17, 18, 19, 20, 21, 22, 23].map((n) => /json:"([a-z_]+),omitempty"/.exec(goLine('internal/link/info.go', n))?.[1])
+    expect(fields).toEqual(['id', 'title', 'uploader', 'upload_date', 'duration', 'chapters', 'language', 'webpage_url'])
+  })
+
+  it('attests the build provenance of each release archive and names the check (release.yml lines 38, 103 and 109)', () => {
+    expect(goLine('.github/workflows/release.yml', 38)).toContain('attestations: write')
+    expect(goLine('.github/workflows/release.yml', 103)).toContain('gh attestation verify FILE --repo sgnd/trady')
+    expect(goLine('.github/workflows/release.yml', 109)).toContain('uses: actions/attest-build-provenance@')
+    expect(goSource('docs/features/install.md')).toContain('gh attestation verify trady_linux_amd64.tar.gz --repo sgnd/trady')
+  })
+
+  it('runs a transcript or a cut in the background with --wait, --attach and --stop, one heavy run at a time (table.go lines 266 and 272, run/files.go line 22, worker.go line 117)', () => {
+    expect(goLine('internal/cli/table.go', 272)).toContain('cmd + " [--offset N] [--wait DURATION]", cmd + " --stop [--dry-run]"')
+    expect(goLine('internal/cli/table.go', 266)).toContain('one run at a time')
+    expect(goLine('internal/run/files.go', 22)).toContain('heavyLock = "heavy.lock" // held by the one heavy run that works now')
+    expect(goLine('internal/cli/worker.go', 117)).toContain('r.PID, r.Status = os.Getpid(), "queued"')
+    expect(goSource('docs/features/clips.md')).toContain('trady clip create ep1 --wait 0          # start it and return at once')
+  })
+
+  it('keeps the store key from a generated passphrase, the macOS keychain or store.key, in that order (store.go lines 32, 243, 244, 267 and 274)', () => {
+    expect(goLine('internal/store/store.go', 32)).toContain('KeyFile        = "store.key"')
+    expect(goLine('internal/store/store.go', 243)).toContain('os.Getenv("TRADY_VAULT_PASS")')
+    expect(goLine('internal/store/store.go', 244)).toContain('if !GeneratedForm(p) {')
+    expect(goLine('internal/store/store.go', 267)).toContain('"key_mode": "keychain"')
+    expect(goLine('internal/store/store.go', 274)).toContain('"key_mode": "keyfile"')
   })
 
   it('prints `brew install ffmpeg-full` on macOS for an ffmpeg without libass, as the page says (engine.go line 104)', () => {

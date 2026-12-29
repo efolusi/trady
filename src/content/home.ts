@@ -98,7 +98,7 @@ const en: HomeText = {
   kongkowText: 'One command posts the clip to every channel you keep in Kongkow.',
   kongkowPosts: 'Kongkow posts today to',
   flowTitle: 'Four commands, or only the last one',
-  flowLede: '`trady clip create` runs whatever step is missing, so one command takes a new recording all the way to clips.',
+  flowLede: '`trady clip create` runs whatever step is missing, so one command takes a new recording all the way to clips. A long run goes on in the background: `--wait 0` returns at once, `--attach ID` reads on, `--stop` ends it, and one transcript or cut works at a time.',
   steps: [
     'ffprobe reads the length, the size and the codec.',
     'whisper.cpp writes every word with its time, on your computer.',
@@ -115,7 +115,7 @@ const en: HomeText = {
   privateTitle: 'The recording stays on your disk',
   privateLede: `Cutting, transcripts and captions never touch the network. Trady has no network code, and a test in the repository keeps it out. With links on, your own yt-dlp fetches a link you give; that site receives the link and your IP address. Ask it:`,
   points: [
-    ['Sealed records', `Transcripts, moments and runs are kept in ~/.trady, sealed with ${STORE_CIPHER}. A chat file you give is read here, and only message counts per second are used.`],
+    ['Sealed records', `Transcripts, moments and runs are kept in ~/.trady, sealed with ${STORE_CIPHER}. The key is in the macOS keychain, in store.key, or comes from a generated passphrase in TRADY_VAULT_PASS. A chat file you give is read here, and only message counts per second are used.`],
     ['Two downloads, both yours to run', 'The installer and the speech model. Trady installs nothing by itself.'],
     ['The cloud, only if you choose it', 'Rendering on our computers is coming soon, and nothing is sent unless you send it.'],
   ],
@@ -174,7 +174,7 @@ const id: HomeText = {
   kongkowText: 'Satu perintah mengunggah klip ke setiap kanal yang Anda simpan di Kongkow.',
   kongkowPosts: 'Kongkow mengunggah hari ini ke',
   flowTitle: 'Empat perintah, atau cukup yang terakhir',
-  flowLede: '`trady clip create` menjalankan langkah yang belum ada, jadi satu perintah membawa rekaman baru sampai menjadi klip.',
+  flowLede: '`trady clip create` menjalankan langkah yang belum ada, jadi satu perintah membawa rekaman baru sampai menjadi klip. Proses panjang berjalan di latar belakang: `--wait 0` langsung kembali, `--attach ID` membaca lanjutannya, `--stop` menghentikannya, dan hanya satu transkripsi atau pemotongan yang berjalan pada satu waktu.',
   steps: [
     'ffprobe membaca panjang, ukuran, dan codec.',
     'whisper.cpp menulis setiap kata beserta waktunya, di komputer Anda.',
@@ -191,7 +191,7 @@ const id: HomeText = {
   privateTitle: 'Rekaman tetap di disk Anda',
   privateLede: `Pemotongan, transkrip, dan caption tidak pernah memakai jaringan. Trady tidak memiliki kode jaringan, dan pengujian di repositori menjaganya tetap di luar. Jika tautan menyala, yt-dlp Anda mengambil tautan yang Anda berikan; situs itu menerima tautan dan alamat IP Anda. Tanyakan saja:`,
   points: [
-    ['Catatan tersegel', `Transkrip, momen, dan proses disimpan di ~/.trady, tersegel dengan ${STORE_CIPHER}. File obrolan yang Anda berikan dibaca di sini, dan hanya jumlah pesan per detik yang dipakai.`],
+    ['Catatan tersegel', `Transkrip, momen, dan proses disimpan di ~/.trady, tersegel dengan ${STORE_CIPHER}. Kuncinya ada di Rantai Kunci macOS, di store.key, atau berasal dari passphrase acak di TRADY_VAULT_PASS. File obrolan yang Anda berikan dibaca di sini, dan hanya jumlah pesan per detik yang dipakai.`],
     ['Dua unduhan, keduanya Anda jalankan sendiri', 'Skrip pemasangan dan model ucapan. Trady tidak memasang apa pun sendiri.'],
     ['Cloud, hanya jika Anda memilihnya', 'Render di komputer kami segera hadir, dan tidak ada yang terkirim kecuali Anda mengirimnya.'],
   ],
