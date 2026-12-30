@@ -13,13 +13,13 @@
  */
 
 /** The commit of the command line the page was checked against. */
-export const CHECKED_COMMIT = 'df3705f'
+export const CHECKED_COMMIT = '0670257'
 
 /** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
-export const LATEST_RELEASE = 'v1.7.0'
+export const LATEST_RELEASE = 'v1.7.1'
 
-/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.7.0 - 2026-12-28`). */
-export const LATEST_RELEASE_DATE = '2026-12-28'
+/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.7.1 - 2026-12-30`). */
+export const LATEST_RELEASE_DATE = '2026-12-30'
 
 /** The release day as a sentence says it, in English or Indonesian: 26 December 2026, 26 Desember 2026. */
 export function releaseDay(locale: 'en' | 'id'): string {
@@ -78,9 +78,9 @@ export function momentCount(durationSeconds: number): number {
 
 /**
  * With no transcript the moments are evenly spaced placeholders of this length
- * (internal/media/probe.go:409, `const clipLen = 45.0`). With no ffprobe the
+ * (internal/media/probe.go:420, `const clipLen = 45.0`). With no ffprobe the
  * recording's length is unknown (probe.go:44), which the placeholders read as
- * 60 seconds (probe.go:406), so there is one moment.
+ * 60 seconds (probe.go:417), so there is one moment.
  */
 export const FALLBACK_CLIP_SECONDS = 45
 

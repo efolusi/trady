@@ -93,8 +93,8 @@ export function GET(): Response {
   transcript or cut works at a time; the next waits as queued.
 - A JSON file beside each clip says what it is: the recording, the times, the
   moment, the frame, the captions and the words spoken. \`--sidecar off\` writes none.
-- On request a clip shows the moment's title as a heading at the top for its first
-  3 seconds in the default style (\`--heading on\`), and plays the moment's strongest 2 to 3 seconds of
+- On request a clip shows the moment's title as a heading at the top for the first
+  3 seconds of the moment in the default style (\`--heading on\`), and plays the moment's strongest 2 to 3 seconds of
   speech before it as a teaser (\`--teaser on\`), and brings its sound to one level (\`--loudness on\`).
 - The ranking is not an AI judge. Its cue words are English or Indonesian, chosen by
   the language of the transcript; another language is scored without cue words.
