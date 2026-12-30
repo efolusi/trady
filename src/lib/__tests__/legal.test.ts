@@ -179,10 +179,10 @@ describe.each(LOCALES)("Trady's part (%s)", (lang) => {
     expect(privacy).toContain(STORE_CIPHER)
   })
 
-  it('gives the name and the period of the language cookie that src/middleware.ts sets', () => {
-    const middleware = readFileSync('src/middleware.ts', 'utf8')
-    expect(middleware).toContain("from '@efolusi/meridian/lang'")
-    expect(middleware).toContain('languageCookie(current)')
+  it('gives the name and the period of the language cookie that src/lib/language.ts sets', () => {
+    const language = readFileSync('src/lib/language.ts', 'utf8')
+    expect(language).toContain("from '@efolusi/meridian/lang'")
+    expect(language).toContain('page.cookie = languageCookie(lang)')
     // Meridian's cookie: named lang, kept one year.
     const cookie = languageCookie('en')
     expect(cookie).toMatch(/^lang=en;/)

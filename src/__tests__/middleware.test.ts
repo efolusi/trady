@@ -1,16 +1,13 @@
 import { NextRequest } from 'next/server'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import { rememberLanguage } from '../lib/language'
 import { config, middleware } from '../middleware'
 
 /**
- * Language routing for every page without a language.
- *
- * `/`, `/docs`, `/compare`, `/download`, `/pricing`, `/privacy` and `/terms` have no page of their own: this
- * middleware is the only thing that answers them. The language of every other page is fixed by its folder (src/app/en,
- * src/app/id), so the middleware tells the render nothing, and every page can
- * be prerendered. What pins the wiring is `config.matcher`; the behaviour tests
- * would pass even if the middleware never ran.
+ * The addresses without a language: `/` picks one for the reader, and the old addresses (`/docs`, `/pricing`, ...)
+ * moved for good to their English page. None has a page of its own, so this middleware is the only thing that answers
+ * them. What pins the wiring is `config.matcher`; the behaviour tests would pass even if the middleware never ran.
  */
 
 const originalSiteUrl = process.env.NEXT_PUBLIC_SITE_URL
@@ -40,8 +37,7 @@ function redirectUrl(res: { headers: Headers }): URL {
   return new URL(location ?? '', 'https://trady.efolusi.com')
 }
 
-const UNPREFIXED = ['/', '/docs', '/compare', '/download', '/pricing', '/privacy', '/terms'] as const
-const target = (lang: string, path: string) => (path === '/' ? `/${lang}` : `/${lang}${path}`)
+const OLD = ['/docs', '/compare', '/download', '/pricing', '/privacy', '/terms'] as const
 
 describe('the language of a visit without one, in its four steps', () => {
   it('1. a stored choice wins over the browser and the country, both ways', () => {
@@ -69,12 +65,12 @@ describe('the language of a visit without one, in its four steps', () => {
   })
 })
 
-describe('every page without a language', () => {
-  it.each(UNPREFIXED)('%s goes to the same page in the chosen language, as a guess no shared cache keeps', (path) => {
+describe('the root', () => {
+  it('goes to a language as a guess no shared cache keeps, and sets no cookie', () => {
     for (const lang of ['en', 'id']) {
-      const res = middleware(request(path, { cookies: { lang } }))
+      const res = middleware(request('/', { cookies: { lang } }))
       expect(res.status).toBe(307)
-      expect(redirectUrl(res).pathname).toBe(target(lang, path))
+      expect(redirectUrl(res).pathname).toBe(`/${lang}`)
       expect(res.headers.get('cache-control')).toBe('private, no-store')
       expect(res.headers.get('vary')).toMatch(/Cookie/)
       expect(res.headers.get('vary')).toMatch(/Accept-Language/)
@@ -82,16 +78,31 @@ describe('every page without a language', () => {
     }
   })
 
-  it.each(UNPREFIXED)('%s is in the matcher, so the middleware answers it', (path) => {
-    expect(config.matcher).toContain(path)
-  })
-
   it('keeps the query string', () => {
     expect(redirectUrl(middleware(request('/?utm=x', { country: 'ID' }))).search).toBe('?utm=x')
   })
+})
 
-  it('redirects to the site origin, never to the internal listener it was reached on', () => {
-    const res = middleware(request('/', { origin: 'https://localhost:13002' }))
+describe('an old address without a language', () => {
+  it.each(OLD)('%s moved for good to its English page, whoever asks', (path) => {
+    for (const reader of [{}, { cookies: { lang: 'id' } }, { browser: 'id-ID' }, { country: 'ID' }]) {
+      const res = middleware(request(path, reader))
+      expect(res.status).toBe(308)
+      expect(redirectUrl(res).pathname).toBe(`/en${path}`)
+      // The answer is the same for every reader, so nothing in it says it depends on one.
+      expect(res.headers.get('vary')).toBeNull()
+      expect(res.headers.get('set-cookie')).toBeNull()
+    }
+  })
+
+  it('keeps the query string', () => {
+    expect(redirectUrl(middleware(request('/pricing?utm=x'))).search).toBe('?utm=x')
+  })
+})
+
+describe('the address a redirect names', () => {
+  it.each(['/', '/pricing'])('is on the site origin, never the internal listener %s was reached on', (path) => {
+    const res = middleware(request(path, { origin: 'https://localhost:13002' }))
     expect(redirectUrl(res).origin).toBe('https://trady.efolusi.com')
   })
 
@@ -102,33 +113,40 @@ describe('every page without a language', () => {
 })
 
 describe('remembering the language', () => {
-  it('stores the language of the page being read, once', () => {
-    const res = middleware(request('/id/terms'))
-    expect(res.status).toBe(200)
-    expect(res.headers.get('set-cookie')).toMatch(/^lang=id; Path=\/; Max-Age=31536000; SameSite=Lax/)
-    expect(middleware(request('/id/terms', { cookies: { lang: 'id' } })).headers.get('set-cookie')).toBeNull()
+  /** What the script of the page at `path` leaves in the browser: the name and value of the cookie, or nothing. */
+  function cookieAfter(path: string): Record<string, string> {
+    const page = { cookie: '' }
+    rememberLanguage(page, path)
+    const pair = /^(\w+)=(\w+);/.exec(page.cookie)
+    return pair ? { [pair[1] as string]: pair[2] as string } : {}
+  }
+
+  it('sends a reader from Indonesia who opened /en back to /en from the root', () => {
+    const reader = { country: 'ID', browser: 'id-ID,id;q=0.9' }
+    expect(redirectUrl(middleware(request('/', reader))).pathname).toBe('/id')
+    expect(redirectUrl(middleware(request('/', { ...reader, cookies: cookieAfter('/en') }))).pathname).toBe('/en')
   })
 
-  it('stores a switch from one language to the other', () => {
-    expect(middleware(request('/en', { cookies: { lang: 'id' } })).headers.get('set-cookie')).toMatch(/lang=en/)
+  it('is the work of the page: a language page never reaches the middleware, so no answer of it sets a cookie', () => {
+    for (const path of ['/en', '/id', '/en/pricing', '/id/terms']) {
+      expect(config.matcher.some((m) => m === path || m.includes(':')), path).toBe(false)
+    }
   })
 
-  it('does not tell the render the language, so no page has to read the request', () => {
-    const res = middleware(request('/id/privacy'))
-    expect(res.headers.get('x-middleware-request-x-locale')).toBeNull()
-    expect(res.headers.get('x-middleware-request-x-nonce')).toBeNull()
-    expect(res.headers.get('content-security-policy')).toBeNull()
+  it('takes the language from the address, one year for the whole site', () => {
+    const page = { cookie: '' }
+    rememberLanguage(page, '/id/terms')
+    expect(page.cookie).toBe('lang=id; Path=/; Max-Age=31536000; SameSite=Lax; Secure')
+    expect(cookieAfter('/en/docs')).toEqual({ lang: 'en' })
+  })
+
+  it('leaves the choice alone at an address without a language, such as a 404', () => {
+    for (const path of ['/', '/nope', '/english', '/identity/en']) expect(cookieAfter(path), path).toEqual({})
   })
 })
 
 describe('what the middleware runs on', () => {
-  it('is every page without a language and the two language trees, and nothing else', () => {
-    expect(config.matcher).toEqual([...UNPREFIXED, '/en/:path*', '/id/:path*'])
-  })
-
-  it('has no redirect to an app host any more', () => {
-    for (const path of ['/projects', '/clips/abc', '/usage', '/editor', '/signin']) {
-      expect(config.matcher.some((m) => new RegExp(`^${m.replace(/:path\*/, '.*')}$`).test(path)), path).toBe(false)
-    }
+  it('is the root and the old addresses, and nothing else', () => {
+    expect(config.matcher).toEqual(['/', ...OLD])
   })
 })

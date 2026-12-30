@@ -37,7 +37,7 @@ describe.each(PAGES)('the page at /<language>$path', ({ path, load }) => {
     expect(metadata.alternates?.languages).toEqual({
       en: `/en${path}`,
       id: `/id${path}`,
-      'x-default': `/en${path}`,
+      'x-default': '/',
     })
     const og = metadata.openGraph as { url: string; locale: string; alternateLocale: string[]; images: Array<{ url: string }>; title: string }
     expect(og.url).toBe(`/${locale}${path}`)
@@ -185,7 +185,7 @@ describe('what a crawler is told', () => {
       expect(entry.alternates?.languages, entry.url).toEqual({
         en: `${site}/en${path}`,
         id: `${site}/id${path}`,
-        'x-default': `${site}/en${path}`,
+        'x-default': `${site}/`,
       })
     }
     // A legal page is dated by its composed documents, not by the build: the later of its two languages

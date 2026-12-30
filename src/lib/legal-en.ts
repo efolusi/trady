@@ -9,7 +9,7 @@
  * exports (internal/cli), no network code (docs/features/privacy.md and its test). One fact is from main
  * only: when ffmpeg has no libass, Trady saves the captions as a plain .srt beside the clip
  * (internal/media/probe.go). Each fact about the
- * site is from its own code: src/middleware.ts (the `lang` cookie and the country), src/lib/theme.ts
+ * site is from its own code: src/lib/language.ts (the `lang` cookie), src/middleware.ts (the country), src/lib/theme.ts
  * (the storage key), next.config.ts (fonts, pictures and scripts from the site itself, and the Web Analytics
  * beacon that Cloudflare adds, as its comment records) and wrangler.jsonc (served by Cloudflare, with
  * observability off, so the site keeps no request log of its own). A part names

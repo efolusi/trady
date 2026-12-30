@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { rememberLanguage } from '@/lib/language'
 import { wireMenu } from '@/lib/menu'
 import { wireTips } from '@/lib/tip'
 import { nextTheme, THEME_STORAGE_KEY } from '@/lib/theme'
@@ -13,6 +14,7 @@ import { nextTheme, THEME_STORAGE_KEY } from '@/lib/theme'
  * theme and copy buttons are hidden then, and the clip keeps the browser's own controls).
  */
 export function SiteScript({ copy, copied, failed }: { copy: string; copied: string; failed: string }) {
+  useEffect(() => rememberLanguage(document, location.pathname), [])
   useEffect(() => {
     const root = document.documentElement
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
