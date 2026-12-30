@@ -235,6 +235,47 @@ describe('the install steps on the download page, held to the facts', () => {
     expect(how('id', 'whisper-cli')).toContain('versi x64; panduannya tidak menyebut versi untuk arm64')
   })
 
+  /** The commands and file names of one cell, in the order it gives them. */
+  const spans = (text: string) => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1])
+  const does = (lang: 'en' | 'id', program: string) => DOWNLOAD[lang].needs.find(([p]) => p === program)?.[1] ?? ''
+
+  it('gives ffmpeg and whisper-cli system by system, with the commands of the captions guide, in both languages', () => {
+    for (const lang of ['en', 'id'] as const) {
+      for (const program of ['ffmpeg', 'whisper-cli']) {
+        expect(how(lang, program).split(' · ').map((part) => part.split(':')[0]), `${lang} ${program}`).toEqual(['macOS', 'Linux', 'Windows'])
+      }
+      expect(spans(how(lang, 'ffmpeg'))).toEqual([
+        'brew install ffmpeg-full',
+        'export PATH="$(brew --prefix ffmpeg-full)/bin:$PATH"',
+        'sudo apt install ffmpeg',
+        'winget install Gyan.FFmpeg',
+      ])
+      expect(spans(how(lang, 'whisper-cli'))).toEqual(['brew install whisper-cpp', 'whisper-bin-x64.zip'])
+    }
+  })
+
+  it('says to keep the PATH line in the shell profile, in both languages', () => {
+    expect(how('en', 'ffmpeg')).toContain('$PATH"` (add it to your shell profile to keep it)')
+    expect(how('id', 'ffmpeg')).toContain('$PATH"` (tambahkan ke profil shell agar tetap berlaku)')
+  })
+
+  it('says what each program is for and when it is needed, in both languages', () => {
+    expect(does('en', 'ffmpeg')).toBe('Reads the recording, finds its pauses, cuts the clips and burns in the captions (with libass). Needed for every clip.')
+    expect(does('id', 'ffmpeg')).toBe('Membaca rekaman, mencari jedanya, memotong klip, dan menyatukan caption (dengan libass). Dibutuhkan untuk setiap klip.')
+    expect(does('en', 'whisper-cli')).toBe('Turns speech into timed text. Needed for captions and scored moments.')
+    expect(does('id', 'whisper-cli')).toBe('Mengubah ucapan menjadi teks berpenanda waktu. Dibutuhkan untuk caption dan momen bernilai.')
+    expect(does('en', DEFAULT_MODEL_FILE)).toBe('The base speech model, about 148 MB. Needed with whisper-cli.')
+    expect(does('id', DEFAULT_MODEL_FILE)).toBe('Model ucapan dasar, sekitar 148 MB. Dibutuhkan bersama whisper-cli.')
+    expect(does('en', 'yt-dlp')).toBe('Fetches a YouTube or TikTok video, only when links are on. Needed for links only.')
+    expect(does('id', 'yt-dlp')).toBe('Mengambil video YouTube atau TikTok, hanya jika tautan menyala. Dibutuhkan untuk tautan saja.')
+  })
+
+  it('names the three systems of the release in the title of the download page, in both languages', () => {
+    expect(dictionaries.en.meta['/download'].title).toMatch(/ for macOS, Linux and Windows$/)
+    expect(dictionaries.id.meta['/download'].title).toMatch(/ untuk macOS, Linux, dan Windows$/)
+    expect(Object.keys(ARCHIVES)).toEqual(['darwin', 'linux', 'windows'])
+  })
+
   it('says at the Windows download what is tested on Linux only', () => {
     expect(DOWNLOAD.en.windows).toContain('cutting with ffmpeg and transcribing with whisper-cli are tested on Linux only')
     expect(DOWNLOAD.id.windows).toContain('pemotongan dengan ffmpeg dan transkripsi dengan whisper-cli hanya diuji di Linux')
@@ -727,6 +768,15 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(flat).toContain('the cut with ffmpeg and the transcript with whisper-cli are tested on Linux only')
     expect(readme).not.toMatch(/whisper-bin-arm64/)
     expect(goSource('docs/features/captions.md')).toContain(`git clone ${WHISPER_REPO_URL}`)
+  })
+
+  it('installs ffmpeg with the commands captions.md gives per system, and keeps its PATH line as it says', () => {
+    const guide = goSource('docs/features/captions.md')
+    expect(guide).toContain('\nbrew install ffmpeg-full\n')
+    expect(guide).toContain(`\n${FFMPEG_PATH_LINE}   # add this line to your shell profile to keep it\n`)
+    expect(guide).toContain('\nsudo apt install ffmpeg\n')
+    expect(guide).toContain('Windows: `winget install Gyan.FFmpeg`')
+    expect(guide.replace(/\s+/g, ' ')).toContain('built with libass; the Homebrew formula `ffmpeg-full` is.')
   })
 
   it('installs yt-dlp with the commands links.md names (lines 144 and 145)', () => {

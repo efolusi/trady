@@ -22,6 +22,7 @@ vi.mock('@/components/BrandMark', () => ({ BrandMark: () => null }))
 const { default: EnglishLayout, metadata: enMetadata } = await import('../en/layout')
 const { default: IndonesianLayout, metadata: idMetadata } = await import('../id/layout')
 const { default: GlobalNotFound } = await import('../global-not-found')
+const { default: GlobalError } = await import('../global-error')
 
 function langOf(markup: string): string | undefined {
   return /<html[^>]*\slang="([^"]*)"/.exec(markup)?.[1]
@@ -57,6 +58,17 @@ describe('root layouts', () => {
       renderToStaticMarkup(<GlobalNotFound />),
     ]) {
       expect(html).toMatch(/<html[^>]*\sdata-page-transition="off"/)
+    }
+  })
+
+  it('set the pill shape of Meridian on every document, the error page too', () => {
+    for (const html of [
+      renderToStaticMarkup(<EnglishLayout>{null}</EnglishLayout>),
+      renderToStaticMarkup(<IndonesianLayout>{null}</IndonesianLayout>),
+      renderToStaticMarkup(<GlobalNotFound />),
+      renderToStaticMarkup(<GlobalError error={new Error('x')} reset={() => {}} />),
+    ]) {
+      expect(html).toMatch(/<html[^>]*\sdata-shape="pill"/)
     }
   })
 

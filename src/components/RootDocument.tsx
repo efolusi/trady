@@ -59,10 +59,12 @@ export function RootDocument({
     // before React hydrates, so the server's guess and the live DOM legitimately
     // differ on exactly this attribute. data-page-transition="off" keeps out the
     // fade Meridian's stylesheet gives every change of page: the site never faded.
+    // data-shape="pill" gives every Meridian part a visitor presses the full corners of the site's own buttons.
     <html
       lang={dictionaries[locale].htmlLang}
       data-theme="light"
       data-density="comfortable"
+      data-shape="pill"
       data-page-transition="off"
       suppressHydrationWarning
     >

@@ -217,6 +217,10 @@ describe('what a crawler is told', () => {
     // Homebrew's ffmpeg has no libass, so its clips get an .srt instead; an agent setting up a Mac must know.
     expect(text).toContain('burning in captions needs an ffmpeg built with libass')
     expect(text).toContain("Homebrew's ffmpeg formula has no libass")
+    const flat = text.replace(/\s+/g, ' ')
+    expect(flat).toContain("Homebrew's ffmpeg-full has libass, and the demo on the landing page was cut with it.")
+    expect(flat).toContain("Debian 13's ffmpeg package has it.")
+    expect(flat).toContain('Systems: macOS, Linux and Windows, each on amd64 and arm64.')
     expect(text).not.toMatch(/Pricing|price|sign-in|Sign in|OpenRouter|credits/)
     // What is not built is named only under its own heading, which says it is coming soon.
     const [today, soon = ''] = text.split('## Coming soon')
