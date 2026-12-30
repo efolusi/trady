@@ -1,4 +1,4 @@
-// Imported once per root layout: Meridian's tokens, fonts and base layer, the stylesheets of the Meridian 2.18.0 parts
+// Imported once per root layout: Meridian's tokens, fonts and base layer, the stylesheets of the Meridian parts
 // the pages draw with, then the site's own in the order of the approved design: its base (trady's tokens and page
 // parts), design-parts.css (the design's values for those parts, and the rules Meridian lacks), the home page, and
 // site.css, which holds what the build adds on top of the design.
@@ -15,16 +15,19 @@ import '@efolusi/meridian/marketing/PostCard.css'
 import '@efolusi/meridian/marketing/Thread.css'
 import '@efolusi/meridian/marketing/Counter.css'
 import '@efolusi/meridian/marketing/Reveal.css'
+import '@efolusi/meridian/marketing/SiteHeader.css'
+import '@efolusi/meridian/site-header-folds/1080.css'
 import '@/app/styles/base.css'
 import '@/app/styles/design-parts.css'
 import '@/app/styles/home.css'
 import '@/app/styles/site.css'
+import { themeInitScript } from '@efolusi/meridian/theme'
 import type { Locale } from '@/lib/i18n'
 import { dictionaries } from '@/lib/i18n'
-import { THEME_STORAGE_KEY } from '@/lib/theme'
 
 /**
- * Applies the stored or preferred theme before first paint.
+ * Applies the theme before first paint, by Meridian's theme contract (`themeInitScript`): the choice the header's
+ * theme button stored, else the device's theme.
  *
  * Meridian themes off `data-theme` on the root element. Doing it in an effect
  * repaints after hydration, which is the flash every dark-mode user notices; a
@@ -34,12 +37,8 @@ import { THEME_STORAGE_KEY } from '@/lib/theme'
  * show) and plays the hero's entrance (`m-enter`, then `m-go` on the frame after the first paint), here and
  * not in the page's script, so the hero never waits for a bundle that might not load.
  */
-const themeScript = `(function(){var r=document.documentElement;r.classList.add('js','m-enter');try{
-var stored=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});
-var dark=stored==='dark'||(stored!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
-r.dataset.theme=dark?'dark':'light';
-}catch(e){}
-requestAnimationFrame(function(){requestAnimationFrame(function(){r.classList.add('m-go')})});})()`
+const themeScript = `document.documentElement.classList.add('js','m-enter');${themeInitScript()}
+requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('m-go')})});`
 
 /**
  * The document both languages share. Each language has its own root layout

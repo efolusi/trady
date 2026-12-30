@@ -2,48 +2,24 @@
 
 import { useEffect } from 'react'
 import { rememberLanguage } from '@/lib/language'
-import { wireMenu } from '@/lib/menu'
-import { wireTips } from '@/lib/tip'
-import { nextTheme, THEME_STORAGE_KEY } from '@/lib/theme'
 
 /**
- * The behaviour of the page's controls, attached once after hydration: the phone menu, the theme switch,
- * copy buttons, the demo player, and the parts that move: each comes to rest within 5 seconds and plays
+ * The behaviour of the page's own controls, attached once after hydration (the header brings its own): copy
+ * buttons, the demo player, and the parts that move: each comes to rest within 5 seconds and plays
  * again when the visitor points at it or scrolls back to it; none has a button to start or pause it.
  * The pages are server components, so each control is plain markup this wires up; every part still reads and works as a document with JavaScript off (the menu,
- * theme and copy buttons are hidden then, and the clip keeps the browser's own controls).
+ * theme and copy buttons are hidden then, and the clip keeps the browser's own controls). It also remembers the
+ * language of the page (lib/language.ts).
  */
 export function SiteScript({ copy, copied, failed }: { copy: string; copied: string; failed: string }) {
   useEffect(() => rememberLanguage(document, location.pathname), [])
   useEffect(() => {
-    const root = document.documentElement
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const off: Array<() => void> = []
     const on = <K extends keyof HTMLElementEventMap>(el: EventTarget, type: K, fn: (e: HTMLElementEventMap[K]) => void) => {
       el.addEventListener(type, fn as EventListener)
       off.push(() => el.removeEventListener(type, fn as EventListener))
     }
-
-    const menu = document.getElementById('menu')
-    const panel = document.getElementById('mnav')
-    if (menu && panel) off.push(wireMenu(menu, panel, document))
-    // Escape hides a shown tooltip until focus or the pointer leaves its control.
-    off.push(wireTips(document))
-
-    // The theme switch, in the bar and in the phone menu: transitions are held for one frame, so the colours change at
-    // once. Its name and tooltip follow data-theme in CSS.
-    const themes = [...document.querySelectorAll<HTMLButtonElement>('.theme-btn')]
-    for (const theme of themes)
-      on(theme, 'click', () => {
-        root.classList.add('no-t')
-        const value = nextTheme(root.dataset.theme)
-        root.dataset.theme = value
-        try {
-          localStorage.setItem(THEME_STORAGE_KEY, value)
-        } catch {}
-        getComputedStyle(root).color
-        requestAnimationFrame(() => root.classList.remove('no-t'))
-      })
 
     // Copy a command (the text without the prompt). The label says Copied only once the clipboard took it, and says so
     // when it did not; the status region tells a screen reader either way (WCAG 4.1.3).

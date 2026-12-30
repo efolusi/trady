@@ -8,7 +8,6 @@ import { LICENSE_NAME, STORE_CIPHER } from './cli-facts'
 import type { LegalDocument, LegalPart } from './legal'
 import { privacy as basePrivacy, terms as baseTerms, webAnalytics } from './legal-base-id.js'
 import { composeLegal } from './legal-compose.js'
-import { THEME_STORAGE_KEY } from './theme'
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
 
@@ -54,7 +53,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
-  updated: '2026-12-27',
+  updated: '2026-12-31',
   meta: {
     title: 'Pemberitahuan privasi',
     description:
@@ -86,12 +85,12 @@ export const privacyPart: LegalPart = {
             '**Permintaan dan keamanan:** situs ini disajikan oleh Cloudflare, penyedia layanan kami (lihat [Dengan siapa kami berbagi data](#sharing)). Cloudflare memproses setiap permintaan, dengan data seperti alamat IP dan browser Anda, untuk menyajikan dan melindungi situs. Situs ini sendiri tidak menyimpan log permintaan. Saat sebuah halaman gagal dimuat, browser Anda dapat mengirim laporan singkat tentang kegagalan itu kepada Cloudflare. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs.',
             webAnalytics,
             '**Bahasa:** saat Anda membuka trady.efolusi.com tanpa bahasa di alamatnya, situs memilih bahasa Inggris atau bahasa Indonesia dari negara yang ditemukan Cloudflare untuk alamat IP Anda. Situs ini sendiri tidak menyimpan negara itu. Saat Anda membuka halaman dalam satu bahasa, cookie bernama `lang` mengingat bahasa itu selama satu tahun. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dalam bahasa Anda.',
-            `**Tema:** halaman mengikuti pengaturan perangkat Anda sampai Anda menekan tombol tema di bagian atas halaman; setelah itu browser Anda menyimpan pilihan itu di penyimpanannya sendiri, dengan nama \`${THEME_STORAGE_KEY}\`. Pilihan itu tetap di browser Anda dan tidak dikirim kepada kami.`,
+            '**Tema:** halaman mengikuti pengaturan perangkat Anda sampai Anda menekan tombol tema di bagian atas halaman; setelah itu browser Anda menyimpan pilihan itu di penyimpanannya sendiri, dengan nama `efolusi-theme`, dan di cookie bernama `efolusi_theme` pada efolusi.com, sehingga situs Efolusi lainnya terbuka dengan tema yang sama. Cookie itu hanya berisi `light` atau `dark`. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dengan tampilan yang Anda pilih.',
           ],
         },
         'Halaman situs ini memuat fon, gambar, dan skripnya dari trady.efolusi.com sendiri, kecuali skrip Web Analytics, yang berasal dari Cloudflare. Situs ini tidak punya formulir dan tidak punya fitur masuk, jadi tidak mengumpulkan apa pun yang Anda ketik. Tautan ke GitHub membawa Anda ke GitHub, yang menangani kunjungan Anda menurut kebijakan privasinya sendiri.',
         'Lama penyimpanan:',
-        { ul: ['Cookie `lang`: satu tahun.', 'Pilihan tema: sampai Anda menghapus penyimpanan browser Anda.'] },
+        { ul: ['Cookie `lang`: satu tahun.', 'Cookie `efolusi_theme`: satu tahun.', 'Pilihan tema di penyimpanan browser Anda: sampai Anda menghapusnya.'] },
         'Penyedia layanan untuk trady.efolusi.com: Cloudflare (penyajian, perlindungan, dan statistik kunjungan).',
       ],
     },

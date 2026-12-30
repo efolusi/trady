@@ -36,18 +36,8 @@ export const NAV_PAGES = ['', '/pricing', '/compare', '/docs'] as const
 
 export interface Dictionary {
   htmlLang: string
-  /** The name of this language, in itself: the tooltip of the other language's switch, and the start of its name. */
-  languageName: string
-  /** The code of the other language, the visible text of the switch to it. */
-  otherShort: string
-  skipToContent: string
   /** The name of the logo link to the home page. */
   logoHome: string
-  /** The name and tooltip of the phone menu button, closed and open. */
-  menu: { open: string; close: string }
-  /** Accessible name of the main navigation. */
-  mainNav: string
-  theme: { toDark: string; toLight: string }
   copy: { label: string; done: string; failed: string; aria: string }
   status: Record<Status, string>
   demo: string
@@ -55,8 +45,6 @@ export interface Dictionary {
   nav: readonly [string, string, string, string]
   /** The header's one download control, which is also the name of the download page. */
   download: string
-  /** The name and tooltip of the header's GitHub icon, which shows no word. */
-  githubSource: string
   footer: {
     tag: string
     /** Columns of links: a heading, then [address, label]. An address that starts with "/" is a page of this site; one that starts with "mailto:" opens an email. */
@@ -81,19 +69,12 @@ const DOC = (file: string) => `${REPO}/blob/main/docs/features/${file}`
 
 const en: Dictionary = {
   htmlLang: 'en',
-  languageName: 'English',
-  otherShort: 'ID',
-  skipToContent: 'Skip to content',
   logoHome: 'Trady home',
-  menu: { open: 'Open menu', close: 'Close menu' },
-  mainNav: 'Main',
-  theme: { toDark: 'Switch to dark theme', toLight: 'Switch to light theme' },
   copy: { label: 'Copy', done: 'Copied', failed: 'Not copied: select the text', aria: 'Copy the command' },
   status: { today: 'Available now', soon: 'Coming soon' },
   demo: 'Demo',
   nav: ['Product', 'Pricing', 'Compare', 'Docs'],
   download: 'Download',
-  githubSource: 'GitHub',
   footer: {
     tag: 'Cuts a recording into short captioned clips, on your own computer, for you and your AI agent.',
     cols: [
@@ -145,19 +126,12 @@ const en: Dictionary = {
 
 const id: Dictionary = {
   htmlLang: 'id',
-  languageName: 'Bahasa Indonesia',
-  otherShort: 'EN',
-  skipToContent: 'Lewati ke konten',
   logoHome: 'Beranda Trady',
-  menu: { open: 'Buka menu', close: 'Tutup menu' },
-  mainNav: 'Utama',
-  theme: { toDark: 'Ganti ke tema gelap', toLight: 'Ganti ke tema terang' },
   copy: { label: 'Salin', done: 'Tersalin', failed: 'Gagal disalin: pilih teksnya', aria: 'Salin perintah' },
   status: { today: 'Sudah tersedia', soon: 'Segera hadir' },
   demo: 'Demo',
   nav: ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi'],
   download: 'Unduh',
-  githubSource: 'GitHub',
   footer: {
     tag: 'Memotong rekaman menjadi klip pendek ber-caption, di komputer sendiri, untuk Anda dan agen AI Anda.',
     cols: [

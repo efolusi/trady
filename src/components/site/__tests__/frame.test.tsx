@@ -1,11 +1,13 @@
+import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import { HELP_EMAIL, ISSUES_URL } from '@/lib/cli-facts'
-import { dictionaries, LOCALES } from '@/lib/i18n'
+import { HELP_EMAIL, ISSUES_URL, REPO_URL } from '@/lib/cli-facts'
+import { LOCALES } from '@/lib/i18n'
 
 /**
- * The frame every page shares: the header, the language switch, the two forms of the logo and the footer.
+ * The frame every page shares: the header (Meridian's SiteHeader with this site's words and addresses), the two forms
+ * of the logo and the footer. How the header behaves and what it looks like is read in a browser (header.test.tsx).
  */
 vi.mock('next/navigation', () => ({ usePathname: () => '/en' }))
 const { SiteShell } = await import('../SiteShell')
@@ -17,81 +19,85 @@ const frame = (locale: 'en' | 'id', path: '' | '/pricing' | '/privacy' | '/terms
     </SiteShell>,
   )
 
-function langSwitch(markup: string) {
-  const match = /<a[^>]*class="lang tip"[^>]*>(.*?)<\/a>/.exec(markup)
-  expect(match, 'no language switch in the header').not.toBeNull()
-  return { open: match?.[0] ?? '', inner: match?.[1] ?? '' }
+/** The header in two parts: the bar, and the phone menu that follows it. */
+function header(markup: string) {
+  const whole = /<header[\s\S]*?<\/header>/.exec(markup)?.[0] ?? ''
+  const at = whole.indexOf('class="ef-site-header__panel"')
+  expect(at, 'no phone menu in the header').toBeGreaterThan(0)
+  return { bar: whole.slice(0, at), menu: whole.slice(at) }
 }
 
-describe('the language switch', () => {
-  it('points at the other language and declares it', () => {
-    expect(langSwitch(frame('en')).open).toContain('href="/id"')
-    expect(langSwitch(frame('en')).open).toContain('hrefLang="id"')
-    expect(langSwitch(frame('id')).open).toContain('href="/en"')
-    expect(langSwitch(frame('id')).open).toContain('hrefLang="en"')
+/** The controls of a part of the header, in order: each <a> and <button>, by its visible words, its name and its address. */
+const controls = (part: string) =>
+  [...part.matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/g)].map(([, , attrs = '', inner = '']) => {
+    const attr = (name: string) => new RegExp(`\\s${name}="([^"]*)"`, 'i').exec(attrs)?.[1]
+    // A tooltip is no visible word of its control.
+    const words = inner.replace(/<span class="ef-header-tools__tip"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, '')
+    return { words, name: attr('aria-label'), href: attr('href'), attr }
   })
 
-  it.each(['/pricing', '/privacy', '/terms', '/docs'] as const)('keeps the reader on %s in the other language', (path) => {
-    expect(langSwitch(frame('en', path)).open).toContain(`href="/id${path}"`)
-  })
-
-  // The header standard: the globe and the code it switches to; named by the language with the visible code in it
-  // (WCAG 2.5.3, label in name: a person using voice control says what they see), the language alone as tooltip.
-  // No title: it would repeat the name; the stylesheet shows the tooltip on hover and on focus.
-  it.each([
-    ['en', 'ID', 'Bahasa Indonesia (ID)', 'Bahasa Indonesia'],
-    ['id', 'EN', 'English (EN)', 'English'],
-  ] as const)('on the %s page shows the code %s, named by the language, its tooltip the language alone', (locale, code, name, tip) => {
-    const { open, inner } = langSwitch(frame(locale))
-    expect(inner.replace(/<[^>]*>/g, '')).toBe(code)
-    expect(inner).toMatch(/^<svg class="i"/)
-    expect(open).toContain(`aria-label="${name}"`)
-    expect(open).not.toContain('title=')
-    expect(open).toContain(`data-tip="${tip}"`)
-  })
-
-  it('is a plain anchor, so the document reloads and re-declares its language', () => {
-    expect(langSwitch(frame('id')).open).not.toContain('data-prefetch')
-  })
-})
+// The header every product site shares, by its standard: the words, names and tooltips of each language.
+const STANDARD = {
+  en: { logo: 'Trady home', lang: ['ID', 'ID, Bahasa Indonesia', 'Bahasa Indonesia'], themes: ['Switch to dark theme', 'Switch to light theme'], download: 'Download', links: ['Product', 'Pricing', 'Compare', 'Docs'], skip: 'Skip to content' },
+  id: { logo: 'Beranda Trady', lang: ['EN', 'EN, English', 'English'], themes: ['Ganti ke tema gelap', 'Ganti ke tema terang'], download: 'Unduh', links: ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi'], skip: 'Lewati ke konten' },
+} as const
 
 describe('the header', () => {
-  it.each(LOCALES)('links the four pages in order, marks the one shown, in %s', (locale) => {
-    const html = frame(locale, '/docs')
-    const nav = /<nav class="nav-links"[^>]*>(.*?)<\/nav>/.exec(html)?.[1] ?? ''
-    const links = [...nav.matchAll(/<a href="([^"]*)"([^>]*)>([^<]*)<\/a>/g)]
-    expect(links.map((l) => l[1])).toEqual(['', '/pricing', '/compare', '/docs'].map((p) => `/${locale}${p}`))
-    expect(links.map((l) => l[3])).toEqual([...dictionaries[locale].nav])
-    expect(links.filter((l) => l[2]?.includes('aria-current="page"')).map((l) => l[1])).toEqual([`/${locale}/docs`])
+  it.each(LOCALES)('holds the logo, the four pages, the four tools and the menu button, in that order, in %s', (locale) => {
+    const s = STANDARD[locale]
+    const other = locale === 'en' ? 'id' : 'en'
+    const [logo, ...rest] = controls(header(frame(locale)).bar)
+    expect([logo?.words, logo?.name, logo?.href]).toEqual(['Trady', s.logo, `/${locale}`])
+    expect(rest.slice(0, 4).map((c) => [c.words, c.href])).toEqual(s.links.map((word, i) => [word, `/${locale}${['', '/pricing', '/compare', '/docs'][i]}`]))
+    const [lang, theme, github, download, menu, ...more] = rest.slice(4)
+    expect(more).toEqual([])
+    expect([lang?.words, lang?.name, lang?.href, lang?.attr('hreflang')]).toEqual([s.lang[0], s.lang[1], `/${other}`, other])
+    // Both names in the markup; CSS on data-theme shows one, so the first frame is right before any script.
+    expect([theme?.words, theme?.name]).toEqual([s.themes.join(''), undefined])
+    expect([github?.words, github?.name, github?.href]).toEqual(['', 'GitHub', REPO_URL])
+    expect([download?.words, download?.href]).toEqual([s.download, `/${locale}/download`])
+    expect([menu?.words, menu?.name, menu?.attr('aria-expanded')]).toEqual(['', 'Menu', 'false'])
   })
 
-  // One download control in the bar: the filled button, named by what it does, and no Download link in the nav
-  // beside it. The phone menu, which takes the bar's place under 1080px, has one too, and no link either.
-  it.each([
-    ['en', 'Download'],
-    ['id', 'Unduh'],
-  ] as const)('has one download control, the filled button, and no Download link in either nav, in %s', (locale, word) => {
-    const html = frame(locale)
-    const bar = /<div class="wrap bar">[\s\S]*?<div class="mnav"/.exec(html)?.[0] ?? ''
-    const menu = /<div class="mnav"[\s\S]*?<\/header>/.exec(html)?.[0] ?? ''
-    for (const [where, part] of [
-      ['bar', bar],
-      ['phone menu', menu],
-    ] as const) {
-      const controls = [...part.matchAll(new RegExp(`<a class="([^"]*)" href="/${locale}/download">([\\s\\S]*?)</a>`, 'g'))]
-      expect(controls.length, `${where}: download controls`).toBe(1)
-      expect(controls[0]?.[1], where).toContain('btn-primary')
-      expect(controls[0]?.[2]?.replace(/<[^>]*>/g, ''), where).toBe(word)
-      expect([...part.matchAll(/<nav[\s\S]*?<\/nav>/g)].map((m) => m[0]).join(''), where).not.toContain('/download')
+  it.each(LOCALES)('repeats them in the phone menu: the pages, Download, then language, theme and GitHub, in %s', (locale) => {
+    const s = STANDARD[locale]
+    const menu = controls(header(frame(locale)).menu)
+    expect(menu.map((c) => c.words)).toEqual([...s.links, s.download, s.lang[0], s.themes.join(''), ''])
+  })
+
+  it.each(LOCALES)('marks the page shown, once in the bar and once in the menu, and none on a page outside the nav, in %s', (locale) => {
+    for (const part of Object.values(header(frame(locale, '/docs'))))
+      expect(controls(part).filter((c) => c.attr('aria-current') === 'page').map((c) => c.href)).toEqual([`/${locale}/docs`])
+    expect(frame(locale, '/terms')).not.toContain('aria-current')
+  })
+
+  it.each(['/pricing', '/privacy', '/terms', '/docs'] as const)('keeps the reader on %s in the other language, by a plain link', (path) => {
+    for (const part of Object.values(header(frame('en', path))))
+      expect(controls(part).find((c) => c.name === STANDARD.en.lang[1])?.href).toBe(`/id${path}`)
+  })
+
+  it.each(LOCALES)('names its icons in a tooltip: the language alone, and GitHub, in %s', (locale) => {
+    const tips = [...header(frame(locale)).bar.matchAll(/<span class="ef-header-tools__tip"[^>]*>([^<]*)<\/span>/g)].map((m) => m[1])
+    expect(tips).toEqual([STANDARD[locale].lang[2], 'GitHub'])
+  })
+
+  it('starts the page with a skip link to the content', () => {
+    for (const locale of LOCALES) {
+      const [first] = controls(frame(locale))
+      expect([first?.words, first?.href]).toEqual([STANDARD[locale].skip, '#main'])
     }
   })
 
+  it('folds at 1080px, with the stylesheet of that fold loaded', () => {
+    expect(frame('en')).toContain('data-fold="1080"')
+    expect(readFileSync('src/components/RootDocument.tsx', 'utf8')).toContain("import '@efolusi/meridian/site-header-folds/1080.css'")
+  })
+
   it('shows the logo with box, from the files of efolusi/efolusi brand/logos, light and dark', () => {
-    const header = /<header[\s\S]*?<\/header>/.exec(frame('en'))?.[0] ?? ''
-    const logo = /<a class="logo"[^>]*>([\s\S]*?)<\/a>/.exec(header)?.[1] ?? ''
-    expect(logo).toContain('class="logo-mark logo-box"')
-    expect(logo).toContain('src="/brand/logos/trady-box-light.svg"')
-    expect(logo).toContain('src="/brand/logos/trady-box-dark.svg"')
+    const { bar } = header(frame('en'))
+    expect(bar).toContain('class="logo-mark logo-box"')
+    expect(bar).toContain('src="/brand/logos/trady-box-light.svg"')
+    expect(bar).toContain('src="/brand/logos/trady-box-dark.svg"')
   })
 
   it('has a status region from the start, where the copy button says whether it copied', () => {
@@ -103,80 +109,6 @@ describe('the header', () => {
       const html = frame(locale)
       expect(html).not.toMatch(/class="[^"]*\bpause\b|aria-pressed/)
     }
-  })
-})
-
-/** The controls of a part of the header, in order: each <a> and <button>, by its class, words and attributes. */
-const controls = (part: string) =>
-  [...part.matchAll(/<(a|button)\b([^>]*)>([\s\S]*?)<\/\1>/g)].map(([, , attrs = '', inner = '']) => ({
-    cls: /class="([^"]*)"/.exec(attrs)?.[1] ?? '',
-    words: inner.replace(/<[^>]*>/g, ''),
-    attr: (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(attrs)?.[1],
-    icon: /^<svg class="i[ "]/.test(inner),
-  }))
-
-// The header every product site shares (the standard of 2026-12-26), from its table: texts, names and tooltips.
-const STANDARD = {
-  en: { logo: 'Trady home', lang: ['ID', 'Bahasa Indonesia (ID)', 'Bahasa Indonesia'], theme: 'Switch to dark theme', themeLight: 'Switch to light theme', download: 'Download', open: 'Open menu', close: 'Close menu', links: ['Product', 'Pricing', 'Compare', 'Docs'] },
-  id: { logo: 'Beranda Trady', lang: ['EN', 'English (EN)', 'English'], theme: 'Ganti ke tema gelap', themeLight: 'Ganti ke tema terang', download: 'Unduh', open: 'Buka menu', close: 'Tutup menu', links: ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi'] },
-} as const
-
-describe('the header standard', () => {
-  it.each(LOCALES)('keeps the logo with its word, named as the way home, in %s', (locale) => {
-    const logo = controls(/<div class="wrap bar">[\s\S]*?<nav/.exec(frame(locale))?.[0] ?? '').find((c) => c.cls === 'logo')
-    expect(logo?.words).toBe('Trady')
-    expect(logo?.attr('aria-label')).toBe(STANDARD[locale].logo)
-  })
-
-  it.each(LOCALES)('has the four tools in order, then the menu button, with their names and tooltips, in %s', (locale) => {
-    const s = STANDARD[locale]
-    const tools = controls(/<div class="head-actions">[\s\S]*?<div class="mnav"/.exec(frame(locale))?.[0] ?? '')
-    expect(tools.map((c) => c.cls)).toEqual(['lang tip', 'icon-btn theme-btn tip', 'icon-btn tip', 'btn btn-primary head-download', 'icon-btn menu-btn tip'])
-    const [lang, theme, gh, download, menu] = tools
-    expect([lang?.words, lang?.attr('aria-label'), lang?.attr('title'), lang?.attr('data-tip')]).toEqual([s.lang[0], s.lang[1], undefined, s.lang[2]])
-    // Both names in the markup, no attribute name a script must rewrite: CSS on data-theme shows one of them.
-    expect([theme?.words, theme?.attr('aria-label'), theme?.attr('title'), theme?.attr('data-tip')]).toEqual([s.theme + s.themeLight, undefined, undefined, undefined])
-    expect([theme?.attr('data-to-dark'), theme?.attr('data-to-light')]).toEqual([s.theme, s.themeLight])
-    expect([gh?.words, gh?.attr('aria-label'), gh?.attr('title'), gh?.attr('data-tip')]).toEqual(['', 'GitHub', 'GitHub', 'GitHub'])
-    expect([download?.words, download?.icon, download?.attr('href')]).toEqual([s.download, true, `/${locale}/download`])
-    expect([menu?.attr('aria-label'), menu?.attr('title'), menu?.attr('data-open'), menu?.attr('data-close')]).toEqual([s.open, s.open, s.open, s.close])
-    for (const c of [lang, theme, gh, download]) expect(c?.icon, c?.cls).toBe(true)
-  })
-
-  it.each(LOCALES)('opens a phone menu of the four links, Download full width, then language, theme and GitHub, in %s', (locale) => {
-    const s = STANDARD[locale]
-    const menu = controls(/<div class="mnav"[\s\S]*?<\/header>/.exec(frame(locale))?.[0] ?? '')
-    expect(menu.map((c) => c.words)).toEqual([...s.links, s.download, s.lang[0], s.theme + s.themeLight, ''])
-    expect(menu.slice(4).map((c) => c.cls)).toEqual(['btn btn-primary mnav-download', 'lang tip', 'icon-btn theme-btn tip', 'icon-btn tip'])
-    expect(/<div class="mnav-tools"><a class="lang tip"[\s\S]*?<\/button><a class="icon-btn tip"[^>]*><svg[\s\S]*?<\/a><\/div>/.test(frame(locale)), 'one row of tools').toBe(true)
-  })
-})
-
-describe('the GitHub link of the header', () => {
-  const gh = (locale: 'en' | 'id') => {
-    const header = /<div class="head-actions">[\s\S]*?<div class="mnav"/.exec(frame(locale))?.[0] ?? ''
-    const match = /<a([^>]*href="https:\/\/github\.com\/sgnd\/trady"[^>]*)>(.*?)<\/a>/.exec(header)
-    expect(match, 'no GitHub link in the header').not.toBeNull()
-    return { attrs: match?.[1] ?? '', inner: match?.[2] ?? '' }
-  }
-
-  it.each([
-    ['en', 'GitHub'],
-    ['id', 'GitHub'],
-  ] as const)('is the icon alone, named and titled GitHub, in %s', (locale, name) => {
-    const { attrs, inner } = gh(locale)
-    expect(inner.replace(/<[^>]*>/g, '').trim(), 'a visible word').toBe('')
-    expect(inner).toContain('aria-hidden="true"')
-    expect(attrs).toContain(`aria-label="${name}"`)
-    expect(attrs).toContain(`title="${name}"`)
-    expect(attrs).toContain(`data-tip="${name}"`)
-  })
-
-  it('takes the box of the theme button and its 20px glyph, and stays at every width', () => {
-    const { attrs, inner } = gh('en')
-    expect(attrs).toMatch(/class="icon-btn tip"/)
-    expect(attrs).not.toContain('hide-s')
-    expect(inner).toMatch(/^<svg class="i"/)
   })
 })
 
