@@ -1,22 +1,29 @@
 /**
- * The download page: the four ways to install the newest release (Homebrew, the install script, Scoop, the archives), what
- * else it needs, and the check. The three system cards are of even height, and the install script's whole
+ * The download page: the four ways to install the newest release (Homebrew, the install script, Scoop, the archives,
+ * each archive a link to its file in the release), what else it needs, and the check. The install script's whole
  * `curl` line shows: it wraps at its spaces and after each `/` of its address, never inside a word or at the
- * hyphen of a flag (nowrap spans, plain hyphens, so a hand copy runs), and the box grows; nothing scrolls the end out of sight.
+ * hyphen of a flag (nowrap spans, plain hyphens, so a hand copy runs), the box grows, and its `$` stands at the first
+ * line. In the table of what else it needs a command of up to KEEP characters stays on one line on a wide screen; a
+ * longer one breaks at a space or after a `/`. Under 761px the table stacks into one block per program.
  */
 import { DOWNLOAD } from '@/content/download'
-import { BREW_INSTALL_COMMAND, INSTALL_COMMAND, LATEST_RELEASE, NETWORK_LINE, RELEASES_URL, SCOOP_COMMANDS } from '@/lib/cli-facts'
+import { ARCHIVES, archiveUrl, BREW_INSTALL_COMMAND, INSTALL_COMMAND, LATEST_RELEASE, NETWORK_LINE, RELEASES_URL, SCOOP_COMMANDS } from '@/lib/cli-facts'
 import { dictionaries, type Locale } from '@/lib/i18n'
 import { Brand, Cmd, Glyph, Pic, Prompt, Term, Text, Words } from './parts'
 import { SiteShell } from './SiteShell'
+
+/** The longest command in the table of what else it needs that a wide screen keeps on one line (`winget install Gyan.FFmpeg`). */
+export const KEEP = 30
 
 function Files({ names }: { names: readonly string[] }) {
   return (
     <ul className="files">
       {names.map((n) => (
         <li key={n}>
-          <Glyph name="package" className="i-16" />
-          {n}
+          <a href={archiveUrl(n)}>
+            <Glyph name="package" className="i-16" />
+            {n}
+          </a>
         </li>
       ))}
     </ul>
@@ -57,7 +64,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
               <h3>macOS</h3>
               <p className="t-body"><Text text={d.mac} /></p>
               <Cmd command={BREW_INSTALL_COMMAND} t={t} id="c2" />
-              <Files names={['trady_darwin_arm64.tar.gz', 'trady_darwin_amd64.tar.gz']} />
+              <Files names={ARCHIVES.darwin} />
             </div>
             <div className="card os">
               <span className="brand">
@@ -78,7 +85,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
                   <span className="lbl">{t.copy.label}</span>
                 </button>
               </div>
-              <Files names={['trady_linux_arm64.tar.gz', 'trady_linux_amd64.tar.gz']} />
+              <Files names={ARCHIVES.linux} />
             </div>
             <div className="card os">
               <span className="brand">
@@ -94,7 +101,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
                   </span>
                 ))}
               </Term>
-              <Files names={['trady_windows_amd64.zip', 'trady_windows_arm64.zip']} />
+              <Files names={ARCHIVES.windows} />
               <a className="btn btn-secondary" href={`${RELEASES_URL}/tag/${LATEST_RELEASE}`}>
                 <Glyph name="external-link" className="i-18" />
                 {d.releases}
@@ -110,7 +117,7 @@ export function DownloadPage({ locale }: { locale: Locale }) {
             <p className="t-lead"><Text text={d.needsLede} /></p>
           </div>
           {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a keyboard scrolls the table when it is wider than the page */}
-          <div className="table-wrap" tabIndex={0} role="region" aria-labelledby="h-needs">
+          <div className="table-wrap stack" tabIndex={0} role="region" aria-labelledby="h-needs">
             <table className="needs">
               <thead>
                 <tr>
@@ -127,11 +134,11 @@ export function DownloadPage({ locale }: { locale: Locale }) {
                     <th scope="row">
                       <code>{program}</code>
                     </th>
-                    <td>
+                    <td data-label={d.needsHead[1]}>
                       <Text text={what} />
                     </td>
-                    <td>
-                      <Text text={how} />
+                    <td data-label={d.needsHead[2]}>
+                      <Text text={how} keep={KEEP} />
                     </td>
                   </tr>
                 ))}

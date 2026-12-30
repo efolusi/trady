@@ -8,6 +8,8 @@ import { COMMAND_ROWS, DOCS } from '@/content/docs'
 import { HOME } from '@/content/home'
 import { commandExists, commandProblems, USAGE } from '@/lib/__tests__/cli-source'
 import {
+  ARCHIVES,
+  archiveUrl,
   BREW_INSTALL_COMMAND,
   INSTALL_COMMAND,
   LATEST_RELEASE,
@@ -219,7 +221,46 @@ describe('the facts of the catalog', () => {
   })
 })
 
+describe('the docs page as a visitor gets it', () => {
+  it.each(LOCALES)('has the places its on-site cards lead to, and says on each card where it leads, in %s', (locale) => {
+    const html = render('docs', locale)
+    const d = DOCS[locale]
+    expect(html).toContain('id="first-steps"')
+    expect(html).toContain('id="errors"')
+    const cards = [...html.matchAll(/<a class="card" href="([^"]+)">([\s\S]*?)<\/a>/g)].map((m) => ({ href: m[1] ?? '', body: decode(m[2] ?? '') }))
+    expect(cards).toHaveLength(d.cards.length)
+    for (const { href, body } of cards) {
+      if (href.startsWith('https://github.com/')) expect(body, href).toContain(d.onGithub)
+      else {
+        expect(href, href).toMatch(new RegExp(`^/${locale}/(download|docs#first-steps|docs#errors)$`))
+        expect(body, href).toContain(d.onSite)
+      }
+    }
+  })
+
+  it.each(LOCALES)('sends the footer link First steps where the card of that name goes, in %s', (locale) => {
+    const html = render('docs', locale)
+    const label = locale === 'en' ? 'First steps' : 'Langkah pertama'
+    const footer = /<footer[\s\S]*?<\/footer>/.exec(html)?.[0] ?? ''
+    const inFooter = [...footer.matchAll(/<a href="([^"]+)">([^<]*)<\/a>/g)].filter((m) => m[2] === label).map((m) => m[1])
+    const onCard = [...html.matchAll(/<a class="card" href="([^"]+)">([\s\S]*?)<\/a>/g)].filter((m) => decode(m[2] ?? '').includes(label)).map((m) => m[1])
+    expect(inFooter).toEqual([`/${locale}/docs#first-steps`])
+    expect(onCard).toEqual(inFooter)
+  })
+
+  it.each(LOCALES)('lists every exit code in its table, in %s', (locale) => {
+    const html = render('docs', locale)
+    const table = /<table class="cmd-table exit-table">[\s\S]*?<\/table>/.exec(html)?.[0] ?? ''
+    expect([...table.matchAll(/<td><code>(\d+)<\/code><\/td>/g)].map((m) => Number(m[1]))).toEqual([0, 1, 2, 3, 6, 7, 8])
+  })
+})
+
 describe('the ways to install', () => {
+  it.each(LOCALES)('link each of the six archives to its file in the release, in %s', (locale) => {
+    const html = render('download', locale)
+    for (const name of Object.values(ARCHIVES).flat()) expect(html).toMatch(new RegExp(`<a href="${archiveUrl(name).replaceAll('.', '\\.')}"><svg[^>]*>[\\s\\S]*?</svg>${name.replaceAll('.', '\\.')}</a>`))
+  })
+
   it.each(LOCALES)('are all on the download page: Homebrew, the script, Scoop, the archives and winget, in %s', (locale) => {
     const text = decode(render('download', locale))
     for (const line of [BREW_INSTALL_COMMAND, INSTALL_COMMAND, ...SCOOP_COMMANDS, WINGET_COMMAND]) expect(text).toContain(line)

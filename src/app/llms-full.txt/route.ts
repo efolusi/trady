@@ -31,7 +31,7 @@ export function GET(): Response {
     ...h.faq.flatMap(([q, a]) => ['', `### ${q}`, plain(a)]),
     '',
     `## ${d.guidesTitle}`,
-    ...d.cards.map(([, title, text, url]) => `- [${title}](${url}): ${text}`),
+    ...d.cards.map(([, title, text, to]) => `- [${title}](${to.startsWith('https://') ? to : `${siteUrl()}/en${to}`}): ${plain(text)}`),
     '',
     `## ${d.commandsTitle}`,
     '',

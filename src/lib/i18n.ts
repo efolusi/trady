@@ -9,7 +9,7 @@
  * planned (src/__tests__/visitor-words.test.tsx).
  */
 
-import { COMMAND_ROWS } from '@/content/docs'
+import { COMMAND_ROWS, FIRST_STEPS } from '@/content/docs'
 import { HELP_EMAIL, ISSUES_URL, LATEST_RELEASE, LICENSE_NAME } from './cli-facts'
 
 const COMMAND_COUNT = COMMAND_ROWS.flat().length
@@ -95,10 +95,10 @@ const en: Dictionary = {
   download: 'Download',
   githubSource: 'GitHub',
   footer: {
-    tag: 'Cuts a long recording into short captioned clips, on your own computer, for you and your AI agent.',
+    tag: 'Cuts a recording into short captioned clips, on your own computer, for you and your AI agent.',
     cols: [
       ['Product', [['', 'Overview'], ['/pricing', 'Pricing'], ['/compare', 'Compare'], ['/download', 'Download']]],
-      ['Docs', [['/docs', 'First steps'], ['/docs#commands', 'Commands'], ['/docs#agents', 'For AI agents'], [DOC('captions.md'), 'Captions guide']]],
+      ['Docs', [[FIRST_STEPS, 'First steps'], ['/docs#commands', 'Commands'], ['/docs#agents', 'For AI agents'], [DOC('captions.md'), 'Captions guide']]],
       ['Source', [[REPO, 'Trady on GitHub'], [`${REPO}/releases`, 'Releases'], [`${REPO}/blob/main/LICENSE`, `Licence (${LICENSE_NAME})`]]],
       ['Help', [[`mailto:${HELP_EMAIL}`, HELP_EMAIL], [ISSUES_URL, 'Open an issue']]],
       ['Legal', [['/privacy', 'Privacy'], ['/terms', 'Terms']]],
@@ -108,9 +108,9 @@ const en: Dictionary = {
   },
   meta: {
     '': {
-      title: 'Trady · Cut a long recording into short captioned clips',
+      title: 'Trady · Cut a recording into short captioned clips',
       description:
-        'Trady finds the moments in a long recording, cuts them and burns in captions word by word on your own computer. Free, open source, for you and your AI agent.',
+        'Trady finds the moments in a recording, cuts them and burns in captions word by word on your own computer. Free, open source, for you and your AI agent.',
     },
     '/pricing': {
       title: 'Pricing: the command line is free',
@@ -122,15 +122,15 @@ const en: Dictionary = {
     },
     '/docs': {
       title: `Docs: the guides and all ${COMMAND_COUNT} commands`,
-      description: `The guides of the Trady command line on GitHub, and every command of ${LATEST_RELEASE} with what each one does, for people and AI agents.`,
+      description: `Install, the first run and the exit codes of the Trady command line, its guides on GitHub, and every command of ${LATEST_RELEASE} with what each one does, for people and AI agents.`,
     },
     '/download': {
       title: `Download ${LATEST_RELEASE} for macOS, Linux and Windows`,
       description: `Install Trady ${LATEST_RELEASE} on macOS, Linux or Windows: Homebrew, Scoop, the install script or the archives. Each is checked against its checksums.`,
     },
-    imageAlt: 'Trady: turn long recordings into captioned clips',
+    imageAlt: 'Trady: turn recordings into captioned clips',
     card: {
-      line: 'Turn long recordings into captioned clips.',
+      line: 'Turn recordings into captioned clips.',
       foot: 'Free, open-source command line · nothing uploaded',
     },
   },
@@ -159,10 +159,10 @@ const id: Dictionary = {
   download: 'Unduh',
   githubSource: 'GitHub',
   footer: {
-    tag: 'Memotong rekaman panjang menjadi klip pendek ber-caption, di komputer sendiri, untuk Anda dan agen AI Anda.',
+    tag: 'Memotong rekaman menjadi klip pendek ber-caption, di komputer sendiri, untuk Anda dan agen AI Anda.',
     cols: [
       ['Produk', [['', 'Ikhtisar'], ['/pricing', 'Harga'], ['/compare', 'Perbandingan'], ['/download', 'Unduh']]],
-      ['Dokumentasi', [['/docs', 'Langkah pertama'], ['/docs#commands', 'Perintah'], ['/docs#agents', 'Untuk agen AI'], [DOC('captions.md'), 'Panduan caption']]],
+      ['Dokumentasi', [[FIRST_STEPS, 'Langkah pertama'], ['/docs#commands', 'Perintah'], ['/docs#agents', 'Untuk agen AI'], [DOC('captions.md'), 'Panduan caption']]],
       ['Kode sumber', [[REPO, 'Trady di GitHub'], [`${REPO}/releases`, 'Rilis'], [`${REPO}/blob/main/LICENSE`, `Lisensi (${LICENSE_NAME})`]]],
       ['Bantuan', [[`mailto:${HELP_EMAIL}`, HELP_EMAIL], [ISSUES_URL, 'Buka isu']]],
       ['Legal', [['/privacy', 'Privasi'], ['/terms', 'Ketentuan']]],
@@ -172,9 +172,9 @@ const id: Dictionary = {
   },
   meta: {
     '': {
-      title: 'Trady · Potong rekaman panjang jadi klip pendek ber-caption',
+      title: 'Trady · Potong rekaman jadi klip pendek ber-caption',
       description:
-        'Trady menemukan momen terbaik dalam rekaman panjang lalu memotongnya menjadi klip ber-caption kata demi kata, di komputer Anda. Gratis dan bersumber terbuka.',
+        'Trady menemukan momen terbaik dalam rekaman lalu memotongnya menjadi klip ber-caption kata demi kata, di komputer Anda. Gratis dan bersumber terbuka.',
     },
     '/pricing': {
       title: 'Harga: program command line Trady gratis',
@@ -186,15 +186,15 @@ const id: Dictionary = {
     },
     '/docs': {
       title: `Dokumentasi: panduan dan ${COMMAND_COUNT} perintahnya`,
-      description: `Panduan program command line Trady di GitHub, dan setiap perintah ${LATEST_RELEASE} beserta fungsinya, untuk manusia dan agen AI.`,
+      description: `Pemasangan, langkah pertama, dan kode keluar program command line Trady, panduannya di GitHub, dan setiap perintah ${LATEST_RELEASE} beserta fungsinya, untuk manusia dan agen AI.`,
     },
     '/download': {
       title: `Unduh ${LATEST_RELEASE} untuk macOS, Linux, dan Windows`,
       description: `Pasang Trady ${LATEST_RELEASE} di macOS, Linux, atau Windows: Homebrew, Scoop, skrip pemasangan, atau arsip. Masing-masing diperiksa dengan checksum-nya.`,
     },
-    imageAlt: 'Trady: ubah rekaman panjang jadi klip ber-caption',
+    imageAlt: 'Trady: ubah rekaman jadi klip ber-caption',
     card: {
-      line: 'Ubah rekaman panjang jadi klip ber-caption.',
+      line: 'Ubah rekaman jadi klip ber-caption.',
       foot: 'Program command line bersumber terbuka · tanpa unggahan',
     },
   },
