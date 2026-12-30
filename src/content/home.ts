@@ -82,7 +82,7 @@ export interface HomeText {
 }
 
 const en: HomeText = {
-  h1: 'Turn long recordings into captioned clips',
+  h1: 'Turn recordings into captioned clips',
   lede: `Give Trady a talk, a podcast or a recorded stream, on your own computer. It transcribes it, scores every ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} second stretch, and cuts the best with captions that light up word by word. The file never leaves your disk, and your AI agent can run every step.`,
   install: 'Install Trady',
   watch: `Watch the ${clipSeconds} s clip`,
@@ -139,7 +139,7 @@ const en: HomeText = {
   faqLede: 'The guides on GitHub hold the long answers.',
   readDocs: 'Read the docs',
   faq: [
-    ['What is Trady?', `Trady is a free, open-source command line that turns a long recording into short captioned clips on your own computer. It transcribes the talk with whisper.cpp, scores every ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} second stretch, and cuts the best ones with ffmpeg, burning in captions word by word. You or your AI agent run it.`],
+    ['What is Trady?', `Trady is a free, open-source command line that turns a recording into short captioned clips on your own computer. It transcribes the talk with whisper.cpp, scores every ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} second stretch, and cuts the best ones with ffmpeg, burning in captions word by word. You or your AI agent run it.`],
     ['Does it cost anything, or need an account?', 'The command line is free, needs no account, and is open source under AGPL-3.0. For use AGPL-3.0 does not allow there is a commercial licence: see `COMMERCIAL_LICENSE.md` in the repository.'],
     ['Which systems does it run on?', `Trady is one file for macOS, Linux and Windows, each on amd64 and arm64. Install it with Homebrew, Scoop, the install script or a release archive. Clips need ffmpeg with libass; captions and scored moments also need whisper-cli and a speech model of about ${MODEL_SIZE_MB} MB. \`trady doctor\` names what is missing.`],
     ['Does my recording leave my computer?', `No. Trady cuts, transcribes and captions on your computer, and has no network code; \`trady doctor\` prints network: none while links are off. With links on, your yt-dlp sends the video site the link and your IP address. Its records of transcripts, moments and runs stay in ~/.trady, sealed with ${STORE_CIPHER}. Nothing is uploaded, and no account is needed.`],
@@ -158,7 +158,7 @@ const en: HomeText = {
 }
 
 const id: HomeText = {
-  h1: 'Ubah rekaman panjang jadi klip ber-caption',
+  h1: 'Ubah rekaman jadi klip ber-caption',
   lede: `Berikan ceramah, podcast, atau rekaman siaran ke Trady, di komputer Anda sendiri. Trady mentranskripsinya, menilai setiap bagian ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik, lalu memotong yang terbaik dengan caption yang menyala kata demi kata. Filenya tidak pernah keluar dari disk Anda, dan agen AI Anda bisa menjalankan setiap langkah.`,
   install: 'Pasang Trady',
   watch: `Tonton klip ${clipSeconds} detik`,
@@ -215,7 +215,7 @@ const id: HomeText = {
   faqLede: 'Panduan di GitHub memuat jawaban lengkapnya.',
   readDocs: 'Baca dokumentasi',
   faq: [
-    ['Apa itu Trady?', `Trady adalah program command line gratis dan bersumber terbuka yang mengubah rekaman panjang menjadi klip pendek ber-caption di komputer Anda sendiri. Trady mentranskripsi ucapan dengan whisper.cpp, menilai setiap bagian ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik, lalu memotong yang terbaik dengan ffmpeg dan menyatukan caption kata demi kata. Anda atau agen AI Anda yang menjalankannya.`],
+    ['Apa itu Trady?', `Trady adalah program command line gratis dan bersumber terbuka yang mengubah rekaman menjadi klip pendek ber-caption di komputer Anda sendiri. Trady mentranskripsi ucapan dengan whisper.cpp, menilai setiap bagian ${MIN_CLIP_SECONDS} sampai ${MAX_CLIP_SECONDS} detik, lalu memotong yang terbaik dengan ffmpeg dan menyatukan caption kata demi kata. Anda atau agen AI Anda yang menjalankannya.`],
     ['Apakah Trady berbayar atau perlu akun?', 'Program command line Trady gratis, tanpa akun, dan bersumber terbuka di bawah AGPL-3.0. Untuk penggunaan yang tidak diizinkan AGPL-3.0 ada lisensi komersial: lihat `COMMERCIAL_LICENSE.md` di repositori.'],
     ['Di sistem apa Trady berjalan?', `Trady adalah satu file untuk macOS, Linux, dan Windows, masing-masing untuk amd64 dan arm64. Pasang lewat Homebrew, Scoop, skrip pemasangan, atau arsip rilis. Klip membutuhkan ffmpeg dengan libass; caption dan momen bernilai juga membutuhkan whisper-cli dan model ucapan sekitar ${MODEL_SIZE_MB} MB. \`trady doctor\` menyebut yang belum ada.`],
     ['Apakah rekaman saya keluar dari komputer?', `Tidak. Trady memotong, mentranskripsi, dan memberi caption di komputer Anda, dan tidak memiliki kode jaringan; \`trady doctor\` mencetak network: none selama tautan mati. Jika tautan menyala, yt-dlp Anda mengirim tautan dan alamat IP Anda ke situs video. Catatan transkrip, momen, dan proses tetap di ~/.trady, tersegel dengan ${STORE_CIPHER}. Tidak ada yang diunggah, dan tidak perlu akun.`],

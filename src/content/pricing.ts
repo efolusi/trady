@@ -31,7 +31,7 @@ const en: PricingText = {
   cli: 'Command line',
   free: 'Free',
   noAccount: 'no account',
-  cliBody: 'Scores every stretch of a long recording, cuts the highest-scored ones and captions them on your computer.',
+  cliBody: 'Scores every stretch of a recording, cuts the highest-scored ones and captions them on your computer.',
   points: [
     'Moments picked from the transcript, with English or Indonesian cue words and optional loudness, chat and scene signals, or by you or your agent',
     'Clips with captions timed word by word, in five built-in styles or your own style file, wide or vertical 9:16',
@@ -60,7 +60,7 @@ const id: PricingText = {
   cli: 'Program command line',
   free: 'Gratis',
   noAccount: 'tanpa akun',
-  cliBody: 'Menilai setiap bagian rekaman panjang, memotong bagian dengan skor tertinggi, dan memberinya caption di komputer Anda.',
+  cliBody: 'Menilai setiap bagian rekaman, memotong bagian dengan skor tertinggi, dan memberinya caption di komputer Anda.',
   points: [
     'Momen dipilih dari transkrip, dengan kata kunci Inggris atau Indonesia serta sinyal suara, obrolan, dan adegan yang opsional, atau oleh Anda dan agen Anda',
     'Klip dengan caption kata demi kata, dalam lima gaya bawaan atau file gaya Anda sendiri, lebar atau vertikal 9:16',

@@ -191,8 +191,9 @@ describe('the footer', () => {
 
   it.each(LOCALES)('carries every page of the site, so the site reads without the phone menu, in %s', (locale) => {
     const footer = /<footer[\s\S]*?<\/footer>/.exec(frame(locale))?.[0] ?? ''
+    // A page is carried by a link to it or to a part of it (`/docs#first-steps`).
     for (const path of ['', '/pricing', '/compare', '/docs', '/download', '/privacy', '/terms']) {
-      expect(footer, path || '/').toContain(`href="/${locale}${path}"`)
+      expect(footer, path || '/').toMatch(new RegExp(`href="/${locale}${path}(#[a-z-]+)?"`))
     }
   })
 

@@ -45,8 +45,8 @@ export function GET(): Response {
   const base = siteUrl()
   const body = `# Trady
 
-> Trady turns what people said in a long recording into what they post. Today it
-> is a free, open-source command line (${LICENSE_NAME}) that turns a long recording
+> Trady turns what people said in a recording into what they post. Today it
+> is a free, open-source command line (${LICENSE_NAME}) that turns a recording
 > into short captioned clips on your own machine. It has no account and no hosted
 > service, and it costs nothing.
 

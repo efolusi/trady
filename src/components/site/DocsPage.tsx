@@ -1,6 +1,10 @@
-/** The docs page: the quick start, the guides on GitHub, every command of the newest release, and what an agent reads. */
+/**
+ * The docs page: the quick start, the guides (on this site or on GitHub, each card says which), every command of the
+ * newest release, the exit codes, and what an agent reads.
+ */
 import { COMMAND_ROWS, DOCS } from '@/content/docs'
-import { dictionaries, type Locale } from '@/lib/i18n'
+import { EXIT_CODES } from '@/lib/cli-facts'
+import { dictionaries, type Locale, pageHref } from '@/lib/i18n'
 import { docsArticle } from '@/lib/search'
 import { Brand, brandName, Glyph, Pic, Prompt, Term, Text, Words } from './parts'
 import { SiteShell } from './SiteShell'
@@ -16,7 +20,7 @@ export function DocsPage({ locale }: { locale: Locale }) {
           <div className="c-6 sec-head">
             <h1 id="h1">{d.h1}</h1>
             <p className="t-lead e"><Text text={d.lede} /></p>
-            <div className="e">
+            <div className="e" id="first-steps">
               <Term title={d.quick} foot={d.quickFoot}>
                 <Prompt command="trady source add ep1 ./episode.mp4" />
                 {'\n'}
@@ -39,18 +43,25 @@ export function DocsPage({ locale }: { locale: Locale }) {
             <h2 id="h-guides">{d.guidesTitle}</h2>
           </div>
           <div className="doc-cards">
-            {d.cards.map(([icon, h, b, url]) => (
-              <a className="card" href={url} key={h}>
-                <span className="disc">
-                  <Glyph name={icon} />
-                </span>
-                <Glyph name="arrow-up-right" className="go" />
-                <h3>{h}</h3>
-                <p className="t-body">
-                  <Text text={b} />
-                </p>
-              </a>
-            ))}
+            {d.cards.map(([icon, h, b, to]) => {
+              const away = to.startsWith('https://')
+              return (
+                <a className="card" href={away ? to : pageHref(locale, to)} key={h}>
+                  <span className="disc">
+                    <Glyph name={icon} />
+                  </span>
+                  <Glyph name={away ? 'arrow-up-right' : 'arrow-right'} className="go" />
+                  <h3>{h}</h3>
+                  <p className="t-body">
+                    <Text text={b} />
+                  </p>
+                  <p className="card-dest t-small">
+                    <Glyph name={away ? 'github' : 'house'} className="i-16" />
+                    {away ? d.onGithub : d.onSite}
+                  </p>
+                </a>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -98,7 +109,37 @@ export function DocsPage({ locale }: { locale: Locale }) {
           </p>
         </div>
       </section>
-      <section className="sec-tint" id="agents" aria-labelledby="h-agents">
+      <section className="sec-tint" id="errors" aria-labelledby="h-errors">
+        <div className="wrap">
+          <div className="sec-head">
+            <h2 id="h-errors">{d.errorsTitle}</h2>
+            <p className="t-lead">
+              <Text text={d.errorsLede} />
+            </p>
+          </div>
+          <div className="table-wrap">
+            <table className="cmd-table exit-table">
+              <thead>
+                <tr>
+                  <th scope="col">{d.exitHead[0]}</th>
+                  <th scope="col">{d.exitHead[1]}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {EXIT_CODES.map(([name, code], i) => (
+                  <tr key={name}>
+                    <td>
+                      <code>{code}</code>
+                    </td>
+                    <td>{d.exits[i]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section id="agents" aria-labelledby="h-agents">
         <div className="wrap split">
           <div className="sec-head">
             <h2 id="h-agents">{d.agentsTitle}</h2>

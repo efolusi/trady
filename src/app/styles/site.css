@@ -91,3 +91,33 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 /* Home, 761 to 1080px: the tool-call card ends 16px before the clip card, so the clip card never covers its state or
    its log line (the design's home.css let the two overlap there). */
 @media (min-width:761px) and (max-width:1080px){.hero-tool{width:calc(100% - 280px - 2 * var(--space-6) - var(--space-4))}}
+
+/* Docs: each guide card says where it leads, this site or GitHub, under its text. */
+.card-dest{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-2);color:var(--text-muted)}
+.card-dest .i{flex-shrink:0}
+
+/* Download: each archive name is a link to its file in the release, a target at least 24px high. */
+.files a{display:inline-flex;align-items:center;gap:var(--space-2);min-height:24px}
+.files a .i{flex-shrink:0}
+
+/* Download, the install script: the $ and the copy button stand at the command's first line, not beside its middle
+   line; the $ takes the command's type and its first line's height. */
+.os .cmd-long{align-items:flex-start;--cmd-fs:var(--text-sm);--cmd-ctl:40px}
+.os .cmd-long .prompt,.os .cmd-long code{font-size:var(--cmd-fs);line-height:1.5;padding-block:calc((var(--cmd-ctl) - 1.5 * var(--cmd-fs)) / 2)}
+.os .cmd-long .prompt{font-family:var(--font-mono)}
+@media (pointer:coarse){.os .cmd-long{--cmd-ctl:44px}}
+@media (max-width:760px){.os .cmd-long{--cmd-fs:var(--text-xs);--cmd-ctl:44px}}
+
+/* Download, the table of what else it needs: from 901px a short command (Text keep, DownloadPage KEEP) never breaks;
+   up to 900px each program is one block with its labels, as the compare table stacks (narrower, its middle column
+   falls under 160px). */
+@media (min-width:901px){.needs code.keep{white-space:nowrap}}
+@media (max-width:900px){
+  .needs thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .needs,.needs tbody,.needs tr,.needs th,.needs td{display:block;width:auto}
+  .needs tr{border-top:1px solid var(--border-default);padding:var(--space-4)}
+  .needs tbody tr:first-child{border-top:0}
+  .needs th,.needs td{border-top:0;padding:0}
+  .needs td{margin-top:var(--space-3)}
+  .needs td::before{content:attr(data-label);display:block;margin-bottom:var(--space-1);font-size:var(--text-xs);font-weight:600;color:var(--text-muted)}
+}

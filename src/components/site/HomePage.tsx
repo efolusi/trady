@@ -86,11 +86,12 @@ export function HomePage({ locale }: { locale: Locale }) {
               </a>
             </div>
             <p className="ef-hero__proof e">
+              {/* The dot ends the first item, so a wrapped line never ends with the dot alone. */}
               <span className="pf">
                 <Glyph name="badge-check" className="i-16" />
                 {h.proofFree}
+                <span className="sep" aria-hidden="true" />
               </span>
-              <span className="sep" aria-hidden="true" />
               <span className="pf">
                 <Glyph name="laptop" className="i-16" />
                 macOS, Linux, Windows

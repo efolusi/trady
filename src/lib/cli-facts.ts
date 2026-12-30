@@ -48,6 +48,20 @@ export const LICENSE_NAME = 'AGPL-3.0'
 export const RUN_WAIT_MINUTES = 1
 export const EXIT_TIMEOUT = 7
 
+/**
+ * Every exit code with its meaning, as `trady schema` prints them (internal/out/out.go, `ExitCodes`, lines 34 to 40),
+ * keyed by the name of its constant there (lines 20 to 26).
+ */
+export const EXIT_CODES = [
+  ['ExitOK', 0, 'done'],
+  ['ExitError', 1, 'failed on this computer; error.code says what failed'],
+  ['ExitUsage', 2, 'a command, flag or argument is wrong'],
+  ['ExitNotFound', 3, 'a recording, file, item or program it needs is not there'],
+  ['ExitPolicy', 6, "stopped for safety: it needs a person, or a person's yes"],
+  ['ExitTimeout', 7, 'a wait ran out'],
+  ['ExitConflict', 8, 'the state is not what the command expected (a name is taken)'],
+] as const
+
 /** internal/media/score.go:14 and :15 */
 export const MIN_CLIP_SECONDS = 15
 export const MAX_CLIP_SECONDS = 60
@@ -139,6 +153,17 @@ export const FFMPEG_PATH_LINE = 'export PATH="$(brew --prefix ffmpeg-full)/bin:$
 
 /** README.md of the command line, "Install": the other ways to get the same release. */
 export const BREW_INSTALL_COMMAND = 'brew install sgnd/tap/trady'
+
+/**
+ * The six release archives, per system (Makefile line 9, `PLATFORMS`, and its `dist` rule: trady_OS_ARCH, a .zip on
+ * Windows, else a .tar.gz), and the address of one of them in the release.
+ */
+export const ARCHIVES = {
+  darwin: ['trady_darwin_arm64.tar.gz', 'trady_darwin_amd64.tar.gz'],
+  linux: ['trady_linux_arm64.tar.gz', 'trady_linux_amd64.tar.gz'],
+  windows: ['trady_windows_amd64.zip', 'trady_windows_arm64.zip'],
+} as const
+export const archiveUrl = (name: string) => `${RELEASES_URL}/download/${LATEST_RELEASE}/${name}`
 export const SCOOP_COMMANDS = [
   'scoop bucket add sgnd https://github.com/sgnd/scoop-bucket',
   'scoop install sgnd/trady',

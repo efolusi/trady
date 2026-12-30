@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest'
 
 import {
   AGENT_ENV,
+  ARCHIVES,
+  archiveUrl,
   CHECKED_COMMIT,
+  EXIT_CODES,
   CLIP_NAME_CHARS,
   DEFAULT_MODEL_FILE,
   LATEST_RELEASE,
@@ -51,11 +54,12 @@ import {
 } from '../cli-facts'
 import { dictionaries, MOMENT_CATEGORIES } from '../i18n'
 import { ROWS } from '@/content/catalog'
-import { DOCS } from '@/content/docs'
+import { COMMAND_ROWS, DOCS, FIRST_STEPS } from '@/content/docs'
 import { DOWNLOAD } from '@/content/download'
 import { HOME } from '@/content/home'
 import { PRICING } from '@/content/pricing'
-import { CI_WORKFLOW_NAME, cliDir, cliHead, cliRequired, goLine, goSource, USAGE } from './cli-source'
+import { DEMO_RECORDING } from '../demo-run'
+import { CI_WORKFLOW_NAME, cliDir, cliHead, cliRequired, commandProblems, goLine, goSource, USAGE } from './cli-source'
 
 /**
  * Every number, name and address the page states, held to the command line.
@@ -275,6 +279,114 @@ describe('the home page and the docs, held to the facts', () => {
       const words = JSON.stringify([HOME[lang], PRICING[lang], dictionaries[lang].footer, dictionaries[lang].meta])
       expect(words).not.toMatch(/worth (posting|sharing)|layak (diunggah|dibagikan)|people ask|sering ditanyakan|any recording|rekaman apa pun/i)
     }
+  })
+})
+
+describe('the headline, held to the demo', () => {
+  // The one recording the site shows is the 2:32 demo; nothing shows a longer one, so no headline may promise one.
+  const LENGTH = /\b(long|longer|lengthy|hours?)\b|panjang|berjam/i
+
+  it('names no length the demo does not show: the headline, the titles, the descriptions and llms.txt', async () => {
+    expect(DEMO_RECORDING.durationSec).toBeLessThan(10 * 60)
+    expect(HOME.en.h1).toBe('Turn recordings into captioned clips')
+    expect(HOME.id.h1).toBe('Ubah rekaman jadi klip ber-caption')
+    for (const lang of ['en', 'id'] as const) {
+      const t = dictionaries[lang]
+      const claims = [HOME[lang].h1, HOME[lang].lede, HOME[lang].faq[0]?.[1] ?? '', PRICING[lang].cliBody, t.footer.tag, t.meta[''].title, t.meta[''].description, t.meta.imageAlt, t.meta.card.line]
+      for (const claim of claims) expect(claim, `${lang}: ${claim}`).not.toMatch(LENGTH)
+    }
+    const { GET } = await import('@/app/llms.txt/route')
+    const summary = (await GET().text()).split('\n').filter((line) => line.startsWith('>'))
+    expect(summary.length).toBeGreaterThan(0)
+    for (const line of summary) expect(line).not.toMatch(LENGTH)
+  })
+})
+
+describe('the docs page, held to the command line', () => {
+  const groups: ReadonlyArray<ReadonlyArray<readonly [string, string]>> = COMMAND_ROWS
+  const text = (lang: 'en' | 'id', anchor: string) => {
+    const g = groups.findIndex((rows) => rows.some(([a]) => a === anchor))
+    const i = (groups[g] ?? []).findIndex(([a]) => a === anchor)
+    return DOCS[lang].groups[g]?.[1][i] ?? ''
+  }
+  const usage = (anchor: string) => groups.flat().find(([a]) => a === anchor)?.[1] ?? ''
+
+  it('says trady list and trady source list print the same list, in both languages (source.go lines 198 and 200)', () => {
+    expect(text('en', 'list')).toContain('the same list as `trady source list`')
+    expect(text('en', 'source-list')).toContain('`trady list` prints the same list')
+    expect(text('id', 'list')).toContain('daftar yang sama dengan `trady source list`')
+    expect(text('id', 'source-list')).toContain('`trady list` mencetak daftar yang sama')
+  })
+
+  it('writes source add as [NAME] PATH, which takes both forms of table.go, and says that several files go in at once', () => {
+    expect(usage('source-add')).toBe('trady source add [NAME] PATH')
+    expect(USAGE['source add']).toEqual(expect.arrayContaining(['trady source add NAME PATH [--dry-run]', 'trady source add PATH... [--dry-run]']))
+    for (const line of ['trady source add ep1 ./episode.mp4', 'trady source add ./episode.mp4', 'trady source add ./talks/*.mp4']) expect(commandProblems(line)).toEqual([])
+    // The example on the home page's card leaves NAME out, as the docs row allows.
+    expect(cell('A recording you already have', 'en')).toContain('`trady source add ./talks/*.mp4`')
+    expect(text('en', 'source-add')).toContain('without NAME, each file goes in under its own name, and several files go in at once')
+    expect(text('id', 'source-add')).toContain('tanpa NAME, setiap file masuk dengan namanya sendiri, dan beberapa file bisa masuk sekaligus')
+  })
+
+  it('names every flag of clip create that shapes a clip in its row (not --to, --offset, --remove or --dry-run), in both languages, and every flag the home page sells', () => {
+    const flags = (line: string) => [...line.matchAll(/--[a-z][a-z-]*/g)].map((m) => m[0])
+    const own = flags((USAGE['clip create'] ?? []).join(' ')).filter((f) => !['--to', '--dry-run', '--offset', '--remove'].includes(f))
+    expect(own).toEqual(expect.arrayContaining(['--style', '--captions', '--frame', '--heading', '--heading-text', '--heading-for', '--teaser', '--loudness', '--sidecar', '--overwrite']))
+    for (const lang of ['en', 'id'] as const) {
+      for (const flag of own) expect(text(lang, 'clip-create'), `${lang} ${flag}`).toContain(`\`${flag}`)
+      const docs = JSON.stringify([COMMAND_ROWS, DOCS[lang]])
+      const sold = new Set(flags(JSON.stringify([ROWS, HOME[lang]])))
+      for (const flag of sold) expect(docs, `${lang}: the home page sells ${flag}`).toContain(flag)
+    }
+  })
+
+  it('lists every exit code trady schema prints, with its meaning, in both languages', () => {
+    expect(EXIT_CODES.map(([, code]) => code)).toEqual([0, 1, 2, 3, 6, 7, 8])
+    expect(EXIT_CODES.find(([, code]) => code === EXIT_TIMEOUT)?.[0]).toBe('ExitTimeout')
+    expect(DOCS.en.exits).toEqual(EXIT_CODES.map(([, , meaning]) => meaning))
+    expect(DOCS.id.exits).toHaveLength(EXIT_CODES.length)
+    for (const lang of ['en', 'id'] as const) expect(DOCS[lang].errorsLede).toMatch(/`ENGINE_MISSING`.*`MODEL_MISSING`.*3\)/)
+  })
+
+  it('has a guide card for each thing the home page sells that has a guide: links and the MCP server', () => {
+    for (const lang of ['en', 'id'] as const) {
+      const targets = DOCS[lang].cards.map(([, , , to]) => to)
+      expect(targets).toEqual(expect.arrayContaining(['https://github.com/sgnd/trady/blob/main/docs/features/links.md', 'https://github.com/sgnd/trady/blob/main/docs/features/mcp.md']))
+    }
+  })
+
+  it('says where each card leads: install, the first run and the exit codes on this site, the guides on GitHub in English', () => {
+    for (const lang of ['en', 'id'] as const) {
+      const d = DOCS[lang]
+      expect(d.cards.map(([, , , to]) => to)).toEqual(DOCS.en.cards.map(([, , , to]) => to))
+      for (const [, , , to] of d.cards) expect(to).toMatch(/^(https:\/\/github\.com\/sgnd\/trady[/#]|\/(download|docs#first-steps|docs#errors)$)/)
+      expect(d.cards.slice(0, 3).map(([, , , to]) => to)).toEqual([FIRST_STEPS, '/download', '/docs#errors'])
+    }
+    expect(DOCS.en.onGithub).toBe('On GitHub, in English')
+    expect(DOCS.id.onGithub).toBe('Di GitHub, dalam bahasa Inggris')
+    expect(DOCS.en.lede).toContain('on GitHub, in English')
+    expect(DOCS.id.lede).toContain('di GitHub, dalam bahasa Inggris')
+  })
+
+  it('sends the footer link First steps and the card of that name to one place, in both languages', () => {
+    for (const lang of ['en', 'id'] as const) {
+      const label = lang === 'en' ? 'First steps' : 'Langkah pertama'
+      const footer = dictionaries[lang].footer.cols.flatMap(([, links]) => links).filter(([, l]) => l === label)
+      expect(footer.map(([to]) => to)).toEqual([FIRST_STEPS])
+      expect(DOCS[lang].cards.filter(([, h]) => h === label).map(([, , , to]) => to)).toEqual([FIRST_STEPS])
+    }
+  })
+
+  it('links each archive to its file in the release, six of them', () => {
+    expect(Object.values(ARCHIVES).flat().sort()).toEqual([
+      'trady_darwin_amd64.tar.gz',
+      'trady_darwin_arm64.tar.gz',
+      'trady_linux_amd64.tar.gz',
+      'trady_linux_arm64.tar.gz',
+      'trady_windows_amd64.zip',
+      'trady_windows_arm64.zip',
+    ])
+    expect(archiveUrl('trady_linux_arm64.tar.gz')).toBe('https://github.com/sgnd/trady/releases/download/v1.7.0/trady_linux_arm64.tar.gz')
   })
 })
 
@@ -624,5 +736,41 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goSource(PRIVACY_TEST_FILE)).toMatch(/^package main/)
     expect(goSource('docs/features/privacy.md')).toContain(`A test (\`${PRIVACY_TEST_FILE}\`)`)
     expect(goSource('COMMERCIAL_LICENSE.md')).toContain(`Email **${HELP_EMAIL}**`)
+  })
+
+  it('lists `trady list` and `trady source list` as the same listing (source.go lines 198 and 200)', () => {
+    expect(goLine('internal/cli/source.go', 198)).toBe('func sourceList(c call) int { return listSources(c) }')
+    expect(goLine('internal/cli/source.go', 200)).toBe('func cmdList(c call) int { return listSources(c) }')
+  })
+
+  it('has the exit codes the docs list, each with its meaning (internal/out/out.go)', () => {
+    const out = goSource('internal/out/out.go')
+    for (const [name, code, meaning] of EXIT_CODES) {
+      expect(out).toMatch(new RegExp(`\\b${name}\\s*=\\s*${code}\\b`))
+      expect(out).toContain(`{${name}, ${JSON.stringify(meaning)}}`)
+    }
+    expect(out.match(/^\t\{Exit\w+, "/gm)).toHaveLength(EXIT_CODES.length)
+  })
+
+  it('has the guides the docs cards link: links and the MCP server', () => {
+    expect(goLine('docs/features/links.md', 1)).toBe('# Links')
+    expect(goLine('docs/features/mcp.md', 1)).toBe('# MCP server')
+  })
+
+  it('builds the six archives the download page links (Makefile line 9 and its dist rule)', () => {
+    const platforms = goLine('Makefile', 9)
+    expect(platforms).toBe('PLATFORMS ?= darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64 windows/arm64')
+    const make = goSource('Makefile')
+    expect(make).toContain('name=trady_$${os}_$${arch}')
+    expect(make).toContain('zip -qX ../$$name.zip')
+    expect(make).toContain('tar -czf dist/$$name.tar.gz')
+    const built = platforms
+      .split(' ')
+      .slice(2)
+      .map((p) => {
+        const [os, arch] = p.split('/')
+        return `trady_${os}_${arch}.${os === 'windows' ? 'zip' : 'tar.gz'}`
+      })
+    expect(built.sort()).toEqual(Object.values(ARCHIVES).flat().sort())
   })
 })

@@ -95,8 +95,10 @@ export function Brand({ name }: { name: BrandName }) {
 /**
  * Text with `code` and **strong** spans, and [links](https://…) to an https or mailto address. A word that holds a
  * hyphen (`AGPL-3.0`, `whisper-cli`, `Undang-Undang`) is one unbreakable piece, so a line never breaks inside a word.
+ * With `keep`, a code span of at most that many characters carries the class `keep` (a stylesheet keeps it on one
+ * line), and a longer one may also break after each `/` of an address.
  */
-export function Text({ text }: { text: string }) {
+export function Text({ text, keep }: { text: string; keep?: number }) {
   return (
     <>
       {text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\((?:https:\/\/|mailto:)[^)\s]+\))/).map((part, i) => {
@@ -111,8 +113,8 @@ export function Text({ text }: { text: string }) {
         if (part.startsWith('`') && part.endsWith('`') && part.length > 1)
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one string never reorder
-            <code key={i}>
-              <Words text={part.slice(1, -1)} />
+            <code key={i} className={keep !== undefined && part.length - 2 <= keep ? 'keep' : undefined}>
+              <Words text={part.slice(1, -1)} slashes={keep !== undefined} />
             </code>
           )
         if (part.startsWith('**') && part.endsWith('**') && part.length > 3)
@@ -132,32 +134,30 @@ export function Text({ text }: { text: string }) {
 /**
  * A command as words: the line breaks only at spaces, never at the hyphen of a flag or a name (`--to`, `whisper-cli`):
  * each word that holds a hyphen is one unbreakable piece (`.nw`). The characters stay the ones a shell reads, so a
- * command selected and copied by hand runs. With `slashes`, a long address may also break after each `/`.
+ * command selected and copied by hand runs. With `slashes`, a long address may also break after each `/`, and then
+ * each piece between two slashes that holds a hyphen is the unbreakable one (`ggml-base.bin`).
  */
 export function Words({ text, slashes = false }: { text: string; slashes?: boolean }) {
+  const piece = (part: string) => (part.includes('-') ? <span className="nw">{part}</span> : part)
   return (
     <>
       {text.split(' ').map((word, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: the words of one command never reorder
         <Fragment key={i}>
           {i > 0 ? ' ' : null}
-          {word.includes('-') ? (
-            <span className="nw">{word}</span>
-          ) : slashes && word.includes('/') ? (
-            word.split('/').map((part, j, all) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of one address never reorder
-              <Fragment key={j}>
-                {part}
-                {j < all.length - 1 ? (
-                  <>
-                    /<wbr />
-                  </>
-                ) : null}
-              </Fragment>
-            ))
-          ) : (
-            word
-          )}
+          {slashes && word.includes('/')
+            ? word.split('/').map((part, j, all) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of one address never reorder
+                <Fragment key={j}>
+                  {piece(part)}
+                  {j < all.length - 1 ? (
+                    <>
+                      /<wbr />
+                    </>
+                  ) : null}
+                </Fragment>
+              ))
+            : piece(word)}
         </Fragment>
       ))}
     </>
