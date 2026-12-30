@@ -17,7 +17,7 @@
 .ef-postcard__path{font-weight:var(--weight-medium)}
 .ef-postcard__text{line-height:1.5}
 .ef-postcard__media>img{display:block;width:100%}
-.ef-postcard__alt{background:var(--sand-950);color:var(--sand-50);font:700 10px/16px var(--font-sans);letter-spacing:.06em}
+.ef-postcard__alt{background:var(--sand-950);color:var(--sand-50);font:700 var(--text-3xs)/16px var(--font-sans);letter-spacing:.06em}
 .ef-postcard__facts dd{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
 .ef-thread__who{font-weight:var(--weight-semibold)}
 .ef-thread__disc{width:24px;height:24px}

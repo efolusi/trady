@@ -71,6 +71,37 @@ describe('motion comes to rest', () => {
   })
 })
 
+describe('the values of the stylesheets', () => {
+  // A value is written once, in a :root block, and every rule reads it by name. A picture's circle (50%), a size that
+  // follows its box (em, cqw) and a 3px corner, which Meridian has no step for, are no tokens.
+  const ROOT = /^:root(?:\[data-theme="dark"\]|:not\(\[data-theme="light"\]\))?$/
+  const rules = ['base.css', 'design-parts.css', 'home.css', 'site.css'].flatMap((file) =>
+    [...read(file).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .map((m) => ({ selector: (m[1] ?? '').trim(), body: m[2] ?? '' }))
+      .filter(({ selector }) => !ROOT.test(selector))
+      .flatMap(({ selector, body }) => body.split(';').map((d) => ({ at: `${file} ${selector}`, d: d.trim() }))),
+  )
+  const found = (wrong: (declaration: string) => boolean) => rules.filter(({ d }) => wrong(d)).map(({ at, d }) => `${at} { ${d} }`)
+
+  it('reads the declarations of all four files', () => {
+    expect(rules.length).toBeGreaterThan(1000)
+  })
+
+  it('name every colour: no hex value in a rule', () => {
+    expect(found((d) => /#[0-9a-f]{3,8}\b/i.test(d))).toEqual([])
+  })
+
+  it('take every corner and type size in px from a token', () => {
+    expect(found((d) => /^border-radius:/.test(d) && /\d+px/.test(d) && d !== 'border-radius:3px')).toEqual([])
+    expect(found((d) => /^font(?:-size)?:/.test(d) && /(?:^|[\s:])[\d.]+px/.test(d))).toEqual([])
+  })
+
+  it('take every easing curve from a token', () => {
+    const literal = (d: string) => /\bease(?:-in|-out|-in-out)?\b|cubic-bezier/.test(d.replace(/var\([^)]*\)/g, ''))
+    expect(found((d) => /^(?:transition|animation)/.test(d) && literal(d))).toEqual([])
+  })
+})
+
 describe('what stays on screen while the page scrolls', () => {
   it('is only the site header and the docs contents, never a section heading', () => {
     const sticky = [...css.matchAll(/([^{}]+)\{[^}]*position:sticky[^}]*\}/g)].map((m) => (m[1] ?? '').trim())
