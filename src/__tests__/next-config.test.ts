@@ -29,7 +29,7 @@ describe('redirects', async () => {
     expect(find(source)).toBeUndefined()
   })
 
-  it.each(['/', '/docs', '/compare', '/download', '/privacy', '/terms'])('does not redirect %s: the middleware picks its language', (source) => {
+  it.each(['/', '/docs', '/compare', '/download', '/pricing', '/privacy', '/terms'])('does not redirect %s: the middleware picks its language', (source) => {
     expect(find(source)).toBeUndefined()
   })
 
