@@ -49,7 +49,7 @@ export const RUN_WAIT_MINUTES = 1
 export const EXIT_TIMEOUT = 7
 
 /**
- * Every exit code with its meaning, as `trady schema` prints them (internal/out/out.go, `ExitCodes`, lines 33 to 39),
+ * Every exit code with its meaning, as `trady schema` prints them (internal/out/out.go, `ExitCodes`, lines 34 to 40),
  * keyed by the name of its constant there (lines 20 to 26).
  */
 export const EXIT_CODES = [

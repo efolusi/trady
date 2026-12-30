@@ -328,7 +328,7 @@ describe('the docs page, held to the command line', () => {
     expect(text('id', 'source-add')).toContain('tanpa NAME, setiap file masuk dengan namanya sendiri, dan beberapa file bisa masuk sekaligus')
   })
 
-  it('names every flag of clip create in its row, in both languages, and every flag the home page sells', () => {
+  it('names every flag of clip create that shapes a clip in its row (not --to, --offset, --remove or --dry-run), in both languages, and every flag the home page sells', () => {
     const flags = (line: string) => [...line.matchAll(/--[a-z][a-z-]*/g)].map((m) => m[0])
     const own = flags((USAGE['clip create'] ?? []).join(' ')).filter((f) => !['--to', '--dry-run', '--offset', '--remove'].includes(f))
     expect(own).toEqual(expect.arrayContaining(['--style', '--captions', '--frame', '--heading', '--heading-text', '--heading-for', '--teaser', '--loudness', '--sidecar', '--overwrite']))

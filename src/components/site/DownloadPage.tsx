@@ -118,26 +118,27 @@ export function DownloadPage({ locale }: { locale: Locale }) {
           </div>
           {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a keyboard scrolls the table when it is wider than the page */}
           <div className="table-wrap stack" tabIndex={0} role="region" aria-labelledby="h-needs">
-            <table className="needs">
-              <thead>
-                <tr>
+            {/* Explicit roles: the table stacks into blocks on a phone (display:block), which can drop table meaning for a screen reader. */}
+            <table className="needs" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
                   {d.needsHead.map((h) => (
-                    <th scope="col" key={h}>
+                    <th scope="col" role="columnheader" key={h}>
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {d.needs.map(([program, what, how]) => (
-                  <tr key={program}>
-                    <th scope="row">
+                  <tr key={program} role="row">
+                    <th scope="row" role="rowheader">
                       <code>{program}</code>
                     </th>
-                    <td data-label={d.needsHead[1]}>
+                    <td role="cell" data-label={d.needsHead[1]}>
                       <Text text={what} />
                     </td>
-                    <td data-label={d.needsHead[2]}>
+                    <td role="cell" data-label={d.needsHead[2]}>
                       <Text text={how} keep={KEEP} />
                     </td>
                   </tr>
