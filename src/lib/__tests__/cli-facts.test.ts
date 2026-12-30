@@ -76,9 +76,9 @@ describe('the facts of the command line, as the page states them', () => {
   })
 
   it('offers the release whose tag is on that commit', () => {
-    expect(LATEST_RELEASE).toBe('v1.7.0')
-    expect(LATEST_RELEASE_DATE).toBe('2026-12-28')
-    expect([releaseDay('en'), releaseDay('id')]).toEqual(['28 December 2026', '28 Desember 2026'])
+    expect(LATEST_RELEASE).toBe('v1.7.1')
+    expect(LATEST_RELEASE_DATE).toBe('2026-12-30')
+    expect([releaseDay('en'), releaseDay('id')]).toEqual(['30 December 2026', '30 Desember 2026'])
   })
 
   it('cuts vertical clips at 1080 by 1920 and serves MCP with one command', () => {
@@ -159,7 +159,7 @@ describe('the facts of the command line, as the page states them', () => {
     expect(ISSUES_URL).toBe('https://github.com/sgnd/trady/issues')
     expect(HELP_EMAIL).toBe('hi@efolusi.com')
     expect(PRIVACY_TEST_FILE).toBe('cmd/trady/privacy_test.go')
-    expect(PRIVACY_TEST_URL).toBe('https://github.com/sgnd/trady/blob/v1.7.0/cmd/trady/privacy_test.go')
+    expect(PRIVACY_TEST_URL).toBe('https://github.com/sgnd/trady/blob/v1.7.1/cmd/trady/privacy_test.go')
   })
 })
 
@@ -386,7 +386,7 @@ describe('the docs page, held to the command line', () => {
       'trady_windows_amd64.zip',
       'trady_windows_arm64.zip',
     ])
-    expect(archiveUrl('trady_linux_arm64.tar.gz')).toBe('https://github.com/sgnd/trady/releases/download/v1.7.0/trady_linux_arm64.tar.gz')
+    expect(archiveUrl('trady_linux_arm64.tar.gz')).toBe('https://github.com/sgnd/trady/releases/download/v1.7.1/trady_linux_arm64.tar.gz')
   })
 })
 
@@ -560,12 +560,12 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/media/probe.go', 44)).toContain('ffprobe not found; duration unknown')
   })
 
-  it('makes one 45 second placeholder moment when there is no transcript and no duration (probe.go lines 406 to 412)', () => {
-    expect(goLine('internal/media/probe.go', 406)).toContain('if durationSec <= 0 {')
-    expect(goLine('internal/media/probe.go', 407)).toContain('durationSec = 60')
-    expect(goLine('internal/media/probe.go', 409)).toContain(`const clipLen = ${FALLBACK_CLIP_SECONDS}.0`)
-    expect(goLine('internal/media/probe.go', 411)).toContain('n := int(durationSec / 90)')
-    expect(goLine('internal/media/probe.go', 412)).toContain('if n < 1 {')
+  it('makes one 45 second placeholder moment when there is no transcript and no duration (probe.go lines 417 to 423)', () => {
+    expect(goLine('internal/media/probe.go', 417)).toContain('if durationSec <= 0 {')
+    expect(goLine('internal/media/probe.go', 418)).toContain('durationSec = 60')
+    expect(goLine('internal/media/probe.go', 420)).toContain(`const clipLen = ${FALLBACK_CLIP_SECONDS}.0`)
+    expect(goLine('internal/media/probe.go', 422)).toContain('n := int(durationSec / 90)')
+    expect(goLine('internal/media/probe.go', 423)).toContain('if n < 1 {')
     expect(momentCount(0)).toBe(1)
   })
 
@@ -577,11 +577,11 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
   })
 
   // The capabilities the page labels "works today", each held to the line that does it.
-  it('cuts a clip with ffmpeg and burns the captions in, which the page says works today (probe.go lines 214, 187, 190, 234)', () => {
-    expect(goLine('internal/media/probe.go', 214)).toContain('"-ss"')
-    expect(goLine('internal/media/probe.go', 187)).toContain('ass=captions.ass')
-    expect(goLine('internal/media/probe.go', 190)).toContain('subtitles=captions.srt')
-    expect(goLine('internal/media/probe.go', 234)).toContain('"libx264"')
+  it('cuts a clip with ffmpeg and burns the captions in, which the page says works today (probe.go lines 217, 190, 193, 237)', () => {
+    expect(goLine('internal/media/probe.go', 217)).toContain('"-ss"')
+    expect(goLine('internal/media/probe.go', 190)).toContain('ass=captions.ass')
+    expect(goLine('internal/media/probe.go', 193)).toContain('subtitles=captions.srt')
+    expect(goLine('internal/media/probe.go', 237)).toContain('"libx264"')
   })
 
   it('cuts vertical 9:16 clips by centre crop or over a blurred copy, which the page says works today (frame.go lines 13, 14, 22, 23)', () => {
@@ -600,13 +600,13 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
   it('draws a heading and plays a teaser on request, which the page says works today (table.go lines 40 to 42 and 47)', () => {
     expect(goLine('internal/cli/table.go', 40)).toMatch(/flagHeading\s+= flag\{"--heading", "MODE", "on \(the moment's title as a line at the top of the clip/)
     expect(goLine('internal/cli/table.go', 41)).toContain('"--heading-text", "TEXT"')
-    expect(goLine('internal/cli/table.go', 42)).toContain('"--heading-for", "SEC", "how long the heading stands from the start of the clip: 1 to 60 seconds, or all for the whole clip; the caption style\'s heading.for_sec when not given (3 in highlight)')
+    expect(goLine('internal/cli/table.go', 42)).toContain('"--heading-for", "SEC", "how long the heading stands from where the moment starts (after a teaser, when the clip has one): 1 to 60 seconds, or all for the whole moment; the caption style\'s heading.for_sec when not given (3 in highlight)')
     expect(goLine('internal/cli/table.go', 47)).toContain('"--teaser", "MODE", "on (the moment\'s 2 to 3 seconds of speech that score highest, played before the clip)')
   })
 
-  it('brings the sound of each clip to one level on request, which the page says works today (table.go line 46, probe.go line 132)', () => {
+  it('brings the sound of each clip to one level on request, which the page says works today (table.go line 46, probe.go line 135)', () => {
     expect(goLine('internal/cli/table.go', 46)).toContain('"--loudness", "MODE", "on (the sound of each clip brought to one level with ffmpeg\'s loudnorm, -14 LUFS) or off; off when not given"')
-    expect(goLine('internal/media/probe.go', 132)).toContain('const Loudnorm = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000"')
+    expect(goLine('internal/media/probe.go', 135)).toContain('const Loudnorm = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000"')
   })
 
   it('serves the commands as MCP tools on stdin and stdout, which the page says works today (table.go lines 257 and 258)', () => {
