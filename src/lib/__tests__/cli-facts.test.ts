@@ -326,8 +326,8 @@ describe('the docs page, held to the command line', () => {
     expect(cell('A recording you already have', 'en')).toContain('`trady source add ./talks/*.mp4`')
     expect(text('en', 'source-add')).toContain('without NAME, each file goes in under its own name, and several files go in at once')
     expect(text('id', 'source-add')).toContain('tanpa NAME, setiap file masuk dengan namanya sendiri, dan beberapa file bisa masuk sekaligus')
-    expect(text('en', 'source-add')).toContain('a file with no sound and no picture stops with `FILE_UNSUPPORTED` (exit 2) before any file is added')
-    expect(text('id', 'source-add')).toContain('file tanpa suara dan tanpa gambar menghentikan perintah dengan `FILE_UNSUPPORTED` (kode keluar 2) sebelum ada file yang ditambahkan')
+    expect(text('en', 'source-add')).toContain('a file that ffprobe cannot read, or that has no sound and no picture, stops with `FILE_UNSUPPORTED` (exit 2) before any file is added (without ffprobe, files go in unchecked)')
+    expect(text('id', 'source-add')).toContain('file yang tidak dapat dibaca ffprobe, atau tanpa suara dan tanpa gambar, menghentikan perintah dengan `FILE_UNSUPPORTED` (kode keluar 2) sebelum ada file yang ditambahkan (tanpa ffprobe, file masuk tanpa diperiksa)')
   })
 
   it('names every flag of clip create that shapes a clip in its row (not --to, --offset, --remove or --dry-run), in both languages, and every flag the home page sells', () => {
