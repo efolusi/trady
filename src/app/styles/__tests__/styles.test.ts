@@ -72,9 +72,9 @@ describe('motion comes to rest', () => {
 })
 
 describe('what stays on screen while the page scrolls', () => {
-  it('is only the site header and the docs contents, never a section heading', () => {
+  it('is, beside the header, only the docs contents, never a section heading', () => {
     const sticky = [...css.matchAll(/([^{}]+)\{[^}]*position:sticky[^}]*\}/g)].map((m) => (m[1] ?? '').trim())
-    expect(sticky.sort()).toEqual(['.site-header', '.toc'])
+    expect(sticky.sort()).toEqual(['.toc'])
   })
 })
 
@@ -88,15 +88,15 @@ describe('a heading in a split section', () => {
 })
 
 describe('the header', () => {
-  it('sets the first menu link 32px from the logo: the bar gap and the menu margin add up to 32', () => {
-    expect(rule(css, '.bar')).toContain('gap:var(--space-6)')
-    expect(rule(site, '.nav-links')).toBe('margin-inline-start:calc(32px - var(--space-6))')
+  it("stands on the page's own container and side margins", () => {
+    expect(rule(site, '.ef-site-header')).toBe('--ef-site-header-max:var(--container);--ef-site-header-gutter:var(--side)')
+    expect(rule(css, '.wrap')).toContain('max-width:calc(var(--container) + 2 * var(--side))')
   })
 })
 
 describe('a page without JavaScript', () => {
   it('hides the controls that need it, and keeps the page readable', () => {
-    expect(site).toContain('html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.js) .player-play{display:none}')
+    expect(site).toContain('html:not(.js) .ef-site-header__menu,html:not(.js) .ef-theme-toggle,html:not(.js) .copy,html:not(.js) .player-play{display:none}')
   })
 })
 
@@ -111,64 +111,6 @@ describe('the download page', () => {
 describe('the home hero', () => {
   it('sets the clip card on the right edge line of the page', () => {
     expect(site).toContain('@media (min-width:1081px){.hero-post{inset-inline-end:0}}')
-  })
-})
-
-describe('the header standard', () => {
-  // With four links and the standard's tools the header fits from 1081px: by the fonts' advance widths it leaves 77px
-  // (English) and 26px (Indonesian) at 1081px, so the links stay out there and fold into the menu only up to 1080px.
-  it('folds the links into the menu up to 1080px, and moves the tools into it below 860px', () => {
-    expect(css).toContain('@media (max-width:1080px){.nav-links{display:none}.menu-btn{display:inline-grid}}')
-    expect(css).not.toMatch(/min-width:1081px\)[^{]*\{[^}]*\.nav-links\{display:none\}/)
-    expect(css).toContain('@media (min-width:860px){.mnav-download,.mnav-tools{display:none}}')
-    expect(css).toContain('@media (max-width:859px){.js .head-actions>:not(.menu-btn){display:none}html:not(.js) .head-actions>:not(.lang){display:none}}')
-  })
-
-  it('keeps the logo word at every width', () => {
-    expect(css).not.toMatch(/\.logo>span[^{]*\{display:none\}/)
-  })
-
-  it('draws the bar 76px high on an even, opaque ground', () => {
-    expect(rule(css, '.bar')).toContain('height:76px')
-    const ground = rule(css, '.site-header')
-    expect(ground).toContain('background:var(--surface-page)')
-    expect(ground).not.toMatch(/color-mix|transparent|backdrop-filter|opacity/)
-  })
-
-  it('makes every tool 44px high: language, theme and GitHub edged in --border-control with --radius-md', () => {
-    expect(rule(css, '.icon-btn')).toContain('width:var(--tap);height:var(--tap)')
-    expect(css).toMatch(/--tap:44px/)
-    expect(rule(css, '.site-header .icon-btn')).toBe('border-radius:var(--radius-md);border-color:var(--border-control)')
-    const lang = rule(css, '.lang')
-    for (const part of ['height:44px', 'min-width:44px', 'padding:0 var(--space-2-5)', 'border-radius:var(--radius-md)', 'border:1px solid var(--border-control)', 'font:600 var(--text-sm)/1 var(--font-sans)'])
-      expect(lang).toContain(part)
-    expect(rule(css, '.head-download,.mnav-download')).toBe('--h:44px;padding:0 var(--space-4);border-radius:var(--radius-md);font-size:var(--text-md)')
-    expect(rule(css, '.btn')).toContain('height:var(--h)')
-  })
-
-  it('spaces the tools 8px apart and the links 4px apart with 10 by 14px padding', () => {
-    expect(rule(css, '.head-actions')).toContain('gap:var(--space-2)')
-    expect(rule(css, '.nav-links')).toContain('gap:var(--space-1)')
-    expect(rule(css, '.nav-links a')).toContain('padding:var(--space-2-5) 14px')
-  })
-})
-
-describe('the focus tooltip of an icon-only control', () => {
-  it('is not drawn at rest, so it takes no room, and is drawn on keyboard focus', () => {
-    expect(rule(site, '.tip::after')).toContain('display:none')
-    expect(rule(site, '.tip::after')).not.toContain('visibility')
-    expect(rule(site, '.tip:focus-visible::after')).toBe('display:block')
-  })
-
-  it('ends at the menu button\'s end and starts at the first phone menu tool\'s start', () => {
-    expect(rule(site, '.menu-btn.tip::after')).toBe('inset-inline:auto 0;translate:none')
-    expect(rule(site, '.mnav-tools>.tip:first-child::after')).toBe('inset-inline:0 auto;translate:none')
-  })
-
-  it('is not drawn once Escape set .tip-off, on focus or on hover, and the language link shows it on hover', () => {
-    expect(rule(site, '.tip.tip-off:focus-visible::after,.tip.tip-off:hover::after')).toBe('display:none')
-    expect(site).toContain('@media (hover:hover){.lang.tip:hover::after{display:block}}')
-    expect(site.indexOf('.tip.tip-off:focus-visible::after')).toBeGreaterThan(site.indexOf('.lang.tip:hover::after'))
   })
 })
 
@@ -295,13 +237,5 @@ describe('the clips grid of the home page', () => {
     expect(home).toContain('@media (max-width:1080px){.cat-intro,.cat-split{grid-template-columns:minmax(0,1fr)}.grid-4,.clips-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}')
     expect(home).toMatch(/@media \(max-width:760px\)\{[^\n]*\.clips-grid \.lead-card\{grid-column:auto;grid-row:auto\}/)
     expect(small % 2).toBe(0)
-  })
-})
-
-describe('the current page in the header', () => {
-  it('marks the current link with the ground and semibold only: no shadow, border or underline', () => {
-    const current = [...css.matchAll(/\.nav-links a\[aria-current="page"\][^{]*\{([^}]*)\}/g)].map((m) => m[1]).join(';')
-    expect(current).toContain('background:var(--surface-sunken)')
-    expect(current).not.toMatch(/box-shadow|border|text-decoration|outline/)
   })
 })

@@ -125,14 +125,15 @@ describe('the legal pages', () => {
     const { LegalPage: LegalDocument } = await import('@/components/site/LegalPage')
     const html = (kind: (typeof KINDS)[number]) =>
       renderToStaticMarkup(<LegalDocument doc={LEGAL[locale][kind]} locale={locale} path={`/${kind}`} />)
-    // Every part changed on 27 December 2026 (the moment signals and the chat file), after the base of
-    // 25 December, so all four pages show that day.
+    // Both parts changed after the base of 25 December, so each page shows the day of its part: the terms
+    // 27 December 2026 (the moment signals and the chat file), the privacy notice 31 December (the theme cookie).
     expect(PARTS[locale].terms.updated).toBe('2026-12-27')
-    expect(PARTS[locale].privacy.updated).toBe('2026-12-27')
+    expect(PARTS[locale].privacy.updated).toBe('2026-12-31')
     const day = (d: number) => (locale === 'en' ? `Last updated ${d} December 2026` : `Terakhir diperbarui ${d} Desember 2026`)
     for (const kind of KINDS) {
-      expect(LEGAL[locale][kind].updated).toBe('2026-12-27')
-      expect(html(kind)).toContain(day(27))
+      const changed = kind === 'privacy' ? 31 : 27
+      expect(LEGAL[locale][kind].updated).toBe(`2026-12-${changed}`)
+      expect(html(kind)).toContain(day(changed))
     }
   })
 
@@ -189,9 +190,9 @@ describe('what a crawler is told', () => {
       })
     }
     // A legal page is dated by its composed documents, not by the build: the later of its two languages
-    // (both parts changed on 27 December).
-    expect(LEGAL.en.privacy.updated).toBe('2026-12-27')
-    expect(entries.find((e) => e.url === `${site}/en/privacy`)?.lastModified).toBe('2026-12-27')
+    // (both parts of the privacy notice changed on 31 December).
+    expect(LEGAL.en.privacy.updated).toBe('2026-12-31')
+    expect(entries.find((e) => e.url === `${site}/en/privacy`)?.lastModified).toBe('2026-12-31')
   })
 
   it('allows the production origin, and only that, except the framework error page', async () => {

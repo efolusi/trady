@@ -44,8 +44,10 @@ describe('root layouts', () => {
 
   it('carry the theme script before first paint, with no nonce to mint', () => {
     const html = renderToStaticMarkup(<EnglishLayout>{null}</EnglishLayout>)
-    expect(html).toMatch(/<head><script>\(function\(\)\{var r=document\.documentElement;r\.classList\.add\('js','m-enter'\);try\{/)
-    expect(html).toContain('trady-theme')
+    expect(html).toContain("<head><script>document.documentElement.classList.add('js','m-enter');(function(){")
+    // The choice the header's theme button stores, under the names every Efolusi site shares.
+    expect(html).toContain("localStorage.getItem('efolusi-theme')")
+    expect(html).toContain('efolusi_theme=(dark|light)')
     expect(html).not.toContain('nonce')
   })
 
