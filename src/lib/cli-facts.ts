@@ -13,12 +13,12 @@
  */
 
 /** The commit of the command line the page was checked against. */
-export const CHECKED_COMMIT = '0670257'
+export const CHECKED_COMMIT = '1afc326'
 
 /** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
-export const LATEST_RELEASE = 'v1.7.1'
+export const LATEST_RELEASE = 'v1.8.0'
 
-/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.7.1 - 2026-12-30`). */
+/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.8.0 - 2026-12-30`). */
 export const LATEST_RELEASE_DATE = '2026-12-30'
 
 /** The release day as a sentence says it, in English or Indonesian: 26 December 2026, 26 Desember 2026. */
@@ -77,10 +77,10 @@ export function momentCount(durationSeconds: number): number {
 }
 
 /**
- * With no transcript the moments are evenly spaced placeholders of this length
- * (internal/media/probe.go:420, `const clipLen = 45.0`). With no ffprobe the
- * recording's length is unknown (probe.go:44), which the placeholders read as
- * 60 seconds (probe.go:417), so there is one moment.
+ * With no transcript the moments are evenly spaced placeholders, with no score, of this length
+ * (internal/media/probe.go:443, `const clipLen = 45.0`). With no ffprobe the
+ * recording's length is unknown (probe.go:52), which the placeholders read as
+ * 60 seconds (probe.go:440), so there is one moment.
  */
 export const FALLBACK_CLIP_SECONDS = 45
 
@@ -98,7 +98,7 @@ export const MODEL_BYTES = 147951465
 export const MODEL_SIZE_MB = Math.round(MODEL_BYTES / 1_000_000)
 export const LARGER_MODELS = ['ggml-small.bin', 'ggml-medium.bin'] as const
 
-/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:489 and 490). */
+/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:509 and 510). */
 export const CLIP_NAME_CHARS = 8
 
 /** The size of a vertical clip, `--frame crop` or `blur` (internal/media/frame.go:22 and 23). */

@@ -67,7 +67,7 @@ describe('what the pages show of them', () => {
     ])
     expect(clock(DEMO_RECORDING.durationSec)).toBe('2:32')
     expect(clock(pickedMoment().end_sec)).toBe('0:52')
-    // A clip is named after the first 8 characters of its moment (moment.go lines 489 and 490).
+    // A clip is named after the first 8 characters of its moment (moment.go lines 509 and 510).
     expect(DEMO.clipFile).toBe(`${pickedMoment().id.slice(0, 8)}.mp4`)
     expect(DEMO.cutLine).toContain(`moment ${pickedMoment().id.slice(0, 8)}`)
   })
