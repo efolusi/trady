@@ -1,22 +1,19 @@
+import { chooseLanguage, guessRedirectHeaders, languageCookie } from '@efolusi/meridian/lang'
 import { type NextRequest, NextResponse } from 'next/server'
 import { siteUrl } from './lib/site'
 
 /**
- * Sends a first-time Indonesian visitor from `/` to the Indonesian landing page, and from
- * `/pricing` to the Indonesian pricing page.
+ * Sends a visit to a page without a language (`/`, `/docs`, `/compare`, `/download`, `/pricing`, `/privacy`,
+ * `/terms`) to the same page in the reader's language, and remembers the language of every page read.
  *
- * `/` and `/pricing` have no page of their own, so this is the only thing that answers them.
- * Cloudflare resolves the country at the edge (`cf-ipcountry`), so this costs
- * no lookup and no third-party call. A choice wins over the guess: visiting
- * either language writes `lang`, and that cookie decides every later visit.
+ * The language comes from Meridian's one rule for every Efolusi site (`chooseLanguage`): the `lang` cookie, then the
+ * browser's Accept-Language, then the country Cloudflare resolves at the edge (`cf-ipcountry`), then English. So an
+ * English browser in Indonesia gets English. The redirect is a guess about this reader, so it is a 307 that no shared
+ * cache keeps.
  *
- * The language of every other page is fixed by its folder (src/app/en,
- * src/app/id), so nothing here tells the render which language it is in, and
- * every page stays prerendered.
+ * The language of every other page is fixed by its folder (src/app/en, src/app/id), so nothing here tells the render
+ * which language it is in, and every page stays prerendered.
  */
-const COOKIE = 'lang'
-const YEAR = 60 * 60 * 24 * 365
-
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
@@ -25,33 +22,24 @@ export function middleware(request: NextRequest) {
   if (onLanguagePath) {
     const current = onLanguagePath[1] as 'en' | 'id'
     const response = NextResponse.next()
-    if (request.cookies.get(COOKIE)?.value !== current) {
-      response.cookies.set(COOKIE, current, { maxAge: YEAR, path: '/', sameSite: 'lax' })
-    }
+    if (request.cookies.get('lang')?.value !== current) response.headers.append('Set-Cookie', languageCookie(current))
     return response
   }
 
-  const stored = request.cookies.get(COOKIE)?.value
-  const locale =
-    stored === 'en' || stored === 'id'
-      ? stored
-      : request.headers.get('cf-ipcountry') === 'ID'
-        ? 'id'
-        : 'en'
+  const { lang } = chooseLanguage(request)
 
-  // `request.nextUrl` can be an internal listener, even when Host and
-  // X-Forwarded-* describe the public request correctly. Build the redirect from
-  // the validated site origin so an internal address can never escape into a
+  // `request.nextUrl` can be an internal listener, even when Host and X-Forwarded-* describe the public request
+  // correctly. Build the redirect from the validated site origin so an internal address can never escape into a
   // Location header.
   const url = new URL(siteUrl())
-  url.pathname = pathname === '/pricing' ? `/${locale}/pricing` : `/${locale}`
+  url.pathname = pathname === '/' ? `/${lang}` : `/${lang}${pathname}`
   url.search = request.nextUrl.search
-  // 307: the destination depends on who is asking and must not be cached as a
-  // fact about this URL.
-  return NextResponse.redirect(url, 307)
+  const response = NextResponse.redirect(url, 307)
+  for (const [key, value] of Object.entries(guessRedirectHeaders())) response.headers.set(key, value)
+  return response
 }
 
-/** Only `/`, `/pricing` and the two language trees. A literal, because Next reads it statically. */
+/** Every page without a language, and the two language trees. A literal, because Next reads it statically. */
 export const config = {
-  matcher: ['/', '/pricing', '/en/:path*', '/id/:path*'],
+  matcher: ['/', '/docs', '/compare', '/download', '/pricing', '/privacy', '/terms', '/en/:path*', '/id/:path*'],
 }

@@ -29,9 +29,8 @@ describe('redirects', async () => {
     expect(find(source)).toBeUndefined()
   })
 
-  it('keeps the old unprefixed legal addresses working', () => {
-    expect(find('/terms')).toMatchObject({ destination: '/en/terms', permanent: false })
-    expect(find('/privacy')).toMatchObject({ destination: '/en/privacy', permanent: false })
+  it.each(['/', '/docs', '/compare', '/download', '/privacy', '/terms'])('does not redirect %s: the middleware picks its language', (source) => {
+    expect(find(source)).toBeUndefined()
   })
 
   it('redirects nothing to a host outside the site', () => {

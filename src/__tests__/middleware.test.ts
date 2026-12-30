@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { config, middleware } from '../middleware'
 
 /**
- * Language routing for the landing page.
+ * Language routing for every page without a language.
  *
- * `/` has no page of its own: this middleware is the only thing that answers
- * it. The language of every other page is fixed by its folder (src/app/en,
+ * `/`, `/docs`, `/compare`, `/download`, `/pricing`, `/privacy` and `/terms` have no page of their own: this
+ * middleware is the only thing that answers them. The language of every other page is fixed by its folder (src/app/en,
  * src/app/id), so the middleware tells the render nothing, and every page can
  * be prerendered. What pins the wiring is `config.matcher`; the behaviour tests
  * would pass even if the middleware never ran.
@@ -22,10 +22,11 @@ afterEach(() => {
 
 function request(
   path: string,
-  init: { cookies?: Record<string, string>; country?: string; origin?: string } = {},
+  init: { cookies?: Record<string, string>; country?: string; browser?: string; origin?: string } = {},
 ) {
   const headers = new Headers()
   if (init.country) headers.set('cf-ipcountry', init.country)
+  if (init.browser) headers.set('accept-language', init.browser)
   const cookie = Object.entries(init.cookies ?? {})
     .map(([k, v]) => `${k}=${v}`)
     .join('; ')
@@ -39,31 +40,50 @@ function redirectUrl(res: { headers: Headers }): URL {
   return new URL(location ?? '', 'https://trady.efolusi.com')
 }
 
-describe('landing language routing', () => {
-  it('sends a first-time Indonesian visitor to the Indonesian page', () => {
-    const res = middleware(request('/', { country: 'ID' }))
-    expect(res.status).toBe(307)
-    expect(redirectUrl(res).pathname).toBe('/id')
+const UNPREFIXED = ['/', '/docs', '/compare', '/download', '/pricing', '/privacy', '/terms'] as const
+const target = (lang: string, path: string) => (path === '/' ? `/${lang}` : `/${lang}${path}`)
+
+describe('the language of a visit without one, in its four steps', () => {
+  it('1. a stored choice wins over the browser and the country, both ways', () => {
+    expect(redirectUrl(middleware(request('/', { cookies: { lang: 'en' }, browser: 'id-ID', country: 'ID' }))).pathname).toBe('/en')
+    expect(redirectUrl(middleware(request('/', { cookies: { lang: 'id' }, browser: 'en-US', country: 'DE' }))).pathname).toBe('/id')
   })
 
-  it('sends everyone else to English', () => {
+  it('2. the browser language comes before the country: an English browser from Indonesia lands on English', () => {
+    expect(redirectUrl(middleware(request('/', { browser: 'en-US,en;q=0.9', country: 'ID' }))).pathname).toBe('/en')
+    expect(redirectUrl(middleware(request('/', { browser: 'id-ID,id;q=0.9,en;q=0.8', country: 'DE' }))).pathname).toBe('/id')
+  })
+
+  it('3. with no supported browser language, the country decides', () => {
+    expect(redirectUrl(middleware(request('/', { country: 'ID' }))).pathname).toBe('/id')
+    expect(redirectUrl(middleware(request('/', { browser: 'fr-FR', country: 'ID' }))).pathname).toBe('/id')
+  })
+
+  it('4. otherwise English', () => {
     expect(redirectUrl(middleware(request('/', { country: 'DE' }))).pathname).toBe('/en')
     expect(redirectUrl(middleware(request('/'))).pathname).toBe('/en')
   })
 
-  it('sends /pricing to the pricing page of the same language', () => {
-    expect(redirectUrl(middleware(request('/pricing', { country: 'ID' }))).pathname).toBe('/id/pricing')
-    expect(redirectUrl(middleware(request('/pricing', { cookies: { lang: 'en' }, country: 'ID' }))).pathname).toBe('/en/pricing')
-    expect(redirectUrl(middleware(request('/pricing'))).pathname).toBe('/en/pricing')
-  })
-
-  it('lets a stored choice win over the country, both ways', () => {
-    expect(redirectUrl(middleware(request('/', { country: 'ID', cookies: { lang: 'en' } }))).pathname).toBe('/en')
-    expect(redirectUrl(middleware(request('/', { country: 'DE', cookies: { lang: 'id' } }))).pathname).toBe('/id')
-  })
-
   it('ignores a stored value that is not a language', () => {
     expect(redirectUrl(middleware(request('/', { country: 'ID', cookies: { lang: 'fr' } }))).pathname).toBe('/id')
+  })
+})
+
+describe('every page without a language', () => {
+  it.each(UNPREFIXED)('%s goes to the same page in the chosen language, as a guess no shared cache keeps', (path) => {
+    for (const lang of ['en', 'id']) {
+      const res = middleware(request(path, { cookies: { lang } }))
+      expect(res.status).toBe(307)
+      expect(redirectUrl(res).pathname).toBe(target(lang, path))
+      expect(res.headers.get('cache-control')).toBe('private, no-store')
+      expect(res.headers.get('vary')).toMatch(/Cookie/)
+      expect(res.headers.get('vary')).toMatch(/Accept-Language/)
+      expect(res.headers.get('set-cookie')).toBeNull()
+    }
+  })
+
+  it.each(UNPREFIXED)('%s is in the matcher, so the middleware answers it', (path) => {
+    expect(config.matcher).toContain(path)
   })
 
   it('keeps the query string', () => {
@@ -85,7 +105,7 @@ describe('remembering the language', () => {
   it('stores the language of the page being read, once', () => {
     const res = middleware(request('/id/terms'))
     expect(res.status).toBe(200)
-    expect(res.headers.get('set-cookie')).toMatch(/lang=id/)
+    expect(res.headers.get('set-cookie')).toMatch(/^lang=id; Path=\/; Max-Age=31536000; SameSite=Lax/)
     expect(middleware(request('/id/terms', { cookies: { lang: 'id' } })).headers.get('set-cookie')).toBeNull()
   })
 
@@ -102,8 +122,8 @@ describe('remembering the language', () => {
 })
 
 describe('what the middleware runs on', () => {
-  it('is `/`, `/pricing` and the two language trees, and nothing else', () => {
-    expect(config.matcher).toEqual(['/', '/pricing', '/en/:path*', '/id/:path*'])
+  it('is every page without a language and the two language trees, and nothing else', () => {
+    expect(config.matcher).toEqual([...UNPREFIXED, '/en/:path*', '/id/:path*'])
   })
 
   it('has no redirect to an app host any more', () => {
