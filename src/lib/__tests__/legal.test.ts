@@ -1,3 +1,4 @@
+import { languageCookie } from '@efolusi/meridian/lang'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -180,9 +181,12 @@ describe.each(LOCALES)("Trady's part (%s)", (lang) => {
 
   it('gives the name and the period of the language cookie that src/middleware.ts sets', () => {
     const middleware = readFileSync('src/middleware.ts', 'utf8')
-    expect(middleware).toContain("const COOKIE = 'lang'")
-    expect(middleware).toContain('const YEAR = 60 * 60 * 24 * 365')
-    expect(middleware).toContain('maxAge: YEAR')
+    expect(middleware).toContain("from '@efolusi/meridian/lang'")
+    expect(middleware).toContain('languageCookie(current)')
+    // Meridian's cookie: named lang, kept one year.
+    const cookie = languageCookie('en')
+    expect(cookie).toMatch(/^lang=en;/)
+    expect(cookie).toMatch(/Max-Age=31536000/i)
     const privacy = partText(lang, 'privacy')
     expect(privacy).toContain('`lang`')
     expect(privacy).toContain(lang === 'en' ? 'one year' : 'satu tahun')
