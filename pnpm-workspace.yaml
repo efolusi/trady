@@ -5,7 +5,7 @@ allowBuilds:
 # A release reaches the install only after 14 days (in minutes); our own packages are excluded below.
 minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
-  - '@efolusi/meridian@2.19.0'
+  - '@efolusi/meridian@2.21.0'
 overrides:
   # next pins postcss 8.4.31 exactly on the 15 line; raise it to the 8.5 copy the build already uses.
   next>postcss: 8.5.33
