@@ -122,7 +122,7 @@ const en: Dictionary = {
     },
     '/docs': {
       title: `Docs: the guides and all ${COMMAND_COUNT} commands`,
-      description: `Install, the first run and the exit codes of the Trady command line, its guides on GitHub, and every command of ${LATEST_RELEASE} with what each one does, for people and AI agents.`,
+      description: `Install, first run and exit codes of the Trady command line, its guides on GitHub, and every command of ${LATEST_RELEASE} with what it does, for people and AI agents.`,
     },
     '/download': {
       title: `Download ${LATEST_RELEASE} for macOS, Linux and Windows`,
@@ -186,7 +186,7 @@ const id: Dictionary = {
     },
     '/docs': {
       title: `Dokumentasi: panduan dan ${COMMAND_COUNT} perintahnya`,
-      description: `Pemasangan, langkah pertama, dan kode keluar program command line Trady, panduannya di GitHub, dan setiap perintah ${LATEST_RELEASE} beserta fungsinya, untuk manusia dan agen AI.`,
+      description: `Pemasangan, langkah pertama, dan kode keluar command line Trady, panduannya di GitHub, serta setiap perintah ${LATEST_RELEASE} dan fungsinya bagi manusia dan agen AI.`,
     },
     '/download': {
       title: `Unduh ${LATEST_RELEASE} untuk macOS, Linux, dan Windows`,

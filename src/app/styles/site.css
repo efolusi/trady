@@ -108,10 +108,11 @@ html:not(.js) .menu-btn,html:not(.js) .theme-btn,html:not(.js) .copy,html:not(.j
 @media (pointer:coarse){.os .cmd-long{--cmd-ctl:44px}}
 @media (max-width:760px){.os .cmd-long{--cmd-fs:var(--text-xs);--cmd-ctl:44px}}
 
-/* Download, the table of what else it needs: from 761px a short command (Text keep, DownloadPage KEEP) never breaks;
-   under 761px each program is one block with its labels, as the compare table stacks. */
-@media (min-width:761px){.needs code.keep{white-space:nowrap}}
-@media (max-width:760px){
+/* Download, the table of what else it needs: from 901px a short command (Text keep, DownloadPage KEEP) never breaks;
+   up to 900px each program is one block with its labels, as the compare table stacks (narrower, its middle column
+   falls under 160px). */
+@media (min-width:901px){.needs code.keep{white-space:nowrap}}
+@media (max-width:900px){
   .needs thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .needs,.needs tbody,.needs tr,.needs th,.needs td{display:block;width:auto}
   .needs tr{border-top:1px solid var(--border-default);padding:var(--space-4)}

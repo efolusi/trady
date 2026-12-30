@@ -13,9 +13,9 @@ import { LOCALES } from '@/lib/i18n'
  * Lines and tables at every width, in a real browser:
  * - the download page: the install script's line breaks only at a space or after a `/`, and its `$` stands at its
  *   first line (it once sat beside the third of five lines); a short command in the table of what else it needs stays
- *   on one line from 761px (`winget install Gyan.FFmpeg` once broke at 1440), a longer one breaks only at a space or
+ *   on one line from 901px (`winget install Gyan.FFmpeg` once broke at 1440), a longer one breaks only at a space or
  *   after a `/`; that table fits its box and every cell is wide enough to read (at 500px its middle column was once one
- *   to three words wide), stacked into one block per program under 761px; each archive name is a link to its file, a
+ *   to three words wide), stacked into one block per program up to 900px; each archive name is a link to its file, a
  *   target at least 24px high; the page never scrolls sideways;
  * - the home page: the dot between the two items under the hero buttons ends the first item's line, never a line of
  *   its own (on /id at 1440 it once stood alone at the end of the first line).
@@ -147,7 +147,7 @@ describe.skipIf(!CHROME)('lines and tables at every width', () => {
     it(`breaks commands at sensible places, keeps the table readable and links the archives on /download, in ${locale}`, async () => {
       const tab = tabs.get(`download ${locale}`) as Tab
       // Both sides of the 760 and 1080 breakpoints, the two phone widths of the walk, and the wide screen.
-      for (const width of [1440, 1081, 1080, 761, 760, 500, 390]) {
+      for (const width of [1440, 1081, 1080, 901, 900, 761, 760, 500, 390]) {
         await tab.view(width, 'light')
         const at = `${locale} ${width}px`
         const m = await tab.ev<DownloadMeasure>(DOWNLOAD_MEASURE)
@@ -160,13 +160,13 @@ describe.skipIf(!CHROME)('lines and tables at every width', () => {
         for (const c of m.chips) {
           for (const b of c.breaks) expect(sensible(b), `${at}: "${c.text}" breaks after "${b.before}"`).toBe(true)
           expect(c.keep, `${at}: "${c.text}" kept or not by its length`).toBe(c.text.length <= KEEP)
-          if (c.keep && width >= 761) expect(c.count, `${at}: "${c.text}" on one line`).toBe(1)
+          if (c.keep && width >= 901) expect(c.count, `${at}: "${c.text}" on one line`).toBe(1)
         }
 
         expect(m.wrap.scroll, `${at}: the table fits its box`).toBeLessThanOrEqual(m.wrap.client + 1)
         expect(m.cells.length).toBe(8)
         for (const cell of m.cells) {
-          expect(cell.width, `${at}: the ${cell.label} cell is wide enough to read`).toBeGreaterThanOrEqual(width <= 760 ? 0.8 * m.wrap.client : 160)
+          expect(cell.width, `${at}: the ${cell.label} cell is wide enough to read`).toBeGreaterThanOrEqual(width <= 900 ? 0.8 * m.wrap.client : 160)
         }
         expect(m.page.scroll, `${at}: the page scrolls sideways`).toBeLessThanOrEqual(m.page.inner)
 
