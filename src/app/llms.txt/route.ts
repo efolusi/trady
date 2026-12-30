@@ -16,6 +16,7 @@ import {
   MIN_CLIP_SECONDS,
   MIN_MOMENTS,
   MODEL_NAME,
+  MODEL_URL,
   NETWORK_LINE,
   RELEASES_URL,
   REPO_URL,
@@ -64,7 +65,8 @@ export function GET(): Response {
 - It adds the one video of a YouTube or TikTok link with \`trady source add LINK\`, fetched by the
   yt-dlp you installed. Links are off until a person runs \`${LINKS_ON_COMMAND}\` at a terminal and
   types a phrase; Trady refuses this step for an agent or a call
-  without a terminal. It records a decision; it is not a sandbox.
+  without a terminal. It records a decision; it is not a sandbox. With \`--keep-info\` it also keeps the
+  subtitles and the video's info file, cut to title, uploader, date, length, chapters, language and link.
 - It finds moments with simple local rules: windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds that end
   on a sentence, scored by cue words, questions, numbers and speech pace, about
   one for every ${SECONDS_PER_MOMENT / 60} minutes of recording, between ${MIN_MOMENTS} and ${MAX_MOMENTS}. The edges
@@ -84,6 +86,11 @@ export function GET(): Response {
   \`trady style list\` and \`show\` print them. Clips keep the picture size of the recording, or with \`--frame crop\`
   or \`--frame blur\` are vertical 9:16 at ${VERTICAL_WIDTH}x${VERTICAL_HEIGHT}: filled from the middle of the
   picture, or the whole picture over a blurred copy of itself.
+- A clip never goes over a file that is there: \`clip create\` stops with FILE_EXISTS before it cuts,
+  and \`--overwrite\` replaces only clips Trady made.
+- \`transcript create\` and \`clip create\` start a run that goes on in the background:
+  \`--wait 0\` returns at once, \`--attach ID\` reads its log on, \`--stop\` ends it. One
+  transcript or cut works at a time; the next waits as queued.
 - A JSON file beside each clip says what it is: the recording, the times, the
   moment, the frame, the captions and the words spoken. \`--sidecar off\` writes none.
 - On request a clip shows the moment's title as a heading at the top for its first
@@ -102,14 +109,14 @@ export function GET(): Response {
   cropped to 9:16 that follow the speaker; motion graphics from built-in
   templates; scripts and audio from the same transcript; a title and hashtags
   for each clip; a Homebrew install that brings ffmpeg and whisper.cpp with it.
-- A paid plan: apps for Mac, iPhone and iPad, an editor for motion graphics,
-  rendering on a hosted service for a slow computer, review links and sync.
+- A paid plan: the Mac, iPhone and iPad apps, and rendering on our computers for a
+  laptop too slow for a long recording.
 
 ## What it needs
 - ffmpeg and ffprobe to read and cut. whisper-cli (whisper.cpp) and a model
   file (${DEFAULT_MODEL_FILE}) for the transcript and the captions. Trady installs none of them;
-  \`trady doctor\` prints the command for each one that is missing, and
-  \`trady model install ${MODEL_NAME} --from ${DEFAULT_MODEL_FILE}\` checks a downloaded model and copies it in.
+  \`trady doctor\` prints the command for each one that is missing. Download the model from
+  ${MODEL_URL}; then \`trady model install ${MODEL_NAME} --from ${DEFAULT_MODEL_FILE}\` checks it and copies it in.
 - Only for links: yt-dlp 2026.10.26 or newer, which you install.
 - burning in captions needs an ffmpeg built with libass: \`ffmpeg -filters\` lists
   \`subtitles\`. Homebrew's ffmpeg formula has no libass, so there the captions
@@ -121,6 +128,8 @@ export function GET(): Response {
 - ${NETWORK_LINE}
 - A chat file is read on your machine; only message counts per second are used, no
   name and no text; a moment keeps a score from it.
+- The store's key is in the macOS keychain, in ~/.trady/store.key, or comes from a generated
+  passphrase in TRADY_VAULT_PASS.
 - With links on, the video site receives the link and your IP address through your yt-dlp; nothing
   goes to Efolusi.
 - No audio, transcript or usage data is sent anywhere, and no model provider is involved.
@@ -129,11 +138,12 @@ export function GET(): Response {
 - Newest release: ${LATEST_RELEASE}. macOS and Linux: ${INSTALL_COMMAND}
 - Homebrew (macOS and Linux): ${BREW_INSTALL_COMMAND}
 - Scoop (Windows): ${SCOOP_COMMANDS.join(', then ')}
-- Release archives for macOS, Linux and Windows: ${RELEASES_URL}
+- Release archives for macOS, Linux and Windows: ${RELEASES_URL}, each checked by checksums.txt and with
+  build provenance: \`gh attestation verify FILE --repo sgnd/trady\`
 - Checked against commit ${CHECKED_COMMIT} of ${REPO_URL}
 
 ## Links
-- [Overview](${base}/en): what Trady does, the demo run and the questions people ask (Indonesian: ${base}/id)
+- [Overview](${base}/en): what Trady does, the demo run and the questions before you start (Indonesian: ${base}/id)
 - [Docs](${base}/en/docs): the guides and all ${COMMAND_ROWS.flat().length} commands; the full text for agents: ${base}/llms-full.txt
 - [Download](${base}/en/download): every way to install, and what else it needs
 - [The free command line and the paid plan](${base}/en/pricing), and [Trady beside other ways to get clips](${base}/en/compare)

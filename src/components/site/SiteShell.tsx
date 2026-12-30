@@ -1,7 +1,7 @@
 /**
  * The frame of every page: the header of every Efolusi product site (skip link, logo with its word, four pages,
  * then language, theme, the GitHub icon and the one Download button, all 44px high), the page in <main>, the footer
- * (logo without box, four columns of links) and SiteScript.
+ * (logo without box, five columns of links, the help column with the email address and the issues) and SiteScript.
  *
  * Every link to a page of the site is a plain anchor, so a change of language reloads the document and
  * re-declares its language. Up to 1080px the links fold into the phone menu; below 860px the bar keeps the logo
@@ -19,7 +19,7 @@ import { SiteScript } from './SiteScript'
 const NAV_ICONS: readonly GlyphName[] = ['house', 'banknote', 'list-checks', 'book-open']
 const NAV = NAV_PAGES.map((path, i) => ({ path, icon: NAV_ICONS[i] ?? 'house' }))
 
-const href = (locale: Locale, path: string) => (path.startsWith('http') ? path : pageHref(locale, path))
+const href = (locale: Locale, path: string) => (/^(https?|mailto):/.test(path) ? path : pageHref(locale, path))
 
 /**
  * Language, theme and GitHub: in the bar from 860px up, and in one row of the phone menu below it. Each is a 44px

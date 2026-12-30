@@ -62,13 +62,6 @@ const config: NextConfig = {
   // an address that matches no route has no layout above it. src/app/global-not-found.tsx
   // is that 404, a whole document.
   experimental: { optimizePackageImports: ['@efolusi/meridian'], globalNotFound: true },
-  async redirects() {
-    return [
-      // Old unprefixed legal addresses. `/` itself is answered by the middleware, which picks the language.
-      { source: '/terms', destination: '/en/terms', permanent: false },
-      { source: '/privacy', destination: '/en/privacy', permanent: false },
-    ]
-  },
   // nginx used to add these in front of the old app; on the Worker the site sends them.
   async headers() {
     return [

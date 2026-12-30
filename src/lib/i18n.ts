@@ -10,7 +10,7 @@
  */
 
 import { COMMAND_ROWS } from '@/content/docs'
-import { LATEST_RELEASE, LICENSE_NAME } from './cli-facts'
+import { HELP_EMAIL, ISSUES_URL, LATEST_RELEASE, LICENSE_NAME } from './cli-facts'
 
 const COMMAND_COUNT = COMMAND_ROWS.flat().length
 
@@ -59,7 +59,7 @@ export interface Dictionary {
   githubSource: string
   footer: {
     tag: string
-    /** Columns of links: a heading, then [address, label]. An address that starts with "/" is a page of this site. */
+    /** Columns of links: a heading, then [address, label]. An address that starts with "/" is a page of this site; one that starts with "mailto:" opens an email. */
     cols: ReadonlyArray<readonly [string, ReadonlyArray<readonly [string, string]>]>
     rights: string
     made: string
@@ -95,11 +95,12 @@ const en: Dictionary = {
   download: 'Download',
   githubSource: 'GitHub',
   footer: {
-    tag: 'Cuts a long recording into the clips worth posting, on your own computer, for you and your AI agent.',
+    tag: 'Cuts a long recording into short captioned clips, on your own computer, for you and your AI agent.',
     cols: [
       ['Product', [['', 'Overview'], ['/pricing', 'Pricing'], ['/compare', 'Compare'], ['/download', 'Download']]],
       ['Docs', [['/docs', 'First steps'], ['/docs#commands', 'Commands'], ['/docs#agents', 'For AI agents'], [DOC('captions.md'), 'Captions guide']]],
-      ['Source', [[REPO, 'Trady on GitHub'], [`${REPO}/releases`, 'Releases'], [`${REPO}/issues`, 'Issues'], [`${REPO}/blob/main/LICENSE`, `Licence (${LICENSE_NAME})`]]],
+      ['Source', [[REPO, 'Trady on GitHub'], [`${REPO}/releases`, 'Releases'], [`${REPO}/blob/main/LICENSE`, `Licence (${LICENSE_NAME})`]]],
+      ['Help', [[`mailto:${HELP_EMAIL}`, HELP_EMAIL], [ISSUES_URL, 'Open an issue']]],
       ['Legal', [['/privacy', 'Privacy'], ['/terms', 'Terms']]],
     ],
     rights: `© 2026 PT Efolusi Dunia Teknologi. The command line is free software under ${LICENSE_NAME}, © Sugeng Agung Suganda. Product names and logos are trademarks of their owners.`,
@@ -107,13 +108,13 @@ const en: Dictionary = {
   },
   meta: {
     '': {
-      title: 'Trady · Cut a long recording into the clips worth posting',
+      title: 'Trady · Cut a long recording into short captioned clips',
       description:
         'Trady finds the moments in a long recording, cuts them and burns in captions word by word on your own computer. Free, open source, for you and your AI agent.',
     },
     '/pricing': {
       title: 'Pricing: the command line is free',
-      description: `The Trady command line is free and open source under ${LICENSE_NAME}, with no account. The paid plan, with apps and faster rendering, is coming soon.`,
+      description: `The Trady command line is free and open source under ${LICENSE_NAME}, with no account. The paid plan, with apps and rendering on our computers, is coming soon.`,
     },
     '/compare': {
       title: 'Compared with web clip services and editors',
@@ -158,11 +159,12 @@ const id: Dictionary = {
   download: 'Unduh',
   githubSource: 'GitHub',
   footer: {
-    tag: 'Memotong rekaman panjang menjadi klip yang layak diunggah, di komputer sendiri, untuk Anda dan agen AI Anda.',
+    tag: 'Memotong rekaman panjang menjadi klip pendek ber-caption, di komputer sendiri, untuk Anda dan agen AI Anda.',
     cols: [
       ['Produk', [['', 'Ikhtisar'], ['/pricing', 'Harga'], ['/compare', 'Perbandingan'], ['/download', 'Unduh']]],
       ['Dokumentasi', [['/docs', 'Langkah pertama'], ['/docs#commands', 'Perintah'], ['/docs#agents', 'Untuk agen AI'], [DOC('captions.md'), 'Panduan caption']]],
-      ['Kode sumber', [[REPO, 'Trady di GitHub'], [`${REPO}/releases`, 'Rilis'], [`${REPO}/issues`, 'Isu'], [`${REPO}/blob/main/LICENSE`, `Lisensi (${LICENSE_NAME})`]]],
+      ['Kode sumber', [[REPO, 'Trady di GitHub'], [`${REPO}/releases`, 'Rilis'], [`${REPO}/blob/main/LICENSE`, `Lisensi (${LICENSE_NAME})`]]],
+      ['Bantuan', [[`mailto:${HELP_EMAIL}`, HELP_EMAIL], [ISSUES_URL, 'Buka isu']]],
       ['Legal', [['/privacy', 'Privasi'], ['/terms', 'Ketentuan']]],
     ],
     rights: `© 2026 PT Efolusi Dunia Teknologi. Program command line Trady adalah perangkat lunak bebas di bawah ${LICENSE_NAME}, © Sugeng Agung Suganda. Nama dan logo produk adalah merek dagang pemiliknya.`,
@@ -170,13 +172,13 @@ const id: Dictionary = {
   },
   meta: {
     '': {
-      title: 'Trady · Potong rekaman panjang jadi klip yang layak diunggah',
+      title: 'Trady · Potong rekaman panjang jadi klip pendek ber-caption',
       description:
         'Trady menemukan momen terbaik dalam rekaman panjang lalu memotongnya menjadi klip ber-caption kata demi kata, di komputer Anda. Gratis dan bersumber terbuka.',
     },
     '/pricing': {
       title: 'Harga: program command line Trady gratis',
-      description: `Program command line Trady gratis dan bersumber terbuka di bawah ${LICENSE_NAME}, tanpa akun. Paket berbayar, dengan aplikasi dan render lebih cepat, segera hadir.`,
+      description: `Program command line Trady gratis dan bersumber terbuka (${LICENSE_NAME}), tanpa akun. Paket berbayar, dengan aplikasi dan render di komputer kami, segera hadir.`,
     },
     '/compare': {
       title: 'Dibanding layanan klip web dan editor',

@@ -1,5 +1,18 @@
 /** The words of the download page: the four ways to install the newest release and what else it needs. */
-import { LATEST_RELEASE, MODEL_SIZE_MB, releaseDay } from '@/lib/cli-facts'
+import {
+  DOCS_CAPTIONS_URL,
+  FFMPEG_PATH_LINE,
+  LATEST_RELEASE,
+  MODEL_COMMANDS,
+  MODEL_SIZE_MB,
+  MODEL_URL,
+  releaseDay,
+  WHISPER_RELEASES_URL,
+  WHISPER_REPO_URL,
+  WHISPER_WINDOWS_ZIP,
+  WINGET_COMMAND,
+  YTDLP_COMMANDS,
+} from '@/lib/cli-facts'
 import type { Locale } from '@/lib/i18n'
 
 export interface DownloadText {
@@ -13,7 +26,7 @@ export interface DownloadText {
   needsTitle: string
   needsLede: string
   needsHead: readonly [string, string, string]
-  /** [program, what it does, how to get it]; text in backticks is drawn as code. */
+  /** [program, what it does, how to get it]; text in backticks is drawn as code, [text](https://…) as a link. */
   needs: ReadonlyArray<readonly [string, string, string]>
   checkTitle: string
   checkLede: string
@@ -24,19 +37,20 @@ export interface DownloadText {
 
 const en: DownloadText = {
   h1: 'Download Trady',
-  lede: `One file, free and open source under AGPL-3.0. Version ${LATEST_RELEASE.slice(1)}, released on ${releaseDay('en')}, checked against its checksums before it is installed.`,
+  lede: `One file, free and open source under AGPL-3.0. Version ${LATEST_RELEASE.slice(1)}, released on ${releaseDay('en')}, checked against its checksums before it is installed. Each archive also carries build provenance, which \`gh attestation verify FILE --repo sgnd/trady\` checks.`,
   osTitle: 'Pick your system',
   mac: 'Homebrew installs the release archive and checks its SHA-256.',
   linux: 'The script installs the newest release only when the download matches checksums.txt.',
-  windows: 'Scoop installs the release zip for your processor and checks its SHA-256.',
+  windows: 'Scoop installs the release zip for your processor and checks its SHA-256. On Windows, Trady’s own tests run; cutting with ffmpeg and transcribing with whisper-cli are tested on Linux only.',
   releases: 'Releases on GitHub',
   needsTitle: 'What else it needs',
-  needsLede: 'Trady runs these programs and downloads none of them. A command that lacks one stops with ENGINE_MISSING or MODEL_MISSING and starts nothing.',
+  needsLede: 'Clips need ffmpeg. Captions and scored moments need whisper-cli and the speech model. Links need yt-dlp. Trady downloads none of them, and a command that lacks the one it needs stops with ENGINE_MISSING or MODEL_MISSING and starts nothing.',
   needsHead: ['Program', 'What it does for Trady', 'How to get it'],
   needs: [
-    ['ffmpeg', 'Reads the recording, finds its pauses, cuts the clips and burns in the captions (with libass).', '`brew install ffmpeg-full` · `sudo apt install ffmpeg` · `winget install Gyan.FFmpeg`'],
-    ['whisper-cli', 'Turns speech into timed text.', '`brew install whisper-cpp` · Linux: build it from its repository · Windows: `whisper-bin-x64.zip`'],
-    ['ggml-base.bin', `The base speech model, about ${MODEL_SIZE_MB} MB.`, '`trady model install base --from ggml-base.bin`'],
+    ['ffmpeg', 'Reads the recording, finds its pauses, cuts the clips and burns in the captions (with libass). Needed for every clip.', `macOS: \`brew install ffmpeg-full\`, then \`${FFMPEG_PATH_LINE}\` (add it to your shell profile to keep it) · Linux: \`sudo apt install ffmpeg\` · Windows: \`${WINGET_COMMAND}\``],
+    ['whisper-cli', 'Turns speech into timed text. Needed for captions and scored moments.', `macOS: \`brew install whisper-cpp\` · Linux: build it from [its repository](${WHISPER_REPO_URL}), as the [captions guide](${DOCS_CAPTIONS_URL}) shows · Windows: \`${WHISPER_WINDOWS_ZIP}\` from the [whisper.cpp releases](${WHISPER_RELEASES_URL}), an x64 build; the guide names none for arm64`],
+    ['ggml-base.bin', `The base speech model, about ${MODEL_SIZE_MB} MB. Needed with whisper-cli.`, `[Download it from Hugging Face](${MODEL_URL}) or run \`${MODEL_COMMANDS[0]}\` (\`curl.exe\` on Windows), then \`${MODEL_COMMANDS[1]}\`, which checks its SHA-256 and copies it in`],
+    ['yt-dlp', 'Fetches a YouTube or TikTok video, only when links are on. Needed for links only.', YTDLP_COMMANDS.map((c) => `\`${c}\``).join(' · ')],
   ],
   checkTitle: 'Check that it works',
   checkLede: '`trady doctor` lists each program it found and the model it will use, and prints the command for anything missing.',
@@ -47,19 +61,20 @@ const en: DownloadText = {
 
 const id: DownloadText = {
   h1: 'Unduh Trady',
-  lede: `Satu file, gratis dan bersumber terbuka di bawah AGPL-3.0. Versi ${LATEST_RELEASE.slice(1)}, dirilis ${releaseDay('id')}, diperiksa dengan checksum-nya sebelum dipasang.`,
+  lede: `Satu file, gratis dan bersumber terbuka di bawah AGPL-3.0. Versi ${LATEST_RELEASE.slice(1)}, dirilis ${releaseDay('id')}, diperiksa dengan checksum-nya sebelum dipasang. Setiap arsip juga membawa bukti asal pembuatannya, yang diperiksa dengan \`gh attestation verify FILE --repo sgnd/trady\`.`,
   osTitle: 'Pilih sistem Anda',
   mac: 'Homebrew memasang arsip rilis dan memeriksa SHA-256-nya.',
   linux: 'Skrip memasang rilis terbaru hanya jika unduhan cocok dengan checksums.txt.',
-  windows: 'Scoop memasang zip rilis untuk prosesor Anda dan memeriksa SHA-256-nya.',
+  windows: 'Scoop memasang zip rilis untuk prosesor Anda dan memeriksa SHA-256-nya. Di Windows, pengujian Trady sendiri berjalan; pemotongan dengan ffmpeg dan transkripsi dengan whisper-cli hanya diuji di Linux.',
   releases: 'Rilis di GitHub',
   needsTitle: 'Kebutuhan lainnya',
-  needsLede: 'Trady menjalankan program ini dan tidak mengunduh satu pun. Perintah yang kekurangan salah satunya berhenti dengan ENGINE_MISSING atau MODEL_MISSING tanpa memulai apa pun.',
+  needsLede: 'Klip membutuhkan ffmpeg. Caption dan momen bernilai membutuhkan whisper-cli dan model ucapan. Tautan membutuhkan yt-dlp. Trady tidak mengunduh satu pun, dan perintah yang kekurangan program yang dibutuhkannya berhenti dengan ENGINE_MISSING atau MODEL_MISSING tanpa memulai apa pun.',
   needsHead: ['Program', 'Fungsinya bagi Trady', 'Cara mendapatkannya'],
   needs: [
-    ['ffmpeg', 'Membaca rekaman, mencari jedanya, memotong klip, dan menyatukan caption (dengan libass).', '`brew install ffmpeg-full` · `sudo apt install ffmpeg` · `winget install Gyan.FFmpeg`'],
-    ['whisper-cli', 'Mengubah ucapan menjadi teks berpenanda waktu.', '`brew install whisper-cpp` · Linux: bangun dari repositorinya · Windows: `whisper-bin-x64.zip`'],
-    ['ggml-base.bin', `Model ucapan dasar, sekitar ${MODEL_SIZE_MB} MB.`, '`trady model install base --from ggml-base.bin`'],
+    ['ffmpeg', 'Membaca rekaman, mencari jedanya, memotong klip, dan menyatukan caption (dengan libass). Dibutuhkan untuk setiap klip.', `macOS: \`brew install ffmpeg-full\`, lalu \`${FFMPEG_PATH_LINE}\` (tambahkan ke profil shell agar tetap berlaku) · Linux: \`sudo apt install ffmpeg\` · Windows: \`${WINGET_COMMAND}\``],
+    ['whisper-cli', 'Mengubah ucapan menjadi teks berpenanda waktu. Dibutuhkan untuk caption dan momen bernilai.', `macOS: \`brew install whisper-cpp\` · Linux: bangun dari [repositorinya](${WHISPER_REPO_URL}), seperti di [panduan caption](${DOCS_CAPTIONS_URL}) · Windows: \`${WHISPER_WINDOWS_ZIP}\` dari [rilis whisper.cpp](${WHISPER_RELEASES_URL}), versi x64; panduannya tidak menyebut versi untuk arm64`],
+    ['ggml-base.bin', `Model ucapan dasar, sekitar ${MODEL_SIZE_MB} MB. Dibutuhkan bersama whisper-cli.`, `[Unduh dari Hugging Face](${MODEL_URL}) atau jalankan \`${MODEL_COMMANDS[0]}\` (\`curl.exe\` di Windows), lalu \`${MODEL_COMMANDS[1]}\`, yang memeriksa SHA-256-nya dan menyalinnya`],
+    ['yt-dlp', 'Mengambil video YouTube atau TikTok, hanya jika tautan menyala. Dibutuhkan untuk tautan saja.', YTDLP_COMMANDS.map((c) => `\`${c}\``).join(' · ')],
   ],
   checkTitle: 'Periksa hasilnya',
   checkLede: '`trady doctor` menampilkan setiap program yang ditemukan dan model yang dipakai, serta mencetak perintah untuk yang kurang.',

@@ -17,6 +17,17 @@ import {
   VERTICAL_WIDTH,
   FALLBACK_CLIP_SECONDS,
   BREW_COMMAND,
+  EXIT_TIMEOUT,
+  FFMPEG_PATH_LINE,
+  HELP_EMAIL,
+  ISSUES_URL,
+  PRIVACY_TEST_FILE,
+  PRIVACY_TEST_URL,
+  RUN_WAIT_MINUTES,
+  WHISPER_RELEASES_URL,
+  WHISPER_REPO_URL,
+  WHISPER_WINDOWS_ZIP,
+  YTDLP_COMMANDS,
   CAPTION_STYLES,
   CHAT_FLAG,
   SIGNAL_NAMES,
@@ -38,7 +49,12 @@ import {
   SECONDS_PER_MOMENT,
   STORE_CIPHER,
 } from '../cli-facts'
-import { MOMENT_CATEGORIES } from '../i18n'
+import { dictionaries, MOMENT_CATEGORIES } from '../i18n'
+import { ROWS } from '@/content/catalog'
+import { DOCS } from '@/content/docs'
+import { DOWNLOAD } from '@/content/download'
+import { HOME } from '@/content/home'
+import { PRICING } from '@/content/pricing'
 import { CI_WORKFLOW_NAME, cliDir, cliHead, cliRequired, goLine, goSource, USAGE } from './cli-source'
 
 /**
@@ -120,6 +136,151 @@ describe('the facts of the command line, as the page states them', () => {
 
   it('has the four categories the scorer labels', () => {
     expect([...MOMENT_CATEGORIES]).toEqual(['hot_take', 'informational', 'story', 'quotable'])
+  })
+
+  it('waits one minute for a run and exits 7 when it is still going', () => {
+    expect(RUN_WAIT_MINUTES).toBe(1)
+    expect(EXIT_TIMEOUT).toBe(7)
+  })
+
+  it('names the install steps of the guides: the PATH line of ffmpeg-full, the Windows whisper zip, yt-dlp', () => {
+    expect(FFMPEG_PATH_LINE).toBe('export PATH="$(brew --prefix ffmpeg-full)/bin:$PATH"')
+    expect(WHISPER_WINDOWS_ZIP).toBe('whisper-bin-x64.zip')
+    expect(WHISPER_RELEASES_URL).toBe('https://github.com/ggml-org/whisper.cpp/releases')
+    expect(WHISPER_REPO_URL).toBe('https://github.com/ggml-org/whisper.cpp')
+    expect([...YTDLP_COMMANDS]).toEqual(['brew install yt-dlp', 'pipx install yt-dlp', 'winget install yt-dlp.yt-dlp'])
+  })
+
+  it('sends help to the issues and one email address, and links the network test at the release', () => {
+    expect(ISSUES_URL).toBe('https://github.com/sgnd/trady/issues')
+    expect(HELP_EMAIL).toBe('hi@efolusi.com')
+    expect(PRIVACY_TEST_FILE).toBe('cmd/trady/privacy_test.go')
+    expect(PRIVACY_TEST_URL).toBe('https://github.com/sgnd/trady/blob/v1.7.0/cmd/trady/privacy_test.go')
+  })
+})
+
+/** The text of one catalog cell, found by its English title, in one language. */
+function cell(title: string, lang: 'en' | 'id'): string {
+  const found = ROWS.flatMap((r) => r.cells).find((c) => c.en === title)
+  if (!found) throw new Error(`no catalog cell ${title}`)
+  return lang === 'en' ? found.den : found.did
+}
+
+describe('the features of the release the page shows beside the cards and guides', () => {
+  it('says a clip never goes over a file, and --overwrite replaces only clips Trady made, in both languages', () => {
+    expect(cell('A folder you choose', 'en')).toContain('never goes over a file that is there; `--overwrite` replaces only clips Trady made')
+    expect(cell('A folder you choose', 'id')).toContain('tidak pernah menimpa file yang sudah ada; `--overwrite` hanya mengganti klip buatan Trady')
+  })
+
+  it('says --keep-info keeps the subtitles and a short info file of a link, in both languages', () => {
+    expect(cell('A link from YouTube', 'en')).toContain('`--keep-info` also keeps its subtitles and a short info file')
+    expect(cell('A link from YouTube', 'id')).toContain('`--keep-info` juga menyimpan subtitelnya dan file info yang ringkas')
+  })
+
+  it('names the build provenance check beside the checksums on the download page, in both languages', () => {
+    for (const lang of ['en', 'id'] as const) {
+      expect(DOWNLOAD[lang].lede).toContain('`gh attestation verify FILE --repo sgnd/trady`')
+      expect(DOWNLOAD[lang].lede).toMatch(/checksum/)
+    }
+  })
+
+  it('shows long runs in the background on the home page: --wait 0, --attach, --stop, one at a time', () => {
+    for (const lang of ['en', 'id'] as const) {
+      for (const span of ['`--wait 0`', '`--attach ID`', '`--stop`']) expect(HOME[lang].flowLede).toContain(span)
+    }
+    expect(HOME.en.flowLede).toContain('one transcript or cut works at a time')
+    expect(HOME.id.flowLede).toContain('hanya satu transkripsi atau pemotongan yang berjalan pada satu waktu')
+  })
+
+  it('says where the store key lives on the home page: keychain, store.key or a generated passphrase', () => {
+    const sealed = (lang: 'en' | 'id') => HOME[lang].points[0]?.[1] ?? ''
+    expect(sealed('en')).toContain('The key is in the macOS keychain, in store.key, or comes from a generated passphrase in TRADY_VAULT_PASS.')
+    expect(sealed('id')).toContain('Kuncinya ada di Rantai kunci macOS, di store.key, atau berasal dari passphrase acak di TRADY_VAULT_PASS.')
+  })
+})
+
+/** Every [text](address) link of one string. */
+const links = (text: string) => [...text.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)].map((m) => m[2])
+
+describe('the install steps on the download page, held to the facts', () => {
+  const how = (lang: 'en' | 'id', program: string) => DOWNLOAD[lang].needs.find(([p]) => p === program)?.[2] ?? ''
+
+  it('lists one set of programs, in both languages: what clips, captions and links need', () => {
+    for (const lang of ['en', 'id'] as const) expect(DOWNLOAD[lang].needs.map(([p]) => p)).toEqual(['ffmpeg', 'whisper-cli', DEFAULT_MODEL_FILE, 'yt-dlp'])
+    expect(DOWNLOAD.en.needsLede).toContain('Clips need ffmpeg. Captions and scored moments need whisper-cli and the speech model. Links need yt-dlp.')
+    expect(DOWNLOAD.id.needsLede).toContain('Klip membutuhkan ffmpeg. Caption dan momen bernilai membutuhkan whisper-cli dan model ucapan. Tautan membutuhkan yt-dlp.')
+  })
+
+  it('says where the model comes from: a link to its address, the download command and the install that checks it', () => {
+    for (const lang of ['en', 'id'] as const) {
+      expect(links(how(lang, DEFAULT_MODEL_FILE))).toEqual([MODEL_URL])
+      for (const command of MODEL_COMMANDS) expect(how(lang, DEFAULT_MODEL_FILE)).toContain(`\`${command}\``)
+      expect(how(lang, DEFAULT_MODEL_FILE)).toContain('`curl.exe`')
+    }
+  })
+
+  it('gives ffmpeg-full its PATH line, and whisper-cli a link for every system, in both languages', () => {
+    for (const lang of ['en', 'id'] as const) {
+      expect(how(lang, 'ffmpeg')).toContain(`\`brew install ffmpeg-full\``)
+      expect(how(lang, 'ffmpeg')).toContain(`\`${FFMPEG_PATH_LINE}\``)
+      expect(links(how(lang, 'whisper-cli'))).toEqual([WHISPER_REPO_URL, 'https://github.com/sgnd/trady/blob/main/docs/features/captions.md', WHISPER_RELEASES_URL])
+      expect(how(lang, 'whisper-cli')).toContain(`\`${WHISPER_WINDOWS_ZIP}\``)
+      for (const command of YTDLP_COMMANDS) expect(how(lang, 'yt-dlp')).toContain(`\`${command}\``)
+    }
+    expect(how('en', 'whisper-cli')).toContain('an x64 build; the guide names none for arm64')
+    expect(how('id', 'whisper-cli')).toContain('versi x64; panduannya tidak menyebut versi untuk arm64')
+  })
+
+  it('says at the Windows download what is tested on Linux only', () => {
+    expect(DOWNLOAD.en.windows).toContain('cutting with ffmpeg and transcribing with whisper-cli are tested on Linux only')
+    expect(DOWNLOAD.id.windows).toContain('pemotongan dengan ffmpeg dan transkripsi dengan whisper-cli hanya diuji di Linux')
+  })
+})
+
+describe('the home page and the docs, held to the facts', () => {
+  it('says where one command takes a recording to clips that it waits one minute and exits 7 with the run ID', () => {
+    expect(HOME.en.flowLede).toContain(`The command waits one minute for it; a run still going then exits ${EXIT_TIMEOUT} and prints its run ID`)
+    expect(HOME.id.flowLede).toContain(`Perintah itu menunggunya satu menit; proses yang masih berjalan lalu keluar dengan kode ${EXIT_TIMEOUT} dan mencetak ID prosesnya`)
+    expect(DOCS.en.quickFoot).toBe(`clip create waits one minute; a run still going exits ${EXIT_TIMEOUT} with its run ID, and clip create ep1 --attach ID reads on`)
+    expect(DOCS.id.quickFoot).toContain(`keluar dengan kode ${EXIT_TIMEOUT} beserta ID prosesnya`)
+  })
+
+  it('counts the downloads once: Trady and the three programs of the download table, yt-dlp only for links', () => {
+    const programs = DOWNLOAD.en.needs.filter(([p]) => p !== 'yt-dlp').map(([p]) => p)
+    expect(programs).toHaveLength(3)
+    const [enTitle, enBody] = HOME.en.points[1] ?? ['', '']
+    const [idTitle, idBody] = HOME.id.points[1] ?? ['', '']
+    expect(enTitle).toMatch(/^Four downloads/)
+    expect(idTitle).toMatch(/^Empat unduhan/)
+    expect(enBody).toBe('Trady, ffmpeg, whisper-cli and the speech model; for links, also yt-dlp. Trady downloads none of them by itself.')
+    expect(idBody).toBe('Trady, ffmpeg, whisper-cli, dan model ucapan; untuk tautan, juga yt-dlp. Trady tidak mengunduh satu pun sendiri.')
+    expect(HOME.en.faq.find(([q]) => q === 'What else do I install?')?.[1]).toMatch(/^Three more downloads: /)
+    expect(HOME.id.faq.find(([q]) => q === 'Apa lagi yang perlu dipasang?')?.[1]).toMatch(/^Tiga unduhan lagi: /)
+  })
+
+  it('links the network test it names, and tells the links once: off until turned on, then yt-dlp fetches', () => {
+    for (const lang of ['en', 'id'] as const) expect(links(HOME[lang].privateLede)).toEqual([PRIVACY_TEST_URL])
+    expect(HOME.en.privateLede).toContain('Links are off until you turn them on. Then Trady starts the yt-dlp you installed')
+    expect(HOME.id.privateLede).toContain('Tautan mati sampai Anda menyalakannya. Setelah itu, Trady menjalankan yt-dlp yang Anda pasang')
+  })
+
+  it('tells what a short recording gives: one moment per 2 minutes, up to 8, so the 2:32 demo gave one', () => {
+    expect(momentCount(152)).toBe(1)
+    expect(HOME.en.lookingBody).toContain('Trady looks for one moment in every 2 minutes of a recording, up to 8, so this 2:32 file gave one.')
+    expect(HOME.id.lookingBody).toContain('Trady mencari satu momen dalam setiap 2 menit rekaman, paling banyak 8, jadi file 2:32 ini menghasilkan satu.')
+  })
+
+  it('claims no proof it does not have: no clips "worth posting", no people asking', () => {
+    for (const lang of ['en', 'id'] as const) {
+      const words = JSON.stringify([HOME[lang], PRICING[lang], dictionaries[lang].footer, dictionaries[lang].meta])
+      expect(words).not.toMatch(/worth (posting|sharing)|layak (diunggah|dibagikan)|people ask|sering ditanyakan|any recording|rekaman apa pun/i)
+    }
+  })
+})
+
+describe('help and contact', () => {
+  it('sends a question about the paid plan to the help address, in both languages', () => {
+    for (const lang of ['en', 'id'] as const) expect(links(PRICING[lang].faq.at(-1)?.[1] ?? '')).toEqual([`mailto:${HELP_EMAIL}`])
   })
 })
 
@@ -390,9 +551,78 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goSource('docs/features/privacy.md')).toContain('Trady has no network code')
   })
 
+  it('stops a clip with FILE_EXISTS before a cut, and --overwrite replaces only a file Trady made (clip.go lines 447 to 455, table.go line 38, errcodes.go line 58)', () => {
+    expect(goLine('internal/cli/clip.go', 447)).toContain('func checkTargets(targets []string, made map[string]bool, overwrite bool, source string) *out.Error {')
+    expect(goLine('internal/cli/clip.go', 452)).toContain('if overwrite && made[t] {')
+    expect(goLine('internal/cli/clip.go', 455)).toContain('errc(codeFileExists, "%s is there already; no clip was cut"')
+    expect(goLine('internal/cli/table.go', 38)).toContain('Trady replaces only a file it made')
+    expect(goLine('internal/cli/errcodes.go', 58)).toMatch(/codeFileExists\s+= "FILE_EXISTS"/)
+  })
+
+  it('keeps the subtitles and an info file cut to eight fields with --keep-info (table.go line 48, link/info.go lines 16 to 23)', () => {
+    expect(goLine('internal/cli/table.go', 48)).toContain('flag{"--keep-info", "", "for a link: also keep yt-dlp\'s info file (cut to title, uploader, date, length, chapters, language and link) and the subtitles beside the video"}')
+    const fields = [16, 17, 18, 19, 20, 21, 22, 23].map((n) => /json:"([a-z_]+),omitempty"/.exec(goLine('internal/link/info.go', n))?.[1])
+    expect(fields).toEqual(['id', 'title', 'uploader', 'upload_date', 'duration', 'chapters', 'language', 'webpage_url'])
+  })
+
+  it('attests the build provenance of each release archive and names the check (release.yml lines 38, 103 and 109)', () => {
+    expect(goLine('.github/workflows/release.yml', 38)).toContain('attestations: write')
+    expect(goLine('.github/workflows/release.yml', 103)).toContain('gh attestation verify FILE --repo sgnd/trady')
+    expect(goLine('.github/workflows/release.yml', 109)).toContain('uses: actions/attest-build-provenance@')
+    expect(goSource('docs/features/install.md')).toContain('gh attestation verify trady_linux_amd64.tar.gz --repo sgnd/trady')
+  })
+
+  it('runs a transcript or a cut in the background with --wait, --attach and --stop, one heavy run at a time (table.go line 272, run/files.go line 22, worker.go line 117)', () => {
+    expect(goLine('internal/cli/table.go', 272)).toContain('cmd + " [--offset N] [--wait DURATION]", cmd + " --stop [--dry-run]"')
+    expect(goLine('internal/run/files.go', 22)).toContain('heavyLock = "heavy.lock" // held by the one heavy run that works now')
+    expect(goLine('internal/cli/worker.go', 117)).toContain('r.PID, r.Status = os.Getpid(), "queued"')
+    expect(goSource('docs/features/clips.md')).toContain('trady clip create ep1 --wait 0          # start it and return at once')
+  })
+
+  it('keeps the store key from a generated passphrase, the macOS keychain or store.key, in that order (store.go lines 32, 243, 244, 267 and 274)', () => {
+    expect(goLine('internal/store/store.go', 32)).toContain('KeyFile        = "store.key"')
+    expect(goLine('internal/store/store.go', 243)).toContain('os.Getenv("TRADY_VAULT_PASS")')
+    expect(goLine('internal/store/store.go', 244)).toContain('if !GeneratedForm(p) {')
+    expect(goLine('internal/store/store.go', 267)).toContain('"key_mode": "keychain"')
+    expect(goLine('internal/store/store.go', 274)).toContain('"key_mode": "keyfile"')
+  })
+
   it('prints `brew install ffmpeg-full` on macOS for an ffmpeg without libass, as the page says (engine.go line 104)', () => {
     expect(goLine('internal/cli/engine.go', 104)).toContain('brew install ffmpeg-full')
     expect(BREW_COMMAND.split(' ').slice(0, 3).join(' ')).toBe('brew install ffmpeg-full')
     expect(goSource('README.md')).toContain('brew install whisper-cpp')
+  })
+
+  it('waits one minute for a run (runs.go line 34) and exits 7 when it is still going (out.go line 25), as the README says', () => {
+    expect(goLine('internal/cli/runs.go', 34)).toContain('defaultWait = time.Minute')
+    expect(goLine('internal/out/out.go', 25)).toMatch(new RegExp(`ExitTimeout\\s+= ${EXIT_TIMEOUT}$`))
+    expect(goSource('README.md')).toContain(`a run still going exits ${EXIT_TIMEOUT} with its ID`)
+  })
+
+  it('gives the PATH line of ffmpeg-full at captions.md line 40, and the model download beside model install', () => {
+    expect(goLine('docs/features/captions.md', 40)).toContain(FFMPEG_PATH_LINE)
+    const captions = goSource('docs/features/captions.md')
+    for (const command of MODEL_COMMANDS) expect(captions).toContain(command)
+    expect(captions).toContain('On Windows the\ndownload is `curl.exe`')
+  })
+
+  it('names the Windows whisper zip and its releases, says what Windows tests, and names no arm64 whisper build (README.md)', () => {
+    const readme = goSource('README.md')
+    const flat = readme.replace(/\s+/g, ' ')
+    expect(readme).toContain(`\`${WHISPER_WINDOWS_ZIP}\` from [whisper.cpp releases](${WHISPER_RELEASES_URL})`)
+    expect(flat).toContain('the cut with ffmpeg and the transcript with whisper-cli are tested on Linux only')
+    expect(readme).not.toMatch(/whisper-bin-arm64/)
+    expect(goSource('docs/features/captions.md')).toContain(`git clone ${WHISPER_REPO_URL}`)
+  })
+
+  it('installs yt-dlp with the commands links.md names (lines 144 and 145)', () => {
+    const lines = `${goLine('docs/features/links.md', 144)} ${goLine('docs/features/links.md', 145)}`
+    for (const command of YTDLP_COMMANDS) expect(lines).toContain(`\`${command}\``)
+  })
+
+  it('has the network test the page links, named by the privacy guide, and the help address of COMMERCIAL_LICENSE.md', () => {
+    expect(goSource(PRIVACY_TEST_FILE)).toMatch(/^package main/)
+    expect(goSource('docs/features/privacy.md')).toContain(`A test (\`${PRIVACY_TEST_FILE}\`)`)
+    expect(goSource('COMMERCIAL_LICENSE.md')).toContain(`Email **${HELP_EMAIL}**`)
   })
 })

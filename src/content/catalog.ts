@@ -19,7 +19,7 @@ export const ROWS: CatalogRow[] = [
     key: 'sources', icon: 'file', en: 'What goes in', id: 'Yang masuk',
     cells: [
       { s: 'today', icon: 'video', tone: '', en: 'A recording you already have', id: 'Rekaman yang sudah Anda punya', den: 'Any video file ffprobe can read, or several at once, such as `trady source add ./talks/*.mp4`.', did: 'File video apa pun yang terbaca ffprobe, atau beberapa sekaligus, misalnya `trady source add ./talks/*.mp4`.', src: 'plan:Works today; cli:internal/cli/table.go (source add PATH...), internal/cli/source.go (a folder is refused)' },
-      { s: 'today', icon: 'link', tone: '', en: 'A link from YouTube', id: 'Tautan dari YouTube', den: 'Turn links on and your own yt-dlp fetches that one video. For videos you own or may use.', did: 'Nyalakan tautan, lalu yt-dlp Anda mengambil video itu saja. Untuk video milik Anda atau yang boleh Anda pakai.', src: 'plan:Works today; cli:internal/link/link.go, internal/cli/source.go (source add LINK), internal/cli/config.go (links)' },
+      { s: 'today', icon: 'link', tone: '', en: 'A link from YouTube', id: 'Tautan dari YouTube', den: 'Turn links on and your own yt-dlp fetches that one video. For videos you own or may use. `--keep-info` also keeps its subtitles and a short info file.', did: 'Nyalakan tautan, lalu yt-dlp Anda mengambil video itu saja. Untuk video milik Anda atau yang boleh Anda pakai. `--keep-info` juga menyimpan subtitelnya dan file info yang ringkas.', src: 'plan:Works today; cli:internal/link/link.go, internal/link/info.go (--keep-info), internal/cli/source.go (source add LINK), internal/cli/config.go (links)' },
       { s: 'today', icon: 'link', tone: '', en: 'A link from TikTok', id: 'Tautan dari TikTok', den: 'The same for a TikTok video. For videos you own or may use.', did: 'Sama untuk video TikTok. Untuk video milik Anda atau yang boleh Anda pakai.', src: 'plan:Works today; cli:internal/link/link.go, internal/cli/source.go (source add LINK), internal/cli/config.go (links)' },
       { s: 'soon', icon: 'monitor', tone: 'sand', en: 'Streams, meetings, screen and camera', id: 'Siaran, rapat, layar, dan kamera', den: 'Recorded straight into Trady in the Mac, iPhone and iPad apps.', did: 'Direkam langsung ke Trady di aplikasi Mac, iPhone, dan iPad.', src: 'plan:Paid plan' },
     ],
@@ -48,7 +48,7 @@ export const ROWS: CatalogRow[] = [
   {
     key: 'share', icon: 'send', en: 'Where clips go', id: 'Ke mana klip pergi',
     cells: [
-      { s: 'today', icon: 'folder', tone: '', en: 'A folder you choose', id: 'Folder pilihan Anda', den: '`--to DIR`, each clip named after its moment.', did: '`--to DIR`, tiap klip dinamai sesuai momennya.', src: 'cli:internal/cli/table.go (clip create --to DIR)' },
+      { s: 'today', icon: 'folder', tone: '', en: 'A folder you choose', id: 'Folder pilihan Anda', den: '`--to DIR`, each clip named after its moment. A clip never goes over a file that is there; `--overwrite` replaces only clips Trady made.', did: '`--to DIR`, tiap klip dinamai sesuai momennya. Klip tidak pernah menimpa file yang sudah ada; `--overwrite` hanya mengganti klip buatan Trady.', src: 'cli:internal/cli/table.go (clip create --to DIR, --overwrite), internal/cli/clip.go (checkTargets, FILE_EXISTS)' },
       { s: 'soon', icon: 'send', tone: 'cocoa', en: 'Posted with Kongkow', id: 'Diunggah dengan Kongkow', den: 'Kongkow, our command line for social media, takes the clips and posts them to your channels.', did: 'Kongkow, program command line kami untuk media sosial, menerima klip lalu mengunggahnya ke kanal Anda.', src: 'plan:Comes next' },
     ],
   },
@@ -57,7 +57,7 @@ export const ROWS: CatalogRow[] = [
     cells: [
       { s: 'today', icon: 'laptop', tone: '', en: 'Your computer', id: 'Komputer Anda', den: 'One file for macOS, Linux and Windows, each on amd64 and arm64, from Homebrew, Scoop, the install script or the archives. No account.', did: 'Satu file untuk macOS, Linux, dan Windows, masing-masing untuk amd64 dan arm64, lewat Homebrew, Scoop, skrip pemasangan, atau arsip. Tanpa akun.', src: `plan:Works today; release ${LATEST_RELEASE} assets: darwin, linux and windows, each amd64 and arm64` },
       { s: 'soon', icon: 'monitor', tone: 'sand', en: 'Mac, iPhone and iPad apps', id: 'Aplikasi Mac, iPhone, dan iPad', den: 'Pick moments while you watch and drag captions into place.', did: 'Pilih momen sambil menonton dan geser caption ke tempatnya.', src: 'plan:Paid plan' },
-      { s: 'soon', icon: 'cloud', tone: 'sand', en: 'Rendering on our computers', id: 'Render di komputer kami', den: 'For a laptop too slow for a long recording. Nothing is sent unless you send it.', did: 'Untuk laptop yang terlalu lambat. Tidak ada yang terkirim kecuali Anda mengirimnya.', src: 'plan:Paid plan' },
+      { s: 'soon', icon: 'cloud', tone: 'sand', en: 'Rendering on our computers', id: 'Render di komputer kami', den: 'For a laptop too slow for a long recording. Nothing is sent unless you send it.', did: 'Untuk laptop yang terlalu lambat untuk rekaman panjang. Tidak ada yang terkirim kecuali Anda mengirimnya.', src: 'plan:Paid plan' },
     ],
   },
   {

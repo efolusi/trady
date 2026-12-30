@@ -93,13 +93,21 @@ export function Brand({ name }: { name: BrandName }) {
 }
 
 /**
- * Text with `code` and **strong** spans. A word that holds a hyphen (`AGPL-3.0`, `whisper-cli`, `Undang-Undang`) is one
- * unbreakable piece, so a line never breaks inside a word.
+ * Text with `code` and **strong** spans, and [links](https://…) to an https or mailto address. A word that holds a
+ * hyphen (`AGPL-3.0`, `whisper-cli`, `Undang-Undang`) is one unbreakable piece, so a line never breaks inside a word.
  */
 export function Text({ text }: { text: string }) {
   return (
     <>
-      {text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((part, i) => {
+      {text.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\((?:https:\/\/|mailto:)[^)\s]+\))/).map((part, i) => {
+        const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(part)
+        if (link)
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one string never reorder
+            <a key={i} href={link[2]}>
+              <Words text={link[1] ?? ''} />
+            </a>
+          )
         if (part.startsWith('`') && part.endsWith('`') && part.length > 1)
           return (
             // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one string never reorder

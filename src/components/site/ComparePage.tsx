@@ -1,7 +1,10 @@
-/** The compare page: Trady beside a web clipping service and cutting by hand, and when another way fits better. */
+/**
+ * The compare page: Trady beside a web clipping service and cutting by hand, and when another way fits better. The
+ * cards of that section carry no badge: each says in its own words what Trady does today and what is coming soon.
+ */
 import { COMPARE, type CompareCell } from '@/content/compare'
-import { dictionaries, type Locale } from '@/lib/i18n'
-import { Glyph, Pic, StatusBadge, Text } from './parts'
+import type { Locale } from '@/lib/i18n'
+import { Glyph, Pic, Text } from './parts'
 import { SiteShell } from './SiteShell'
 
 function Cell({ cell: [kind, text] }: { cell: CompareCell }) {
@@ -16,7 +19,6 @@ function Cell({ cell: [kind, text] }: { cell: CompareCell }) {
 }
 
 export function ComparePage({ locale }: { locale: Locale }) {
-  const t = dictionaries[locale]
   const c = COMPARE[locale]
   return (
     <SiteShell locale={locale} path="/compare">
@@ -89,7 +91,6 @@ export function ComparePage({ locale }: { locale: Locale }) {
                   <span className="disc disc-quiet">
                     <Glyph name={icon} />
                   </span>
-                  <StatusBadge status="soon" t={t} />
                 </span>
                 <h3>{h}</h3>
                 <p className="t-body">
