@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import { dictionaries } from '@/lib/i18n'
-
 /**
  * The skip link contract, on every frame that has a <main>.
  *
@@ -42,10 +40,12 @@ function expectTarget(html: string) {
 }
 
 describe('skip link', () => {
-  it.each(['en', 'id'] as const)(
-    'is the first focusable element of the site frame, in %s',
-    (locale) => {
-      const t = dictionaries[locale]
+  it.each([
+    ['en', 'Skip to content'],
+    ['id', 'Lewati ke konten'],
+  ] as const)(
+    'is the first focusable element of the site frame, labelled in the page language, in %s',
+    (locale, label) => {
       const html = renderToStaticMarkup(
         <SiteShell locale={locale} path="">
           <p>page</p>
@@ -53,14 +53,9 @@ describe('skip link', () => {
       )
       const first = firstFocusable(html)
       expect(first).toContain('href="#main"')
-      expect(first).toContain('skip-link')
-      expect(html).toContain(`>${t.skipToContent}</a>`)
+      expect(first).toContain('ef-skip')
+      expect(html).toContain(`>${label}</a>`)
       expectTarget(html)
     },
   )
-
-  it('is labelled in both languages', () => {
-    expect(dictionaries.en.skipToContent).toBe('Skip to content')
-    expect(dictionaries.id.skipToContent).toBe('Lewati ke konten')
-  })
 })

@@ -1,4 +1,5 @@
 import { languageCookie } from '@efolusi/meridian/lang'
+import { THEME_STORAGE_KEY, writeThemeCookie } from '@efolusi/meridian/theme'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
@@ -9,7 +10,6 @@ import { LEGAL, PARTS } from '../legal'
 import { webAnalytics as baseWebAnalyticsEn } from '../legal-base-en.js'
 import { webAnalytics as baseWebAnalyticsId } from '../legal-base-id.js'
 import { legalLinks } from '../legal-inline.js'
-import { THEME_STORAGE_KEY } from '../theme'
 
 /**
  * The terms and the privacy notice: the base text of PT Efolusi Dunia Teknologi, copied unchanged,
@@ -179,10 +179,10 @@ describe.each(LOCALES)("Trady's part (%s)", (lang) => {
     expect(privacy).toContain(STORE_CIPHER)
   })
 
-  it('gives the name and the period of the language cookie that src/middleware.ts sets', () => {
-    const middleware = readFileSync('src/middleware.ts', 'utf8')
-    expect(middleware).toContain("from '@efolusi/meridian/lang'")
-    expect(middleware).toContain('languageCookie(current)')
+  it('gives the name and the period of the language cookie that src/lib/language.ts sets', () => {
+    const language = readFileSync('src/lib/language.ts', 'utf8')
+    expect(language).toContain("from '@efolusi/meridian/lang'")
+    expect(language).toContain('page.cookie = languageCookie(lang)')
     // Meridian's cookie: named lang, kept one year.
     const cookie = languageCookie('en')
     expect(cookie).toMatch(/^lang=en;/)
@@ -192,8 +192,14 @@ describe.each(LOCALES)("Trady's part (%s)", (lang) => {
     expect(privacy).toContain(lang === 'en' ? 'one year' : 'satu tahun')
   })
 
-  it('gives the storage key the theme switch uses', () => {
-    expect(partText(lang, 'privacy')).toContain(`\`${THEME_STORAGE_KEY}\``)
+  it("gives the storage key and the cookie of the header's theme button, and how long the cookie lasts", () => {
+    const page = { cookie: '', location: { hostname: 'trady.efolusi.com', protocol: 'https:' } }
+    writeThemeCookie('dark', page as unknown as Document)
+    expect(page.cookie).toMatch(/^efolusi_theme=dark; Domain=\.efolusi\.com;.* Max-Age=31536000;/)
+    const privacy = partText(lang, 'privacy')
+    expect(privacy).toContain(`\`${THEME_STORAGE_KEY}\``)
+    expect(privacy).toContain(lang === 'en' ? 'a cookie named `efolusi_theme` on efolusi.com' : 'cookie bernama `efolusi_theme` pada efolusi.com')
+    expect(privacy).toContain(lang === 'en' ? 'The `efolusi_theme` cookie: one year.' : 'Cookie `efolusi_theme`: satu tahun.')
   })
 
   it("names Cloudflare Web Analytics with the base text's own paragraph, and the config comment agrees", () => {

@@ -20,6 +20,14 @@ export function chromePath(): string | undefined {
   return path && existsSync(path) ? path : undefined
 }
 
+/** The keys the tests press, as a keyboard sends them: without its text a key does not press a focused button. */
+const KEYS = {
+  Tab: { code: 'Tab', windowsVirtualKeyCode: 9 },
+  Escape: { code: 'Escape', windowsVirtualKeyCode: 27 },
+  Enter: { code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' },
+  ' ': { code: 'Space', windowsVirtualKeyCode: 32, text: ' ' },
+} as const
+
 type Message = { id?: number; method?: string; params?: Record<string, unknown>; sessionId?: string; result?: unknown; error?: { message: string } }
 
 export class Tab {
@@ -62,6 +70,30 @@ export class Tab {
     const at = `matchMedia('(min-width:${width}px) and (max-width:${width}px)').matches && innerWidth === ${width}`
     for (let i = 0; i < 100 && !(await this.ev<boolean>(at)); i++) await new Promise((r) => setTimeout(r, 20))
     if (!(await this.ev<boolean>(at))) throw new Error(`the page never saw the width ${width}px`)
+    await this.frames()
+  }
+  /** Presses and releases a key, on the focused element. */
+  async press(key: keyof typeof KEYS, { shift = false } = {}) {
+    const { code, windowsVirtualKeyCode, ...text } = KEYS[key]
+    const event = { key, code, windowsVirtualKeyCode, modifiers: shift ? 8 : 0 }
+    await this.send('Input.dispatchKeyEvent', { type: 'keyDown', ...event, ...text })
+    await this.send('Input.dispatchKeyEvent', { type: 'keyUp', ...event })
+    await this.frames()
+  }
+  /** Moves the pointer to a viewport point, or to the middle of the first element `target` selects. */
+  async hover(target: string | readonly [number, number]): Promise<readonly [number, number]> {
+    const at =
+      typeof target === 'string'
+        ? await this.ev<[number, number]>(`(() => { const r = document.querySelector(${JSON.stringify(target)}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] })()`)
+        : target
+    await this.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at[0], y: at[1] })
+    await this.frames()
+    return at
+  }
+  /** Presses and releases the left button there. */
+  async click(target: string | readonly [number, number]) {
+    const [x, y] = await this.hover(target)
+    for (const type of ['mousePressed', 'mouseReleased']) await this.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
     await this.frames()
   }
   /** Resolves after the page has drawn two more frames. */
@@ -108,7 +140,9 @@ export class Chrome {
 
   static async start(path: string): Promise<Chrome> {
     const profile = mkdtempSync(join(tmpdir(), 'trady-site-browser-'))
-    const args = ['--headless=new', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio']
+    const args = ['--headless=new', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio',
+      // A mouse that hovers, also on a machine with none (a CI runner), so (hover:hover) rules hold.
+      '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4']
     // A Linux CI runner may not allow Chrome's sandbox; the page it opens is one this test wrote.
     if (process.platform === 'linux') args.push('--no-sandbox')
     const child = spawn(path, [...args, 'about:blank'], { stdio: 'ignore' })
@@ -140,12 +174,28 @@ export class Chrome {
     })
   }
 
-  /** Opens `url` and waits for its load (stylesheets included) and its fonts. */
-  async open(url: string): Promise<Tab> {
+  /**
+   * Opens `url` and waits for its load (stylesheets included) and its fonts. With `answer`, every request of the tab
+   * gets the file it returns, or fails: a page can stand at an https address with no server.
+   */
+  async open(url: string, answer?: (url: string) => { type: string; body: string } | undefined): Promise<Tab> {
     const { targetId } = await this.send<{ targetId: string }>('Target.createTarget', { url: 'about:blank' })
     const { sessionId } = await this.send<{ sessionId: string }>('Target.attachToTarget', { targetId, flatten: true })
     const tab = new Tab(this, sessionId, targetId)
     await tab.send('Page.enable')
+    if (answer) {
+      this.listeners.add((m) => {
+        if (m.sessionId !== sessionId || m.method !== 'Fetch.requestPaused') return
+        const { requestId, request } = m.params as { requestId: string; request: { url: string } }
+        const file = answer(request.url)
+        const sent = file
+          ? tab.send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: file.type }], body: Buffer.from(file.body).toString('base64') })
+          : tab.send('Fetch.failRequest', { requestId, errorReason: 'Failed' })
+        // A request the page dropped meanwhile has nothing left to answer.
+        sent.catch(() => {})
+      })
+      await tab.send('Fetch.enable')
+    }
     const loaded = new Promise<void>((resolve) => {
       const f = (m: Message) => {
         if (m.sessionId === sessionId && m.method === 'Page.loadEventFired') {

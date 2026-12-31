@@ -50,7 +50,7 @@ describe.each(LOCALES)('every page in %s', (locale) => {
     const markup = await html(path, locale)
     expect(markup.match(/<h1[\s>]/g)).toHaveLength(1)
     const first = /<(a\s[^>]*href=|button[\s>]|input[\s>]|select[\s>]|textarea[\s>]|[a-z]+\s[^>]*tabindex="(?!-)[^"]*")[^>]*>/i.exec(markup)?.[0] ?? ''
-    expect(first).toContain('class="skip-link"')
+    expect(first).toContain('class="ef-skip ')
     expect(first).toContain('href="#main"')
   })
 
@@ -78,8 +78,8 @@ describe('the stylesheets, for a page without JavaScript', () => {
     // .m-enter and .js come from the head script; the pending Reveal, and a counter's data-done (its final number
     // shows in place of the live one), from Meridian and SiteScript.
     // Allowed otherwise: text kept for a screen reader only, the counter's final value (its live twin shows the
-    // same number), a closed phone menu and the sun glyph of the theme switch.
-    const allowed = /^(\.m-enter|html\.js|\.js |\[data-reveal="pending"\]|\.ef-counter\[data-done\] |\.visually-hidden|\.skip-link|\.ef-counter__final|\.theme-btn \.i-sun|\.copy \.i-done|\.player-play \.i-pause|\.player:has|\.karaoke span::after|\.copy\.done|\.state)/
+    // same number).
+    const allowed = /^(\.m-enter|html\.js|\.js |\[data-reveal="pending"\]|\.ef-counter\[data-done\] |\.visually-hidden|\.ef-counter__final|\.copy \.i-done|\.player-play \.i-pause|\.player:has|\.karaoke span::after|\.copy\.done|\.state)/
     const hiding = [...css.matchAll(/([^{}@]+)\{([^{}]*)\}/g)]
       .filter(([, , body]) => /(^|;)\s*(opacity:0(;|$)|visibility:hidden)/.test(body ?? ''))
       .flatMap(([, selectors]) => (selectors ?? '').split(',').map((s) => s.trim()))
