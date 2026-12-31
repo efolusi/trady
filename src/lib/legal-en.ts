@@ -9,8 +9,8 @@
  * exports (internal/cli), no network code (docs/features/privacy.md and its test). One fact is from main
  * only: when ffmpeg has no libass, Trady saves the captions as a plain .srt beside the clip
  * (internal/media/probe.go). Each fact about the
- * site is from its own code: src/middleware.ts (the `lang` cookie and the country), src/lib/theme.ts
- * (the storage key), next.config.ts (fonts, pictures and scripts from the site itself, and the Web Analytics
+ * site is from its own code: src/lib/language.ts (the `lang` cookie), src/middleware.ts (the country), Meridian's theme
+ * button (the `efolusi-theme` storage key and the `efolusi_theme` cookie), next.config.ts (fonts, pictures and scripts from the site itself, and the Web Analytics
  * beacon that Cloudflare adds, as its comment records) and wrangler.jsonc (served by Cloudflare, with
  * observability off, so the site keeps no request log of its own). A part names
  * nothing that is not built.
@@ -20,7 +20,6 @@ import { LICENSE_NAME, STORE_CIPHER } from './cli-facts'
 import type { LegalDocument, LegalPart } from './legal'
 import { privacy as basePrivacy, terms as baseTerms, webAnalytics } from './legal-base-en.js'
 import { composeLegal } from './legal-compose.js'
-import { THEME_STORAGE_KEY } from './theme'
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }
 
@@ -66,7 +65,7 @@ export const termsPart: LegalPart = {
 
 export const privacyPart: LegalPart = {
   links: LINKS,
-  updated: '2026-12-27',
+  updated: '2026-12-31',
   meta: {
     title: 'Privacy notice',
     description:
@@ -97,13 +96,13 @@ export const privacyPart: LegalPart = {
           ul: [
             '**Requests and security:** Cloudflare, our service provider, delivers the site (see [Who we share data with](#sharing)). It processes each request, with data such as your IP address and browser, to deliver and protect the site. The site keeps no request log of its own. When a page fails to load, your browser can send Cloudflare a short report of the failure. Legal basis: legitimate interests, to run and protect the site.',
             webAnalytics,
-            '**Language:** when you open trady.efolusi.com with no language in the address, the site picks English or Indonesian from the country that Cloudflare finds for your IP address. The site itself does not store that country. When you open a page in one language, a cookie named `lang` remembers that language for one year. Legal basis: legitimate interests, to show the site in your language.',
-            `**Theme:** the page follows the setting of your device until you press the theme switch at the top of the page; then your browser keeps the choice in its own storage, under \`${THEME_STORAGE_KEY}\`. The choice stays in your browser and is not sent to us.`,
+            '**Language:** when you open a page, a cookie named `lang` remembers its language for one year. When you open the address trady.efolusi.com alone, the site picks English or Indonesian from that cookie, then from the language of your browser, then from the country that Cloudflare finds for your IP address. The site itself does not store that country. Legal basis: legitimate interests, to show the site in your language.',
+            '**Theme:** the page follows the setting of your device until you press the theme switch here or on another Efolusi site; then your browser keeps the choice in its storage for the site where you pressed it, under `efolusi-theme`, and in a cookie named `efolusi_theme` on efolusi.com, so the other Efolusi sites open in the same theme. The cookie holds only `light` or `dark`. Legal basis: legitimate interests, to show the site in the look you chose.',
           ],
         },
         'The pages load their fonts, pictures and scripts from trady.efolusi.com itself, apart from the Web Analytics script, which comes from Cloudflare. The site has no form and no sign-in, so it collects nothing you type. A link to GitHub takes you to GitHub, which handles your visit under its own privacy policy.',
         'How long:',
-        { ul: ['The `lang` cookie: one year.', 'The theme choice: until you clear the storage of your browser.'] },
+        { ul: ['The `lang` cookie: one year.', 'The `efolusi_theme` cookie: one year.', 'The theme choice in the storage of your browser: until you clear it.'] },
         'Service provider for trady.efolusi.com: Cloudflare (delivery, protection and visit statistics).',
       ],
     },

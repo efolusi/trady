@@ -54,7 +54,7 @@ export const viewport: Viewport = {
 
 /**
  * The metadata of one page: its own title, description, canonical address, the
- * other language as an alternate, and its own Open Graph and Twitter card in the
+ * other language and the root (x-default, which picks a language) as alternates, and its own Open Graph and Twitter card in the
  * language of the page.
  *
  * `path` is the part after the language, `''` for the landing page.
@@ -85,7 +85,7 @@ export function pageMetadata({
     description,
     alternates: {
       canonical: url,
-      languages: { en: `/en${path}`, id: `/id${path}`, 'x-default': `/en${path}` },
+      languages: { en: `/en${path}`, id: `/id${path}`, 'x-default': '/' },
     },
     openGraph: {
       siteName: SITE_NAME,

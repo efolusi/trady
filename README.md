@@ -10,20 +10,24 @@ and the paid plan (the apps and rendering on our computers) labelled "Coming soo
 "Available now" or "Coming soon", and nothing coming soon is written as a present fact. No visitor-facing text says
 sample, example, placeholder or planned, and none names a price (`src/__tests__/visitor-words.test.tsx`). There is no
 sign-in. The pricing page shows the free command line and the paid plan as "Coming soon", with no price, and a plan matrix
-(Meridian's `FeatureMatrix`, one plan at a time on a phone) of every catalog cell in each plan; `/` and
-`/pricing` go to the page of the visitor's language. The terms and privacy pages are the base text that every Efolusi
+(Meridian's `FeatureMatrix`, one plan at a time on a phone) of every catalog cell in each plan; `/` goes to
+the home page in the visitor's language. The terms and privacy pages are the base text that every Efolusi
 product shares, with Trady's own part placed in it.
 
-The look is the approved round-2 design (2026-12-23), built with the parts and tokens of Meridian 2.19.0. Nothing moves
+The look is the approved round-2 design (2026-12-23), built with the parts and tokens of Meridian 2.22.2. Nothing moves
 for more than 5 seconds by itself and no button starts or pauses motion: the caption line and the pictures play once
 and again when pointed at or scrolled back to, and reduced motion shows the finished frame.
 
 - `src/app/en`, `src/app/id`: one root layout and one set of pages for each language, so `<html lang>` is fixed by the
-  folder and every page is prerendered. `/` and `/pricing` have no page: `src/middleware.ts` sends them to the page of
-  the visitor's language.
-- `src/components/site`: the frame every page shares (`SiteShell`: header, footer, the logo with and without box), one
-  component per page, the small parts they draw with (`parts.tsx`), and `SiteScript`, the one client part, which wires
-  up the menu, the theme switch, copy, the clip's play button and the motion.
+  folder and every page is prerendered. `/` has no page: `src/middleware.ts` sends it to
+  the visitor's language (the `lang` cookie, the browser, the country, then English) with a 307. An old address
+  without a language, such as `/pricing`, moved for good to its English page (308). No answer sets a cookie: the
+  page's own script remembers the language it is read in (`src/lib/language.ts`).
+- `src/components/site`: the frame every page shares (`SiteShell`: the header, which is Meridian's
+  `SiteHeader` with the site's words and addresses, the footer, the logo with and without box), one
+  component per page, the small parts they draw with (`parts.tsx`), and `SiteScript`, the site's own client part,
+  which wires up copy, the clip's play button and the motion, and remembers the language. The header brings its menu and
+  its theme button, whose choice every Efolusi site shares (`efolusi-theme`, and the `efolusi_theme` cookie).
 - `src/app/styles`: the design's stylesheets (`base.css`, `home.css`), `design-parts.css` (the design's values for the
   Meridian parts, whose own stylesheets come from `@efolusi/meridian`, and the rules Meridian lacks) and `site.css`, which holds
   what the build adds on top of the design, each rule with its reason.

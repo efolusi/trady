@@ -7,7 +7,7 @@ import type { NextConfig } from 'next'
  * Every page is prerendered, so there is no request to mint a nonce for. Next writes its page data
  * into the page as inline scripts (`self.__next_f.push(...)`), and those, with the theme switch's
  * first-paint script, need `'unsafe-inline'` in `script-src`. What that costs is bounded: the site
- * has no sign-in, no cookie but the language choice, no request that talks to an API and no input
+ * has no sign-in, no cookie but the language and theme choices, no request that talks to an API and no input
  * that is written back into a page, so an injected script would have nothing to read and nowhere
  * to send it. `script-src-attr 'none'` still refuses an inline event-handler attribute, which the
  * pages never use (React attaches its handlers with addEventListener).
