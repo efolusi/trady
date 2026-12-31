@@ -14,9 +14,11 @@ import { ShownPage } from './shown-page'
  */
 const ROOT = process.cwd()
 
-/** The stylesheets RootDocument imports, in its order, read from its own import lines so the two cannot drift. */
-const SHEETS = [...readFileSync(join(ROOT, 'src/components/RootDocument.tsx'), 'utf8').matchAll(/^import '([^']+\.css)'$/gm)].map(([, spec = '']) =>
-  spec.startsWith('@/') ? join(ROOT, 'src', spec.slice(2)) : join(ROOT, 'node_modules', spec),
+/** The stylesheets of the root layout, then the pricing page's own, read from their import lines so the two cannot drift. */
+const SHEETS = ['src/components/RootDocument.tsx', 'src/components/site/PricingPage.tsx'].flatMap((file) =>
+  [...readFileSync(join(ROOT, file), 'utf8').matchAll(/^import '([^']+\.css)'$/gm)].map(([, spec = '']) =>
+    spec.startsWith('@/') ? join(ROOT, 'src', spec.slice(2)) : join(ROOT, 'node_modules', spec),
+  ),
 )
 
 const CLIENT = `
@@ -38,6 +40,8 @@ export async function clientScript(): Promise<string> {
     write: false,
     format: 'iife',
     platform: 'browser',
+    // The page links its stylesheets itself.
+    loader: { '.css': 'empty' },
     jsx: 'automatic',
     tsconfigRaw: {},
     define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}' },
