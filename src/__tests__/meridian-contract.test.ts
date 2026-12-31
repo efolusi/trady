@@ -32,12 +32,9 @@ function definedIn(css: string): Set<string> {
 const siteCss = cssFiles(join(ROOT, 'src'))
   .map((path) => readFileSync(path, 'utf8'))
   .join('\n')
-const meridianCss = [
-  ...readdirSync(MERIDIAN)
-    .filter((name) => name.endsWith('.css'))
-    .map((name) => join(MERIDIAN, name)),
-  ...cssFiles(join(MERIDIAN, 'tokens')),
-]
+// Meridian's token files alone: components.css also defines properties, but only on the component that reads them,
+// so the site's own markup would find them empty.
+const meridianTokens = cssFiles(join(MERIDIAN, 'tokens'))
   .map((path) => readFileSync(path, 'utf8'))
   .join('\n')
 const colors = readFileSync(join(MERIDIAN, 'tokens/colors.css'), 'utf8')
@@ -75,8 +72,8 @@ function contrast(a: string, b: string): number {
 }
 
 describe('the tokens the site reads', () => {
-  it('are each defined by the site or by the installed Meridian', () => {
-    const defined = new Set([...definedIn(siteCss), ...definedIn(meridianCss)])
+  it('are each defined by the site or by the token files of the installed Meridian', () => {
+    const defined = new Set([...definedIn(siteCss), ...definedIn(meridianTokens)])
     const read = new Set([...siteCss.matchAll(/var\((--[a-zA-Z0-9-]+)/g)].map((m) => m[1] as string))
     expect([...read].filter((name) => !defined.has(name)).sort()).toEqual([])
   })

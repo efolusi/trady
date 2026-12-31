@@ -54,7 +54,7 @@ export function pageHtml({ locale, path, theme, script }: { locale: Locale; path
   const links = SHEETS.map((f) => `<link rel="stylesheet" href="${pathToFileURL(f).href}">`).join('')
   const markup = renderToString(<ShownPage locale={locale} path={path} />)
   // class="js": the head script's mark, without which the controls that need a script are hidden.
-  return `<!doctype html><html lang="${locale}" class="js" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${links}</head><body><div id="app" data-locale="${locale}" data-path="${path}">${markup}</div><script src="${script}"></script></body></html>`
+  return `<!doctype html><html lang="${locale}" class="js" data-theme="${theme}" data-shape="pill"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${links}</head><body><div id="app" data-locale="${locale}" data-path="${path}">${markup}</div><script src="${script}"></script></body></html>`
 }
 
 /** Waits until React has taken the page over. */
