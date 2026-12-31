@@ -407,6 +407,8 @@ describe('the docs page, held to the command line', () => {
       expect(DOWNLOAD[lang].mac).toContain(`\`${UNQUARANTINE_COMMAND}\``)
       expect(links(DOWNLOAD[lang].mac)).toEqual([`${DOCS_INSTALL_URL}#macos-or-linux-by-hand`])
       expect(links(DOWNLOAD[lang].checkLede)).toEqual([`${DOCS_INSTALL_URL}#uninstall`])
+      // Deleting the home folder deletes the clips in it too; the page says so.
+      expect(DOWNLOAD[lang].checkLede).toContain('`~/.trady/exports`')
     }
   })
 
