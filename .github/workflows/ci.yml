@@ -54,7 +54,8 @@ jobs:
       - name: Browser checks
         timeout-minutes: 8
         run: pnpm test:browser
-      # For the reader of the pull request; nothing compares them. accessibility.txt lists every axe finding.
+      # For the reader of the pull request; nothing compares them. accessibility.txt lists every axe finding and
+      # what axe could not decide.
       - name: Keep the pictures
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

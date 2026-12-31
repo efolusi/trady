@@ -81,7 +81,8 @@ dark, at 390 and 1280 px, with reduced motion. axe fails a page on a serious or 
 keyboard walk presses Tab through the header and the phone menu: every control is reached, stands whole on the screen
 and shows a focus ring, and Escape closes the menu and gives the focus back. CI runs them on every pull request and
 keeps `browser-results/` with the run: a picture of every page and of every stop of the walk, for the person who reads
-the change (nothing compares them), and `accessibility.txt` with every axe finding, the minor ones too.
+the change (nothing compares them), of the header and its open menu at 390, 1080, 1081 and 1440 px, and `accessibility.txt` with
+every axe finding, the minor ones too, and what axe could not decide.
 
 ## Deploy
 

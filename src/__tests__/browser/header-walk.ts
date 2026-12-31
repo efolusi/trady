@@ -1,4 +1,4 @@
-import type { ElementHandle, Page } from 'playwright-core'
+import type { ElementHandle, JSHandle, Page } from 'playwright-core'
 
 /**
  * A keyboard walk that knows no class, no order and no wording of the header: the controls to reach are the links and
@@ -18,12 +18,17 @@ export function bannerControls(page: Page): Promise<Control[]> {
   return banner.getByRole('link').or(banner.getByRole('button')).filter({ visible: true }).elementHandles() as Promise<Control[]>
 }
 
-const shadows = (page: Page, controls: Control[]) =>
-  page.evaluate((els) => els.map((el) => getComputedStyle(el).boxShadow), controls)
+/**
+ * The shadow of every link and button without focus. Taken once, before the first press: a skip link has a shadow at
+ * all times, and a menu that opens may have moved the focus into itself already.
+ */
+export type Rest = JSHandle<Map<Element, string>>
+export const shadowsAtRest = (page: Page): Promise<Rest> =>
+  page.evaluateHandle(() => new Map<Element, string>([...document.querySelectorAll('a[href], button')].map((el) => [el, getComputedStyle(el).boxShadow])))
 
-/** What is wrong with the focused element as a stop; `restShadow` is its shadow without focus, when it is known. */
-function readStop(page: Page, restShadow: string | undefined): Promise<Stop> {
-  return page.evaluate((rest) => {
+/** What is wrong with the focused element as a stop. */
+function readStop(page: Page, shadowsBefore: Rest): Promise<Stop> {
+  return page.evaluate((before) => {
     const el = document.activeElement as HTMLElement | null
     if (!el || el === document.body) return { name: '(nothing)', problems: ['focus is on no control'] }
     const name = el.getAttribute('aria-label') ?? el.innerText.trim()
@@ -36,10 +41,10 @@ function readStop(page: Page, restShadow: string | undefined): Promise<Stop> {
     // A ring is an outline, or a shadow that is not there without focus.
     const style = getComputedStyle(el)
     const outline = style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) >= 1 && !/(, 0\)|\/ 0\)|^transparent)$/.test(style.outlineColor)
-    const shadow = style.boxShadow !== 'none' && style.boxShadow !== (rest ?? 'none')
+    const shadow = style.boxShadow !== 'none' && style.boxShadow !== (before.get(el) ?? 'none')
     if (!el.matches(':focus-visible') || !(outline || shadow)) problems.push('it shows no focus ring')
     return { name, problems }
-  }, restShadow)
+  }, shadowsBefore)
 }
 
 /**
@@ -49,19 +54,18 @@ function readStop(page: Page, restShadow: string | undefined): Promise<Stop> {
  * back as a stop with that problem. The walk ends at the last control and not after it, because leaving an open menu
  * may close it.
  */
-export async function walkBanner(page: Page, onStop: (index: number) => Promise<void> = async () => {}, known: Control[] = []): Promise<Stop[]> {
+export async function walkBanner(page: Page, rest: Rest, onStop: (index: number) => Promise<void> = async () => {}, known: Control[] = []): Promise<Stop[]> {
   const controls = await bannerControls(page)
-  const rest = await shadows(page, controls)
   const isKnown = await page.evaluate(({ els, seen }) => els.map((el) => seen.includes(el)), { els: controls, seen: known })
   const left = new Set([...controls.keys()].filter((at) => !isKnown[at]))
   const stops: Stop[] = []
   const focused = () => page.evaluate((els) => els.findIndex((el) => el === document.activeElement), controls)
   const record = async (at: number) => {
     // Read again for half a second: a ring or a skip link may take a moment to arrive.
-    let stop = await readStop(page, rest[at])
+    let stop = await readStop(page, rest)
     for (let i = 0; i < 10 && stop.problems.length > 0; i++) {
       await page.waitForTimeout(50)
-      stop = await readStop(page, rest[at])
+      stop = await readStop(page, rest)
     }
     await onStop(stops.length)
     stops.push(stop)
