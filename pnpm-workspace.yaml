@@ -6,13 +6,21 @@ allowBuilds:
 minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
   - '@efolusi/meridian@2.22.2'
-  # minimatch 11.0.25 (2026-12-25) is younger than 14 days and taken early on purpose, with the two releases it
+  # minimatch 11.0.26 (2026-12-25) is younger than 14 days and taken early on purpose, with the two releases it
   # needs (2026-12-25 and 2026-12-17). Remove these three once 14 days have passed.
-  - minimatch@11.0.25
+  - minimatch@11.0.26
   - '@isaacs/nonrecursive-glob-match@1.1.13'
   - brace-expansion@5.1.6
+  # Build tools only: ws 8.23.4 (2026-12-18), glob 15.0.14 (2026-12-25) and the path-scurry 4.1.5 (2026-12-22) it needs.
+  # Remove ws on 2027-01-02, path-scurry on 2027-01-06 and glob on 2027-01-09.
+  - ws@8.23.4
+  - glob@15.0.14
+  - path-scurry@4.1.5
 overrides:
   # next pins postcss 8.4.31 exactly on the 15 line; raise it to the 8.5 copy the build already uses.
   next>postcss: 8.5.33
   # @node-minify/terser 10.x (held by @opennextjs/aws ^10.5.0) pins terser 5.46.0 exactly.
   '@node-minify/terser>terser': 5.51.4
+  # miniflare and @opennextjs/cloudflare pin older releases exactly; both are build tools.
+  miniflare>ws: 8.23.4
+  '@opennextjs/cloudflare>glob': 15.0.14
