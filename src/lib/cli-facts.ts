@@ -13,13 +13,13 @@
  */
 
 /** The commit of the command line the page was checked against. */
-export const CHECKED_COMMIT = '1afc326'
+export const CHECKED_COMMIT = 'c0a786e'
 
 /** The newest release: its tag is on CHECKED_COMMIT, so the page describes the released code. */
-export const LATEST_RELEASE = 'v1.8.0'
+export const LATEST_RELEASE = 'v1.9.0'
 
-/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.8.0 - 2026-12-30`). */
-export const LATEST_RELEASE_DATE = '2026-12-30'
+/** The day of that release, from its heading in the command line's CHANGELOG.md (`## v1.9.0 - 2027-01-01`). */
+export const LATEST_RELEASE_DATE = '2027-01-01'
 
 /** The release day as a sentence says it, in English or Indonesian: 26 December 2026, 26 Desember 2026. */
 export function releaseDay(locale: 'en' | 'id'): string {
@@ -33,6 +33,8 @@ export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
 export const COMMERCIAL_LICENSE_URL = `${REPO_URL}/blob/main/COMMERCIAL_LICENSE.md`
 export const DOCS_CAPTIONS_URL = `${REPO_URL}/blob/main/docs/features/captions.md`
 export const DOCS_INSTALL_URL = `${REPO_URL}/blob/main/docs/features/install.md`
+/** The macOS build is not notarized: this takes the mark a browser puts on a download off the file (docs/features/install.md). */
+export const UNQUARANTINE_COMMAND = 'xattr -d com.apple.quarantine trady'
 /** Where a person asks for help: the issues of the command line, and the address COMMERCIAL_LICENSE.md gives. */
 export const ISSUES_URL = `${REPO_URL}/issues`
 export const HELP_EMAIL = 'hi@efolusi.com'
@@ -42,7 +44,7 @@ export const PRIVACY_TEST_URL = `${REPO_URL}/blob/${LATEST_RELEASE}/${PRIVACY_TE
 export const LICENSE_NAME = 'AGPL-3.0'
 
 /**
- * A command that starts a run waits this long for it (internal/cli/runs.go:34, `defaultWait = time.Minute`); a run
+ * A command that starts a run waits this long for it (internal/cli/runs.go:35, `defaultWait = time.Minute`); a run
  * still going then ends the command with this exit code and its run ID (internal/out/out.go:25, `ExitTimeout = 7`).
  */
 export const RUN_WAIT_MINUTES = 1
@@ -78,9 +80,9 @@ export function momentCount(durationSeconds: number): number {
 
 /**
  * With no transcript the moments are evenly spaced placeholders, with no score, of this length
- * (internal/media/probe.go:443, `const clipLen = 45.0`). With no ffprobe the
- * recording's length is unknown (probe.go:52), which the placeholders read as
- * 60 seconds (probe.go:440), so there is one moment.
+ * (internal/media/probe.go:476, `const clipLen = 45.0`). With no ffprobe the
+ * recording's length is unknown (probe.go:76), which the placeholders read as
+ * 60 seconds (probe.go:473), so there is one moment.
  */
 export const FALLBACK_CLIP_SECONDS = 45
 
@@ -98,7 +100,7 @@ export const MODEL_BYTES = 147951465
 export const MODEL_SIZE_MB = Math.round(MODEL_BYTES / 1_000_000)
 export const LARGER_MODELS = ['ggml-small.bin', 'ggml-medium.bin'] as const
 
-/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:509 and 510). */
+/** A clip file is named after this many characters of its moment's id (internal/cli/moment.go:516 and 517). */
 export const CLIP_NAME_CHARS = 8
 
 /** The size of a vertical clip, `--frame crop` or `blur` (internal/media/frame.go:22 and 23). */
@@ -117,20 +119,20 @@ export const SIGNAL_NAMES = ['words', 'loudness', 'chat', 'scene'] as const
 /** The built-in caption styles (internal/media/styles/*.json); the first is the default of `--style`. */
 export const CAPTION_STYLES = ['highlight', 'karaoke', 'boxed', 'lower-third', 'minimal'] as const
 
-/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:257). */
+/** The command that serves Trady's commands as MCP tools on stdin and stdout (internal/cli/table.go:270). */
 export const MCP_COMMAND = 'trady agent mcp start'
 
-/** internal/cli/doctor.go:260, what `trady doctor` prints on its network line while links are off (doctor.go:97). */
+/** internal/cli/doctor.go:263, what `trady doctor` prints on its network line while links are off (doctor.go:97). */
 export const NETWORK_LINE =
   'network: none: Trady has no network code and links are off; ffmpeg, ffprobe and whisper-cli run on local files'
 
 /** The command a person types to turn links on (internal/cli/table.go, `config set`); links are off until then. */
 export const LINKS_ON_COMMAND = 'trady config set links on'
 
-/** internal/cli/route.go:246, the cipher of the store, as `trady --help` names it. */
+/** internal/cli/route.go:352, the cipher of the store, as `trady --help` names it. */
 export const STORE_CIPHER = 'AES-256-GCM'
 
-/** The variable that tells trady an agent runs it (internal/out/out.go:214). */
+/** The variable that tells trady an agent runs it (internal/out/out.go:240). */
 export const AGENT_ENV = 'TRADY_AGENT=1'
 
 /** README.md of the command line, "Install". */
@@ -145,10 +147,10 @@ export const MODEL_COMMANDS = [
 
 /**
  * Homebrew's `ffmpeg` has no libass, so its clips get an .srt beside them; `ffmpeg-full` has it
- * (internal/cli/engine.go:104, the command `trady doctor` prints on macOS). The demo run used it.
+ * (internal/cli/engine.go:103, the command `trady engine install ffmpeg` prints on macOS). The demo run used it.
  */
 export const BREW_COMMAND = 'brew install ffmpeg-full whisper-cpp'
-/** docs/features/captions.md, line 40: ffmpeg-full is keg-only, so its folder goes first on PATH. */
+/** docs/features/captions.md, line 29: ffmpeg-full is keg-only, so its folder goes first on PATH. */
 export const FFMPEG_PATH_LINE = 'export PATH="$(brew --prefix ffmpeg-full)/bin:$PATH"'
 
 /** README.md of the command line, "Install": the other ways to get the same release. */

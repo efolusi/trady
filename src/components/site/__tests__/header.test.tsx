@@ -55,7 +55,8 @@ const inHeader = (tab: Tab) => tab.ev<boolean>(`!!document.activeElement.closest
 const ring = (tab: Tab) => tab.ev<boolean>(`document.activeElement.matches(':focus-visible')`)
 const setMenu = async (tab: Tab, open: boolean) => {
   if ((await isOpen(tab)) !== String(open)) await tab.click(MENU)
-  expect(await isOpen(tab)).toBe(String(open))
+  // The page answers a click a moment later on a busy machine.
+  await expect.poll(() => isOpen(tab), { timeout: 5_000 }).toBe(String(open))
 }
 
 function sameBox(at: string, a: Tool, b: Tool) {

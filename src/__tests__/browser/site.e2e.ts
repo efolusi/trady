@@ -134,6 +134,22 @@ describe('every page', () => {
     })
   })
 
+  it.each(LOCALES.flatMap((locale) => [390, 768, 1024, 1280].map((width) => ({ locale, width }))))(
+    '$locale home at $width px: a product name stays on one line',
+    async ({ locale, width }) => {
+      await on(pageHref(locale, ''), width, 'light', async (page) => {
+        const lines = await page.evaluate(() =>
+          [...document.querySelectorAll('.share-sec .ef-postcard__label')].map((label) => {
+            const text = document.createRange()
+            text.selectNodeContents(label)
+            return `${label.textContent}: ${new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size}`
+          }),
+        )
+        expect(lines).toEqual(['Trady: 1', 'Kongkow: 1'])
+      })
+    },
+  )
+
   it('a button without a name is a finding, so the check above can fail', async () => {
     await on('/en', DESKTOP, 'light', async (page) => {
       await page.evaluate(() => document.querySelector('main')?.append(document.createElement('button')))
@@ -250,7 +266,7 @@ describe('a command wider than its box', () => {
         const scrolls = await box.evaluate((el) => el.scrollWidth > el.clientWidth)
         expect(await box.getAttribute('tabindex')).toBe(scrolls ? '0' : null)
         if (!scrolls) continue
-        expect(await box.getAttribute('aria-label')).toBe(dictionaries[locale].copy.command)
+        expect(await box.getAttribute('aria-label')).toBe(`${dictionaries[locale].copy.command}: ${await box.textContent()}`)
         // Back from the copy button behind it, so the focus comes by keyboard.
         await box.locator('xpath=following-sibling::button').focus()
         await page.keyboard.press('Shift+Tab')

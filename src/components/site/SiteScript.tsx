@@ -48,13 +48,13 @@ export function SiteScript({ command, copy, copied, failed }: { command: string;
       })
     }
 
-    // A command wider than its box scrolls sideways: only while it does, the box takes the focus, with a name, so the
-    // arrow keys can scroll it. Read again when a box changes its width and once the fonts are in.
+    // A command wider than its box scrolls sideways: only while it does, the box takes the focus, with the command
+    // in its name, so the arrow keys can scroll it. Read again when a box changes its width and once the fonts are in.
     const boxes = [...document.querySelectorAll<HTMLElement>('.cmd code')]
     const fit = () => {
       for (const box of boxes) {
         const scrolls = box.scrollWidth > box.clientWidth
-        for (const [name, value] of [['tabindex', '0'], ['role', 'group'], ['aria-label', command]] as const)
+        for (const [name, value] of [['tabindex', '0'], ['role', 'group'], ['aria-label', `${command}: ${box.textContent}`]] as const)
           if (scrolls) box.setAttribute(name, value)
           else box.removeAttribute(name)
       }

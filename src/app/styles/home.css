@@ -190,6 +190,9 @@
 .share-sec :focus-visible{outline-color:var(--sand-950)}
 .share-sec .hand-line{background-image:repeating-linear-gradient(90deg,var(--sand-950) 0 6px,transparent 6px 12px)}
 .kongkow-card{padding:var(--space-5);border-radius:var(--radius-lg);background:var(--kongkow);border-color:var(--kongkow);color:var(--white);--ef-pc-muted:var(--kongkow-muted);--ef-pc-disc:var(--kongkow-disc);--ef-pc-on-disc:var(--white)}
+/* a product's name never breaks inside the word: where the card is narrow, its badge takes the next line */
+.kongkow-card .ef-postcard__head{flex-wrap:wrap}
+.kongkow-card .ef-postcard__label{overflow-wrap:normal}
 .kongkow-card .ef-badge--soon{border-color:var(--kongkow-edge);color:var(--white)}
 .kongkow-card .chan{background:rgba(255,255,255,.07);color:var(--white)}
 .kongkow-card .chan img{background:var(--white)}

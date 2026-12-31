@@ -182,7 +182,7 @@ describe('what a crawler is told', () => {
     expect(entries.map((e) => e.url)).toEqual(paths.flatMap((p) => [`${site}/en${p}`, `${site}/id${p}`]))
     for (const entry of entries) {
       const path = entry.url.replace(/^https:\/\/trady\.efolusi\.com\/(en|id)/, '')
-      expect(entry.lastModified, entry.url).toMatch(/^2026-\d\d-\d\d$/)
+      expect(entry.lastModified, entry.url).toMatch(/^202[67]-\d\d-\d\d$/)
       expect(entry.alternates?.languages, entry.url).toEqual({
         en: `${site}/en${path}`,
         id: `${site}/id${path}`,
@@ -208,7 +208,7 @@ describe('what a crawler is told', () => {
     const text = await GET().text()
     expect(text).toContain('free, open-source command line')
     expect(text).toContain('network: none: Trady has no network code and links are off')
-    expect(text).toContain('Newest release: v1.8.0')
+    expect(text).toContain('Newest release: v1.9.0')
     expect(text).toContain('`trady transcript create NAME --language id` names it')
     expect(text).toContain('cue words are English or Indonesian')
     expect(text).toContain(`Checked against commit ${CHECKED_COMMIT}`)

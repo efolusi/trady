@@ -5,8 +5,10 @@ import {
   CHAT_FLAG,
   CHECKED_COMMIT,
   DEFAULT_MODEL_FILE,
+  DOCS_INSTALL_URL,
   INSTALL_COMMAND,
   LANGUAGE_FLAG,
+  LARGER_MODELS,
   LATEST_RELEASE,
   LICENSE_NAME,
   LINKS_ON_COMMAND,
@@ -15,6 +17,7 @@ import {
   MCP_COMMAND,
   MIN_CLIP_SECONDS,
   MIN_MOMENTS,
+  MODEL_ENV,
   MODEL_NAME,
   MODEL_URL,
   NETWORK_LINE,
@@ -24,6 +27,7 @@ import {
   SECONDS_PER_MOMENT,
   SIGNAL_NAMES,
   SIGNALS_FLAG,
+  UNQUARANTINE_COMMAND,
   VERTICAL_HEIGHT,
   VERTICAL_WIDTH,
 } from '@/lib/cli-facts'
@@ -64,8 +68,7 @@ export function GET(): Response {
   (auto, the default), or \`trady transcript create NAME ${LANGUAGE_FLAG} id\` names it.
 - It adds the one video of a YouTube or TikTok link with \`trady source add LINK\`, fetched by the
   yt-dlp you installed. Links are off until a person runs \`${LINKS_ON_COMMAND}\` at a terminal and
-  types a phrase; Trady refuses this step for an agent or a call
-  without a terminal. It records a decision; it is not a sandbox. With \`--keep-info\` it also keeps the
+  types a phrase; Trady refuses this step for an agent, and for a call with no terminal to ask at. It records a decision; it is not a sandbox. With \`--keep-info\` it also keeps the
   subtitles and the video's info file, cut to title, uploader, date, length, chapters, language and link.
 - It finds moments with simple local rules: windows of ${MIN_CLIP_SECONDS} to ${MAX_CLIP_SECONDS} seconds that end
   on a sentence, scored by cue words, questions, numbers and speech pace, about
@@ -87,7 +90,8 @@ export function GET(): Response {
   or \`--frame blur\` are vertical 9:16 at ${VERTICAL_WIDTH}x${VERTICAL_HEIGHT}: filled from the middle of the
   picture, or the whole picture over a blurred copy of itself.
 - A clip never goes over a file that is there: \`clip create\` stops with FILE_EXISTS before it cuts,
-  and \`--overwrite\` replaces only clips Trady made.
+  and \`--overwrite\` replaces only clips Trady made. Its result names every file it wrote by its full path
+  (\`files\` in JSON). Without \`--to\`, the clips go into ~/.trady/exports.
 - \`transcript create\` and \`clip create\` start a run that goes on in the background:
   \`--wait 0\` returns at once, \`--attach ID\` reads its log on, \`--stop\` ends it. One
   transcript or cut works at a time; the next waits as queued.
@@ -103,6 +107,8 @@ export function GET(): Response {
   use it; \`trady schema\` prints every command, exit code and error code.
 - \`${MCP_COMMAND}\` serves the commands an agent may run as MCP tools to an MCP client, on
   stdin and stdout; it listens on no port.
+- An agent may run \`trady engine install NAME\`, which only prints the command that installs a program, and
+  \`trady model install\`, which copies in only a file whose size and SHA-256 Trady knows.
 
 ## Coming soon
 - A speech model chosen by measured accuracy in Indonesian and English; clips
@@ -117,6 +123,8 @@ export function GET(): Response {
   file (${DEFAULT_MODEL_FILE}) for the transcript and the captions. Trady installs none of them;
   \`trady doctor\` prints the command for each one that is missing. Download the model from
   ${MODEL_URL}; then \`trady model install ${MODEL_NAME} --from ${DEFAULT_MODEL_FILE}\` checks it and copies it in.
+- A larger model (${LARGER_MODELS.join(' or ')}) is more accurate and slower: download it and set
+  ${MODEL_ENV} to its full path. Trady does not check its checksum.
 - Only for links: yt-dlp 2026.10.26 or newer, which you install.
 - burning in captions needs an ffmpeg built with libass: \`ffmpeg -filters\` lists
   \`subtitles\`. Homebrew's ffmpeg formula has no libass, so there the captions
@@ -140,6 +148,8 @@ export function GET(): Response {
 - Scoop (Windows): ${SCOOP_COMMANDS.join(', then ')}
 - Release archives for macOS, Linux and Windows: ${RELEASES_URL}, each checked by checksums.txt and with
   build provenance: \`gh attestation verify FILE --repo sgnd/trady\`
+- The macOS build is not notarized: a file a browser downloaded runs after \`${UNQUARANTINE_COMMAND}\`.
+- Install by hand, and uninstall: ${DOCS_INSTALL_URL}
 - Checked against commit ${CHECKED_COMMIT} of ${REPO_URL}
 
 ## Links
