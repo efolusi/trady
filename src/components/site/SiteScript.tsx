@@ -5,13 +5,13 @@ import { rememberLanguage } from '@/lib/language'
 
 /**
  * The behaviour of the page's own controls, attached once after hydration (the header brings its own): copy
- * buttons, the demo player, and the parts that move: each comes to rest within 5 seconds and plays
+ * buttons, the focus of a command that scrolls, the demo player, and the parts that move: each comes to rest within 5 seconds and plays
  * again when the visitor points at it or scrolls back to it; none has a button to start or pause it.
  * The pages are server components, so each control is plain markup this wires up; every part still reads and works as a document with JavaScript off (the menu,
  * theme and copy buttons are hidden then, and the clip keeps the browser's own controls). It also remembers the
  * language of the page (lib/language.ts).
  */
-export function SiteScript({ copy, copied, failed }: { copy: string; copied: string; failed: string }) {
+export function SiteScript({ command, copy, copied, failed }: { command: string; copy: string; copied: string; failed: string }) {
   useEffect(() => rememberLanguage(document, location.pathname), [])
   useEffect(() => {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -46,6 +46,25 @@ export function SiteScript({ copy, copied, failed }: { copy: string; copied: str
           () => show(false),
         )
       })
+    }
+
+    // A command wider than its box scrolls sideways: only while it does, the box takes the focus, with a name, so the
+    // arrow keys can scroll it. Read again when a box changes its width and once the fonts are in.
+    const boxes = [...document.querySelectorAll<HTMLElement>('.cmd code')]
+    const fit = () => {
+      for (const box of boxes) {
+        const scrolls = box.scrollWidth > box.clientWidth
+        for (const [name, value] of [['tabindex', '0'], ['role', 'group'], ['aria-label', command]] as const)
+          if (scrolls) box.setAttribute(name, value)
+          else box.removeAttribute(name)
+      }
+    }
+    fit()
+    document.fonts?.ready.then(fit)
+    if ('ResizeObserver' in window) {
+      const sizes = new ResizeObserver(fit)
+      for (const box of boxes) sizes.observe(box)
+      off.push(() => sizes.disconnect())
     }
 
     // The demo player: our own play control; the browser's controls stay for a page without JavaScript.
@@ -145,6 +164,6 @@ export function SiteScript({ copy, copied, failed }: { copy: string; copied: str
       for (const fn of off) fn()
       for (const io of observers) io.disconnect()
     }
-  }, [copy, copied, failed])
+  }, [command, copy, copied, failed])
   return null
 }

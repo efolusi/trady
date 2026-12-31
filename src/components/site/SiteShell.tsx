@@ -97,7 +97,7 @@ export function SiteShell({
       </footer>
       {/* Where SiteScript says whether a command was copied; present from the start, so a screen reader hears it. */}
       <p className="visually-hidden" id="copy-status" role="status" aria-live="polite" />
-      <SiteScript copied={t.copy.done} copy={t.copy.label} failed={t.copy.failed} />
+      <SiteScript command={t.copy.command} copied={t.copy.done} copy={t.copy.label} failed={t.copy.failed} />
     </>
   )
 }
