@@ -48,6 +48,21 @@ jobs:
           GITHUB_REF=refs/tags/v0.0.0 GITHUB_REF_NAME=v0.0.0 GITHUB_REF_TYPE=tag
           pnpm test
       - run: pnpm run build
+      # The built site in the runner's own Chrome, so no browser is downloaded: axe on every page, a keyboard walk of
+      # the header and the phone menu, and pictures of every page (src/__tests__/browser/). In this job, because it is
+      # the required check and the build is already here.
+      - name: Browser checks
+        timeout-minutes: 8
+        run: pnpm test:browser
+      # For the reader of the pull request; nothing compares them. accessibility.txt lists every axe finding.
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: browser-results
+          path: browser-results/
+          if-no-files-found: ignore
+          retention-days: 14
       # The Worker build deploy.yml runs, so a change that breaks it fails here and not at the deploy.
       - run: pnpm exec opennextjs-cloudflare build
 
