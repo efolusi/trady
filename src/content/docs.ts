@@ -97,7 +97,7 @@ export interface DocsText {
 
 const en: DocsText = {
   h1: 'Trady docs',
-  lede: 'Install, the first run and what an exit code means are on this site. The longer guides live beside the code on GitHub, in English, so they change in the same pull request as the command they describe.',
+  lede: 'Install, the first run and what an exit code means are on this site. The longer guides live beside the code on GitHub, in English, so they change in the same pull request as the command they describe. On macOS, the first command puts the key of Trady’s store in your login Keychain, which may ask for your password; set `TRADY_KEYCHAIN=off` before it to keep the key in a file instead.',
   quick: 'quick start',
   quickFoot: `clip create waits one minute; a run still going exits ${EXIT_TIMEOUT} with its run ID, and clip create ep1 --attach ID reads on`,
   guidesTitle: 'The guides',
@@ -142,7 +142,7 @@ const en: DocsText = {
 
 const id: DocsText = {
   h1: 'Dokumentasi Trady',
-  lede: 'Pemasangan, langkah pertama, dan arti kode keluar ada di situs ini. Panduan yang lebih lengkap berada di samping kode di GitHub, dalam bahasa Inggris, jadi berubah dalam pull request yang sama dengan perintah yang dijelaskannya.',
+  lede: 'Pemasangan, langkah pertama, dan arti kode keluar ada di situs ini. Panduan yang lebih lengkap berada di samping kode di GitHub, dalam bahasa Inggris, jadi berubah dalam pull request yang sama dengan perintah yang dijelaskannya. Di macOS, perintah pertama menyimpan kunci penyimpanan Trady di Keychain login Anda, yang mungkin meminta kata sandi Anda; atur `TRADY_KEYCHAIN=off` sebelumnya untuk menyimpan kunci itu di file.',
   quick: 'mulai cepat',
   quickFoot: `clip create menunggu satu menit; proses yang masih berjalan keluar dengan kode ${EXIT_TIMEOUT} beserta ID prosesnya, dan clip create ep1 --attach ID membaca lanjutannya`,
   guidesTitle: 'Panduan',

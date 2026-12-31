@@ -409,6 +409,9 @@ describe('the docs page, held to the command line', () => {
       expect(links(DOWNLOAD[lang].checkLede)).toEqual([`${DOCS_INSTALL_URL}#uninstall`])
       // Deleting the home folder deletes the clips in it too; the page says so.
       expect(DOWNLOAD[lang].checkLede).toContain('`~/.trady/exports`')
+      // The first command on macOS uses the Keychain; the page with the quick start says so, with the way around it.
+      expect(DOCS[lang].lede).toContain('Keychain')
+      expect(DOCS[lang].lede).toContain('`TRADY_KEYCHAIN=off`')
     }
   })
 
