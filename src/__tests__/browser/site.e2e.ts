@@ -137,7 +137,7 @@ describe('every page', () => {
   it.each(LOCALES.flatMap((locale) => [390, 768, 1024, 1280].map((width) => ({ locale, width }))))(
     '$locale home at $width px: a product name stays on one line',
     async ({ locale, width }) => {
-      await on(pageHref(locale, '/'), width, 'light', async (page) => {
+      await on(pageHref(locale, ''), width, 'light', async (page) => {
         const lines = await page.evaluate(() =>
           [...document.querySelectorAll('.ef-postcard__label')].map((label) => {
             const text = document.createRange()
