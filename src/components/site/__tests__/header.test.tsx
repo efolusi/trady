@@ -205,6 +205,13 @@ describe.skipIf(!CHROME)('the header', () => {
           expect(Math.abs(m.panel.top - m.bar.bottom), `${at}: panel under the bar`).toBeLessThanOrEqual(1)
           expect(Math.abs(m.spare), `${at}: room under the last row`).toBeLessThanOrEqual(1)
           expect(m.scroll, `${at}: the panel scrolls`).toBeLessThanOrEqual(1)
+          // Under the menu the page is dimmed, down to the end of the screen, and does not scroll.
+          const behind = await tab.ev<{ part: string; ground: string; scroll: string }>(
+            `(() => { const el = document.elementFromPoint(innerWidth / 2, innerHeight - 10); return { part: el.className, ground: getComputedStyle(el).backgroundColor, scroll: getComputedStyle(document.documentElement).overflowY } })()`,
+          )
+          expect(behind.part, `${at}: what covers the page`).toBe('ef-site-header__scrim')
+          expect(behind.ground, `${at}: the page is not dimmed`).not.toBe('rgba(0, 0, 0, 0)')
+          expect(behind.scroll, `${at}: the page scrolls behind the menu`).toBe('hidden')
           await setMenu(tab, false)
           expect(await read<string[]>(tab, `return $$('${MENU} [data-icon]').filter(shown).map((el) => el.dataset.icon)`), `${at}: closed`).toEqual(['menu'])
         }
