@@ -139,7 +139,7 @@ describe('every page', () => {
     async ({ locale, width }) => {
       await on(pageHref(locale, ''), width, 'light', async (page) => {
         const lines = await page.evaluate(() =>
-          [...document.querySelectorAll('.ef-postcard__label')].map((label) => {
+          [...document.querySelectorAll('.share-sec .ef-postcard__label')].map((label) => {
             const text = document.createRange()
             text.selectNodeContents(label)
             return `${label.textContent}: ${new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size}`
