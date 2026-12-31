@@ -122,9 +122,12 @@ describe('every page', () => {
       const name = `${locale}-${path.slice(1) || 'home'}-${width}-${theme}`
       await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: true, caret: 'initial' })
       // The page's script gives a command that scrolls its place in the Tab order; axe reads the page after that.
-      await expect
-        .poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.cmd code')].filter((el) => el.scrollWidth > el.clientWidth && el.tabIndex < 0).length))
-        .toBe(0)
+      // `expect.poll` does not work in concurrent tests, so the page itself waits.
+      await page.waitForFunction(
+        () => [...document.querySelectorAll<HTMLElement>('.cmd code')].every((el) => el.scrollWidth <= el.clientWidth || el.tabIndex >= 0),
+        undefined,
+        { timeout: 10_000 },
+      )
       const findings = await axeFindings(page)
       all.push(...findings.map((f) => `${name} ${f}`))
       expect(failing(findings)).toEqual([])
