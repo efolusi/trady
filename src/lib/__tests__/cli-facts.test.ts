@@ -10,6 +10,7 @@ import {
   EXIT_CODES,
   CLIP_NAME_CHARS,
   DEFAULT_MODEL_FILE,
+  DOCS_INSTALL_URL,
   LATEST_RELEASE,
   LATEST_RELEASE_DATE,
   LINKS_ON_COMMAND,
@@ -51,6 +52,7 @@ import {
   NETWORK_LINE,
   SECONDS_PER_MOMENT,
   STORE_CIPHER,
+  UNQUARANTINE_COMMAND,
 } from '../cli-facts'
 import { dictionaries, MOMENT_CATEGORIES } from '../i18n'
 import { ROWS } from '@/content/catalog'
@@ -76,9 +78,9 @@ describe('the facts of the command line, as the page states them', () => {
   })
 
   it('offers the release whose tag is on that commit', () => {
-    expect(LATEST_RELEASE).toBe('v1.8.0')
-    expect(LATEST_RELEASE_DATE).toBe('2026-12-30')
-    expect([releaseDay('en'), releaseDay('id')]).toEqual(['30 December 2026', '30 Desember 2026'])
+    expect(LATEST_RELEASE).toBe('v1.9.0')
+    expect(LATEST_RELEASE_DATE).toBe('2027-01-01')
+    expect([releaseDay('en'), releaseDay('id')]).toEqual(['1 January 2027', '1 Januari 2027'])
   })
 
   it('cuts vertical clips at 1080 by 1920 and serves MCP with one command', () => {
@@ -159,7 +161,7 @@ describe('the facts of the command line, as the page states them', () => {
     expect(ISSUES_URL).toBe('https://github.com/sgnd/trady/issues')
     expect(HELP_EMAIL).toBe('hi@efolusi.com')
     expect(PRIVACY_TEST_FILE).toBe('cmd/trady/privacy_test.go')
-    expect(PRIVACY_TEST_URL).toBe('https://github.com/sgnd/trady/blob/v1.8.0/cmd/trady/privacy_test.go')
+    expect(PRIVACY_TEST_URL).toBe('https://github.com/sgnd/trady/blob/v1.9.0/cmd/trady/privacy_test.go')
   })
 })
 
@@ -352,7 +354,7 @@ describe('the docs page, held to the command line', () => {
   }
   const usage = (anchor: string) => groups.flat().find(([a]) => a === anchor)?.[1] ?? ''
 
-  it('says trady list and trady source list print the same list, in both languages (source.go lines 211 and 213)', () => {
+  it('says trady list and trady source list print the same list, in both languages (source.go lines 222 and 224)', () => {
     expect(text('en', 'list')).toContain('the same list as `trady source list`')
     expect(text('en', 'source-list')).toContain('`trady list` prints the same list')
     expect(text('id', 'list')).toContain('daftar yang sama dengan `trady source list`')
@@ -367,8 +369,14 @@ describe('the docs page, held to the command line', () => {
     expect(cell('A recording you already have', 'en')).toContain('`trady source add ./talks/*.mp4`')
     expect(text('en', 'source-add')).toContain('without NAME, each file goes in under its own name, and several files go in at once')
     expect(text('id', 'source-add')).toContain('tanpa NAME, setiap file masuk dengan namanya sendiri, dan beberapa file bisa masuk sekaligus')
-    expect(text('en', 'source-add')).toContain('a file that ffprobe cannot read, or that has no sound and no picture, stops with `FILE_UNSUPPORTED` (exit 2) before any file is added (without ffprobe, files go in unchecked)')
-    expect(text('id', 'source-add')).toContain('file yang tidak dapat dibaca ffprobe, atau tanpa suara dan tanpa gambar, menghentikan perintah dengan `FILE_UNSUPPORTED` (kode keluar 2) sebelum ada file yang ditambahkan (tanpa ffprobe, file masuk tanpa diperiksa)')
+    for (const lang of ['en', 'id'] as const)
+      expect([...text(lang, 'source-add').matchAll(/`([A-Z_]+)` \((?:exit|kode keluar) (\d)\)/g)].map((m) => [m[1], m[2]])).toEqual([
+        ['FILE_UNSUPPORTED', '2'],
+        ['FILE_NOT_FOUND', '3'],
+        ['ENGINE_FAILED', '1'],
+      ])
+    expect(text('en', 'source-add')).toContain('without ffprobe, a file goes in with its length unknown')
+    expect(text('id', 'source-add')).toContain('tanpa ffprobe, file masuk dengan panjang yang tidak diketahui')
   })
 
   it('names every flag of clip create that shapes a clip in its row (not --to, --offset, --remove or --dry-run), in both languages, and every flag the home page sells', () => {
@@ -380,6 +388,25 @@ describe('the docs page, held to the command line', () => {
       const docs = JSON.stringify([COMMAND_ROWS, DOCS[lang]])
       const sold = new Set(flags(JSON.stringify([ROWS, HOME[lang]])))
       for (const flag of sold) expect(docs, `${lang}: the home page sells ${flag}`).toContain(flag)
+    }
+  })
+
+  it('keeps links on for a person and the two installs for anyone, says where the clips go and how a larger model is used, in both languages', () => {
+    for (const lang of ['en', 'id'] as const) {
+      for (const anchor of ['engine-install', 'model-install']) expect(text(lang, anchor)).not.toMatch(/person|manusia/)
+      expect(text(lang, 'config-set')).toMatch(/person|manusia/)
+      expect(text(lang, 'clip-create')).toContain('`files`')
+      expect(text(lang, 'clip-create')).toContain('`~/.trady/exports`')
+      expect(text(lang, 'transcript-create')).toContain(`\`${MODEL_ENV}\``)
+      expect(DOWNLOAD[lang].needs.find(([p]) => p === DEFAULT_MODEL_FILE)?.[2]).toContain(`\`${MODEL_ENV}\``)
+    }
+  })
+
+  it('says how a browser download runs on macOS, and links the steps by hand and to uninstall, in both languages', () => {
+    for (const lang of ['en', 'id'] as const) {
+      expect(DOWNLOAD[lang].mac).toContain(`\`${UNQUARANTINE_COMMAND}\``)
+      expect(links(DOWNLOAD[lang].mac)).toEqual([`${DOCS_INSTALL_URL}#macos-or-linux-by-hand`])
+      expect(links(DOWNLOAD[lang].checkLede)).toEqual([`${DOCS_INSTALL_URL}#uninstall`])
     }
   })
 
@@ -429,7 +456,7 @@ describe('the docs page, held to the command line', () => {
       'trady_windows_amd64.zip',
       'trady_windows_arm64.zip',
     ])
-    expect(archiveUrl('trady_linux_arm64.tar.gz')).toBe('https://github.com/sgnd/trady/releases/download/v1.8.0/trady_linux_arm64.tar.gz')
+    expect(archiveUrl('trady_linux_arm64.tar.gz')).toBe('https://github.com/sgnd/trady/releases/download/v1.9.0/trady_linux_arm64.tar.gz')
   })
 })
 
@@ -538,9 +565,9 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/media/transcribe.go', 103)).toContain('whisperArgs(model, wav, lang, base)')
   })
 
-  it('takes the language on transcript create and has English and Indonesian cue words, which the page says works today (table.go lines 43 and 178, language.go lines 69 and 82)', () => {
+  it('takes the language on transcript create and has English and Indonesian cue words, which the page says works today (table.go lines 43 and 191, language.go lines 69 and 82)', () => {
     expect(goLine('internal/cli/table.go', 43)).toContain(`flag{"${LANGUAGE_FLAG}", "CODE",`)
-    expect(goLine('internal/cli/table.go', 178)).toContain(`trady transcript create NAME [${LANGUAGE_FLAG} CODE]`)
+    expect(goLine('internal/cli/table.go', 191)).toContain(`trady transcript create NAME [${LANGUAGE_FLAG} CODE]`)
     expect(goLine('internal/media/language.go', 69)).toContain('"en": {')
     expect(goLine('internal/media/language.go', 82)).toContain('"id": {')
   })
@@ -549,13 +576,13 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/cli/model.go', 36)).toContain(`{Name: "${MODEL_NAME}", File: media.DefaultModel, Size: ${MODEL_BYTES},`)
   })
 
-  it('prints the network rule at doctor.go line 260, word for word', () => {
-    expect(goLine('internal/cli/doctor.go', 260)).toContain(`"${NETWORK_LINE.replace('network: ', '')}"`)
+  it('prints the network rule at doctor.go line 263, word for word', () => {
+    expect(goLine('internal/cli/doctor.go', 263)).toContain(`"${NETWORK_LINE.replace('network: ', '')}"`)
     expect(goSource('internal/cli/doctor.go')).toContain('fmt.Fprintf(&b, "network: %s\\n", d.Network)')
   })
 
-  it('names the cipher at route.go line 246', () => {
-    expect(goLine('internal/cli/route.go', 246)).toContain(STORE_CIPHER)
+  it('names the cipher at route.go line 352', () => {
+    expect(goLine('internal/cli/route.go', 352)).toContain(STORE_CIPHER)
   })
 
   it('scores a window by cue words, questions, numbers and speech pace, as the page lists them (score.go lines 202 to 215)', () => {
@@ -598,33 +625,33 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/cli/errcodes.go', 39)).toContain('"MODEL_MISSING"')
   })
 
-  it('needs ffmpeg to transcribe, and has no duration without ffprobe (transcript.go line 19, probe.go line 52)', () => {
+  it('needs ffmpeg to transcribe, and has no duration without ffprobe (transcript.go line 19, probe.go line 76)', () => {
     expect(goLine('internal/cli/transcript.go', 19)).toContain('needs ffmpeg, which is not installed')
-    expect(goLine('internal/media/probe.go', 52)).toContain('ffprobe not found; duration unknown')
+    expect(goLine('internal/media/probe.go', 76)).toContain('ffprobe not found; duration unknown')
   })
 
-  it('makes one 45 second placeholder moment when there is no transcript and no duration (probe.go lines 440 to 446)', () => {
-    expect(goLine('internal/media/probe.go', 440)).toContain('if durationSec <= 0 {')
-    expect(goLine('internal/media/probe.go', 441)).toContain('durationSec = 60')
-    expect(goLine('internal/media/probe.go', 443)).toContain(`const clipLen = ${FALLBACK_CLIP_SECONDS}.0`)
-    expect(goLine('internal/media/probe.go', 445)).toContain('n := int(durationSec / 90)')
-    expect(goLine('internal/media/probe.go', 446)).toContain('if n < 1 {')
+  it('makes one 45 second placeholder moment when there is no transcript and no duration (probe.go lines 473 to 479)', () => {
+    expect(goLine('internal/media/probe.go', 473)).toContain('if durationSec <= 0 {')
+    expect(goLine('internal/media/probe.go', 474)).toContain('durationSec = 60')
+    expect(goLine('internal/media/probe.go', 476)).toContain(`const clipLen = ${FALLBACK_CLIP_SECONDS}.0`)
+    expect(goLine('internal/media/probe.go', 478)).toContain('n := int(durationSec / 90)')
+    expect(goLine('internal/media/probe.go', 479)).toContain('if n < 1 {')
     expect(momentCount(0)).toBe(1)
   })
 
-  it('refuses the home-wide `agent skill install` from an agent, so the page cannot tell an agent to run it (agent.go lines 64 and 65, out.go line 240)', () => {
-    expect(goLine('internal/cli/agent.go', 64)).toContain('if isAgent() && !dry && !project {')
-    expect(goLine('internal/cli/agent.go', 65)).toContain('out.NeedsPerson("agent skill install")')
-    expect(goLine('internal/out/out.go', 240)).toContain('func NeedsPerson(')
-    expect(goLine('internal/out/out.go', 241)).toContain('"NEEDS_PERSON"')
+  it('refuses the home-wide `agent skill install` from an agent, so the page cannot tell an agent to run it (agent.go lines 71 and 72, out.go line 303)', () => {
+    expect(goLine('internal/cli/agent.go', 71)).toContain('if isAgent() && !dry && !project {')
+    expect(goLine('internal/cli/agent.go', 72)).toContain('out.NeedsPerson("agent skill install")')
+    expect(goLine('internal/out/out.go', 303)).toContain('func NeedsPerson(')
+    expect(goLine('internal/out/out.go', 307)).toContain('"NEEDS_PERSON"')
   })
 
   // The capabilities the page labels "works today", each held to the line that does it.
-  it('cuts a clip with ffmpeg and burns the captions in, which the page says works today (probe.go lines 235, 208, 211, 255)', () => {
-    expect(goLine('internal/media/probe.go', 235)).toContain('"-ss"')
-    expect(goLine('internal/media/probe.go', 208)).toContain('ass=captions.ass')
-    expect(goLine('internal/media/probe.go', 211)).toContain('subtitles=captions.srt')
-    expect(goLine('internal/media/probe.go', 255)).toContain('"libx264"')
+  it('cuts a clip with ffmpeg and burns the captions in, which the page says works today (probe.go lines 267, 240, 243, 287)', () => {
+    expect(goLine('internal/media/probe.go', 267)).toContain('"-ss"')
+    expect(goLine('internal/media/probe.go', 240)).toContain('ass=captions.ass')
+    expect(goLine('internal/media/probe.go', 243)).toContain('subtitles=captions.srt')
+    expect(goLine('internal/media/probe.go', 287)).toContain('"libx264"')
   })
 
   it('cuts vertical 9:16 clips by centre crop or over a blurred copy, which the page says works today (frame.go lines 13, 14, 22, 23)', () => {
@@ -647,18 +674,18 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goLine('internal/cli/table.go', 47)).toContain('"--teaser", "MODE", "on (the moment\'s 2 to 3 seconds of speech that score highest, played before the clip)')
   })
 
-  it('brings the sound of each clip to one level on request, which the page says works today (table.go line 46, probe.go line 153)', () => {
+  it('brings the sound of each clip to one level on request, which the page says works today (table.go line 46, probe.go line 185)', () => {
     expect(goLine('internal/cli/table.go', 46)).toContain('"--loudness", "MODE", "on (the sound of each clip brought to one level with ffmpeg\'s loudnorm, -14 LUFS) or off; off when not given"')
-    expect(goLine('internal/media/probe.go', 153)).toContain('const Loudnorm = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000"')
+    expect(goLine('internal/media/probe.go', 185)).toContain('const Loudnorm = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000"')
   })
 
-  it('serves the commands as MCP tools on stdin and stdout, which the page says works today (table.go lines 257 and 258)', () => {
-    expect(goLine('internal/cli/table.go', 257)).toContain(`Usage: []string{"${MCP_COMMAND} [--dry-run]"}`)
-    expect(goLine('internal/cli/table.go', 258)).toContain('MCP tools on stdin and stdout')
+  it('serves the commands as MCP tools on stdin and stdout, which the page says works today (table.go lines 270 and 271)', () => {
+    expect(goLine('internal/cli/table.go', 270)).toContain(`Usage: []string{"${MCP_COMMAND} [--dry-run]"}`)
+    expect(goLine('internal/cli/table.go', 271)).toContain('MCP tools on stdin and stdout')
   })
 
-  it('names the agent variable at out.go line 214', () => {
-    expect(goLine('internal/out/out.go', 214)).toContain(`"${AGENT_ENV.split('=')[0]}") == "1"`)
+  it('names the agent variable at out.go line 240', () => {
+    expect(goLine('internal/out/out.go', 240)).toContain(`lookup("${AGENT_ENV.split('=')[0]}"); v == "1"`)
   })
 
   it('takes local signals and a chat file at moment create, which the page says works today (table.go lines 44 and 45)', () => {
@@ -678,10 +705,10 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goSource('internal/cli/table.go')).toContain('"trady source add [NAME] LINK [--keep-info] [--dry-run]"')
   })
 
-  it('names a clip file after 8 characters of the moment id (moment.go lines 509 and 510, clip.go line 421)', () => {
-    expect(goLine('internal/cli/moment.go', 509)).toContain(`len(id) > ${CLIP_NAME_CHARS}`)
-    expect(goLine('internal/cli/moment.go', 510)).toContain(`id[:${CLIP_NAME_CHARS}]`)
-    expect(goLine('internal/cli/clip.go', 421)).toContain('shortID(momentID)+".mp4"')
+  it('names a clip file after 8 characters of the moment id (moment.go lines 516 and 517, clip.go line 488)', () => {
+    expect(goLine('internal/cli/moment.go', 516)).toContain(`len(id) > ${CLIP_NAME_CHARS}`)
+    expect(goLine('internal/cli/moment.go', 517)).toContain(`id[:${CLIP_NAME_CHARS}]`)
+    expect(goLine('internal/cli/clip.go', 488)).toContain('shortID(momentID)+".mp4"')
   })
 
   it('has the usage lines the page is checked against, command for command (table.go)', () => {
@@ -706,10 +733,10 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goSource('docs/features/privacy.md')).toContain('Trady has no network code')
   })
 
-  it('stops a clip with FILE_EXISTS before a cut, and --overwrite replaces only a file Trady made (clip.go lines 475 to 483, table.go line 38, errcodes.go line 59)', () => {
-    expect(goLine('internal/cli/clip.go', 475)).toContain('func checkTargets(targets []string, made map[string]bool, overwrite bool, source string) *out.Error {')
-    expect(goLine('internal/cli/clip.go', 480)).toContain('if overwrite && made[t] {')
-    expect(goLine('internal/cli/clip.go', 483)).toContain('errc(codeFileExists, "%s is there already; no clip was cut"')
+  it('stops a clip with FILE_EXISTS before a cut, and --overwrite replaces only a file Trady made (clip.go lines 542 to 550, table.go line 38, errcodes.go line 59)', () => {
+    expect(goLine('internal/cli/clip.go', 542)).toContain('func checkTargets(targets []string, made map[string]bool, overwrite bool, source string) *out.Error {')
+    expect(goLine('internal/cli/clip.go', 547)).toContain('if overwrite && made[t] {')
+    expect(goLine('internal/cli/clip.go', 550)).toContain('errc(codeFileExists, "%s is there already; no clip was cut"')
     expect(goLine('internal/cli/table.go', 38)).toContain('Trady replaces only a file it made')
     expect(goLine('internal/cli/errcodes.go', 59)).toMatch(/codeFileExists\s+= "FILE_EXISTS"/)
   })
@@ -727,35 +754,35 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goSource('docs/features/install.md')).toContain('gh attestation verify trady_linux_amd64.tar.gz --repo sgnd/trady')
   })
 
-  it('runs a transcript or a cut in the background with --wait, --attach and --stop, one heavy run at a time (table.go line 272, run/files.go line 22, worker.go line 117)', () => {
-    expect(goLine('internal/cli/table.go', 272)).toContain('cmd + " [--offset N] [--wait DURATION]", cmd + " --stop [--dry-run]"')
+  it('runs a transcript or a cut in the background with --wait, --attach and --stop, one heavy run at a time (table.go line 285, run/files.go line 22, worker.go line 129)', () => {
+    expect(goLine('internal/cli/table.go', 285)).toContain('cmd + " [--offset N] [--wait DURATION]", cmd + " --stop [--dry-run]"')
     expect(goLine('internal/run/files.go', 22)).toContain('heavyLock = "heavy.lock" // held by the one heavy run that works now')
-    expect(goLine('internal/cli/worker.go', 117)).toContain('r.PID, r.Status = os.Getpid(), "queued"')
+    expect(goLine('internal/cli/worker.go', 129)).toContain('r.PID, r.Status = os.Getpid(), "queued"')
     expect(goSource('docs/features/clips.md')).toContain('trady clip create ep1 --wait 0          # start it and return at once')
   })
 
-  it('keeps the store key from a generated passphrase, the macOS keychain or store.key, in that order (store.go lines 32, 243, 244, 267 and 274)', () => {
-    expect(goLine('internal/store/store.go', 32)).toContain('KeyFile        = "store.key"')
-    expect(goLine('internal/store/store.go', 243)).toContain('os.Getenv("TRADY_VAULT_PASS")')
-    expect(goLine('internal/store/store.go', 244)).toContain('if !GeneratedForm(p) {')
-    expect(goLine('internal/store/store.go', 267)).toContain('"key_mode": "keychain"')
-    expect(goLine('internal/store/store.go', 274)).toContain('"key_mode": "keyfile"')
+  it('keeps the store key from a generated passphrase, the macOS keychain or store.key, in that order (store.go lines 35, 290, 291, 314 and 321)', () => {
+    expect(goLine('internal/store/store.go', 35)).toContain('KeyFile        = "store.key"')
+    expect(goLine('internal/store/store.go', 290)).toContain('os.Getenv("TRADY_VAULT_PASS")')
+    expect(goLine('internal/store/store.go', 291)).toContain('if !GeneratedForm(p) {')
+    expect(goLine('internal/store/store.go', 314)).toContain('"key_mode": "keychain"')
+    expect(goLine('internal/store/store.go', 321)).toContain('"key_mode": "keyfile"')
   })
 
-  it('prints `brew install ffmpeg-full` on macOS for an ffmpeg without libass, as the page says (engine.go line 104)', () => {
-    expect(goLine('internal/cli/engine.go', 104)).toContain('brew install ffmpeg-full')
+  it('gives `brew install ffmpeg-full` and its PATH line as the ffmpeg command for macOS, as the page says (engine.go line 103)', () => {
+    expect(goLine('internal/cli/engine.go', 103)).toContain(`brew install ffmpeg-full && ${FFMPEG_PATH_LINE}`)
     expect(BREW_COMMAND.split(' ').slice(0, 3).join(' ')).toBe('brew install ffmpeg-full')
     expect(goSource('README.md')).toContain('brew install whisper-cpp')
   })
 
-  it('waits one minute for a run (runs.go line 34) and exits 7 when it is still going (out.go line 25), as the README says', () => {
-    expect(goLine('internal/cli/runs.go', 34)).toContain('defaultWait = time.Minute')
+  it('waits one minute for a run (runs.go line 35) and exits 7 when it is still going (out.go line 25), as the README says', () => {
+    expect(goLine('internal/cli/runs.go', 35)).toContain('defaultWait = time.Minute')
     expect(goLine('internal/out/out.go', 25)).toMatch(new RegExp(`ExitTimeout\\s+= ${EXIT_TIMEOUT}$`))
     expect(goSource('README.md')).toContain(`a run still going exits ${EXIT_TIMEOUT} with its ID`)
   })
 
-  it('gives the PATH line of ffmpeg-full at captions.md line 40, and the model download beside model install', () => {
-    expect(goLine('docs/features/captions.md', 40)).toContain(FFMPEG_PATH_LINE)
+  it('gives the PATH line of ffmpeg-full at captions.md line 29, and the model download beside model install', () => {
+    expect(goLine('docs/features/captions.md', 29)).toContain(FFMPEG_PATH_LINE)
     const captions = goSource('docs/features/captions.md')
     for (const command of MODEL_COMMANDS) expect(captions).toContain(command)
     expect(captions).toContain('On Windows the\ndownload is `curl.exe`')
@@ -772,11 +799,12 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
 
   it('installs ffmpeg with the commands captions.md gives per system, and keeps its PATH line as it says', () => {
     const guide = goSource('docs/features/captions.md')
-    expect(guide).toContain('\nbrew install ffmpeg-full\n')
-    expect(guide).toContain(`\n${FFMPEG_PATH_LINE}   # add this line to your shell profile to keep it\n`)
+    const flat = guide.replace(/\s+/g, ' ')
+    expect(guide).toContain(`\nbrew install ffmpeg-full && ${FFMPEG_PATH_LINE}\n`)
+    expect(flat).toContain('add the `export` line to your shell profile to keep it')
     expect(guide).toContain('\nsudo apt install ffmpeg\n')
     expect(guide).toContain('Windows: `winget install Gyan.FFmpeg`')
-    expect(guide.replace(/\s+/g, ' ')).toContain('built with libass; the Homebrew formula `ffmpeg-full` is.')
+    expect(flat).toContain('is built without it, so the line installs the formula `ffmpeg-full`, which has it.')
   })
 
   it('installs yt-dlp with the commands links.md names (lines 144 and 145)', () => {
@@ -790,6 +818,40 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goSource('COMMERCIAL_LICENSE.md')).toContain(`Email **${HELP_EMAIL}**`)
   })
 
+  it('lets an agent run engine install and model install, and keeps links on for a person, as the docs say (table.go, config.go)', () => {
+    const table = goSource('internal/cli/table.go')
+    for (const path of ['engine install', 'model install']) {
+      const entry = table.slice(table.indexOf(`{Path: "${path}"`)).split('run: ')[0] ?? ''
+      expect(entry, path).toContain('Tier: tierChange')
+      expect(entry, path).toContain('Agent: agentMayRun')
+    }
+    expect(goSource('internal/cli/config.go')).toContain('out.NeedsPerson("turning links on")')
+  })
+
+  it('names the files of a cut, the default folder, and the larger model, as the docs say (clips.md, captions.md)', () => {
+    const clips = goSource('docs/features/clips.md').replace(/\s+/g, ' ')
+    expect(clips).toContain('Without `--to`, the clips go into `~/.trady/exports/<recording ID>/`. The result names every file the run wrote by its full path')
+    const captions = goSource('docs/features/captions.md').replace(/\s+/g, ' ')
+    expect(captions).toContain(`uses the file \`${MODEL_ENV}\` names when it is set`)
+    expect(captions).toContain('Trady does not check a custom model\'s checksum')
+  })
+
+  it('has the steps by hand, the quarantine line and the uninstall steps the download page links (install.md)', () => {
+    const install = goSource('docs/features/install.md')
+    expect(install).toContain('\n## macOS or Linux, by hand\n')
+    expect(install).toContain('\n## Uninstall\n')
+    expect(install).toContain(`\n${UNQUARANTINE_COMMAND} `)
+    expect(install).toContain('The macOS build is not notarized')
+  })
+
+  it('stops source add with FILE_NOT_FOUND at exit 3 and ENGINE_FAILED at exit 1, as the docs say (errcodes.go, source.go)', () => {
+    const codes = goSource('internal/cli/errcodes.go')
+    expect(codes).toContain('{codeFileNotFound, out.ExitNotFound, ')
+    expect(codes).toContain('{codeEngineFailed, out.ExitError, ')
+    const source = goSource('internal/cli/source.go')
+    for (const line of ['media.ErrUnreadable) {', 'errc(codeFileNotFound, "Trady cannot open', 'media.ErrProbeFailed) {', 'errc(codeEngineFailed, "ffprobe stopped']) expect(source).toContain(line)
+  })
+
   it('stops source add with FILE_UNSUPPORTED at exit 2, as the docs say (errcodes.go lines 35 and 79, out.go line 22)', () => {
     expect(goLine('internal/cli/errcodes.go', 35)).toMatch(/codeFileUnsupported\s+= "FILE_UNSUPPORTED"/)
     expect(goLine('internal/cli/errcodes.go', 79)).toContain('{codeFileUnsupported, out.ExitUsage, ')
@@ -797,9 +859,9 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(goSource('internal/cli/source.go')).toMatch(/errc\(codeFileUnsupported\b/)
   })
 
-  it('lists `trady list` and `trady source list` as the same listing (source.go lines 211 and 213)', () => {
-    expect(goLine('internal/cli/source.go', 211)).toBe('func sourceList(c call) int { return listSources(c) }')
-    expect(goLine('internal/cli/source.go', 213)).toBe('func cmdList(c call) int { return listSources(c) }')
+  it('lists `trady list` and `trady source list` as the same listing (source.go lines 222 and 224)', () => {
+    expect(goLine('internal/cli/source.go', 222)).toBe('func sourceList(c call) int { return listSources(c) }')
+    expect(goLine('internal/cli/source.go', 224)).toBe('func cmdList(c call) int { return listSources(c) }')
   })
 
   it('has the exit codes the docs list, each with its meaning (internal/out/out.go)', () => {

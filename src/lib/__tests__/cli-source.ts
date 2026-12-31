@@ -22,7 +22,7 @@ import { join } from 'node:path'
 /** The `name:` of .github/workflows/ci.yml. A test ties it to the file. */
 export const CI_WORKFLOW_NAME = 'CI'
 
-/** Every command by its path, with its usage lines, as internal/cli/table.go lists them (lines 147 to 260). */
+/** Every command by its path, with its usage lines, as internal/cli/table.go lists them (lines 160 to 273). */
 export const USAGE: Readonly<Record<string, readonly string[]>> = {
   list: ['trady list [--limit N]'],
   status: ['trady status [--limit N]'],
