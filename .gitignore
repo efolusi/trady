@@ -51,3 +51,6 @@ packages/render-templates/public/*.mp4
 
 # Local working files of a session: builds of the command line, screenshots, sample runs
 .scratch/
+
+# Pictures and findings of `pnpm test:browser`
+/browser-results/

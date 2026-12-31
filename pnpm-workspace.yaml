@@ -6,6 +6,11 @@ allowBuilds:
 minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
   - '@efolusi/meridian@2.22.2'
+  # minimatch 11.0.25 (2026-12-25) is younger than 14 days and taken early on purpose, with the two releases it
+  # needs (2026-12-25 and 2026-12-17). Remove these three once 14 days have passed.
+  - minimatch@11.0.25
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
+  - brace-expansion@5.1.6
 overrides:
   # next pins postcss 8.4.31 exactly on the 15 line; raise it to the 8.5 copy the build already uses.
   next>postcss: 8.5.33

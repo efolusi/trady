@@ -191,7 +191,7 @@
 .share-sec .hand-line{background-image:repeating-linear-gradient(90deg,var(--sand-950) 0 6px,transparent 6px 12px)}
 .kongkow-card{padding:var(--space-5);border-radius:var(--radius-lg);background:var(--kongkow);border-color:var(--kongkow);color:var(--white);--ef-pc-muted:var(--kongkow-muted);--ef-pc-disc:var(--kongkow-disc);--ef-pc-on-disc:var(--white)}
 .kongkow-card .ef-badge--soon{border-color:var(--kongkow-edge);color:var(--white)}
-.kongkow-card .chan{background:rgba(255,255,255,.14);color:var(--white)}
+.kongkow-card .chan{background:rgba(255,255,255,.07);color:var(--white)}
 .kongkow-card .chan img{background:var(--white)}
 .lead-card{background:var(--hl-300);border-color:var(--hl-300);color:var(--sand-950)}
 .lead-card .ef-feature-card__icon{border-radius:var(--radius-full);background:var(--sand-950);color:var(--hl-400)}
@@ -200,9 +200,13 @@
 .lead-card :not(pre)>code{background:rgba(30,26,20,.08);border-color:rgba(30,26,20,.2);color:var(--sand-950)}
 /* terminal lines never break inside a word: they wrap at spaces only, and a word longer than the box scrolls */
 .term pre,.hero-term pre{white-space:pre-wrap;overflow-wrap:normal;word-break:normal;overflow-x:auto}
-.ef-toolcall__label,.ef-toolcall__val{overflow-wrap:normal;word-break:normal;min-width:0;overflow-x:auto}
+.ef-toolcall__label{overflow-wrap:normal;word-break:normal;min-width:0;overflow-x:auto}
+/* a value wraps, after the folder first (the page's <wbr>), so no value of the card scrolls */
+.ef-toolcall__val{overflow-wrap:anywhere;word-break:normal;min-width:0}
 .ef-toolcall__head{min-width:0}
 .cmd code{white-space:nowrap;overflow-x:auto;overflow-wrap:normal;scrollbar-width:thin}
+/* a command wider than its box takes the focus (SiteScript); its ring is the yellow of the prompt on the dark ground */
+.cmd code:focus-visible,.close-card .cmd code:focus-visible{outline-color:var(--hl-400)}
 .rail-body code,.big-quote code{overflow-wrap:normal;word-break:normal}
 .rail-body code{max-width:100%;overflow-x:auto;white-space:normal}
 

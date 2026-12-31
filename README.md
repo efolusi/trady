@@ -72,8 +72,17 @@ pnpm install
 pnpm dev        # http://localhost:3000
 pnpm test
 pnpm typecheck
+pnpm build && pnpm test:browser   # the browser checks, in the system's Chrome
 pnpm preview    # builds with OpenNext and serves it with wrangler, the way Cloudflare runs it
 ```
+
+The browser checks (`src/__tests__/browser/`) serve the built site and read it in Chrome, in both languages, light and
+dark, at 390 and 1280 px, with reduced motion. axe fails a page on a serious or critical WCAG A or AA finding. A
+keyboard walk presses Tab through the header and the phone menu: every control is reached, stands whole on the screen
+and shows a focus ring, and Escape closes the menu and gives the focus back. CI runs them on every pull request and
+keeps `browser-results/` with the run: a picture of every page and of every stop of the walk, for the person who reads
+the change (nothing compares them), of the header and its open menu at 390, 1080, 1081 and 1440 px, and `accessibility.txt` with
+every axe finding, the minor ones too, and what axe could not decide.
 
 ## Deploy
 

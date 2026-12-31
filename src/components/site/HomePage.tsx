@@ -132,7 +132,11 @@ export function HomePage({ locale }: { locale: Locale }) {
                   </div>
                   <div className="ef-toolcall__row">
                     <span className="ef-toolcall__key">clip 1</span>
-                    <span className="ef-toolcall__val">…/clips/{DEMO.clipFile}</span>
+                    <span className="ef-toolcall__val">
+                      …/clips/
+                      <wbr />
+                      {DEMO.clipFile}
+                    </span>
                   </div>
                 </div>
               </div>

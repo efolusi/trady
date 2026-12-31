@@ -38,7 +38,8 @@ export interface Dictionary {
   htmlLang: string
   /** The name of the logo link to the home page. */
   logoHome: string
-  copy: { label: string; done: string; failed: string; aria: string }
+  /** The copy button's words; `command` names the box of a command wide enough to scroll. */
+  copy: { label: string; done: string; failed: string; aria: string; command: string }
   status: Record<Status, string>
   demo: string
   /** The names of the four pages in the header, in NAV_PAGES order. */
@@ -70,7 +71,7 @@ const DOC = (file: string) => `${REPO}/blob/main/docs/features/${file}`
 const en: Dictionary = {
   htmlLang: 'en',
   logoHome: 'Trady home',
-  copy: { label: 'Copy', done: 'Copied', failed: 'Not copied: select the text', aria: 'Copy the command' },
+  copy: { label: 'Copy', done: 'Copied', failed: 'Not copied: select the text', aria: 'Copy the command', command: 'Command' },
   status: { today: 'Available now', soon: 'Coming soon' },
   demo: 'Demo',
   nav: ['Product', 'Pricing', 'Compare', 'Docs'],
@@ -127,7 +128,7 @@ const en: Dictionary = {
 const id: Dictionary = {
   htmlLang: 'id',
   logoHome: 'Beranda Trady',
-  copy: { label: 'Salin', done: 'Tersalin', failed: 'Gagal disalin: pilih teksnya', aria: 'Salin perintah' },
+  copy: { label: 'Salin', done: 'Tersalin', failed: 'Gagal disalin: pilih teksnya', aria: 'Salin perintah', command: 'Perintah' },
   status: { today: 'Sudah tersedia', soon: 'Segera hadir' },
   demo: 'Demo',
   nav: ['Produk', 'Harga', 'Perbandingan', 'Dokumentasi'],
