@@ -75,26 +75,27 @@ export function DocsPage({ locale }: { locale: Locale }) {
           </div>
           {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a keyboard scrolls the table when it is wider than the page */}
           <div className="table-wrap" tabIndex={0} role="region" aria-labelledby="h-cmd">
-            <table className="cmd-table">
-              <thead>
-                <tr>
-                  <th scope="col">{d.command}</th>
-                  <th scope="col">{d.what}</th>
+            {/* Explicit roles: on a phone each command stacks over its text (display:block), which can drop table meaning for a screen reader. */}
+            <table className="cmd-table cmd-list" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">{d.command}</th>
+                  <th scope="col" role="columnheader">{d.what}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {d.groups.map(([group, texts], g) => [
-                  <tr className="cmd-group" key={group}>
-                    <td colSpan={2}>{group}</td>
+                  <tr className="cmd-group" role="row" key={group}>
+                    <td role="cell" colSpan={2}>{group}</td>
                   </tr>,
                   ...(COMMAND_ROWS[g] ?? []).map(([anchor, usage], i) => (
-                    <tr id={anchor} key={anchor}>
-                      <td>
+                    <tr id={anchor} role="row" key={anchor}>
+                      <td role="cell">
                         <code>
                           <Words text={usage} />
                         </code>
                       </td>
-                      <td>
+                      <td role="cell">
                         <Text text={texts[i] ?? ''} />
                       </td>
                     </tr>
@@ -103,10 +104,6 @@ export function DocsPage({ locale }: { locale: Locale }) {
               </tbody>
             </table>
           </div>
-          <p className="scroll-hint t-small">
-            <Glyph name="arrow-right" className="i-16" />
-            {d.scrollHint}
-          </p>
         </div>
       </section>
       <section className="sec-tint" id="errors" aria-labelledby="h-errors">

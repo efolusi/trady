@@ -207,7 +207,7 @@ const id: HomeText = {
   privateTitle: 'Rekaman tetap di disk Anda',
   privateLede: `Pemotongan, transkrip, dan caption tidak pernah memakai jaringan. Trady tidak memiliki kode jaringan, dan [pengujian di repositorinya](${PRIVACY_TEST_URL}) gagal jika ada yang masuk. Tautan mati sampai Anda menyalakannya. Setelah itu, Trady menjalankan yt-dlp yang Anda pasang, dan yt-dlp mengambil tautan yang Anda berikan, sehingga situs itu melihat tautan dan alamat IP Anda. Tanyakan saja:`,
   points: [
-    ['Catatan tersegel', `Transkrip, momen, dan proses disimpan di ~/.trady, tersegel dengan ${STORE_CIPHER}. Kuncinya ada di Rantai kunci macOS, di store.key, atau berasal dari passphrase acak di TRADY_VAULT_PASS. File obrolan yang Anda berikan dibaca di sini, dan hanya jumlah pesan per detik yang dipakai.`],
+    ['Catatan tersegel', `Transkrip, momen, dan proses disimpan di ~/.trady, tersegel dengan ${STORE_CIPHER}. Kuncinya ada di rantai kunci macOS, di store.key, atau berasal dari passphrase acak di TRADY_VAULT_PASS. File obrolan yang Anda berikan dibaca di sini, dan hanya jumlah pesan per detik yang dipakai.`],
     ['Empat unduhan, semuanya Anda jalankan sendiri', 'Trady, ffmpeg, whisper-cli, dan model ucapan; untuk tautan, juga yt-dlp. Trady tidak mengunduh satu pun sendiri.'],
     ['Cloud, hanya jika Anda memilihnya', 'Render di komputer kami segera hadir, dan tidak ada yang terkirim kecuali Anda mengirimnya.'],
   ],

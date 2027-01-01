@@ -11,6 +11,7 @@ import {
   CLIP_NAME_CHARS,
   DEFAULT_MODEL_FILE,
   DOCS_INSTALL_URL,
+  DOCS_LARGER_MODEL_URL,
   LATEST_RELEASE,
   LATEST_RELEASE_DATE,
   LINKS_ON_COMMAND,
@@ -37,6 +38,8 @@ import {
   SIGNAL_NAMES,
   SIGNALS_FLAG,
   INSTALL_COMMAND,
+  INSTALL_DIR_ENV,
+  INSTALL_DIRS,
   LARGER_MODELS,
   MAX_CLIP_SECONDS,
   MAX_MOMENTS,
@@ -61,6 +64,7 @@ import { DOWNLOAD } from '@/content/download'
 import { HOME } from '@/content/home'
 import { PRICING } from '@/content/pricing'
 import { DEMO_RECORDING } from '../demo-run'
+import { LEGAL } from '../legal'
 import { CI_WORKFLOW_NAME, cliDir, cliHead, cliRequired, commandProblems, goLine, goSource, USAGE } from './cli-source'
 
 /**
@@ -201,7 +205,16 @@ describe('the features of the release the page shows beside the cards and guides
   it('says where the store key lives on the home page: keychain, store.key or a generated passphrase', () => {
     const sealed = (lang: 'en' | 'id') => HOME[lang].points[0]?.[1] ?? ''
     expect(sealed('en')).toContain('The key is in the macOS keychain, in store.key, or comes from a generated passphrase in TRADY_VAULT_PASS.')
-    expect(sealed('id')).toContain('Kuncinya ada di Rantai kunci macOS, di store.key, atau berasal dari passphrase acak di TRADY_VAULT_PASS.')
+    expect(sealed('id')).toContain('Kuncinya ada di rantai kunci macOS, di store.key, atau berasal dari passphrase acak di TRADY_VAULT_PASS.')
+  })
+
+  it('calls the Keychain "rantai kunci" on every Indonesian page that names it, with its own name beside it once', () => {
+    const pages = [HOME.id, DOCS.id, LEGAL.id.privacy].map((page) => JSON.stringify(page))
+    for (const page of pages) expect(page).toContain('rantai kunci')
+    const all = [...pages, JSON.stringify([DOWNLOAD.id, PRICING.id, LEGAL.id.terms, dictionaries.id])].join(' ')
+    expect(all).not.toContain('Rantai kunci')
+    expect(all.match(/keychain/gi)?.filter((name) => name !== 'KEYCHAIN')).toEqual(['Keychain'])
+    expect(DOCS.id.lede).toContain('di rantai kunci login Anda (Keychain)')
   })
 })
 
@@ -219,10 +232,27 @@ describe('the install steps on the download page, held to the facts', () => {
 
   it('says where the model comes from: a link to its address, the download command and the install that checks it', () => {
     for (const lang of ['en', 'id'] as const) {
-      expect(links(how(lang, DEFAULT_MODEL_FILE))).toEqual([MODEL_URL])
+      expect(links(how(lang, DEFAULT_MODEL_FILE))).toEqual([MODEL_URL, 'https://github.com/sgnd/trady/blob/main/docs/features/captions.md#a-larger-model'])
       for (const command of MODEL_COMMANDS) expect(how(lang, DEFAULT_MODEL_FILE)).toContain(`\`${command}\``)
       expect(how(lang, DEFAULT_MODEL_FILE)).toContain('`curl.exe`')
     }
+  })
+
+  it('says where a larger model comes from: the captions guide, before the variable that names its file, in both languages', () => {
+    expect(how('en', DEFAULT_MODEL_FILE)).toContain(`download it as the [captions guide](${DOCS_LARGER_MODEL_URL}) shows and set \`${MODEL_ENV}\` to the full path of its file`)
+    expect(how('id', DEFAULT_MODEL_FILE)).toContain(`unduh filenya seperti di [panduan caption](${DOCS_LARGER_MODEL_URL}), lalu isi \`${MODEL_ENV}\` dengan path lengkapnya`)
+  })
+
+  it('says what the install script checks, where it installs, how to choose another folder and what to do when trady is not found, in both languages', () => {
+    expect(INSTALL_DIR_ENV).toBe('TRADY_INSTALL_DIR')
+    expect(DOWNLOAD.en.script).toBe(
+      'The script below installs the newest release only when the download matches checksums.txt. It goes into `/usr/local/bin`, or into `~/.local/bin` when it cannot write there. For another folder, end the line with `TRADY_INSTALL_DIR=DIR sh` in place of `sh`. If the terminal then does not find Trady, put the folder it went into on your `PATH`.',
+    )
+    expect(DOWNLOAD.id.script).toBe(
+      'Skrip di bawah memasang rilis terbaru hanya jika unduhan cocok dengan checksums.txt. Tujuannya `/usr/local/bin`, atau `~/.local/bin` jika folder pertama tidak bisa ditulisi. Untuk folder lain, akhiri barisnya dengan `TRADY_INSTALL_DIR=DIR sh` sebagai pengganti `sh`. Jika terminal lalu tidak menemukan Trady, tambahkan folder tempatnya dipasang ke `PATH` Anda.',
+    )
+    // The sentence ends the line with `sh`: the variable has to reach sh, not curl.
+    expect(INSTALL_COMMAND).toMatch(/ \| sh$/)
   })
 
   it('gives ffmpeg-full its PATH line, and whisper-cli a link for every system, in both languages', () => {
@@ -839,6 +869,26 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     const captions = goSource('docs/features/captions.md').replace(/\s+/g, ' ')
     expect(captions).toContain(`uses the file \`${MODEL_ENV}\` names when it is set`)
     expect(captions).toContain('Trady does not check a custom model\'s checksum')
+  })
+
+  it('installs on macOS and Linux with the script, into the folders and by the variable the page names (install.sh, README.md, install.md)', () => {
+    const script = goSource('install.sh')
+    expect(script).toMatch(/^ {2}linux \| darwin\) ;;$/m)
+    expect(goSource('README.md')).toContain(`On macOS or Linux, open a terminal and paste:\n\n\`\`\`bash\n${INSTALL_COMMAND}\n`)
+    const [first, second] = INSTALL_DIRS
+    expect(script).toContain(`if [ -n "\${${INSTALL_DIR_ENV}:-}" ]; then\n  dir=$${INSTALL_DIR_ENV}\n  mkdir -p "$dir"\n`)
+    expect(script).toContain(`[ -w ${first} ]; then\n  dir=${first}\nelse\n  dir=${second.replace('~', '${HOME}')}\n`)
+    expect(script).toContain('ver=${TRADY_VERSION:-latest}')
+    expect(script).toContain('does not match checksums.txt of $ver; nothing was installed.')
+    expect(goSource('docs/features/install.md')).toContain(`| \`${INSTALL_DIR_ENV}=DIR\` | Installs into DIR instead of \`${first}\` or \`${second}\` |`)
+    expect(goSource('docs/features/install.md').replace(/\s+/g, ' ')).toContain(`Put \`${second}\` on your \`PATH\` when \`trady version\` is not found.`)
+  })
+
+  it('has the download of a larger model under the heading the page links (captions.md)', () => {
+    const part = goSource('docs/features/captions.md').split('\n### A larger model\n')[1]?.split('\n## ')[0] ?? ''
+    for (const file of LARGER_MODELS) expect(part).toContain(file)
+    expect(part).toContain(`\ncurl -fL -o ~/${LARGER_MODELS[0]} https://`)
+    expect(part).toContain(`\nexport ${MODEL_ENV}=`)
   })
 
   it('has the steps by hand, the quarantine line and the uninstall steps the download page links (install.md)', () => {

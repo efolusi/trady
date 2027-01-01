@@ -135,10 +135,23 @@ export function Text({ text, keep }: { text: string; keep?: number }) {
  * A command as words: the line breaks only at spaces, never at the hyphen of a flag or a name (`--to`, `whisper-cli`):
  * each word that holds a hyphen is one unbreakable piece (`.nw`). The characters stay the ones a shell reads, so a
  * command selected and copied by hand runs. With `slashes`, a long address may also break after each `/`, and then
- * each piece between two slashes that holds a hyphen is the unbreakable one (`ggml-base.bin`).
+ * each piece between two slashes that holds a hyphen is the unbreakable one (`ggml-base.bin`). With `dots` too, the host
+ * of an address may break after each dot (`raw.githubusercontent.com`), for a box narrower than the host.
  */
-export function Words({ text, slashes = false }: { text: string; slashes?: boolean }) {
+export function Words({ text, slashes = false, dots = false }: { text: string; slashes?: boolean; dots?: boolean }) {
   const piece = (part: string) => (part.includes('-') ? <span className="nw">{part}</span> : part)
+  const host = (part: string) =>
+    part.split('.').map((label, i, all) => (
+      // biome-ignore lint/suspicious/noArrayIndexKey: the labels of one host never reorder
+      <Fragment key={i}>
+        {piece(label)}
+        {i < all.length - 1 ? (
+          <>
+            .<wbr />
+          </>
+        ) : null}
+      </Fragment>
+    ))
   return (
     <>
       {text.split(' ').map((word, i) => (
@@ -149,7 +162,7 @@ export function Words({ text, slashes = false }: { text: string; slashes?: boole
             ? word.split('/').map((part, j, all) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of one address never reorder
                 <Fragment key={j}>
-                  {piece(part)}
+                  {dots && j === 2 && word.includes('://') ? host(part) : piece(part)}
                   {j < all.length - 1 ? (
                     <>
                       /<wbr />

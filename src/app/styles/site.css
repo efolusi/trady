@@ -36,8 +36,8 @@ html:not(.js) .ef-site-header__menu,html:not(.js) .ef-theme-toggle,html:not(.js)
 @media (prefers-reduced-motion:reduce){.karaoke.run span::after{animation:none}.ef-stage.run .flow-line{animation:none}}
 
 /* Download: each system card as tall as its own content and aligned at the top, the file list right under the
-   command with no empty band between, and the install script's whole line: it wraps at spaces and after each / of
-   the address, and its box grows. */
+   command with no empty band between, and the install script's whole line: it wraps at spaces, after each / of the
+   address and after each dot of its host, and its box grows. */
 .os-cards{align-items:start}
 .card.os{display:flex;flex-direction:column}
 .os .cmd-long code{overflow-wrap:normal;word-break:normal;white-space:normal}
@@ -86,6 +86,13 @@ html:not(.js) .ef-site-header__menu,html:not(.js) .ef-theme-toggle,html:not(.js)
 .os .cmd-long .prompt{font-family:var(--font-mono)}
 @media (pointer:coarse){.os .cmd-long{--cmd-ctl:44px}}
 @media (max-width:760px){.os .cmd-long{--cmd-fs:var(--text-xs);--cmd-ctl:44px}}
+/* The copy button lies over the corner of the box, and a float in the command keeps the lines beside it clear; the lines
+   under it use the whole box. Beside a button as high as the box, the address was wider than its column at 1280px and its
+   end was hidden. */
+.os .cmd-long{position:relative}
+.os .cmd-long .copy{position:absolute;inset-block-start:var(--space-2);inset-inline-end:var(--space-2)}
+.os .cmd-long code::before{content:"";float:right;width:calc(var(--cmd-ctl) + var(--space-3));height:calc((var(--cmd-ctl) + 1.5 * var(--cmd-fs)) / 2)}
+html:not(.js) .os .cmd-long code::before{content:none}
 
 /* Download, the table of what else it needs: from 901px a short command (Text keep, DownloadPage KEEP) never breaks;
    up to 900px each program is one block with its labels, as the compare table stacks (narrower, its middle column
@@ -99,4 +106,17 @@ html:not(.js) .ef-site-header__menu,html:not(.js) .ef-theme-toggle,html:not(.js)
   .needs th,.needs td{border-top:0;padding:0}
   .needs td{margin-top:var(--space-3)}
   .needs td::before{content:attr(data-label);display:block;margin-bottom:var(--space-1);font-size:var(--text-xs);font-weight:600;color:var(--text-muted)}
+}
+
+/* Docs, the table of commands: up to 760px each command stands on its own line over its text, as the site's other tables
+   stack, so a command breaks only between its words (beside its text the column was too narrow for "transcript"). */
+@media (max-width:760px){
+  .cmd-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cmd-list,.cmd-list tbody,.cmd-list tr,.cmd-list td{display:block;width:auto}
+  .cmd-list tr{border-top:1px solid var(--border-default);padding:var(--space-4)}
+  .cmd-list tbody tr:first-child{border-top:0}
+  .cmd-list .cmd-group{padding-block:var(--space-2);background:var(--surface-subtle)}
+  .cmd-list td{border-top:0;padding:0}
+  .cmd-list td+td{margin-top:var(--space-2)}
+  .cmd-list code{overflow-wrap:normal}
 }

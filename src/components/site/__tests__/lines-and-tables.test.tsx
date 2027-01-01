@@ -7,13 +7,18 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { Chrome, chromePath, type Tab } from '@/lib/__tests__/chrome'
 import { archiveUrl } from '@/lib/cli-facts'
-import { LOCALES } from '@/lib/i18n'
+import { LOCALES, PAGES } from '@/lib/i18n'
+import { clientScript, live, pageHtml } from './live-page'
 
 /**
  * Lines and tables at every width, in a real browser:
- * - the download page: the install script's line breaks only at a space or after a `/`, and its `$` stands at its
- *   first line (it once sat beside the third of five lines); a short command in the table of what else it needs stays
- *   on one line from 901px (`winget install Gyan.FFmpeg` once broke at 1440), a longer one breaks only at a space or
+ * - every page: no part of a command is hidden. The install script's line is never wider than its box (at 1280px the end
+ *   of its host once lay hidden beside the copy button) and no letter of it lies under that button; another command
+ *   box, a terminal or a table may be narrower than its command only while it scrolls and takes the focus. These pages run
+ *   their script, which gives a command box the focus;
+ * - the download page: the install script's line breaks only at a space, after a `/` or after a dot of its host, and its
+ *   `$` stands at its first line (it once sat beside the third of five lines); a short command in the table of what else
+ *   it needs stays on one line from 901px (`winget install Gyan.FFmpeg` once broke at 1440), a longer one breaks only at a space or
  *   after a `/`; that table fits its box and every cell is wide enough to read (at 500px its middle column was once one
  *   to three words wide), stacked into one block per program up to 900px; each archive name is a link to its file, a
  *   target at least 24px high; the page never scrolls sideways;
@@ -64,12 +69,17 @@ const HELPERS = `
     return { count, breaks }
   }
   const visible = (el) => chars(el).filter((c) => c.box && !/\\s/.test(c.ch))
+  // The letters of a command that lie under its copy button.
+  const covered = (cmd) => {
+    const b = cmd.querySelector('.copy').getBoundingClientRect()
+    return visible(cmd.querySelector('code')).filter((c) => c.box.right > b.left + 1 && c.box.left < b.right - 1 && c.box.bottom > b.top + 1 && c.box.top < b.bottom - 1).map((c) => c.ch).join('')
+  }
 `
 
 type Break = { before: string; space: boolean }
 type Lines = { count: number; breaks: Break[] }
 type DownloadMeasure = {
-  install: Lines & { promptMid: number; firstMid: number }
+  installs: Array<Lines & { promptMid: number; firstMid: number; client: number; scroll: number; covered: string }>
   chips: Array<Lines & { text: string; keep: boolean }>
   wrap: { client: number; scroll: number }
   cells: Array<{ label: string; width: number }>
@@ -79,15 +89,14 @@ type DownloadMeasure = {
 
 const DOWNLOAD_MEASURE = `(() => {
   ${HELPERS}
-  const cmd = document.querySelector('.os .cmd-long')
-  const code = cmd.querySelector('code')
   const mid = (c) => (c.box.top + c.box.bottom) / 2
-  const prompt = visible(cmd.querySelector('.prompt'))[0]
-  const first = visible(code)[0]
   const table = document.querySelector('.needs')
   const wrap = table.closest('.table-wrap')
   return {
-    install: { ...lines(code), promptMid: mid(prompt), firstMid: mid(first) },
+    installs: [...document.querySelectorAll('.os .cmd-long')].map((cmd) => {
+      const code = cmd.querySelector('code')
+      return { ...lines(code), client: code.clientWidth, scroll: code.scrollWidth, covered: covered(cmd), promptMid: mid(visible(cmd.querySelector('.prompt'))[0]), firstMid: mid(visible(code)[0]) }
+    }),
     chips: [...table.querySelectorAll('td code')].map((c) => ({ text: c.textContent, keep: c.classList.contains('keep'), ...lines(c) })),
     wrap: { client: wrap.clientWidth, scroll: wrap.scrollWidth },
     cells: [...table.querySelectorAll('tbody td')].map((td) => ({ label: td.dataset.label, width: td.getBoundingClientRect().width })),
@@ -95,6 +104,24 @@ const DOWNLOAD_MEASURE = `(() => {
     files: [...document.querySelectorAll('.files a')].map((a) => ({ href: a.getAttribute('href'), text: a.textContent, height: a.getBoundingClientRect().height })),
   }
 })()`
+
+type Command = { text: string; wraps: boolean; over: number; scrolls: boolean; focus: boolean; covered: string }
+
+/** Every command box, terminal and command in a table: how far it is wider than the box that holds it, and whether that box scrolls by keyboard. */
+const COMMANDS_MEASURE = `(() => {
+  ${HELPERS}
+  return [...document.querySelectorAll('main :is(.cmd code, .term pre, table code)')].filter((el) => visible(el).length > 0).map((el) => {
+    let holder = el
+    while (holder !== document.documentElement && getComputedStyle(holder).overflowX === 'visible') holder = holder.parentElement
+    const cmd = el.closest('.cmd')
+    return {
+      text: el.textContent, wraps: !!el.closest('.cmd-long'), over: holder.scrollWidth - holder.clientWidth,
+      scrolls: /auto|scroll/.test(getComputedStyle(holder).overflowX), focus: holder.tabIndex >= 0, covered: el.closest('.cmd-long') ? covered(cmd) : '',
+    }
+  })
+})()`
+/** What is hidden from a visitor: a command wider than its box with no way to reach its end, or one under its button. */
+const hidden = (c: Command) => c.covered !== '' || (c.over > 1 && (c.wraps || !c.scrolls || !c.focus))
 
 type ProofMeasure = { inFirst: boolean; shown: boolean; sep: { top: number; bottom: number; left: number }; last: { top: number; bottom: number; right: number } | null }
 
@@ -116,6 +143,8 @@ const PROOF_MEASURE = `(() => {
 
 /** A break at a sensible place: at a space, or after the `/` of an address. */
 const sensible = (b: Break) => b.space || b.before === '/'
+/** The same for the install script, whose host may also break after a dot. */
+const sensibleInstall = (b: Break) => sensible(b) || b.before === '.'
 
 describe.skipIf(!CHROME)('lines and tables at every width', () => {
   let chrome: Chrome
@@ -132,7 +161,8 @@ describe.skipIf(!CHROME)('lines and tables at every width', () => {
         ['home', renderToStaticMarkup(<HomePage locale={locale} />)],
       ] as const) {
         const file = join(dir, `${page}-${locale}.html`)
-        writeFileSync(file, `<!doctype html><html lang="${locale}" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${links}</head><body>${body}</body></html>`)
+        // class="js": without it the copy buttons are hidden, and the commands get room they do not have on the site.
+        writeFileSync(file, `<!doctype html><html lang="${locale}" class="js" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${links}</head><body>${body}</body></html>`)
         tabs.set(`${page} ${locale}`, await chrome.open(pathToFileURL(file).href))
       }
     }
@@ -144,6 +174,23 @@ describe.skipIf(!CHROME)('lines and tables at every width', () => {
   })
 
   for (const locale of LOCALES) {
+    it(`hides no part of a command on any page: it fits its box, or the box scrolls and takes the focus, in ${locale}`, async () => {
+      writeFileSync(join(dir, 'client.js'), await clientScript())
+      for (const path of PAGES) {
+        const file = join(dir, `live-${locale}${path.replace('/', '-')}.html`)
+        writeFileSync(file, pageHtml({ locale, path, theme: 'light', script: 'client.js' }))
+        const tab = await live(await chrome.open(pathToFileURL(file).href))
+        for (const width of [1280, 1024, 768, 390]) {
+          await tab.view(width, 'light')
+          const at = `${path || '/'} ${width}px`
+          const commands = await tab.ev<Command[]>(COMMANDS_MEASURE)
+          if (['', '/docs', '/download'].includes(path)) expect(commands.length, `${at}: commands`).toBeGreaterThan(1)
+          expect(commands.filter(hidden), at).toEqual([])
+        }
+        await tab.close()
+      }
+    }, 120_000)
+
     it(`breaks commands at sensible places, keeps the table readable and links the archives on /download, in ${locale}`, async () => {
       const tab = tabs.get(`download ${locale}`) as Tab
       // Both sides of the 760 and 1080 breakpoints, the two phone widths of the walk, and the wide screen.
@@ -152,8 +199,13 @@ describe.skipIf(!CHROME)('lines and tables at every width', () => {
         const at = `${locale} ${width}px`
         const m = await tab.ev<DownloadMeasure>(DOWNLOAD_MEASURE)
 
-        for (const b of m.install.breaks) expect(sensible(b), `${at}: install line breaks after "${b.before}"`).toBe(true)
-        expect(Math.abs(m.install.promptMid - m.install.firstMid), `${at}: the $ beside the first line`).toBeLessThanOrEqual(2)
+        expect(m.installs, `${at}: the script on the macOS and the Linux card`).toHaveLength(2)
+        for (const install of m.installs) {
+          expect(install.scroll, `${at}: the install line is wider than its box`).toBeLessThanOrEqual(install.client)
+          expect(install.covered, `${at}: letters under the copy button`).toBe('')
+          for (const b of install.breaks) expect(sensibleInstall(b), `${at}: install line breaks after "${b.before}"`).toBe(true)
+          expect(Math.abs(install.promptMid - install.firstMid), `${at}: the $ beside the first line`).toBeLessThanOrEqual(2)
+        }
 
         expect(m.chips.length, `${at}: commands in the table`).toBeGreaterThan(5)
         expect(m.chips.some((c) => c.text === 'winget install Gyan.FFmpeg' && c.keep), `${at}: the winget chip is a short one`).toBe(true)

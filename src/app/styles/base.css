@@ -369,8 +369,6 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
 .ctable .cell .i{margin-top:2px;width:18px;height:18px}
 .ctable .yes .i{color:var(--ok)}
 .ctable .no .i{color:var(--text-muted)}
-.scroll-hint{display:none;margin-top:var(--space-3)}
-@media (max-width:760px){.scroll-hint{display:flex;align-items:center;gap:var(--space-2)}}
 /* docs */
 .doc-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
 @media (max-width:1080px){.doc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -457,7 +455,6 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
   .prose a{padding-block:12px;margin-block:-12px}
   .crumb a{display:inline-flex;align-items:center;min-height:44px}
   .cmd-table td:first-child{white-space:normal}
-  .cmd-table code,.needs code{overflow-wrap:anywhere}
   .needs tbody th{white-space:normal}
   .ctable{min-width:0}
   .ctable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -470,7 +467,6 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
   .ctable td::before{content:attr(data-label);font-size:var(--text-xs);font-weight:600;color:var(--text-muted)}
   .ctable td.us{background:var(--accent-subtle)}
   .table-wrap.stack{overflow:visible}
-  .scroll-hint.stack-hint{display:none}
 }
 /* the plan matrix shows every row; Meridian caps it at 80vh with an inner scroll that has no cue */
 .matrix-sec{--ef-feature-matrix-height:none}

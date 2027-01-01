@@ -12,7 +12,6 @@ export interface CompareText {
   question: string
   columns: readonly [string, string]
   rows: ReadonlyArray<readonly [string, CompareCell, CompareCell, CompareCell]>
-  scrollHint: string
   fitTitle: string
   fits: ReadonlyArray<readonly [GlyphName, string, string]>
   art: string
@@ -32,7 +31,6 @@ const en: CompareText = {
     ['Account', ['yes', 'None'], ['no', 'As the service asks'], ['no', 'As the editor asks']],
     ['Cost', ['yes', 'Free, AGPL-3.0'], ['no', 'The service’s own plans'], ['no', 'The editor’s own price']],
   ],
-  scrollHint: 'Scroll the table sideways',
   fitTitle: 'When another way fits better',
   fits: [
     ['smartphone', 'You need clips that follow the speaker', 'Trady cuts vertical 9:16 clips from the middle of the picture or over a blurred copy of it. 9:16 clips that follow the face are coming soon.'],
@@ -56,7 +54,6 @@ const id: CompareText = {
     ['Akun', ['yes', 'Tidak perlu'], ['no', 'Sesuai permintaan layanan'], ['no', 'Sesuai permintaan editor']],
     ['Biaya', ['yes', 'Gratis, AGPL-3.0'], ['no', 'Paket layanan itu sendiri'], ['no', 'Harga editor itu sendiri']],
   ],
-  scrollHint: 'Geser tabel ke samping',
   fitTitle: 'Saat cara lain lebih cocok',
   fits: [
     ['smartphone', 'Butuh klip yang mengikuti pembicara', 'Trady memotong klip vertikal 9:16 dari bagian tengah gambar atau di atas salinannya yang diburamkan. Klip 9:16 yang mengikuti wajah segera hadir.'],

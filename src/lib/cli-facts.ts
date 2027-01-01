@@ -32,6 +32,8 @@ export const RELEASES_URL = `${REPO_URL}/releases`
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
 export const COMMERCIAL_LICENSE_URL = `${REPO_URL}/blob/main/COMMERCIAL_LICENSE.md`
 export const DOCS_CAPTIONS_URL = `${REPO_URL}/blob/main/docs/features/captions.md`
+/** The part of that guide with the download of a larger model. */
+export const DOCS_LARGER_MODEL_URL = `${DOCS_CAPTIONS_URL}#a-larger-model`
 export const DOCS_INSTALL_URL = `${REPO_URL}/blob/main/docs/features/install.md`
 /** The macOS build is not notarized: this takes the mark a browser puts on a download off the file (docs/features/install.md). */
 export const UNQUARANTINE_COMMAND = 'xattr -d com.apple.quarantine trady'
@@ -137,6 +139,9 @@ export const AGENT_ENV = 'TRADY_AGENT=1'
 
 /** README.md of the command line, "Install". */
 export const INSTALL_COMMAND = `curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/sgnd/trady/main/install.sh | sh`
+/** install.sh: the folder it installs into, in place of the first of these it can write to (docs/features/install.md, its table of settings). */
+export const INSTALL_DIR_ENV = 'TRADY_INSTALL_DIR'
+export const INSTALL_DIRS = ['/usr/local/bin', '~/.local/bin'] as const
 
 /** README.md of the command line, "Install": download the model, then let trady check it and copy it in. */
 export const MODEL_NAME = 'base'

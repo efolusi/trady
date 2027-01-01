@@ -83,7 +83,6 @@ export interface DocsText {
   what: string
   /** Group names and the text of each command, in COMMAND_ROWS order. */
   groups: ReadonlyArray<readonly [string, readonly string[]]>
-  scrollHint: string
   errorsTitle: string
   errorsLede: string
   exitHead: readonly [string, string]
@@ -129,7 +128,6 @@ const en: DocsText = {
     ['Clips and styles', ['Cut the moments of a recording into captioned clips, and name every file it wrote by its full path (`files` in JSON); without `--to`, they go into a folder under `~/.trady/exports`. `--style` takes a built-in style or a style file; `--captions burn|file|off`; `--frame original|crop|blur`, crop and blur for vertical 9:16; `--heading on`, `--heading-text TEXT` and `--heading-for SEC` put a title at the top; `--teaser on` plays the moment’s highest-scored 2 to 3 seconds first; `--loudness on` brings the sound to one level; `--sidecar off` leaves out the .json beside each clip; `--overwrite` replaces a clip Trady made; `--wait 0` returns at once, `--attach ID` reads a run on and `--stop` ends it', 'List the clips of a recording', 'List the caption styles', 'Show how a caption style looks: font, size, colours, place, heading; a built-in name or a style file', 'Write a caption style to a new file that you can change']],
     ['Engines, models and agents', ['List the programs Trady needs, found or missing', 'Run each program once to see that it works', 'Show the command that installs a program; Trady installs nothing itself', 'List the whisper models, found or missing', 'Check that each whisper model has its SHA-256', 'Check the size and SHA-256 of a downloaded whisper model and copy it in', 'Teach Claude Code, Codex, Cursor and Gemini CLI to use Trady', 'Serve the commands as MCP tools on stdin and stdout, for an AI agent']],
   ],
-  scrollHint: 'Scroll the table sideways',
   errorsTitle: 'What does a failed command tell you?',
   errorsLede: 'Every command ends with an exit code. A failed one also prints `error.code`, what failed, and `error.hint`, what to do next. A missing program or model stops a command with `ENGINE_MISSING` or `MODEL_MISSING` (exit 3), and `trady doctor` prints the command that installs it. `trady schema` lists every exit code and error code.',
   exitHead: ['Exit', 'What it means'],
@@ -142,7 +140,7 @@ const en: DocsText = {
 
 const id: DocsText = {
   h1: 'Dokumentasi Trady',
-  lede: 'Pemasangan, langkah pertama, dan arti kode keluar ada di situs ini. Panduan yang lebih lengkap berada di samping kode di GitHub, dalam bahasa Inggris, jadi berubah dalam pull request yang sama dengan perintah yang dijelaskannya. Di macOS, perintah pertama menyimpan kunci penyimpanan Trady di Keychain login Anda, yang mungkin meminta kata sandi Anda; atur `TRADY_KEYCHAIN=off` sebelumnya untuk menyimpan kunci itu di file.',
+  lede: 'Pemasangan, langkah pertama, dan arti kode keluar ada di situs ini. Panduan yang lebih lengkap berada di samping kode di GitHub, dalam bahasa Inggris, jadi berubah dalam pull request yang sama dengan perintah yang dijelaskannya. Di macOS, perintah pertama menyimpan kunci penyimpanan Trady di rantai kunci login Anda (Keychain), yang mungkin meminta kata sandi Anda; atur `TRADY_KEYCHAIN=off` sebelumnya untuk menyimpan kunci itu di file.',
   quick: 'mulai cepat',
   quickFoot: `clip create menunggu satu menit; proses yang masih berjalan keluar dengan kode ${EXIT_TIMEOUT} beserta ID prosesnya, dan clip create ep1 --attach ID membaca lanjutannya`,
   guidesTitle: 'Panduan',
@@ -174,7 +172,6 @@ const id: DocsText = {
     ['Klip dan gaya', ['Memotong momen rekaman menjadi klip ber-caption, lalu menyebut setiap file yang ditulis dengan path lengkapnya (`files` di JSON); tanpa `--to`, klip masuk ke folder di bawah `~/.trady/exports`. `--style` menerima gaya bawaan atau file gaya; `--captions burn|file|off`; `--frame original|crop|blur`, crop dan blur untuk vertikal 9:16; `--heading on`, `--heading-text TEXT`, dan `--heading-for SEC` menaruh judul di bagian atas; `--teaser on` memutar 2 sampai 3 detik dengan skor tertinggi dari momen itu lebih dulu; `--loudness on` menyamakan tingkat suara; `--sidecar off` meniadakan file .json di samping tiap klip; `--overwrite` mengganti klip buatan Trady; `--wait 0` langsung kembali, `--attach ID` membaca lanjutan proses, dan `--stop` menghentikannya', 'Menampilkan klip sebuah rekaman', 'Menampilkan gaya caption', 'Menampilkan tampilan gaya caption: huruf, ukuran, warna, posisi, judul; nama bawaan atau file gaya', 'Menulis gaya caption ke file baru yang bisa Anda ubah']],
     ['Engine, model, dan agen', ['Menampilkan program yang dibutuhkan Trady, ada atau tidak', 'Menjalankan tiap program sekali untuk memastikan berfungsi', 'Menampilkan perintah untuk memasang program; Trady sendiri tidak memasang apa pun', 'Menampilkan model whisper, ada atau tidak', 'Memeriksa SHA-256 tiap model whisper', 'Memeriksa ukuran dan SHA-256 model whisper yang diunduh lalu menyalinnya', 'Mengajari Claude Code, Codex, Cursor, dan Gemini CLI memakai Trady', 'Menyajikan perintah sebagai tool MCP lewat stdin dan stdout, untuk agen AI']],
   ],
-  scrollHint: 'Geser tabel ke samping',
   errorsTitle: 'Apa yang disampaikan perintah yang gagal?',
   errorsLede: 'Setiap perintah berakhir dengan kode keluar. Perintah yang gagal juga mencetak `error.code`, apa yang gagal, dan `error.hint`, langkah berikutnya. Program atau model yang tidak ada menghentikan perintah dengan `ENGINE_MISSING` atau `MODEL_MISSING` (kode keluar 3), dan `trady doctor` mencetak perintah untuk memasangnya. `trady schema` menampilkan setiap kode keluar dan kode error.',
   exitHead: ['Kode keluar', 'Artinya'],

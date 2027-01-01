@@ -53,10 +53,37 @@ const isOpen = (tab: Tab) => tab.ev<string>(`document.querySelector('${MENU}').g
 const focused = (tab: Tab) => read<string>(tab, `const el = document.activeElement; return el.getAttribute('aria-label') ?? [...el.querySelectorAll('[data-theme-for]')].find(shown)?.textContent ?? el.textContent`)
 const inHeader = (tab: Tab) => tab.ev<boolean>(`!!document.activeElement.closest('.ef-site-header')`)
 const ring = (tab: Tab) => tab.ev<boolean>(`document.activeElement.matches(':focus-visible')`)
+/**
+ * Starts a fresh record of what the page hears: each press with its place and target, each resize and crossing of the
+ * fold, each key, and each change of the menu. Chrome answers a sent press with success also when no page got it
+ * (InjectMouseEvent in its input_handler.cc), so only the page can say whether a press was lost, missed the button, or
+ * opened a menu that closed again.
+ */
+const listen = (tab: Tab) =>
+  tab.ev(`(() => {
+    if (window.heard) return void (window.heard.length = 0)
+    const heard = (window.heard = [])
+    const note = (what) => heard.push(Math.round(performance.now()) + ' ms, ' + innerWidth + 'x' + innerHeight + ': ' + what)
+    for (const type of ['pointerdown', 'pointerup', 'click'])
+      addEventListener(type, (e) => note(type + ' at ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' on ' + (e.target.closest?.('[class]')?.getAttribute('class') ?? e.target.nodeName)), true)
+    addEventListener('keydown', (e) => note('keydown ' + e.key), true)
+    addEventListener('resize', () => note('resize'))
+    matchMedia('(max-width: 1080px)').addEventListener('change', (e) => note('fold ' + e.matches))
+    const button = document.querySelector('${MENU}')
+    new MutationObserver(() => note('menu open: ' + button.getAttribute('aria-expanded'))).observe(button, { attributeFilter: ['aria-expanded'] })
+  })()`)
+/** The record, or one line that says why there is none. */
+const heard = (tab: Tab) => tab.ev<string[]>(`window.heard ?? ['no record: the page was loaded again after it started']`)
 const setMenu = async (tab: Tab, open: boolean) => {
+  await listen(tab)
   if ((await isOpen(tab)) !== String(open)) await tab.click(MENU)
-  // The page answers a click a moment later on a busy machine.
-  await expect.poll(() => isOpen(tab), { timeout: 5_000 }).toBe(String(open))
+  // One press only: a second would hide a lost press and a menu that closes by itself.
+  try {
+    await expect.poll(() => isOpen(tab), { timeout: 5_000 }).toBe(String(open))
+  } catch (cause) {
+    const button = await read<Rect>(tab, `return box($('${MENU}'))`)
+    throw new Error(`the menu is not ${open ? 'open' : 'closed'} after one press; its button is at ${JSON.stringify(button)}; the page heard:\n${(await heard(tab)).join('\n') || 'nothing'}`, { cause })
+  }
 }
 
 function sameBox(at: string, a: Tool, b: Tool) {
@@ -275,6 +302,22 @@ describe.skipIf(!CHROME)('the header', () => {
         await tab.press('Escape')
         expect([await isOpen(tab), await focused(tab)]).toEqual(['false', 'Menu'])
       }
+    })
+
+    it(`records a press beside the menu button, and what closes an open menu, for the message of a failed press, in ${locale}`, async () => {
+      const tab = light()
+      await tab.view(390, 'light')
+      await setMenu(tab, false)
+      await listen(tab)
+      // The empty middle of the bar.
+      await tab.click([240, 32])
+      const beside = (await heard(tab)).join('\n')
+      expect(beside).toContain('390x844: pointerdown at 240,32 on ef-site-header__inner')
+      expect(beside).not.toContain('menu open')
+      await setMenu(tab, true)
+      await tab.press('Escape')
+      const closed = (await heard(tab)).map((line) => line.split(': ').slice(1).join(': ')).filter((line) => /^(menu|keydown)/.test(line))
+      expect(closed).toEqual(['menu open: true', 'keydown Escape', 'menu open: false'])
     })
 
     it(`closes when Tab leaves its last tool, and leaves focus on the page, in ${locale}`, async () => {
