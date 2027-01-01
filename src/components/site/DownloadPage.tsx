@@ -1,11 +1,12 @@
 /**
  * The download page: the four ways to install the newest release (Homebrew, the install script, Scoop, the archives,
- * each archive a link to its file in the release), what else it needs, and the check. The install script stands on the
- * macOS and the Linux card, since it installs on both. Its whole `curl` line shows: it wraps at its spaces and after
- * each `/` of its address, never inside a word or at the hyphen of a flag (nowrap spans, plain hyphens, so a hand copy
- * runs), the box grows, and its `$` stands at the first line. In the table of what else it needs a command of up to
- * KEEP characters stays on one line on a wide screen; a longer one breaks at a space or after a `/`. Under 761px the
- * table stacks into one block per program.
+ * each archive a link to its file in the release), what else it needs, and the check. The install script stands on
+ * the macOS and the Linux card, since it installs on both. Its whole `curl` line shows: it wraps at its spaces, after
+ * each `/` of its address and after each dot of the host, never inside a word or at the hyphen of a flag (nowrap
+ * spans, plain hyphens, so a hand copy runs), the lines under the copy button use the whole box, the box grows, and
+ * its `$` stands at the first line. In the table of what else it needs a command of up to KEEP characters stays on
+ * one line on a wide screen; a longer one breaks at a space or after a `/`. Under 761px the table stacks into one
+ * block per program.
  */
 import { DOWNLOAD } from '@/content/download'
 import { ARCHIVES, archiveUrl, BREW_INSTALL_COMMAND, INSTALL_COMMAND, LATEST_RELEASE, NETWORK_LINE, RELEASES_URL, SCOOP_COMMANDS } from '@/lib/cli-facts'
@@ -39,7 +40,7 @@ function InstallScript({ id, t }: { id: string; t: Dictionary }) {
         $
       </span>
       <code id={id}>
-        <Words text={INSTALL_COMMAND} slashes />
+        <Words text={INSTALL_COMMAND} slashes dots />
       </code>
       <button className="copy" type="button" data-copy={id} aria-label={t.copy.aria}>
         <Glyph name="copy" className="i-16 i-copy" />
