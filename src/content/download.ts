@@ -27,7 +27,7 @@ export interface DownloadText {
   lede: string
   osTitle: string
   mac: string
-  /** Over the install script, on the macOS and the Linux card: what it checks and where it installs. */
+  /** Over the install script, on the macOS and the Linux card: what it checks, where it installs, and the PATH. */
   script: string
   windows: string
   releases: string
@@ -48,7 +48,7 @@ const en: DownloadText = {
   lede: `One file, free and open source under AGPL-3.0. Version ${LATEST_RELEASE.slice(1)}, released on ${releaseDay('en')}, checked against its checksums before it is installed. Each archive also carries build provenance, which \`gh attestation verify FILE --repo sgnd/trady\` checks.`,
   osTitle: 'Pick your system',
   mac: `Homebrew installs the release archive and checks its SHA-256. The macOS build is not notarized, so macOS blocks a copy that a browser downloaded until \`${UNQUARANTINE_COMMAND}\` has run once in the folder you unpacked it in. The [install guide](${DOCS_INSTALL_URL}#macos-or-linux-by-hand) has every step.`,
-  script: `The script below installs the newest release only when the download matches checksums.txt. It goes into \`${INSTALL_DIRS[0]}\`, or into \`${INSTALL_DIRS[1]}\` when it cannot write there. For another folder, end the line with \`${INSTALL_DIR_ENV}=DIR sh\` in place of \`sh\`.`,
+  script: `The script below installs the newest release only when the download matches checksums.txt. It goes into \`${INSTALL_DIRS[0]}\`, or into \`${INSTALL_DIRS[1]}\` when it cannot write there. For another folder, end the line with \`${INSTALL_DIR_ENV}=DIR sh\` in place of \`sh\`. If \`trady\` is then not found, put the folder it went into on your \`PATH\`.`,
   windows: 'Scoop installs the release zip for your processor and checks its SHA-256. On Windows, Trady’s own tests run; cutting with ffmpeg and transcribing with whisper-cli are tested on Linux only.',
   releases: 'Releases on GitHub',
   needsTitle: 'What else it needs',
@@ -72,7 +72,7 @@ const id: DownloadText = {
   lede: `Satu file, gratis dan bersumber terbuka di bawah AGPL-3.0. Versi ${LATEST_RELEASE.slice(1)}, dirilis ${releaseDay('id')}, diperiksa dengan checksum-nya sebelum dipasang. Setiap arsip juga membawa bukti asal pembuatannya, yang diperiksa dengan \`gh attestation verify FILE --repo sgnd/trady\`.`,
   osTitle: 'Pilih sistem Anda',
   mac: `Homebrew memasang arsip rilis dan memeriksa SHA-256-nya. Versi macOS tidak dinotarisasi, jadi macOS memblokir salinan yang diunduh lewat browser sampai \`${UNQUARANTINE_COMMAND}\` dijalankan sekali di folder hasil ekstraknya. Setiap langkahnya ada di [panduan pemasangan](${DOCS_INSTALL_URL}#macos-or-linux-by-hand).`,
-  script: `Skrip di bawah memasang rilis terbaru hanya jika unduhan cocok dengan checksums.txt. Tujuannya \`${INSTALL_DIRS[0]}\`, atau \`${INSTALL_DIRS[1]}\` jika folder itu tidak bisa ditulisi. Untuk folder lain, akhiri barisnya dengan \`${INSTALL_DIR_ENV}=DIR sh\` sebagai pengganti \`sh\`.`,
+  script: `Skrip di bawah memasang rilis terbaru hanya jika unduhan cocok dengan checksums.txt. Tujuannya \`${INSTALL_DIRS[0]}\`, atau \`${INSTALL_DIRS[1]}\` jika folder pertama tidak bisa ditulisi. Untuk folder lain, akhiri barisnya dengan \`${INSTALL_DIR_ENV}=DIR sh\` sebagai pengganti \`sh\`. Jika \`trady\` lalu tidak ditemukan, tambahkan folder tempatnya dipasang ke \`PATH\` Anda.`,
   windows: 'Scoop memasang zip rilis untuk prosesor Anda dan memeriksa SHA-256-nya. Di Windows, pengujian Trady sendiri berjalan; pemotongan dengan ffmpeg dan transkripsi dengan whisper-cli hanya diuji di Linux.',
   releases: 'Rilis di GitHub',
   needsTitle: 'Kebutuhan lainnya',

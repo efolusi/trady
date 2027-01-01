@@ -73,10 +73,6 @@ export function ComparePage({ locale }: { locale: Locale }) {
               </tbody>
             </table>
           </div>
-          <p className="scroll-hint stack-hint t-small">
-            <Glyph name="arrow-right" className="i-16" />
-            {c.scrollHint}
-          </p>
         </div>
       </section>
       <section className="sec-tint" aria-labelledby="h-fit">

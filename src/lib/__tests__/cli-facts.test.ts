@@ -243,13 +243,13 @@ describe('the install steps on the download page, held to the facts', () => {
     expect(how('id', DEFAULT_MODEL_FILE)).toContain(`unduh filenya seperti di [panduan caption](${DOCS_LARGER_MODEL_URL}), lalu isi \`${MODEL_ENV}\` dengan path lengkapnya`)
   })
 
-  it('says what the install script checks, where it installs and how to choose another folder, in both languages', () => {
+  it('says what the install script checks, where it installs, how to choose another folder and what to do when trady is not found, in both languages', () => {
     expect(INSTALL_DIR_ENV).toBe('TRADY_INSTALL_DIR')
     expect(DOWNLOAD.en.script).toBe(
-      'The script below installs the newest release only when the download matches checksums.txt. It goes into `/usr/local/bin`, or into `~/.local/bin` when it cannot write there. For another folder, end the line with `TRADY_INSTALL_DIR=DIR sh` in place of `sh`.',
+      'The script below installs the newest release only when the download matches checksums.txt. It goes into `/usr/local/bin`, or into `~/.local/bin` when it cannot write there. For another folder, end the line with `TRADY_INSTALL_DIR=DIR sh` in place of `sh`. If `trady` is then not found, put the folder it went into on your `PATH`.',
     )
     expect(DOWNLOAD.id.script).toBe(
-      'Skrip di bawah memasang rilis terbaru hanya jika unduhan cocok dengan checksums.txt. Tujuannya `/usr/local/bin`, atau `~/.local/bin` jika folder itu tidak bisa ditulisi. Untuk folder lain, akhiri barisnya dengan `TRADY_INSTALL_DIR=DIR sh` sebagai pengganti `sh`.',
+      'Skrip di bawah memasang rilis terbaru hanya jika unduhan cocok dengan checksums.txt. Tujuannya `/usr/local/bin`, atau `~/.local/bin` jika folder pertama tidak bisa ditulisi. Untuk folder lain, akhiri barisnya dengan `TRADY_INSTALL_DIR=DIR sh` sebagai pengganti `sh`. Jika `trady` lalu tidak ditemukan, tambahkan folder tempatnya dipasang ke `PATH` Anda.',
     )
     // The sentence ends the line with `sh`: the variable has to reach sh, not curl.
     expect(INSTALL_COMMAND).toMatch(/ \| sh$/)
@@ -881,6 +881,7 @@ describe.skipIf(!dir)('the Go source (TRADY_CLI_DIR)', () => {
     expect(script).toContain('ver=${TRADY_VERSION:-latest}')
     expect(script).toContain('does not match checksums.txt of $ver; nothing was installed.')
     expect(goSource('docs/features/install.md')).toContain(`| \`${INSTALL_DIR_ENV}=DIR\` | Installs into DIR instead of \`${first}\` or \`${second}\` |`)
+    expect(goSource('docs/features/install.md').replace(/\s+/g, ' ')).toContain(`Put \`${second}\` on your \`PATH\` when \`trady version\` is not found.`)
   })
 
   it('has the download of a larger model under the heading the page links (captions.md)', () => {
