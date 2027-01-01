@@ -5,12 +5,15 @@ import { join } from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
 import { type Browser, chromium, type Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { HOME } from '@/content/home'
+import { BREW_INSTALL_COMMAND, INSTALL_COMMAND } from '@/lib/cli-facts'
 import { dictionaries, LOCALES, type Locale, PAGES, pageHref } from '@/lib/i18n'
 import { bannerControls, problemsOf, shadowsAtRest, walkBanner } from './header-walk'
 
 /**
- * The built site in a browser: axe on every page, a keyboard walk of the header and the phone menu, and a picture of
- * every page for the reader of a pull request. The pictures are compared with nothing. Reduced motion throughout, so
+ * The built site in a browser: axe on every page, whole words in headings and tables on a phone, a keyboard walk of the
+ * header and the phone menu, the copy buttons, the demo's play control, and a picture of every page for the reader of a
+ * pull request. The pictures are compared with nothing. Reduced motion throughout, so
  * every part stands in its finished frame. Run `pnpm build` first; the site is served here with `next start`.
  */
 /** Pictures, and everything axe found or could not decide; CI keeps this folder with the run. */
@@ -273,6 +276,163 @@ describe('a command wider than its box', () => {
         const ring = await box.evaluate((el) => ({ focused: el === document.activeElement, style: getComputedStyle(el).outlineStyle }))
         expect(ring).toEqual({ focused: true, style: 'solid' })
       }
+    })
+  })
+})
+
+/**
+ * The words of the page's headings and tables that break across two lines, each with its "|" at the break. Every word is
+ * read inside one piece of text. In a heading or a command a break at a hyphen counts too; a command may break after the
+ * `/` of an address or the `|` between two choices.
+ */
+const brokenWords = (page: Page) =>
+  page.evaluate(() => {
+    const broken: string[] = []
+    let read = 0
+    for (const el of document.querySelectorAll('h1, h2, h3, h4, h5, h6, th, td')) {
+      const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+      for (let node = texts.nextNode() as Text | null; node; node = texts.nextNode() as Text | null) {
+        // Text for a screen reader only sits in a box of 1 px.
+        let hidden = false
+        for (let box = node.parentElement; box && box !== document.body; box = box.parentElement) if (box.getBoundingClientRect().width <= 1) hidden = true
+        if (hidden) continue
+        const whole = el.matches('h1, h2, h3, h4, h5, h6') || node.parentElement?.closest('code') != null
+        const inside = whole ? /[^\s/|]/ : /[\p{L}\p{N}]/u
+        const top = (at: number) => {
+          const range = document.createRange()
+          range.setStart(node as Text, at)
+          range.setEnd(node as Text, at + 1)
+          return [...range.getClientRects()].find((box) => box.width > 0)?.top
+        }
+        for (let i = 1; i < node.data.length; i++) {
+          if (!inside.test(node.data[i - 1] ?? '') || !inside.test(node.data[i] ?? '')) continue
+          const [before, after] = [top(i - 1), top(i)]
+          if (before === undefined || after === undefined) continue
+          read++
+          if (after > before + 2) broken.push(`${/\S*$/.exec(node.data.slice(0, i))?.[0]}|${/^\S*/.exec(node.data.slice(i))?.[0]}`)
+        }
+      }
+    }
+    return { broken, read }
+  })
+
+describe('words on a phone', () => {
+  it.concurrent.each(LOCALES.flatMap((locale) => PAGES.map((path) => ({ locale, path }))))(
+    '$locale "$path": no word of a heading or a table breaks across two lines, and nothing is wider than the screen',
+    async ({ locale, path }) => {
+      await on(pageHref(locale, path), PHONE, 'light', async (page) => {
+        const { broken, read } = await brokenWords(page)
+        expect(read, 'letters read').toBeGreaterThan(10)
+        expect(broken).toEqual([])
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), 'the width of the page').toBeLessThanOrEqual(PHONE)
+        const wide = await page.evaluate(() => [...document.querySelectorAll('.table-wrap')].filter((box) => box.scrollWidth > box.clientWidth + 1).map((box) => box.querySelector('table')?.className))
+        expect(wide, 'tables wider than their box').toEqual([])
+      })
+    },
+  )
+
+  it('a command squeezed until it breaks is a finding, so the check above can fail', async () => {
+    await on('/en/docs', PHONE, 'light', async (page) => {
+      await page.evaluate(() => {
+        const cell = document.querySelector<HTMLElement>('#transcript-create td')
+        cell?.style.setProperty('width', '60px')
+        cell?.querySelector('code')?.style.setProperty('overflow-wrap', 'anywhere')
+      })
+      expect((await brokenWords(page)).broken.map((word) => word.replace('|', ''))).toContain('transcript')
+    })
+  })
+
+  it.each(LOCALES.flatMap((locale) => WIDTHS.map((width) => ({ locale, width }))))(
+    '$locale docs at $width px: a command stands over its text on a phone and beside it on a desktop',
+    async ({ locale, width }) => {
+      await on(pageHref(locale, '/docs'), width, 'light', async (page) => {
+        const rows = await page.evaluate(() =>
+          [...document.querySelectorAll('.cmd-list tbody tr[id]')].map((row) => {
+            const [command, text] = [...row.children].map((cell) => cell.getBoundingClientRect())
+            if (!command || !text) return 'a cell is missing'
+            if (text.top >= command.bottom && Math.abs(text.left - command.left) <= 1) return 'over'
+            return text.left >= command.right - 1 && Math.abs(text.top - command.top) <= 1 ? 'beside' : 'neither'
+          }),
+        )
+        expect(rows.length).toBeGreaterThan(20)
+        expect(new Set(rows)).toEqual(new Set([width === PHONE ? 'over' : 'beside']))
+      })
+    },
+  )
+})
+
+/** What a press of a copy button did: what the status region and the button say, and what the clipboard holds. */
+const copyState = (page: Page, index: number) =>
+  page.evaluate(async (at) => {
+    const button = document.querySelectorAll('.copy[data-copy]')[at]
+    return {
+      heard: document.getElementById('copy-status')?.textContent,
+      label: button?.querySelector('.lbl')?.textContent,
+      clipboard: await navigator.clipboard.readText(),
+    }
+  }, index)
+
+/** Presses a copy button until it answers: the page's script may still be starting. */
+async function pressCopy(page: Page, index: number, want: Awaited<ReturnType<typeof copyState>>) {
+  const button = page.locator('.copy[data-copy]').nth(index)
+  await expect
+    .poll(
+      async () => {
+        if (!(await button.evaluate((el) => el.matches('.done, .failed')))) await button.click()
+        return copyState(page, index)
+      },
+      { interval: 200, timeout: 10_000 },
+    )
+    .toEqual(want)
+  // Its word goes again, so the next press starts from silence.
+  await page.waitForFunction(() => document.getElementById('copy-status')?.textContent === '', undefined, { timeout: 10_000 })
+}
+
+describe('the copy buttons', () => {
+  it.each(LOCALES)('/%s/download: each copies its whole command and says so, then offers to copy again', async (locale) => {
+    await on(`/${locale}/download`, DESKTOP, 'light', async (page) => {
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: site })
+      const t = dictionaries[locale].copy
+      const commands = [BREW_INSTALL_COMMAND, BREW_INSTALL_COMMAND, INSTALL_COMMAND, INSTALL_COMMAND]
+      expect(await page.locator('.copy[data-copy]').count()).toBe(commands.length)
+      for (const [index, command] of commands.entries()) {
+        await page.evaluate(() => navigator.clipboard.writeText('before'))
+        await pressCopy(page, index, { heard: t.done, label: t.done, clipboard: command })
+        expect((await copyState(page, index)).label).toBe(t.label)
+      }
+    })
+  })
+
+  it.each(LOCALES)('/%s/download: says so when the clipboard refuses', async (locale) => {
+    await on(`/${locale}/download`, DESKTOP, 'light', async (page) => {
+      await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: site })
+      const t = dictionaries[locale].copy
+      await page.evaluate(async () => {
+        await navigator.clipboard.writeText('before')
+        Object.defineProperty(navigator.clipboard, 'writeText', { value: () => Promise.reject(new DOMException('refused', 'NotAllowedError')) })
+      })
+      await pressCopy(page, 0, { heard: t.failed, label: t.failed, clipboard: 'before' })
+      expect((await copyState(page, 0)).label).toBe(t.label)
+    })
+  })
+})
+
+describe('the demo', () => {
+  it.each(LOCALES)('/%s: its control plays the clip, then pauses it, and is named for what it does next', async (locale) => {
+    await on(`/${locale}`, DESKTOP, 'light', async (page) => {
+      // The page's script takes the browser's own controls away when it wires ours.
+      await page.waitForFunction(() => document.querySelector<HTMLVideoElement>('#demo-video')?.controls === false, undefined, { timeout: 10_000 })
+      const control = (name: string) => page.getByRole('button', { name, exact: true })
+      const video = page.locator('#demo-video')
+      const state = () => video.evaluate((el: HTMLVideoElement) => ({ paused: el.paused, started: el.currentTime > 0, error: el.error?.message ?? null }))
+      expect(await state()).toEqual({ paused: true, started: false, error: null })
+
+      await control(HOME[locale].playClip).click()
+      await expect.poll(state, { timeout: 15_000 }).toEqual({ paused: false, started: true, error: null })
+      await control(HOME[locale].pauseClip).click()
+      await expect.poll(state).toEqual({ paused: true, started: true, error: null })
+      await expect.poll(() => control(HOME[locale].playClip).count()).toBe(1)
+      expect(await control(HOME[locale].pauseClip).count()).toBe(0)
     })
   })
 })
