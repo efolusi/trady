@@ -72,7 +72,8 @@ const listen = (tab: Tab) =>
     const button = document.querySelector('${MENU}')
     new MutationObserver(() => note('menu open: ' + button.getAttribute('aria-expanded'))).observe(button, { attributeFilter: ['aria-expanded'] })
   })()`)
-const heard = (tab: Tab) => tab.ev<string[]>('window.heard')
+/** The record, or one line that says why there is none. */
+const heard = (tab: Tab) => tab.ev<string[]>(`window.heard ?? ['no record: the page was loaded again after it started']`)
 const setMenu = async (tab: Tab, open: boolean) => {
   await listen(tab)
   if ((await isOpen(tab)) !== String(open)) await tab.click(MENU)
