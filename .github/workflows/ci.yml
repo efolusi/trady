@@ -39,16 +39,6 @@ jobs:
       - run: pnpm test
         env:
           TRADY_CLI_DIR: ${{ github.workspace }}/trady-cli
-      # Temporary, removed before the merge: the header's tests 20 times, to catch a press of the menu button that the
-      # page does not answer. Each red run prints what the page heard.
-      - name: Header tests 20 times (temporary)
-        timeout-minutes: 15
-        run: |
-          red=0
-          for n in $(seq 1 20); do
-            pnpm vitest run src/components/site/__tests__/header.test.tsx >"/tmp/header-$n.log" 2>&1 || { red=$((red + 1)); echo "run $n is red"; grep -aE -A 40 "FAIL " "/tmp/header-$n.log" | head -80; }
-          done
-          echo "$red of 20 red"
       # The tests again as deploy.yml runs them: its workflow name, a tag ref, no Go source. A run that fails
       # or never exits there fails the pull request first. Dummy values, no secrets.
       - name: Tests as the deploy job runs them
