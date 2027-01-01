@@ -246,10 +246,10 @@ describe('the install steps on the download page, held to the facts', () => {
   it('says what the install script checks, where it installs, how to choose another folder and what to do when trady is not found, in both languages', () => {
     expect(INSTALL_DIR_ENV).toBe('TRADY_INSTALL_DIR')
     expect(DOWNLOAD.en.script).toBe(
-      'The script below installs the newest release only when the download matches checksums.txt. It goes into `/usr/local/bin`, or into `~/.local/bin` when it cannot write there. For another folder, end the line with `TRADY_INSTALL_DIR=DIR sh` in place of `sh`. If `trady` is then not found, put the folder it went into on your `PATH`.',
+      'The script below installs the newest release only when the download matches checksums.txt. It goes into `/usr/local/bin`, or into `~/.local/bin` when it cannot write there. For another folder, end the line with `TRADY_INSTALL_DIR=DIR sh` in place of `sh`. If the terminal then does not find Trady, put the folder it went into on your `PATH`.',
     )
     expect(DOWNLOAD.id.script).toBe(
-      'Skrip di bawah memasang rilis terbaru hanya jika unduhan cocok dengan checksums.txt. Tujuannya `/usr/local/bin`, atau `~/.local/bin` jika folder pertama tidak bisa ditulisi. Untuk folder lain, akhiri barisnya dengan `TRADY_INSTALL_DIR=DIR sh` sebagai pengganti `sh`. Jika `trady` lalu tidak ditemukan, tambahkan folder tempatnya dipasang ke `PATH` Anda.',
+      'Skrip di bawah memasang rilis terbaru hanya jika unduhan cocok dengan checksums.txt. Tujuannya `/usr/local/bin`, atau `~/.local/bin` jika folder pertama tidak bisa ditulisi. Untuk folder lain, akhiri barisnya dengan `TRADY_INSTALL_DIR=DIR sh` sebagai pengganti `sh`. Jika terminal lalu tidak menemukan Trady, tambahkan folder tempatnya dipasang ke `PATH` Anda.',
     )
     // The sentence ends the line with `sh`: the variable has to reach sh, not curl.
     expect(INSTALL_COMMAND).toMatch(/ \| sh$/)
