@@ -1,14 +1,15 @@
 /**
  * The download page: the four ways to install the newest release (Homebrew, the install script, Scoop, the archives,
- * each archive a link to its file in the release), what else it needs, and the check. The install script's whole
- * `curl` line shows: it wraps at its spaces and after each `/` of its address, never inside a word or at the
- * hyphen of a flag (nowrap spans, plain hyphens, so a hand copy runs), the box grows, and its `$` stands at the first
- * line. In the table of what else it needs a command of up to KEEP characters stays on one line on a wide screen; a
- * longer one breaks at a space or after a `/`. Under 761px the table stacks into one block per program.
+ * each archive a link to its file in the release), what else it needs, and the check. The install script stands on the
+ * macOS and the Linux card, since it installs on both. Its whole `curl` line shows: it wraps at its spaces and after
+ * each `/` of its address, never inside a word or at the hyphen of a flag (nowrap spans, plain hyphens, so a hand copy
+ * runs), the box grows, and its `$` stands at the first line. In the table of what else it needs a command of up to
+ * KEEP characters stays on one line on a wide screen; a longer one breaks at a space or after a `/`. Under 761px the
+ * table stacks into one block per program.
  */
 import { DOWNLOAD } from '@/content/download'
 import { ARCHIVES, archiveUrl, BREW_INSTALL_COMMAND, INSTALL_COMMAND, LATEST_RELEASE, NETWORK_LINE, RELEASES_URL, SCOOP_COMMANDS } from '@/lib/cli-facts'
-import { dictionaries, type Locale } from '@/lib/i18n'
+import { type Dictionary, dictionaries, type Locale } from '@/lib/i18n'
 import { Brand, Cmd, Glyph, Pic, Prompt, Term, Text, Words } from './parts'
 import { SiteShell } from './SiteShell'
 
@@ -27,6 +28,25 @@ function Files({ names }: { names: readonly string[] }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+/** The install script's line with its copy button, on the macOS and the Linux card. */
+function InstallScript({ id, t }: { id: string; t: Dictionary }) {
+  return (
+    <div className="cmd cmd-long">
+      <span className="prompt" aria-hidden="true">
+        $
+      </span>
+      <code id={id}>
+        <Words text={INSTALL_COMMAND} slashes />
+      </code>
+      <button className="copy" type="button" data-copy={id} aria-label={t.copy.aria}>
+        <Glyph name="copy" className="i-16 i-copy" />
+        <Glyph name="check" className="i-16 i-done" />
+        <span className="lbl">{t.copy.label}</span>
+      </button>
+    </div>
   )
 }
 
@@ -64,6 +84,8 @@ export function DownloadPage({ locale }: { locale: Locale }) {
               <h3>macOS</h3>
               <p className="t-body"><Text text={d.mac} /></p>
               <Cmd command={BREW_INSTALL_COMMAND} t={t} id="c2" />
+              <p className="t-body"><Text text={d.script} /></p>
+              <InstallScript id="c3" t={t} />
               <Files names={ARCHIVES.darwin} />
             </div>
             <div className="card os">
@@ -71,20 +93,8 @@ export function DownloadPage({ locale }: { locale: Locale }) {
                 <Brand name="linux-tux" />
               </span>
               <h3>Linux</h3>
-              <p className="t-body"><Text text={d.linux} /></p>
-              <div className="cmd cmd-long">
-                <span className="prompt" aria-hidden="true">
-                  $
-                </span>
-                <code id="c3">
-                  <Words text={INSTALL_COMMAND} slashes />
-                </code>
-                <button className="copy" type="button" data-copy="c3" aria-label={t.copy.aria}>
-                  <Glyph name="copy" className="i-16 i-copy" />
-                  <Glyph name="check" className="i-16 i-done" />
-                  <span className="lbl">{t.copy.label}</span>
-                </button>
-              </div>
+              <p className="t-body"><Text text={d.script} /></p>
+              <InstallScript id="c4" t={t} />
               <Files names={ARCHIVES.linux} />
             </div>
             <div className="card os">

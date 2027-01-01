@@ -457,7 +457,6 @@ a.card:hover .go,a.card.is-hover .go{translate:2px -2px;color:var(--text-primary
   .prose a{padding-block:12px;margin-block:-12px}
   .crumb a{display:inline-flex;align-items:center;min-height:44px}
   .cmd-table td:first-child{white-space:normal}
-  .cmd-table code,.needs code{overflow-wrap:anywhere}
   .needs tbody th{white-space:normal}
   .ctable{min-width:0}
   .ctable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

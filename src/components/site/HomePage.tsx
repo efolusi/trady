@@ -69,7 +69,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <div className="wrap ef-hero" data-align="start">
           <div className="ef-hero__text">
             <h1 id="h1" className="ef-hero__title">
-              {h.h1}
+              <Words text={h.h1} />
             </h1>
             <p className="ef-hero__sub t-lead e"><Text text={h.lede} /></p>
             <div className="e">
@@ -287,7 +287,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           <div className="cat-intro">
             <div className="ef-section-head">
               <h2 id="h-cat" className="ef-section-head__title">
-                {h.catalogTitle}
+                <Words text={h.catalogTitle} />
               </h2>
               <p className="ef-section-head__lede"><Text text={h.catalogLede} /></p>
             </div>

@@ -100,3 +100,16 @@ html:not(.js) .ef-site-header__menu,html:not(.js) .ef-theme-toggle,html:not(.js)
   .needs td{margin-top:var(--space-3)}
   .needs td::before{content:attr(data-label);display:block;margin-bottom:var(--space-1);font-size:var(--text-xs);font-weight:600;color:var(--text-muted)}
 }
+
+/* Docs, the table of commands: up to 760px each command stands on its own line over its text, as the site's other tables
+   stack, so a command breaks only between its words (beside its text the column was too narrow for "transcript"). */
+@media (max-width:760px){
+  .cmd-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cmd-list,.cmd-list tbody,.cmd-list tr,.cmd-list td{display:block;width:auto}
+  .cmd-list tr{border-top:1px solid var(--border-default);padding:var(--space-4)}
+  .cmd-list tbody tr:first-child{border-top:0}
+  .cmd-list .cmd-group{padding-block:var(--space-2);background:var(--surface-subtle)}
+  .cmd-list td{border-top:0;padding:0}
+  .cmd-list td+td{margin-top:var(--space-2)}
+  .cmd-list code{overflow-wrap:normal}
+}

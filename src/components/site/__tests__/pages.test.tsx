@@ -269,11 +269,25 @@ describe('the ways to install', () => {
     expect(text).toContain(`trady ${LATEST_RELEASE}`)
   })
 
-  it('show the whole install script line: it breaks after a slash of its address, never inside a word', () => {
+  it.each(LOCALES)('show the whole install script line on the macOS and the Linux card, under what it does: it breaks after a slash of its address, never inside a word, in %s', (locale) => {
+    const html = render('download', locale)
+    const cards = html.split('<div class="card os">').slice(1)
+    expect(cards.map((card) => /<h3>([^<]*)<\/h3>/.exec(card)?.[1])).toEqual(['macOS', 'Linux', 'Windows'])
+    for (const card of cards.slice(0, 2)) {
+      const code = /<div class="cmd cmd-long">[\s\S]*?<code id="c\d">([\s\S]*?)<\/code>/.exec(card)?.[1] ?? ''
+      expect(decode(code)).toBe(INSTALL_COMMAND)
+      expect(code.match(/<wbr\/>/g)?.length).toBe(INSTALL_COMMAND.split('/').length - 1)
+      expect(decode(card.slice(0, card.indexOf('cmd-long')))).toContain('TRADY_INSTALL_DIR=DIR sh')
+    }
+    expect(cards[2]).not.toContain('cmd-long')
+  })
+
+  it('give every command box an id of its own, which its copy button names', () => {
     const html = render('download', 'en')
-    const code = /<code id="c3">([\s\S]*?)<\/code>/.exec(html)?.[1] ?? ''
-    expect(decode(code)).toBe(INSTALL_COMMAND)
-    expect(code.match(/<wbr\/>/g)?.length).toBe(INSTALL_COMMAND.split('/').length - 1)
+    const ids = [...html.matchAll(/<code id="(c\d)">/g)].map((m) => m[1])
+    expect(ids).toHaveLength(4)
+    expect(new Set(ids).size).toBe(4)
+    expect([...html.matchAll(/data-copy="(c\d)"/g)].map((m) => m[1])).toEqual(ids)
   })
 
   it.each(LOCALES)('start on the home page with Homebrew, in %s', (locale) => {

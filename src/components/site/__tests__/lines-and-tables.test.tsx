@@ -69,7 +69,7 @@ const HELPERS = `
 type Break = { before: string; space: boolean }
 type Lines = { count: number; breaks: Break[] }
 type DownloadMeasure = {
-  install: Lines & { promptMid: number; firstMid: number }
+  installs: Array<Lines & { promptMid: number; firstMid: number }>
   chips: Array<Lines & { text: string; keep: boolean }>
   wrap: { client: number; scroll: number }
   cells: Array<{ label: string; width: number }>
@@ -79,15 +79,14 @@ type DownloadMeasure = {
 
 const DOWNLOAD_MEASURE = `(() => {
   ${HELPERS}
-  const cmd = document.querySelector('.os .cmd-long')
-  const code = cmd.querySelector('code')
   const mid = (c) => (c.box.top + c.box.bottom) / 2
-  const prompt = visible(cmd.querySelector('.prompt'))[0]
-  const first = visible(code)[0]
   const table = document.querySelector('.needs')
   const wrap = table.closest('.table-wrap')
   return {
-    install: { ...lines(code), promptMid: mid(prompt), firstMid: mid(first) },
+    installs: [...document.querySelectorAll('.os .cmd-long')].map((cmd) => {
+      const code = cmd.querySelector('code')
+      return { ...lines(code), promptMid: mid(visible(cmd.querySelector('.prompt'))[0]), firstMid: mid(visible(code)[0]) }
+    }),
     chips: [...table.querySelectorAll('td code')].map((c) => ({ text: c.textContent, keep: c.classList.contains('keep'), ...lines(c) })),
     wrap: { client: wrap.clientWidth, scroll: wrap.scrollWidth },
     cells: [...table.querySelectorAll('tbody td')].map((td) => ({ label: td.dataset.label, width: td.getBoundingClientRect().width })),
@@ -152,8 +151,11 @@ describe.skipIf(!CHROME)('lines and tables at every width', () => {
         const at = `${locale} ${width}px`
         const m = await tab.ev<DownloadMeasure>(DOWNLOAD_MEASURE)
 
-        for (const b of m.install.breaks) expect(sensible(b), `${at}: install line breaks after "${b.before}"`).toBe(true)
-        expect(Math.abs(m.install.promptMid - m.install.firstMid), `${at}: the $ beside the first line`).toBeLessThanOrEqual(2)
+        expect(m.installs, `${at}: the script on the macOS and the Linux card`).toHaveLength(2)
+        for (const install of m.installs) {
+          for (const b of install.breaks) expect(sensible(b), `${at}: install line breaks after "${b.before}"`).toBe(true)
+          expect(Math.abs(install.promptMid - install.firstMid), `${at}: the $ beside the first line`).toBeLessThanOrEqual(2)
+        }
 
         expect(m.chips.length, `${at}: commands in the table`).toBeGreaterThan(5)
         expect(m.chips.some((c) => c.text === 'winget install Gyan.FFmpeg' && c.keep), `${at}: the winget chip is a short one`).toBe(true)
